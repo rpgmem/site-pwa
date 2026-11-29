@@ -55,6 +55,7 @@ final class Pages {
 			'register'    => self::registerScript(),
 			'sw'          => Routes::url( 'sw' ),
 			'scope'       => Routes::scope(),
+			'release'     => ServiceWorker::config()['cache'],
 			'home'        => Routes::url( 'home' ),
 			'install_url' => Routes::url( 'install' ),
 			'short_name'  => $settings['short_name'],

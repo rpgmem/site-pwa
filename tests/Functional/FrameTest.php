@@ -9,6 +9,7 @@ use SitePwa\App\Icons;
 use SitePwa\App\Login;
 use SitePwa\App\Navigation;
 use SitePwa\App\Routes;
+use SitePwa\App\ServiceWorker;
 use SitePwa\Settings;
 use WP_UnitTestCase;
 
@@ -216,7 +217,7 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( '<link rel="manifest" href="' . esc_url( Routes::url( 'manifest' ) ) . '">', $html );
 		self::assertStringContainsString( '<meta name="theme-color" content="#1d5e8c" media="(prefers-color-scheme: light)">', $html );
 		self::assertStringContainsString( "noindex", $html );
-		self::assertMatchesRegularExpression( '#<script data-sw="' . preg_quote( esc_url( Routes::url( 'sw' ) ), '#' ) . '" data-scope="/"[^>]*register#', $html );
+		self::assertMatchesRegularExpression( '#<script data-sw="' . preg_quote( esc_url( Routes::url( 'sw' ) ), '#' ) . '" data-scope="/" data-release="' . preg_quote( ServiceWorker::config()['cache'], '#' ) . '"[^>]*register#', $html );
 		self::assertStringContainsString( 'site-pwa-app-css', $html );
 	}
 

@@ -206,6 +206,19 @@ add_filter( 'site_pwa_lock_required', static fn( bool $required, WP_User $user )
 
 Only a real `true` counts. The lock lives on the phone, through a platform credential (a passkey) the phone keeps for the site; nothing about it is stored on the server, and unlocking works offline. It protects against someone holding an unlocked phone, not against someone who changes the app's code on the phone.
 
+## Keeping a screen from reloading
+
+An installed app can sit in the background for days with the code it opened with. When it comes back after at least 30 minutes out of sight, the app asks its service worker for an update and compares the release the site serves now with the one the page was built for; a different one reloads the page, once. A screen whose reload would hurt the person (a presence QR on display, a form half filled in) declares itself busy, and the app does not reload while anything is busy. The lock screen counts as busy on its own.
+
+```js
+// When the screen starts something that must not be interrupted:
+window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', true );
+// When it is done:
+window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
+```
+
+`SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
+
 ## What the app does and does not do
 
 - **It checks the capability.** A user without it sees the screen nowhere. Its URL answers with the same "not available" page as an unknown id, so the app never confirms the screen exists.

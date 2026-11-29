@@ -128,6 +128,21 @@ describe( 'the worker', () => {
 		expect( await answer ).toBe( 'from network' );
 	} );
 
+	it( 'tells the page which release it serves (#84)', () => {
+		const port = { postMessage: vi.fn() };
+		listeners.message( { data: { type: 'site-pwa-release' }, ports: [ port ] } );
+		expect( port.postMessage ).toHaveBeenCalledWith( { release: 'site-pwa-new' } );
+	} );
+
+	it( 'ignores any other message, and one with no port to answer on', () => {
+		const port = { postMessage: vi.fn() };
+		listeners.message( { data: { type: 'other' }, ports: [ port ] } );
+		listeners.message( { data: null, ports: [ port ] } );
+		listeners.message( { data: { type: 'site-pwa-release' }, ports: [] } );
+		listeners.message( { data: { type: 'site-pwa-release' } } );
+		expect( port.postMessage ).not.toHaveBeenCalled();
+	} );
+
 	it( 'does not answer a request it leaves to the network', () => {
 		const respondWith = vi.fn();
 		listeners.fetch( { request: { url: 'https://example.org/wp-admin/', method: 'GET', mode: 'navigate' }, respondWith } );

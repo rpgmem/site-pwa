@@ -143,6 +143,7 @@ final class AppRoutesTest extends WP_UnitTestCase {
 		self::assertStringNotContainsString( 'Maria Souza', $body );
 		self::assertStringNotContainsString( '_wpnonce', $body );
 		self::assertStringContainsString( esc_url( Routes::url( 'home' ) ), $body );
+		self::assertStringContainsString( 'data-release="' . esc_attr( ServiceWorker::config()['cache'] ) . '"', $body, 'the page knows the release it was built for (#84)' );
 	}
 
 	public function test_the_install_page_is_public_and_in_the_apps_look(): void {
