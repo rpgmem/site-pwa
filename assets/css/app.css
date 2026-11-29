@@ -35,8 +35,12 @@
 	color-scheme: light;
 }
 
-/* The site's dark choice, or this device's, made on More (#23). */
-.site-pwa-scheme-dark,
+/*
+ * The site's dark choice, or this device's, made on More (#23). A device
+ * that chose light (#62) marks <html> with data-site-pwa-scheme="light",
+ * which turns the site's dark and "auto" palettes off.
+ */
+html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark,
 [data-site-pwa-scheme="dark"] .site-pwa-app {
 	--site-pwa-bg: #10161d;
 	--site-pwa-surface: #1a232d;
@@ -58,7 +62,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-	.site-pwa-scheme-auto {
+	html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-auto {
 		--site-pwa-bg: #10161d;
 		--site-pwa-surface: #1a232d;
 		--site-pwa-text: #e8edf2;
@@ -150,6 +154,26 @@
 	padding-bottom: 16px;
 	background: var(--site-pwa-accent);
 	color: var(--site-pwa-on-accent);
+}
+
+/*
+ * In the dark theme the band takes the raised surface, not the accent: the
+ * dark accent is a light blue, which painted a bright band under a dark
+ * status bar.
+ */
+html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-home,
+[data-site-pwa-scheme="dark"] .site-pwa-header-home {
+	background: var(--site-pwa-surface);
+	color: var(--site-pwa-text);
+	border-bottom: 1px solid var(--site-pwa-border);
+}
+
+@media (prefers-color-scheme: dark) {
+	html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-auto .site-pwa-header-home {
+		background: var(--site-pwa-surface);
+		color: var(--site-pwa-text);
+		border-bottom: 1px solid var(--site-pwa-border);
+	}
 }
 
 .site-pwa-logo {
@@ -253,6 +277,22 @@
 
 .site-pwa-muted {
 	color: var(--site-pwa-muted);
+}
+
+/* A required screen still to complete (#80): a line under its title, and
+   the way out, since the navigation is not drawn. */
+.site-pwa-required-note {
+	margin: -8px 0 16px;
+	color: var(--site-pwa-muted);
+}
+
+.site-pwa-required-signout {
+	margin: 24px 0 0;
+	text-align: center;
+}
+
+.site-pwa-required-signout a {
+	color: var(--site-pwa-accent-text);
 }
 
 .site-pwa-facts {
@@ -610,6 +650,37 @@
 	font-weight: 600;
 }
 
+/* A screen's short status (its `badge`) over the corner of its icon. */
+.site-pwa-nav a {
+	position: relative;
+}
+
+.site-pwa-nav-badge {
+	position: absolute;
+	top: 6px;
+	left: calc(50% + 6px);
+	box-sizing: border-box;
+	min-width: 18px;
+	max-width: calc(50% - 8px);
+	height: 18px;
+	padding: 0 5px;
+	overflow: hidden;
+	border-radius: 9px;
+	background: #ffb020;
+	color: #1d2433;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 18px;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.site-pwa-nav-raised .site-pwa-nav-badge {
+	top: -18px;
+	left: calc(50% + 14px);
+}
+
 /* The screen that holds the centre slot: its icon lifted on an accent tile. */
 .site-pwa-nav-raised a {
 	justify-content: flex-end;
@@ -846,6 +917,10 @@
 	.site-pwa-nav a[aria-current="page"] {
 		text-decoration: underline;
 	}
+
+	.site-pwa-nav-badge {
+		border: 1px solid CanvasText;
+	}
 }
 
 .site-pwa-panel-note {
@@ -1077,6 +1152,78 @@
 	outline-offset: 2px;
 }
 
+/* Appearance on More (#62): three choices drawn as one segmented control. */
+.site-pwa-theme {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+	margin: 0 0 14px;
+	padding: 0;
+	border: 0;
+}
+
+.site-pwa-theme legend {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 0;
+}
+
+.site-pwa-theme legend strong {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.site-pwa-theme legend span {
+	color: var(--site-pwa-muted);
+	font-size: 13px;
+}
+
+.site-pwa-segmented {
+	display: flex;
+	padding: 3px;
+	border: 1px solid var(--site-pwa-border);
+	border-radius: var(--site-pwa-control-radius);
+	background: var(--site-pwa-bg);
+}
+
+.site-pwa-segmented label {
+	position: relative;
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.site-pwa-segmented input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.site-pwa-segmented span {
+	display: block;
+	padding: 8px 4px;
+	border-radius: calc(var(--site-pwa-control-radius) - 2px);
+	color: var(--site-pwa-muted);
+	font-size: 14px;
+	text-align: center;
+}
+
+.site-pwa-segmented input:checked + span {
+	background: var(--site-pwa-accent);
+	color: var(--site-pwa-on-accent);
+	font-weight: 600;
+}
+
+.site-pwa-segmented input:focus-visible + span {
+	outline: 2px solid var(--site-pwa-accent-text);
+	outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.site-pwa-switch input::after {
 		transition: none;
@@ -1167,7 +1314,8 @@
 	display: none;
 }
 
-.site-pwa-lock-signout {
+.site-pwa-lock-signout,
+.site-pwa-lock .site-pwa-link-button {
 	color: var(--site-pwa-accent-text);
 	font-size: 14px;
 }
@@ -1181,6 +1329,11 @@
 .site-pwa-lock[data-mode="nolock"] .site-pwa-lock-for-setup,
 .site-pwa-lock-nudge[data-mode="invite"] .site-pwa-lock-for-nolock,
 .site-pwa-lock-nudge[data-mode="nolock"] .site-pwa-lock-for-invite {
+	display: none;
+}
+
+.site-pwa-lock:not([data-optional]) .site-pwa-lock-for-optional,
+.site-pwa-lock[data-optional] .site-pwa-lock-for-required {
 	display: none;
 }
 
@@ -1326,4 +1479,78 @@
 .site-pwa-install-address input:focus-visible {
 	outline: 2px solid var(--site-pwa-accent-text);
 	outline-offset: 2px;
+}
+
+/* The app's own sign-in, /app/login/ (#74): the install page's band, then
+   one card with the fields, the tick, the button and the lost-password link,
+   as in the approved mockup. */
+.site-pwa-login-form {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px;
+}
+
+.site-pwa-login-form p {
+	margin: 0;
+}
+
+.site-pwa-login-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.site-pwa-login-field label {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.site-pwa-login-field input {
+	min-height: 44px;
+	box-sizing: border-box;
+	padding: 0 12px;
+	border: 1px solid var(--site-pwa-border);
+	border-radius: var(--site-pwa-control-radius);
+	background: var(--site-pwa-surface);
+	color: var(--site-pwa-text);
+	font: inherit;
+	font-size: 16px;
+}
+
+.site-pwa-login-field input:focus-visible {
+	outline: 2px solid var(--site-pwa-accent-text);
+	outline-offset: 1px;
+}
+
+.site-pwa-login-remember {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	font-size: 14px;
+}
+
+.site-pwa-login-remember input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: var(--site-pwa-accent);
+}
+
+.site-pwa-login-error {
+	color: var(--site-pwa-danger-text);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.site-pwa-login-lost,
+.site-pwa-login-site {
+	text-align: center;
+	font-size: 14px;
+}
+
+.site-pwa-login-lost a,
+.site-pwa-login-site a {
+	color: var(--site-pwa-accent-text);
 }

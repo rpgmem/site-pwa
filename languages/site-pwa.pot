@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-11-25 00:10+0000\n"
+"POT-Creation-Date: 2026-11-27 23:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -56,7 +56,7 @@ msgstr ""
 msgid "The app is on at"
 msgstr ""
 
-#: src/admin/settings-page.php:180 templates/frame.php:64
+#: src/admin/settings-page.php:180 templates/frame.php:65
 #: templates/site-banner.php:17
 msgid "App"
 msgstr ""
@@ -145,8 +145,8 @@ msgstr ""
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr ""
 
-#: src/admin/settings-page.php:252 src/app/frame.php:374
-#: templates/screen-home.php:103 templates/screen-more.php:35
+#: src/admin/settings-page.php:252 src/app/frame.php:526
+#: templates/screen-home.php:103 templates/screen-more.php:43
 #: templates/screen-news.php:22
 msgid "News"
 msgstr ""
@@ -171,7 +171,7 @@ msgstr ""
 msgid "In the app"
 msgstr ""
 
-#: src/admin/settings-page.php:281 templates/screen-post.php:43
+#: src/admin/settings-page.php:281 templates/screen-post.php:46
 msgid "Open on the site"
 msgstr ""
 
@@ -281,19 +281,40 @@ msgstr ""
 msgid "The custom icon must be at least %2$d px wide; this image is %1$d px."
 msgstr ""
 
-#: src/app/frame.php:370 templates/screen-account.php:16
+#: src/app/app-login.php:157
+msgid "This page expired. Try again."
+msgstr ""
+
+#: src/app/app-login.php:162
+msgid "Type your username or email and your password."
+msgstr ""
+
+#: src/app/app-login.php:179
+msgid "The username or password is incorrect."
+msgstr ""
+
+#: src/app/app-login.php:213
+msgid "Username or email"
+msgstr ""
+
+#: src/app/frame.php:520 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:372 src/app/navigation.php:51 templates/screen-more.php:47
+#: src/app/frame.php:522 src/app/navigation.php:52 templates/screen-more.php:55
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:377 src/app/frame.php:380
+#: src/app/frame.php:524 templates/screen-more.php:36
+#: templates/screen-preferences.php:18 templates/screen-preferences.php:20
+msgid "Preferences"
+msgstr ""
+
+#: src/app/frame.php:529 src/app/frame.php:532
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:382 src/app/navigation.php:41 templates/screen-home.php:18
+#: src/app/frame.php:534 src/app/navigation.php:41 templates/screen-home.php:18
 msgid "Home"
 msgstr ""
 
@@ -309,64 +330,56 @@ msgstr ""
 msgid "Good evening,"
 msgstr ""
 
-#: src/app/identity.php:60
-msgid "Free Form Certificate: Public Design"
-msgstr ""
-
-#: src/app/lock.php:90
+#: src/app/lock.php:107
 msgid "Confirm with your phone's screen lock…"
 msgstr ""
 
-#: src/app/lock.php:91
+#: src/app/lock.php:108
 msgid "Not unlocked. Try again, or sign out and in again."
 msgstr ""
 
-#: src/app/lock.php:92
+#: src/app/lock.php:109
 msgid "Confirm with your phone's screen lock to turn the lock on…"
 msgstr ""
 
-#: src/app/lock.php:93
+#: src/app/lock.php:110
 msgid "The app now locks with your phone's screen lock."
 msgstr ""
 
-#: src/app/lock.php:94
+#: src/app/lock.php:111
 msgid "The lock was not turned on. Try again."
 msgstr ""
 
-#: src/app/lock.php:95
+#: src/app/lock.php:112
 msgid "This phone has no screen lock. That is highly unsafe: anyone holding the phone opens the app and everything in it. Turn the screen lock on in the phone's settings, then come back."
 msgstr ""
 
-#: src/app/lock.php:96
+#: src/app/lock.php:113
 msgid "The app no longer locks on this phone."
 msgstr ""
 
-#: src/app/lock.php:97 templates/screen-more.php:117
+#: src/app/lock.php:114 templates/screen-preferences.php:45
 msgid "Required for your account: it cannot be turned off."
 msgstr ""
 
-#: src/app/login.php:134
+#: src/app/login.php:146 templates/login.php:62
 msgid "Forgot your password?"
 msgstr ""
 
-#: src/app/login.php:150
+#: src/app/login.php:162 templates/login.php:54
 msgid "Keep me signed in on this device"
 msgstr ""
 
-#: src/app/scheme.php:56
+#: src/app/scheme.php:57
 msgid "Follow the device"
 msgstr ""
 
-#: src/app/scheme.php:57
+#: src/app/scheme.php:58
 msgid "Always light"
 msgstr ""
 
-#: src/app/scheme.php:58
+#: src/app/scheme.php:59
 msgid "Always dark"
-msgstr ""
-
-#: src/app/scheme.php:71
-msgid "Free Form Certificate: Dark Mode"
 msgstr ""
 
 #: src/update/github-updater.php:340
@@ -487,6 +500,24 @@ msgstr ""
 msgid "Continue in the browser"
 msgstr ""
 
+#. translators: %s: the app's name
+#: templates/login.php:25
+#, php-format
+msgid "Sign in to %s"
+msgstr ""
+
+#: templates/login.php:49
+msgid "Password"
+msgstr ""
+
+#: templates/login.php:59
+msgid "Sign in"
+msgstr ""
+
+#: templates/login.php:66
+msgid "Sign in on the site instead"
+msgstr ""
+
 #: templates/offline.php:20 templates/offline.php:24
 msgid "No connection"
 msgstr ""
@@ -495,39 +526,48 @@ msgstr ""
 msgid "This page needs the internet. Check the connection and try again."
 msgstr ""
 
-#: templates/offline.php:26 templates/partial-lock.php:33
+#: templates/offline.php:26 templates/partial-lock.php:35
 msgid "Try again"
 msgstr ""
 
-#: templates/partial-lock.php:24
+#: templates/partial-lock.php:25
 msgid "The app is locked"
 msgstr ""
 
-#: templates/partial-lock.php:25
+#: templates/partial-lock.php:26
 msgid "Lock the app with your phone's screen lock"
 msgstr ""
 
-#: templates/partial-lock.php:26
+#: templates/partial-lock.php:27
 msgid "This phone has no screen lock"
 msgstr ""
 
-#: templates/partial-lock.php:28
+#: templates/partial-lock.php:29
 msgid "Unlock with your fingerprint, face or the phone's PIN."
 msgstr ""
 
-#: templates/partial-lock.php:29
+#: templates/partial-lock.php:30
 msgid "Required for your account. The phone asks for its own screen lock once, then every time the app opens or comes back after a few seconds away. No new password."
 msgstr ""
 
 #: templates/partial-lock.php:31
+msgid "Your phone asks for its own screen lock once, then every time the app opens or comes back after a few seconds away, so no one else holding the phone opens it. No new password."
+msgstr ""
+
+#: templates/partial-lock.php:33
 msgid "Unlock"
 msgstr ""
 
-#: templates/partial-lock.php:32
+#: templates/partial-lock.php:34
 msgid "Turn the lock on"
 msgstr ""
 
-#: templates/partial-lock.php:34
+#: templates/partial-lock.php:36 templates/screen-home.php:140
+#: templates/site-banner.php:24
+msgid "Not now"
+msgstr ""
+
+#: templates/partial-lock.php:37
 msgid "Sign out and in again"
 msgstr ""
 
@@ -543,7 +583,8 @@ msgstr ""
 msgid "Edit profile"
 msgstr ""
 
-#: templates/screen-account.php:27 templates/screen-more.php:127
+#: templates/screen-account.php:27 templates/screen-more.php:97
+#: templates/screen-screen.php:23
 msgid "Sign out"
 msgstr ""
 
@@ -587,10 +628,6 @@ msgstr ""
 msgid "No pages yet. The pages chosen in the app's settings appear here."
 msgstr ""
 
-#: templates/screen-home.php:140 templates/site-banner.php:24
-msgid "Not now"
-msgstr ""
-
 #: templates/screen-home.php:145
 msgid "Open it from your home screen, full screen, like any other app."
 msgstr ""
@@ -619,44 +656,24 @@ msgstr ""
 msgid "Back to the home screen"
 msgstr ""
 
-#: templates/screen-more.php:43
+#: templates/screen-more.php:39
+msgid "Appearance and screen lock"
+msgstr ""
+
+#: templates/screen-more.php:51
 msgid "Services"
 msgstr ""
 
-#: templates/screen-more.php:44
+#: templates/screen-more.php:52
 msgid "Operator"
 msgstr ""
 
-#: templates/screen-more.php:49
+#: templates/screen-more.php:57
 msgid "Your account"
 msgstr ""
 
-#: templates/screen-more.php:57
+#: templates/screen-more.php:65
 msgid "My details"
-msgstr ""
-
-#: templates/screen-more.php:89
-msgid "Site pages"
-msgstr ""
-
-#: templates/screen-more.php:104
-msgid "Preferences"
-msgstr ""
-
-#: templates/screen-more.php:108
-msgid "Dark theme"
-msgstr ""
-
-#: templates/screen-more.php:109
-msgid "On this device only. Off follows the site."
-msgstr ""
-
-#: templates/screen-more.php:115
-msgid "Lock with the phone's screen lock"
-msgstr ""
-
-#: templates/screen-more.php:116
-msgid "Fingerprint, face or the phone's PIN when the app opens, and when it comes back after a few seconds away."
 msgstr ""
 
 #: templates/screen-news.php:24
@@ -685,20 +702,52 @@ msgstr ""
 msgid "Older news"
 msgstr ""
 
-#: templates/screen-post.php:32
+#: templates/screen-post.php:35
 msgid "Copy this link:"
 msgstr ""
 
-#: templates/screen-post.php:32
+#: templates/screen-post.php:35
 msgid "Link copied."
 msgstr ""
 
-#: templates/screen-post.php:35
+#: templates/screen-post.php:38
 msgid "Share"
 msgstr ""
 
-#: templates/screen-post.php:39
+#: templates/screen-post.php:42
 msgid "Copy link"
+msgstr ""
+
+#: templates/screen-preferences.php:24
+msgid "Appearance"
+msgstr ""
+
+#: templates/screen-preferences.php:25
+msgid "On this device only. Automatic follows the phone."
+msgstr ""
+
+#: templates/screen-preferences.php:31
+msgid "Automatic"
+msgstr ""
+
+#: templates/screen-preferences.php:32
+msgid "Dark"
+msgstr ""
+
+#: templates/screen-preferences.php:33
+msgid "Light"
+msgstr ""
+
+#: templates/screen-preferences.php:43
+msgid "Lock with the phone's screen lock"
+msgstr ""
+
+#: templates/screen-preferences.php:44
+msgid "Fingerprint, face or the phone's PIN when the app opens, and when it comes back after a few seconds away."
+msgstr ""
+
+#: templates/screen-screen.php:17
+msgid "Complete this step to go on using the app."
 msgstr ""
 
 #: templates/site-banner.php:23

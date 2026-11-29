@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SitePwa\Tests\Functional;
 
+use SitePwa\App\AppLogin;
 use SitePwa\App\Frame;
 use SitePwa\App\Navigation;
 use SitePwa\App\Routes;
@@ -250,7 +251,7 @@ final class ScreensTest extends WP_UnitTestCase {
 		$response = $this->open( 'presence' );
 
 		self::assertSame( 302, $response['status'] );
-		self::assertSame( wp_login_url( home_url( '/app/s/presence/' ) ), $response['headers']['Location'] );
+		self::assertSame( AppLogin::url( home_url( '/app/s/presence/' ) ), $response['headers']['Location'] );
 	}
 
 	public function test_the_bar_holds_home_three_nav_screens_and_more_and_the_rest_join_more(): void {
@@ -289,6 +290,32 @@ final class ScreensTest extends WP_UnitTestCase {
 		set_query_var( Routes::QUERY_VAR, 'home' );
 		$html = \SitePwa\App\Frame::render( 'home' );
 		self::assertMatchesRegularExpression( '#<li class="site-pwa-nav-raised">\s*<a href="[^"]*/presence/">\s*<span class="site-pwa-nav-lift"><svg#', $html );
+	}
+
+	public function test_a_screen_in_the_bar_shows_its_badge_over_its_icon_and_keeps_it_in_more(): void {
+		$this->signIn();
+		$this->register(
+			array(
+				'certs'  => array( 'label' => 'Certificates', 'place' => 'nav', 'position' => 1, 'badge' => static fn(): string => '<b>2</b>', 'url' => '/certs/' ),
+				'agenda' => array( 'label' => 'Agenda', 'place' => 'nav', 'position' => 2, 'badge' => static fn(): string => '', 'url' => '/agenda/' ),
+				'broken' => array(
+					'label'    => 'Broken',
+					'place'    => 'nav',
+					'position' => 3,
+					'url'      => '/broken/',
+					'badge'    => static function (): string {
+						throw new \RuntimeException( 'down' );
+					},
+				),
+			)
+		);
+
+		self::assertSame( array( '', '2', '', '', '' ), array_column( Navigation::items( 'home' ), 'badge' ) );
+
+		set_query_var( Routes::QUERY_VAR, 'home' );
+		$html = \SitePwa\App\Frame::render( 'home' );
+		self::assertSame( 1, substr_count( $html, 'class="site-pwa-nav-badge"' ), 'an empty or failing badge draws nothing' );
+		self::assertMatchesRegularExpression( '#<span>Certificates</span>\s*<span class="site-pwa-nav-badge" aria-hidden="true">2</span>\s*<span class="site-pwa-visually-hidden">2</span>#', $html );
 	}
 
 	public function test_a_lone_centre_screen_still_sits_between_home_and_more(): void {
@@ -384,5 +411,30 @@ final class ScreensTest extends WP_UnitTestCase {
 		$this->register( array( 'certs' => array( 'label' => 'Certificates', 'render' => static fn(): string => 'x' ) ) );
 		set_query_var( Routes::QUERY_VAR, 'more' );
 		self::assertStringNotContainsString( 'site-pwa-more-operator', \SitePwa\App\Frame::render( 'more' ) );
+	}
+
+	public function test_my_details_opens_the_screen_a_plugin_names_when_the_person_may_open_it(): void {
+		$this->signIn();
+		$this->register(
+			array(
+				'profile' => array( 'label' => 'Profile', 'render' => static fn(): string => '<p>Profile</p>' ),
+				'locked'  => array( 'label' => 'Locked', 'render' => static fn(): string => '', 'capability' => 'manage_options' ),
+			)
+		);
+		$user = wp_get_current_user();
+
+		self::assertSame( Routes::url( 'account' ), \SitePwa\App\Frame::detailsUrl( $user ), 'nobody named a screen' );
+
+		add_filter( 'site_pwa_details_screen', static fn(): string => 'profile' );
+		self::assertSame( home_url( '/app/s/profile/' ), \SitePwa\App\Frame::detailsUrl( $user ) );
+		remove_all_filters( 'site_pwa_details_screen' );
+
+		add_filter( 'site_pwa_details_screen', static fn(): string => 'locked' );
+		self::assertSame( Routes::url( 'account' ), \SitePwa\App\Frame::detailsUrl( $user ), 'a screen this person may not open' );
+		remove_all_filters( 'site_pwa_details_screen' );
+
+		add_filter( 'site_pwa_details_screen', static fn() => array( 'profile' ) );
+		self::assertSame( Routes::url( 'account' ), \SitePwa\App\Frame::detailsUrl( $user ), 'not an id' );
+		remove_all_filters( 'site_pwa_details_screen' );
 	}
 }

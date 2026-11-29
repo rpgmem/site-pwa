@@ -35,9 +35,10 @@ add_action( 'site_pwa_register_screens', static function ( $screens, int $api ):
 | `slot` | no | | `center` raises a `nav` screen in the middle of the bar, as the app's main action. Refused on a `more` screen. |
 | `section` | no | `services` | More's group: `services` for what a person uses, `operator` for what they do for others. Anything else is refused. |
 | `subtitle` | no | | A line under the name in More. Markup is stripped. |
-| `badge` | no | | A short status beside the name in More: a string, or a callable that returns one when More is drawn (`"2 active · 1 offline"`). Markup is stripped; a callable that throws or returns anything else shows nothing. |
+| `badge` | no | | A short status beside the name in More: a string, or a callable that returns one when the screen is drawn (`"2 active · 1 offline"`). A screen in the bottom bar shows it too, over the corner of its icon, where a count or a word of a few letters fits and anything longer is cut; the callable runs on every app page then, so keep it cheap. Markup is stripped; a callable that throws or returns anything else shows nothing. |
 | `capability` | no | `read` | Who sees the screen. The app checks it everywhere the screen appears: navigation, home, More and its own URL. |
 | `position` | no | `10` | Order, lowest first; screens with the same position sort by label. |
+| `required` | no | | A callable taking the `WP_User` and returning `true` while that person must complete the screen before using the app. `render` screens only, and never listed in the navigation or More. See "Requiring a screen". |
 
 The id is part of the URL: lowercase letters, digits and hyphens. `home`, `account`, `more`, `news`, `post`, `offline`, `manifest`, `sw` and `s` belong to the app.
 
@@ -52,13 +53,58 @@ The bottom navigation holds at most five items:
 
 A `nav` screen that asks for the `center` slot takes one of the three and sits raised in the middle of them, with Home and one screen on its left and one screen and More on its right. One screen holds the slot: the first by position. A second one stays an ordinary `nav` screen.
 
-More opens on the person: their initials, their name, a line from the `site_pwa_profile_line` filter and a link to their details. Then the `more` screens and the `nav` screens that did not fit, in two groups by `section` (an empty group is not drawn), with News at the end of Services; the site's pages; the preferences; and Sign out.
+More opens on the person: their initials, their name, a line from the `site_pwa_profile_line` filter and a link to their details. Then the `more` screens and the `nav` screens that did not fit, in two groups by `section` (an empty group is not drawn), with Preferences and then News at the end of Services; and Sign out. The site's pages are on Home only. Preferences (`/app/preferences/`, reserved) holds the appearance and the screen lock, then the sections other plugins add through `site_pwa_preference_sections`: by id (a slug), a `label` and a `render` callable that prints or returns the section's markup, shown under its own heading. A section without a label or a callable, or that draws nothing, is not shown; a plugin that only offers a section to some people returns nothing for the others.
+
+```php
+add_filter( 'site_pwa_preference_sections', static function ( array $sections, WP_User $user ): array {
+	$sections['my-plugin'] = array(
+		'label'  => __( 'Notifications', 'my-plugin' ),
+		'render' => static fn(): string => my_plugin_toggles( $user ),
+	);
+	return $sections;
+}, 10, 2 );
+```
 
 ```php
 add_filter( 'site_pwa_profile_line', static fn( string $line, WP_User $user ): string => 'RF ***.**1-0 · Teacher', 10, 2 );
 ```
 
-The line is plain text; markup is stripped. The dark theme preference is kept on that device only, in the browser's storage, and turns the frame and the screens inside it dark before the first paint by putting `data-site-pwa-scheme="dark"` and FFC's `ffc-dark-mode` class on `<html>`. Off, the app follows the site's choice again.
+The link to their details opens the app's own account screen, unless a plugin names one of its screens through `site_pwa_details_screen`; the app uses it only when that person may open it, and falls back to its own otherwise.
+
+```php
+add_filter( 'site_pwa_details_screen', static fn( string $id, WP_User $user ): string => 'profile', 10, 2 );
+```
+
+The line is plain text; markup is stripped. Preferences, reached from More, offers the appearance: Automatic (follow the phone), Dark or Light, kept on that device only, in the browser's storage; until the person picks one, the site's choice applies. Before the first paint the app puts `data-site-pwa-scheme` (`dark` or `light`) on `<html>`, and when dark adds the classes listed through `site_pwa_dark_root_classes` (see "Offering the app a look" below). Automatic, and the site's own "auto", keep following the phone while the app is open. A plugin with its own dark mode script should treat `data-site-pwa-scheme="light"` as off and `"dark"` as on, so a choice made in the app wins over its setting.
+
+## Offering the app a look
+
+A plugin with a design of its own can offer it to the app through three filters, and the app never reads another plugin by name. An administrator picks the source on the settings screen; the choice is stored by the source's id, so keep the id stable.
+
+```php
+add_filter( 'site_pwa_identity_sources', static function ( array $sources ): array {
+	$sources['my-plugin'] = array(
+		'label' => __( 'My Plugin: Design', 'my-plugin' ),
+		'read'  => static fn(): ?array => array( 'accent' => '#1a5276', 'radius' => 14, 'control_radius' => 6 ),
+	);
+	return $sources;
+} );
+
+add_filter( 'site_pwa_scheme_sources', static function ( array $sources ): array {
+	$sources['my-plugin'] = array(
+		'label' => __( 'My Plugin: Dark mode', 'my-plugin' ),
+		'read'  => static fn(): ?string => 'dark',
+	);
+	return $sources;
+} );
+
+add_filter( 'site_pwa_dark_root_classes', static fn( array $classes ): array => array_merge( $classes, array( 'my-plugin-dark' ) ) );
+```
+
+- **An identity source** returns `accent` (`#rrggbb`), `radius` (the cards' corner, px) and `control_radius` (buttons and fields, px), any of them optional, or `null` while its design is switched off, which means "use the app's own look". Every value is validated, and a corner is capped.
+- **A scheme source** returns `light`, `dark` or `auto`, or `null` when it has nothing to say, which means `auto`. The default choice is the source registered as `ffc`, which Free Form Certificate offers; where no plugin offers it, the app follows the device.
+- **A dark root class** is added to `<html>` whenever the app is dark (the choice on More, the site's scheme, or the phone under Automatic), before the first paint, and removed when it is light, so a plugin whose screens have their own dark palette turns them dark with the frame. Only plain class names pass.
+- An id the app uses for its own choices (`own`, `auto`, `light`, `dark`) cannot be taken by a source.
 
 ## Feeding the home screen
 
@@ -110,9 +156,49 @@ $url = apply_filters( 'site_pwa_app_url', get_permalink( $page_id ) );
 
 Inside a post or page the app draws, its links to other such pages are converted the same way, so following one keeps the app's frame. Its back arrow returns to the app screen the person came from, or to Home when they arrived from outside the app. A link to another site goes the other way: on any app screen it opens in the phone's own browser, in a new tab, instead of a browser tab inside the app.
 
+A post or page drawn in the app ends with Share, Copy link and Open on the site, all carrying its permalink. For a page whose address means nothing to someone else, such as one that reads a personal token from the fragment, return false from `site_pwa_post_actions` and the three are not drawn.
+
+```php
+add_filter( 'site_pwa_post_actions', static fn( bool $show, WP_Post $post ): bool => $show && $post->ID !== $my_page_id, 10, 2 );
+```
+
+A login reached from the app starts with "Keep me signed in on this device" ticked, and a ticked login from the app lasts 90 days instead of WordPress's 14; unticked, or from the site, WordPress's length stands. The session is WordPress's own cookie, so signing out or changing the password still ends it. A consumer changes the length with `site_pwa_session_days`:
+
+```php
+add_filter( 'site_pwa_session_days', static fn( int $days, int $user_id ): int => 30, 10, 2 );
+```
+
+The app signs people in on its own screen, `/app/login/`, inside the app's scope, so signing in never opens WordPress's login under the browser's bar. It signs in through `wp_signon()`, so the `authenticate` filters, `wp_login_failed` and `wp_login` run as on WordPress's login, and the lost-password flow stays WordPress's. A site whose login form another plugin extends (a hook on `login_form`, such as a captcha or a second factor, or the Two Factor plugin) keeps WordPress's login instead, because a field the app does not draw would refuse every attempt. `site_pwa_app_login` decides either way:
+
+```php
+add_filter( 'site_pwa_app_login', '__return_false' );
+```
+
+A wrong username or password reads one sentence that never says whether the account exists. A refusal from a plugin on `authenticate`, such as a lockout, is shown as its own message, as text. A plugin that lets people sign in with another identifier names it in the username field's label:
+
+```php
+add_filter( 'site_pwa_login_username_label', static fn( string $label ): string => __( 'Username, e-mail or employee number', 'my-plugin' ) );
+```
+
+## Requiring a screen
+
+A screen a person must complete before anything else, such as their details, passes `required`: a callable that takes the `WP_User` and returns `true` while that person still has to complete it.
+
+```php
+$screens->add( 'complete-details', array(
+    'label'    => __( 'Complete your details', 'my-plugin' ),
+    'render'   => array( My\Details::class, 'render' ),
+    'required' => static fn( WP_User $user ): bool => ! My\Details::complete( $user ),
+) );
+```
+
+While it returns `true`, every other app screen leads to it, with `site_pwa_next` naming where the person was going; it is drawn without the bottom navigation, with a line asking to complete the step and Sign out. Once the person has completed it, reload the screen keeping its query (`location.reload()` after a save, or a redirect to the same address): the app sees it is no longer required and sends them on, to an app address only, Home by default. A required screen is a step, not a destination: the navigation and More never list it, and it opens at its own address (`/app/s/<id>/`), from a link of yours, as an ordinary screen once complete.
+
+The first required screen by position comes first. A screen the person may not open never stops them, only a real `true` counts, and a callable that throws leaves the app open, so a broken check cannot lock everyone out. The app lock, offered right after signing in, still comes before it. `required` is refused on a `url` screen, which leaves the app.
+
 ## Requiring the app lock
 
-The app locks with the phone's own screen lock (fingerprint, face or the phone's PIN) when it opens and when it comes back after ten seconds out of sight; it is optional, and More and Home invite the person to turn it on. A consumer makes it mandatory for an account with the `site_pwa_lock_required` filter: the app then shows nothing but the lock screen until it is turned on.
+The app locks with the phone's own screen lock (fingerprint, face or the phone's PIN) when it opens and when it comes back after ten seconds out of sight; it is optional, and More and Home invite the person to turn it on. The first screen after signing in from the app offers it before anything else, with Not now, and then shows the screen the person was going to, Home by default. A consumer makes it mandatory for an account with the `site_pwa_lock_required` filter: the app then shows nothing but the lock screen until it is turned on.
 
 ```php
 add_filter( 'site_pwa_lock_required', static fn( bool $required, WP_User $user ): bool => $required || user_can( $user, 'my_operator_capability' ), 10, 2 );
@@ -136,7 +222,7 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 ## What the app does and does not do
 
 - **It checks the capability.** A user without it sees the screen nowhere. Its URL answers with the same "not available" page as an unknown id, so the app never confirms the screen exists.
-- **It requires a signed-in user,** as every app screen does. A signed-out visitor goes to the login and comes back to the screen.
+- **It requires a signed-in user,** as every app screen does. A signed-out visitor goes to the app's sign-in, or WordPress's login where the app keeps it, and comes back to the screen.
 - **It does not escape your markup.** What `render` produces is drawn as you wrote it, like a shortcode's output, so escaping is your job.
 - **It never caches a screen.** Screens answer with `Cache-Control: private, no-store`, and the service worker does not store them.
 - **It knows nothing about your plugin.** Everything it draws comes from the arguments above.

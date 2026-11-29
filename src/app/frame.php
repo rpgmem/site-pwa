@@ -48,14 +48,79 @@ final class Frame {
 	public const MORE_HANDLE = 'site-pwa-more';
 
 	/**
-	 * Where this device keeps the dark theme chosen on More.
+	 * Where a device kept the dark theme before the three choices (#62): `1` reads as `dark`.
 	 */
 	public const DARK_KEY = 'site-pwa-dark';
 
 	/**
-	 * Applies the stored choice to the root element before the first paint.
+	 * Where this device keeps its theme choice made under More: `auto`
+	 * (follow the phone), `dark` or `light`. Absent, the site's scheme applies.
 	 */
-	public const DARK_SCRIPT = "try{if(localStorage.getItem('site-pwa-dark')==='1'){var r=document.documentElement;r.setAttribute('data-site-pwa-scheme','dark');r.classList.add('ffc-dark-mode');}}catch(e){}";
+	public const SCHEME_KEY = 'site-pwa-scheme';
+
+	/**
+	 * A class name the dark root list accepts: what a stylesheet can select.
+	 */
+	public const ROOT_CLASS_PATTERN = '/^-?[A-Za-z_][A-Za-z0-9_-]*$/';
+
+	/**
+	 * The classes the app adds to `<html>` when the person turns it dark on More.
+	 *
+	 * Another plugin whose screens have their own dark palette names the class
+	 * that switches it on, so those screens turn dark with the frame. A name
+	 * that is not a plain class name is dropped.
+	 *
+	 * @return list<string>
+	 */
+	public static function darkRootClasses(): array {
+		/**
+		 * The root classes that turn another plugin's screens dark inside the app.
+		 *
+		 * @param list<string> $classes Class names.
+		 */
+		$classes = apply_filters( 'site_pwa_dark_root_classes', array() );
+		if ( ! is_array( $classes ) ) {
+			return array();
+		}
+		$valid = array_filter(
+			$classes,
+			static fn( $name ): bool => is_string( $name ) && 1 === preg_match( self::ROOT_CLASS_PATTERN, $name )
+		);
+		return array_values( array_unique( $valid ) );
+	}
+
+	/**
+	 * Applies the theme to the root element before the first paint.
+	 *
+	 * The choice this device stored under More (`auto`, `dark` or `light`)
+	 * wins; without one, the site's scheme applies. "auto" follows the
+	 * phone's own setting and keeps following it while the app is open.
+	 * The root then carries `data-site-pwa-scheme` (`dark` or `light`) and,
+	 * when dark, the classes other plugins offered, so their screens turn
+	 * dark with the frame. A stored choice also rewrites the phone's status
+	 * bar colour, since the tags the server printed follow the site.
+	 *
+	 * A device that turned the app dark before the three choices existed
+	 * kept `1` under {@see self::DARK_KEY}; it reads as `dark`.
+	 */
+	public static function darkScript(): string {
+		return sprintf(
+			"try{var r=document.documentElement,v=null;try{v=localStorage.getItem('%1\$s');if(!v&&localStorage.getItem('%2\$s')==='1'){v='dark';}}catch(e){}if(v!=='auto'&&v!=='dark'&&v!=='light'){v=null;}var m=v||'%3\$s',q=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null,s=function(d){r.setAttribute('data-site-pwa-scheme',d?'dark':'light');%4\$s.forEach(function(c){r.classList.toggle(c,d);});if(v){document.querySelectorAll('meta[name=theme-color]').forEach(function(t){t.setAttribute('content',d?'%5\$s':'%6\$s');t.removeAttribute('media');});}};if(m==='auto'){if(q){s(q.matches);if(q.addEventListener){q.addEventListener('change',function(e){s(e.matches);});}}}else{s(m==='dark');}}catch(e){}",
+			self::SCHEME_KEY,
+			self::DARK_KEY,
+			Scheme::current(),
+			(string) wp_json_encode( self::darkRootClasses() ),
+			self::DARK_BAR,
+			Identity::current()['accent']
+		);
+	}
+
+	/**
+	 * The colour of the phone's status and navigation bars in the dark
+	 * theme: the dark palette's ground (`--site-pwa-bg` in app.css), so the
+	 * bars match the screen instead of keeping the light theme's accent.
+	 */
+	public const DARK_BAR = '#10161d';
 
 	/**
 	 * Wire the hooks that only act on an app screen.
@@ -91,6 +156,7 @@ final class Frame {
 		$user     = wp_get_current_user();
 		$post     = 'post' === $route ? Content::current() : null;
 		$screen   = 'screen' === $route ? Screens::page( Routes::screen() ) : null;
+		$gated    = null !== $screen && null !== Screens::pending( $user ) && Screens::pending( $user )['id'] === $screen['id'];
 		$home     = 'home' === $route ? Home::items( $user ) : null;
 		$name     = '' !== (string) $user->display_name ? (string) $user->display_name : (string) $user->user_login;
 
@@ -103,12 +169,15 @@ final class Frame {
 				'news_category'   => 'news' === $route ? News::requestedCategory() : null,
 				'news_page'       => News::requested(),
 				'news_url'        => News::url(),
-				'pages'           => in_array( $route, array( 'home', 'more' ), true ) ? AppPages::items() : array(),
+				'pages'           => 'home' === $route ? AppPages::items() : array(),
 				'more'            => Screens::split()['more'],
 				'profile'         => 'more' === $route ? self::profile( $user ) : null,
-				'account_url'     => Routes::url( 'account' ),
+				'account_url'     => self::detailsUrl( $user ),
+				'preferences_url' => Routes::url( 'preferences' ),
+				'pref_sections'   => 'preferences' === $route ? self::preferenceSections( $user ) : array(),
 				'screen'          => $screen,
 				'screen_html'     => null === $screen ? '' : self::screenHtml( $screen ),
+				'gated'           => $gated,
 				'user'            => $user,
 				'first_name'      => '' !== (string) $user->first_name ? (string) $user->first_name : (string) $user->display_name,
 				'home_items'      => $home,
@@ -117,6 +186,7 @@ final class Frame {
 				'home'            => Routes::url( 'home' ),
 				'permalink'       => null === $post ? '' : (string) get_permalink( $post ),
 				'post_title'      => null === $post ? '' : wp_strip_all_tags( get_the_title( $post ) ),
+				'post_actions'    => null !== $post && self::postActions( $post ),
 			)
 		);
 
@@ -131,11 +201,48 @@ final class Frame {
 				'user_name'  => $name,
 				'pending'    => null === $home ? 0 : count( $home['pending'] ),
 				'back'       => self::back( $route ),
-				'navigation' => Navigation::items( Navigation::key( $route, Routes::screen() ) ),
+				'navigation' => $gated ? array() : Navigation::items( Navigation::key( $route, Routes::screen() ) ),
 				'content'    => $content,
 				'lock'       => Lock::config( $user ),
 			)
 		);
+	}
+
+	/**
+	 * Whether a post drawn in the app ends with Share, Copy link and Open on
+	 * the site. A plugin turns them off through the `site_pwa_post_actions`
+	 * filter for a page whose address means nothing to someone else, such as
+	 * one that reads a personal token from the fragment.
+	 *
+	 * @param \WP_Post $post The post drawn.
+	 */
+	public static function postActions( \WP_Post $post ): bool {
+		/**
+		 * Whether the post's Share, Copy link and Open on the site are shown.
+		 *
+		 * @param bool     $show True to show them.
+		 * @param \WP_Post $post The post drawn.
+		 */
+		return (bool) apply_filters( 'site_pwa_post_actions', true, $post );
+	}
+
+	/**
+	 * Where More's "My details" leads: the screen a plugin names through the
+	 * `site_pwa_details_screen` filter, when this user may open it, or the
+	 * app's own account screen.
+	 *
+	 * @param \WP_User $user The person.
+	 */
+	public static function detailsUrl( \WP_User $user ): string {
+		/**
+		 * The id of a registered screen that holds the person's details.
+		 *
+		 * @param string   $id   A screen id, or '' for the app's own account screen.
+		 * @param \WP_User $user The person.
+		 */
+		$id     = apply_filters( 'site_pwa_details_screen', '', $user );
+		$screen = is_string( $id ) && '' !== $id ? Screens::find( $id ) : null;
+		return null === $screen ? Routes::url( 'account' ) : Screens::link( $screen );
 	}
 
 	/**
@@ -187,7 +294,7 @@ final class Frame {
 	 * @param string $route The route being drawn.
 	 */
 	public static function back( string $route ): string {
-		if ( ! in_array( $route, array( 'post', 'account', 'news' ), true ) ) {
+		if ( ! in_array( $route, array( 'post', 'account', 'preferences', 'news' ), true ) ) {
 			return '';
 		}
 		$previous = self::previous();
@@ -280,7 +387,7 @@ final class Frame {
 				)
 			);
 		}
-		if ( 'more' === Routes::current() ) {
+		if ( 'preferences' === Routes::current() ) {
 			$more = Plugin::asset( 'assets/js/more.js' );
 			wp_enqueue_script(
 				self::MORE_HANDLE,
@@ -293,7 +400,8 @@ final class Frame {
 				)
 			);
 		}
-		if ( 'post' === Routes::current() ) {
+		$current = 'post' === Routes::current() ? Content::current() : null;
+		if ( null !== $current && self::postActions( $current ) ) {
 			$share = Plugin::asset( 'assets/js/share.js' );
 			wp_enqueue_script(
 				self::SHARE_HANDLE,
@@ -323,15 +431,34 @@ final class Frame {
 			printf( '<title>%s</title>' . "\n", esc_html( wp_get_document_title() ) );
 		}
 		printf( '<link rel="manifest" href="%s">' . "\n", esc_url( Routes::url( 'manifest' ) ) );
-		printf( '<meta name="theme-color" content="%s">' . "\n", esc_attr( Identity::current()['accent'] ) );
+		echo self::themeColorTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside themeColorTags().
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( Manifest::touchIcon() ) );
 		// The dark theme chosen on More, on this device only (#23), applied
-		// before the first paint. `ffc-dark-mode` is FFC's own root class,
-		// so the screens it draws inside the frame turn dark with it.
-		wp_print_inline_script_tag( self::DARK_SCRIPT );
+		// before the first paint, with the root classes other plugins name so
+		// the screens they draw inside the frame turn dark with it (#48).
+		wp_print_inline_script_tag( self::darkScript() );
 		// The app lock (#38), also before the first paint: a locked app
 		// shows nothing until the phone is unlocked.
 		wp_print_inline_script_tag( Lock::headScript( wp_get_current_user() ) );
+	}
+
+	/**
+	 * The phone's status and navigation bars: the accent in the light theme,
+	 * the dark ground in the dark one, and both, by the device's setting,
+	 * when the theme follows the device. The dark theme chosen on More turns
+	 * them dark too (darkScript(), more.js).
+	 */
+	public static function themeColorTags(): string {
+		$accent = Identity::current()['accent'];
+		$scheme = Scheme::current();
+		if ( Scheme::DARK === $scheme ) {
+			return sprintf( '<meta name="theme-color" content="%s">' . "\n", esc_attr( self::DARK_BAR ) );
+		}
+		if ( Scheme::AUTO === $scheme ) {
+			return sprintf( '<meta name="theme-color" content="%s" media="(prefers-color-scheme: light)">' . "\n", esc_attr( $accent ) )
+				. sprintf( '<meta name="theme-color" content="%s" media="(prefers-color-scheme: dark)">' . "\n", esc_attr( self::DARK_BAR ) );
+		}
+		return sprintf( '<meta name="theme-color" content="%s">' . "\n", esc_attr( $accent ) );
 	}
 
 	/**
@@ -395,6 +522,8 @@ final class Frame {
 				return __( 'Account', 'site-pwa' );
 			case 'more':
 				return __( 'More', 'site-pwa' );
+			case 'preferences':
+				return __( 'Preferences', 'site-pwa' );
 			case 'news':
 				return __( 'News', 'site-pwa' );
 			case 'post':
@@ -414,6 +543,54 @@ final class Frame {
 	 * escaping it is the consumer's job, as with a shortcode.
 	 *
 	 * @param array{render: callable|null} $screen The screen.
+	 */
+	/**
+	 * The sections other plugins add to Preferences, through the
+	 * `site_pwa_preference_sections` filter: by id, a `label` and a `render`
+	 * callable that prints or returns the section's markup. An entry without
+	 * a label or a callable, or under an id that is not a slug, is dropped.
+	 *
+	 * @param \WP_User $user The person.
+	 * @return list<array{id: string, label: string, html: string}>
+	 */
+	public static function preferenceSections( \WP_User $user ): array {
+		/**
+		 * Sections a plugin adds to the app's Preferences screen.
+		 *
+		 * @param array<string, array{label: string, render: callable}> $sections By id.
+		 * @param \WP_User                                              $user     The person.
+		 */
+		$sections = apply_filters( 'site_pwa_preference_sections', array(), $user );
+		if ( ! is_array( $sections ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $sections as $id => $section ) {
+			if ( ! is_string( $id ) || 1 !== preg_match( '/^[a-z0-9-]+$/', $id ) || ! is_array( $section ) ) {
+				continue;
+			}
+			$label  = isset( $section['label'] ) && is_string( $section['label'] ) ? trim( wp_strip_all_tags( $section['label'] ) ) : '';
+			$render = $section['render'] ?? null;
+			if ( '' === $label || ! is_callable( $render ) ) {
+				continue;
+			}
+			$html = self::screenHtml( array( 'render' => $render ) );
+			if ( '' === trim( $html ) ) {
+				continue;
+			}
+			$out[] = array(
+				'id'    => $id,
+				'label' => $label,
+				'html'  => $html,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Print or return what a render callable draws.
+	 *
+	 * @param array{render: callable|null} $screen The screen, or any array carrying a render callable.
 	 */
 	private static function screenHtml( array $screen ): string {
 		if ( null === $screen['render'] ) {

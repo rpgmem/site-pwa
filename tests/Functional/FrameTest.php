@@ -138,6 +138,70 @@ final class FrameTest extends WP_UnitTestCase {
 		unset( $_SERVER['HTTP_REFERER'] );
 	}
 
+	/**
+	 * Preferences is a screen of its own, reached from More: it has a back
+	 * arrow, its own title, More lit in the bar, and its own address.
+	 */
+	public function test_preferences_is_a_screen_reached_from_more(): void {
+		self::assertSame( home_url( '/app/preferences/' ), Routes::url( 'preferences' ) );
+		self::assertSame( 'more', \SitePwa\App\Navigation::key( 'preferences' ) );
+		self::assertNotSame( '', Frame::back( 'preferences' ) );
+		self::assertContains( 'preferences', \SitePwa\App\Screens::RESERVED, 'no plugin screen can take its id' );
+
+		$html = $this->screen( 'preferences' );
+		self::assertStringContainsString( '<h1 class="site-pwa-title">Preferences</h1>', $html );
+		self::assertStringContainsString( '<title>Preferences', $html );
+		self::assertStringContainsString( 'data-site-pwa-theme', $html );
+	}
+
+	/**
+	 * Another plugin can add a section to Preferences; one without a label,
+	 * a callable or a slug id, or that draws nothing, is dropped.
+	 */
+	public function test_plugins_add_sections_to_preferences(): void {
+		add_filter(
+			'site_pwa_preference_sections',
+			static function ( array $sections ): array {
+				$sections['messages']  = array(
+					'label'  => 'Messages',
+					'render' => static function (): void {
+						echo '<p class="probe">E-mail toggles</p>';
+					},
+				);
+				$sections['returned']  = array(
+					'label'  => 'Returned',
+					'render' => static fn(): string => '<p>returned</p>',
+				);
+				$sections['no-label']  = array( 'render' => static fn(): string => 'x' );
+				$sections['no-render'] = array( 'label' => 'Nothing' );
+				$sections['empty']     = array(
+					'label'  => 'Empty',
+					'render' => static fn(): string => '  ',
+				);
+				$sections['Bad Id']    = array(
+					'label'  => 'Bad',
+					'render' => static fn(): string => 'x',
+				);
+				return $sections;
+			}
+		);
+
+		$user     = wp_get_current_user();
+		$sections = Frame::preferenceSections( $user );
+		self::assertSame( array( 'messages', 'returned' ), array_column( $sections, 'id' ) );
+
+		$html = $this->screen( 'preferences' );
+		self::assertStringContainsString( '<h2 id="site-pwa-pref-messages">Messages</h2>', $html );
+		self::assertStringContainsString( '<p class="probe">E-mail toggles</p>', $html );
+		self::assertLessThan( strpos( $html, 'probe' ), strpos( $html, 'data-site-pwa-theme' ), 'the app\'s own preferences come first' );
+		self::assertStringNotContainsString( 'probe', $this->screen( 'more' ), 'only Preferences draws them' );
+
+		remove_all_filters( 'site_pwa_preference_sections' );
+		add_filter( 'site_pwa_preference_sections', '__return_false' );
+		self::assertSame( array(), Frame::preferenceSections( $user ) );
+		remove_all_filters( 'site_pwa_preference_sections' );
+	}
+
 	public function test_the_account_screen_shows_the_users_own_details_and_the_way_out(): void {
 		$html = $this->screen( 'account' );
 
@@ -151,7 +215,7 @@ final class FrameTest extends WP_UnitTestCase {
 		$html = $this->screen( 'home' );
 
 		self::assertStringContainsString( '<link rel="manifest" href="' . esc_url( Routes::url( 'manifest' ) ) . '">', $html );
-		self::assertStringContainsString( '<meta name="theme-color" content="#1d5e8c">', $html );
+		self::assertStringContainsString( '<meta name="theme-color" content="#1d5e8c" media="(prefers-color-scheme: light)">', $html );
 		self::assertStringContainsString( "noindex", $html );
 		self::assertMatchesRegularExpression( '#<script data-sw="' . preg_quote( esc_url( Routes::url( 'sw' ) ), '#' ) . '" data-scope="/" data-release="' . preg_quote( ServiceWorker::config()['cache'], '#' ) . '"[^>]*register#', $html );
 		self::assertStringContainsString( 'site-pwa-app-css', $html );
@@ -282,17 +346,81 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertSame( 'Remember Me', Login::rememberLabel( 'Remember Me', 'Remember Me', 'default' ) );
 	}
 
+	// The login from the app keeps the person signed in for SESSION_DAYS when
+	// the box is ticked, ticks it by default, and drops the site visitor's
+	// language switcher and privacy link (#72).
+	public function test_the_login_from_the_app_keeps_the_person_signed_in_and_drops_the_site_tools(): void {
+		$day = DAY_IN_SECONDS;
+		self::assertSame( 14 * $day, Login::sessionLength( 14 * $day, 1, true ), 'a login from the site keeps WordPress\'s length' );
+		self::assertTrue( Login::languageDropdown( true ) );
+		self::assertSame( '<a>Privacy</a>', Login::privacyLink( '<a>Privacy</a>' ) );
+		ob_start();
+		Login::rememberByDefault();
+		self::assertSame( '', ob_get_clean() );
+
+		$_REQUEST['redirect_to'] = Routes::url( 'home' );
+
+		self::assertSame( Login::SESSION_DAYS * $day, Login::sessionLength( 14 * $day, 1, true ) );
+		self::assertSame( 2 * $day, Login::sessionLength( 2 * $day, 1, false ), 'without the tick the session ends with the browser\'s' );
+		add_filter( 'site_pwa_session_days', static fn(): int => 30 );
+		self::assertSame( 30 * $day, Login::sessionLength( 14 * $day, 1, true ) );
+		remove_all_filters( 'site_pwa_session_days' );
+		self::assertFalse( Login::languageDropdown( true ) );
+		self::assertSame( '<a>Privacy</a>', Login::privacyLink( '<a>Privacy</a>' ), 'the site\'s pages keep the link' );
+		// The login screen, counted as WordPress counts it, without running
+		// its handlers (one sends headers).
+		$GLOBALS['wp_actions']['login_init'] = 1;
+		self::assertSame( '', Login::privacyLink( '<a>Privacy</a>' ) );
+		unset( $GLOBALS['wp_actions']['login_init'] );
+
+		ob_start();
+		Login::rememberByDefault();
+		self::assertStringContainsString( 'getElementById("rememberme")', (string) ob_get_clean() );
+		$_POST['log'] = 'maria';
+		ob_start();
+		Login::rememberByDefault();
+		self::assertSame( '', ob_get_clean(), 'a failed attempt keeps the person\'s own choice' );
+		unset( $_POST['log'], $_REQUEST['redirect_to'] );
+
+		foreach ( array( 'login_footer' => 'rememberByDefault', 'login_display_language_dropdown' => 'languageDropdown', 'the_privacy_policy_link' => 'privacyLink', 'auth_cookie_expiration' => 'sessionLength' ) as $hook => $method ) {
+			self::assertSame( 10, has_filter( $hook, array( Login::class, $method ) ), $hook );
+		}
+	}
+
 	public function test_the_dark_theme_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {
 		$html = $this->screen( 'home' );
 		$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );
-		self::assertStringContainsString( Frame::DARK_SCRIPT, $head );
-		self::assertStringContainsString( "'" . Frame::DARK_KEY . "'", Frame::DARK_SCRIPT, 'the head script reads the key More writes' );
+		self::assertStringContainsString( Frame::darkScript(), $head );
+		self::assertStringContainsString( "'" . Frame::DARK_KEY . "'", Frame::darkScript(), 'the head script reads the key More writes' );
 		self::assertStringContainsString( "'" . Frame::DARK_KEY . "'", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' ) );
-		self::assertFalse( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ), 'only More loads the switch' );
+		self::assertFalse( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ), 'only Preferences loads the choice' );
 
-		$more = $this->screen( 'more' );
+		$more = $this->screen( 'preferences' );
 		self::assertTrue( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ) );
-		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-dark>', $more );
+		self::assertStringContainsString( '<fieldset class="site-pwa-theme" data-site-pwa-theme data-site-pwa-theme-default="' . \SitePwa\App\Scheme::current() . '">', $more );
+		foreach ( array( 'auto', 'dark', 'light' ) as $choice ) {
+			self::assertStringContainsString( '<input type="radio" name="site-pwa-theme" value="' . $choice . '">', $more );
+		}
+		self::assertStringContainsString( "'" . Frame::SCHEME_KEY . "'", Frame::darkScript(), 'the head script reads the key More writes' );
+		self::assertStringContainsString( "'" . Frame::SCHEME_KEY . "'", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' ) );
+		self::assertStringContainsString( "'" . Frame::DARK_BAR . "'", Frame::darkScript(), 'the head script turns the phone bars dark too' );
+	}
+
+	public function test_the_dark_root_classes_come_from_the_filter_and_only_plain_class_names_pass(): void {
+		self::assertSame( array(), Frame::darkRootClasses(), 'no plugin is named by default' );
+		self::assertStringContainsString( '[].forEach', Frame::darkScript() );
+
+		add_filter(
+			'site_pwa_dark_root_classes',
+			static fn( array $classes ): array => array_merge( $classes, array( 'ffc-dark-mode', 'ffc-dark-mode', 'x"};alert(1);//', 42, '' ) )
+		);
+		self::assertSame( array( 'ffc-dark-mode' ), Frame::darkRootClasses() );
+		self::assertStringContainsString( '["ffc-dark-mode"].forEach', Frame::darkScript() );
+
+		remove_all_filters( 'site_pwa_dark_root_classes' );
+		add_filter( 'site_pwa_dark_root_classes', '__return_false' );
+		self::assertSame( array(), Frame::darkRootClasses() );
+		remove_all_filters( 'site_pwa_dark_root_classes' );
 	}
 
 	public function test_more_opens_with_the_person_their_initials_and_a_line_other_plugins_supply(): void {
