@@ -335,7 +335,9 @@ final class Frame {
 	}
 
 	/**
-	 * Hand the registration script the worker's URL and scope.
+	 * Hand the registration script the worker's URL and scope, and the
+	 * release this page was built for, which a return to the app compares
+	 * with the worker's (#84).
 	 *
 	 * @param string $tag    The script tag.
 	 * @param string $handle Its handle.
@@ -344,7 +346,7 @@ final class Frame {
 		if ( self::REGISTER_HANDLE !== $handle ) {
 			return $tag;
 		}
-		$attributes = sprintf( ' data-sw="%s" data-scope="%s"', esc_url( Routes::url( 'sw' ) ), esc_attr( Routes::scope() ) );
+		$attributes = sprintf( ' data-sw="%s" data-scope="%s" data-release="%s"', esc_url( Routes::url( 'sw' ) ), esc_attr( Routes::scope() ), esc_attr( ServiceWorker::config()['cache'] ) );
 		return (string) preg_replace( '/<script\b/', '<script' . $attributes, $tag, 1 );
 	}
 

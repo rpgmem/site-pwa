@@ -83,6 +83,15 @@
 		);
 	} );
 
+	// The page asks which release this worker serves (#84): the answer is the
+	// cache name, which changes with every release, look and scheme.
+	scope.addEventListener( 'message', function ( event ) {
+		var port = event.ports && event.ports[ 0 ];
+		if ( port && event.data && 'site-pwa-release' === event.data.type ) {
+			port.postMessage( { release: config.cache } );
+		}
+	} );
+
 	scope.addEventListener( 'fetch', function ( event ) {
 		var request = event.request;
 		var kind = route( new URL( request.url ), request.method, request.mode, config );
