@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] (2026-11-30)
+
 ### Added
 
 - **The plugin's foundation** (#1). Namespace `SitePwa\` with an inline autoloader, PHP 8.3 and WordPress 6.8 floors, translations in `languages/` (pt_BR), and `uninstall.php` deleting everything the plugin stores — today only the update cache.

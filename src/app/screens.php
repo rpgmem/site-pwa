@@ -333,7 +333,7 @@ final class Screens {
 	public function add( string $id, array $args ) {
 		$screen = self::validate( $id, $args, $this->collected );
 		if ( is_wp_error( $screen ) ) {
-			_doing_it_wrong( __METHOD__, esc_html( $screen->get_error_message() ), '0.1.0' );
+			_doing_it_wrong( __METHOD__, esc_html( $screen->get_error_message() ), '1.0.0' );
 			return $screen;
 		}
 		$this->collected[ $id ] = $screen;

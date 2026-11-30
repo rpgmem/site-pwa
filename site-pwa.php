@@ -3,7 +3,7 @@
  * Plugin Name:       Site PWA
  * Plugin URI:        https://github.com/rpgmem/site-pwa
  * Description:       Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 6.8
  * Requires PHP:      8.3
  * Author:            Alex Meusburger
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The plugin version, beside the header WordPress reads as text. The two are
  * bumped together; readme.txt's Stable tag is the third site.
  */
-define( 'SITE_PWA_VERSION', '0.1.0' );
+define( 'SITE_PWA_VERSION', '1.0.0' );
 
 /*
  * Inline autoloader for the SitePwa\ namespace, so the plugin
