@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { isMobile, isStandalone, isIosSafari, iosBrowser, isQuiet, card, banner, installPage, WAIT_MS } = require( '../../assets/js/install.js' );
+const { isMobile, isStandalone, isIosSafari, iosBrowser, isQuiet, card, banner, installPage, sameOriginUrl, WAIT_MS } = require( '../../assets/js/install.js' );
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
 const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
@@ -264,7 +264,7 @@ describe( 'install.js install page', () => {
 		const win = fakeWindow( { nav, media } );
 		win.timers = [];
 		win.setTimeout = ( fn, ms ) => win.timers.push( { fn, ms } );
-		win.location = { replace: vi.fn() };
+		win.location = { href: 'https://example.org/app/install/', replace: vi.fn() };
 		return win;
 	}
 
@@ -346,6 +346,27 @@ describe( 'install.js install page', () => {
 		expect( installPage( page, win ) ).toBe( 'app' );
 		expect( win.location.replace ).toHaveBeenCalledWith( 'https://example.org/app/' );
 		expect( shown() ).toEqual( [] );
+	} );
+
+	it( 'leaves for the app only on its own origin', () => {
+		for ( const home of [ 'https://evil.example/app/', 'javascript:alert(1)', '//evil.example/', 'http://example.org/app/' ] ) {
+			page.setAttribute( 'data-home', home );
+			const win = pageWindow( {}, [ '(display-mode: standalone)' ] );
+			expect( installPage( page, win ) ).not.toBe( 'app' );
+			expect( win.location.replace ).not.toHaveBeenCalled();
+		}
+	} );
+
+	it( 'resolves a home on the page\'s origin and refuses anything else', () => {
+		const win = { location: { href: 'https://example.org/app/install/' } };
+		expect( sameOriginUrl( '/app/', win ) ).toBe( 'https://example.org/app/' );
+		expect( sameOriginUrl( 'https://example.org/app/', win ) ).toBe( 'https://example.org/app/' );
+		expect( sameOriginUrl( 'https://evil.example/', win ) ).toBe( '' );
+		expect( sameOriginUrl( 'javascript:alert(1)', win ) ).toBe( '' );
+		expect( sameOriginUrl( 'http://[', win ) ).toBe( '' );
+		expect( sameOriginUrl( '', win ) ).toBe( '' );
+		expect( sameOriginUrl( null, win ) ).toBe( '' );
+		expect( sameOriginUrl( '/app/', { location: {} } ) ).toBe( '' );
 	} );
 
 	it( 'copies the address and says so, or selects it when the clipboard refuses', async () => {
