@@ -225,6 +225,31 @@
 	}
 
 	/**
+	 * A URL on the page's own origin, or '' for anything else.
+	 *
+	 * The page reads where to send the visitor from its markup. Resolving it
+	 * and comparing origins keeps that navigation on this site whatever the
+	 * attribute holds: another site, `javascript:` or a malformed value all
+	 * come back empty (#88).
+	 *
+	 * @param {?string} value A URL, absolute or relative to the page.
+	 * @param {Window}  win   The window.
+	 * @return {string} The resolved URL, or ''.
+	 */
+	function sameOriginUrl( value, win ) {
+		if ( ! value || ! win.location || ! win.location.href ) {
+			return '';
+		}
+		try {
+			var base = new URL( win.location.href );
+			var url = new URL( value, base );
+			return url.origin === base.origin ? url.href : '';
+		} catch {
+			return '';
+		}
+	}
+
+	/**
 	 * Wire the install page: show the one state that fits this browser.
 	 *
 	 * @param {HTMLElement} page The `[data-install-page]` element.
@@ -243,9 +268,11 @@
 			} );
 		};
 
-		// Inside the installed app this page has nothing to offer.
-		if ( isStandalone( win ) ) {
-			win.location.replace( page.getAttribute( 'data-home' ) );
+		// Inside the installed app this page has nothing to offer, so it
+		// leaves for the app's home, but only on its own origin (#88).
+		var home = sameOriginUrl( page.getAttribute( 'data-home' ), win );
+		if ( isStandalone( win ) && home ) {
+			win.location.replace( home );
 			return 'app';
 		}
 
@@ -353,7 +380,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { isMobile: isMobile, isStandalone: isStandalone, isIosSafari: isIosSafari, iosBrowser: iosBrowser, isQuiet: isQuiet, card: card, banner: banner, installPage: installPage, init: init, WAIT_MS: WAIT_MS };
+		module.exports = { isMobile: isMobile, isStandalone: isStandalone, isIosSafari: isIosSafari, iosBrowser: iosBrowser, isQuiet: isQuiet, card: card, banner: banner, installPage: installPage, sameOriginUrl: sameOriginUrl, init: init, WAIT_MS: WAIT_MS };
 		return;
 	}
 
