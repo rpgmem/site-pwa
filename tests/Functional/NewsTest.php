@@ -63,7 +63,9 @@ final class NewsTest extends WP_UnitTestCase {
 		return self::factory()->post->create(
 			$args + array(
 				'post_status' => 'publish',
-				'post_date'   => sprintf( '2026-01-%02d 10:00:00', $day ),
+				// An hour apart, so the order is the creation order however
+				// many posts the suite creates (a day counter ran past the 31st).
+				'post_date'   => gmdate( 'Y-m-d H:i:s', gmmktime( 0, 0, 0, 1, 1, 2026 ) + $day * HOUR_IN_SECONDS ),
 			)
 		);
 	}
