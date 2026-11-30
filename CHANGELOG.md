@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **Asking for a reset link stays inside the app** (#99). "Forgot your password?" leads to `/app/lost-password/`, which asks through `retrieve_password()`, so a plugin's identifiers (FFC's CPF or RF) work unchanged; known and unknown accounts read the same. The new password is still chosen on WordPress's screen, which then links back to the app (`site_pwa_app_lost_password`).
+- **The app's news can be shaped in the settings** (#101). Tags narrow the chosen categories, the categories' order sets the News screen's chips, Home shows 0 to 10 posts and News 5 to 30 a page, and sticky posts can lead both, with pagination intact.
 
 ## [1.0.0] (2026-11-30) — `6c904e3`
 

@@ -56,6 +56,9 @@ final class SettingsPage {
 		wp_enqueue_media();
 		$icon = Plugin::asset( 'assets/js/admin-icon.js' );
 		wp_enqueue_script( 'site-pwa-admin-icon', Plugin::url() . $icon, array( 'media-editor' ), Plugin::assetVersion( $icon ), array( 'in_footer' => true ) );
+		// The news categories are reordered with up / down buttons (#101).
+		$news = Plugin::asset( 'assets/js/admin-news.js' );
+		wp_enqueue_script( 'site-pwa-admin-news', Plugin::url() . $news, array(), Plugin::assetVersion( $news ), array( 'in_footer' => true ) );
 		wp_localize_script(
 			'site-pwa-admin-icon',
 			'sitePwaIcon',
@@ -249,21 +252,78 @@ final class SettingsPage {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'News', 'site-pwa' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'News categories', 'site-pwa' ); ?></th>
 						<td>
 							<fieldset>
 								<legend class="screen-reader-text"><?php esc_html_e( 'Categories shown in the app', 'site-pwa' ); ?></legend>
-								<?php
-								$site_pwa_categories = get_categories( array( 'hide_empty' => false ) );
-								foreach ( $site_pwa_categories as $site_pwa_category ) :
-									?>
-									<label>
-										<input type="checkbox" name="<?php echo esc_attr( $field( 'news_categories' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_category->term_id ); ?>" <?php checked( in_array( $site_pwa_category->term_id, $settings['news_categories'], true ) ); ?>>
-										<?php echo esc_html( $site_pwa_category->name ); ?>
-									</label><br>
-								<?php endforeach; ?>
+								<ul class="site-pwa-news-order" data-site-pwa-news-order>
+									<?php foreach ( self::orderedCategories( $settings['news_categories'] ) as $site_pwa_category ) : ?>
+										<li data-site-pwa-news-item>
+											<label>
+												<input type="checkbox" name="<?php echo esc_attr( $field( 'news_categories' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_category->term_id ); ?>" <?php checked( in_array( $site_pwa_category->term_id, $settings['news_categories'], true ) ); ?>>
+												<?php echo esc_html( $site_pwa_category->name ); ?>
+											</label>
+											<?php /* translators: %s: a category's name */ ?>
+											<button type="button" class="button button-small" data-site-pwa-news-move="up" aria-label="<?php echo esc_attr( sprintf( __( 'Move %s up', 'site-pwa' ), $site_pwa_category->name ) ); ?>" hidden>&uarr;</button>
+											<?php /* translators: %s: a category's name */ ?>
+											<button type="button" class="button button-small" data-site-pwa-news-move="down" aria-label="<?php echo esc_attr( sprintf( __( 'Move %s down', 'site-pwa' ), $site_pwa_category->name ) ); ?>" hidden>&darr;</button>
+										</li>
+									<?php endforeach; ?>
+								</ul>
 							</fieldset>
-							<p class="description"><?php esc_html_e( 'The app shows the posts of the ticked categories, newest first: the three latest on the home screen and all of them under More → News. With none ticked, it shows every post.', 'site-pwa' ); ?></p>
+							<p class="description"><?php esc_html_e( 'The app shows the posts of the ticked categories. The order of the list is the order of the category buttons on the News screen. With none ticked, it shows every post, and the buttons follow the alphabet.', 'site-pwa' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'News tags', 'site-pwa' ); ?></th>
+						<td>
+							<?php $site_pwa_tags = get_tags( array( 'hide_empty' => false ) ); ?>
+							<?php if ( ! is_array( $site_pwa_tags ) || array() === $site_pwa_tags ) : ?>
+								<p class="description"><?php esc_html_e( 'The site has no tags.', 'site-pwa' ); ?></p>
+							<?php else : ?>
+								<fieldset>
+									<legend class="screen-reader-text"><?php esc_html_e( 'Tags that filter the app\'s news', 'site-pwa' ); ?></legend>
+									<?php foreach ( $site_pwa_tags as $site_pwa_tag ) : ?>
+										<?php
+										if ( ! $site_pwa_tag instanceof \WP_Term ) {
+											continue;
+										}
+										?>
+										<label>
+											<input type="checkbox" name="<?php echo esc_attr( $field( 'news_tags' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_tag->term_id ); ?>" <?php checked( in_array( $site_pwa_tag->term_id, $settings['news_tags'], true ) ); ?>>
+											<?php echo esc_html( $site_pwa_tag->name ); ?>
+										</label><br>
+									<?php endforeach; ?>
+								</fieldset>
+								<p class="description"><?php esc_html_e( 'Optional. With tags ticked, only posts carrying at least one of them appear, inside the categories above. Tags filter only; they do not become buttons in the app.', 'site-pwa' ); ?></p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="site-pwa-news-home-count"><?php esc_html_e( 'News on Home', 'site-pwa' ); ?></label></th>
+						<td>
+							<input type="number" class="small-text" id="site-pwa-news-home-count" name="<?php echo esc_attr( $field( 'news_home_count' ) ); ?>" value="<?php echo esc_attr( (string) $settings['news_home_count'] ); ?>" min="0" max="<?php echo esc_attr( (string) Settings::NEWS_HOME_MAX ); ?>" required>
+							<?php /* translators: %d: the highest number allowed */ ?>
+							<p class="description"><?php echo esc_html( sprintf( __( 'From 0 to %d. At 0 the home screen shows no news.', 'site-pwa' ), Settings::NEWS_HOME_MAX ) ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="site-pwa-news-per-page"><?php esc_html_e( 'News per page', 'site-pwa' ); ?></label></th>
+						<td>
+							<input type="number" class="small-text" id="site-pwa-news-per-page" name="<?php echo esc_attr( $field( 'news_per_page' ) ); ?>" value="<?php echo esc_attr( (string) $settings['news_per_page'] ); ?>" min="<?php echo esc_attr( (string) Settings::NEWS_PER_PAGE_MIN ); ?>" max="<?php echo esc_attr( (string) Settings::NEWS_PER_PAGE_MAX ); ?>" required>
+							<?php /* translators: 1: the lowest number allowed, 2: the highest */ ?>
+							<p class="description"><?php echo esc_html( sprintf( __( 'Under More → News. From %1$d to %2$d.', 'site-pwa' ), Settings::NEWS_PER_PAGE_MIN, Settings::NEWS_PER_PAGE_MAX ) ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Sticky posts', 'site-pwa' ); ?></th>
+						<td>
+							<input type="hidden" name="<?php echo esc_attr( $field( 'news_sticky_first' ) ); ?>" value="0">
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( $field( 'news_sticky_first' ) ); ?>" value="1" <?php checked( $settings['news_sticky_first'] ); ?>>
+								<?php esc_html_e( 'Sticky posts first', 'site-pwa' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'A post made sticky in WordPress opens the home screen and the News list. The other posts follow, newest first.', 'site-pwa' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -409,5 +469,30 @@ final class SettingsPage {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Every category, the chosen ones first in their saved order, then the
+	 * rest by name, so the list reads as the News screen's chips (#101).
+	 *
+	 * @param int[] $chosen The chosen category ids, in order.
+	 * @return list<\WP_Term>
+	 */
+	public static function orderedCategories( array $chosen ): array {
+		$terms = get_categories( array( 'hide_empty' => false ) );
+		$by_id = array();
+		foreach ( $terms as $term ) {
+			if ( $term instanceof \WP_Term ) {
+				$by_id[ (int) $term->term_id ] = $term;
+			}
+		}
+		$list = array();
+		foreach ( $chosen as $id ) {
+			if ( isset( $by_id[ $id ] ) ) {
+				$list[] = $by_id[ $id ];
+				unset( $by_id[ $id ] );
+			}
+		}
+		return array_merge( $list, array_values( $by_id ) );
 	}
 }

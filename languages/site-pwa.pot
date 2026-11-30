@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-11-30 10:34+0000\n"
+"POT-Creation-Date: 2026-11-30 13:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,247 +17,305 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/admin/settings-page.php:63
+#: src/admin/settings-page.php:66
 msgid "Choose the app icon"
 msgstr ""
 
-#: src/admin/settings-page.php:64
+#: src/admin/settings-page.php:67
 msgid "Use this image"
 msgstr ""
 
-#: src/admin/settings-page.php:74 src/admin/settings-page.php:75
-#: src/admin/settings-page.php:138
+#: src/admin/settings-page.php:77 src/admin/settings-page.php:78
+#: src/admin/settings-page.php:141
 msgid "Site PWA"
 msgstr ""
 
 #. translators: %s: plugin names, comma-separated
-#: src/admin/settings-page.php:146
+#: src/admin/settings-page.php:149
 #, php-format
 msgid "Also registering a service worker at the site root: %s. A browser keeps only one there, so the two would replace each other on every visit."
 msgstr ""
 
-#: src/admin/settings-page.php:155
+#: src/admin/settings-page.php:158
 msgid "The app stays off until you confirm the replacement below, or that plugin is deactivated."
 msgstr ""
 
-#: src/admin/settings-page.php:157
+#: src/admin/settings-page.php:160
 msgid "Replacement confirmed: the app's worker takes the root, and that plugin's worker stops working."
 msgstr ""
 
-#: src/admin/settings-page.php:164
+#: src/admin/settings-page.php:167
 msgid "This browser already has another service worker for this site:"
 msgstr ""
 
-#: src/admin/settings-page.php:166
+#: src/admin/settings-page.php:169
 msgid "Turning the app on replaces it. Confirm the replacement below to continue."
 msgstr ""
 
-#: src/admin/settings-page.php:171
+#: src/admin/settings-page.php:174
 msgid "The app is on at"
 msgstr ""
 
-#: src/admin/settings-page.php:180 templates/frame.php:65
+#: src/admin/settings-page.php:183 templates/frame.php:65
 #: templates/site-banner.php:17
 msgid "App"
 msgstr ""
 
-#: src/admin/settings-page.php:184
+#: src/admin/settings-page.php:187
 msgid "Turn the installable app on"
 msgstr ""
 
-#: src/admin/settings-page.php:186
+#: src/admin/settings-page.php:189
 msgid "While it is off, the site serves no manifest, and a browser that installed the app removes its service worker on its next visit."
 msgstr ""
 
-#: src/admin/settings-page.php:190
+#: src/admin/settings-page.php:193
 msgid "Other service workers"
 msgstr ""
 
-#: src/admin/settings-page.php:194
+#: src/admin/settings-page.php:197
 msgid "Replace another plugin's service worker"
 msgstr ""
 
-#: src/admin/settings-page.php:196
+#: src/admin/settings-page.php:199
 msgid "Only needed when another plugin registers a worker at the site root. A push service that wants to keep working can load its script through the site_pwa_sw_imports filter instead."
 msgstr ""
 
-#: src/admin/settings-page.php:200 templates/screen-account.php:20
+#: src/admin/settings-page.php:203 templates/screen-account.php:20
 msgid "Name"
 msgstr ""
 
-#: src/admin/settings-page.php:203
+#: src/admin/settings-page.php:206
 msgid "The app's name: at the top of the install page, in the browser's install dialog and on the offline page."
 msgstr ""
 
-#: src/admin/settings-page.php:207
+#: src/admin/settings-page.php:210
 msgid "Short name"
 msgstr ""
 
-#: src/admin/settings-page.php:210
+#: src/admin/settings-page.php:213
 msgid "Shown under the icon on a home screen, and on the site banner."
 msgstr ""
 
-#: src/admin/settings-page.php:214
+#: src/admin/settings-page.php:217
 msgid "Invite to the app"
 msgstr ""
 
-#: src/admin/settings-page.php:219
+#: src/admin/settings-page.php:222
 msgid "Show an \"Install\" banner on the site's pages"
 msgstr ""
 
-#: src/admin/settings-page.php:225
+#: src/admin/settings-page.php:228
 msgid "Also show it to visitors who are not signed in"
 msgstr ""
 
-#: src/admin/settings-page.php:227
+#: src/admin/settings-page.php:230
 msgid "Only on phones and tablets, and never inside the installed app. The banner leads to the install page, which needs no login; the app asks for it once installed. A visitor who closes the banner does not see it again on that device for 30 days. The app's home screen invites to install it the same way."
 msgstr ""
 
-#: src/admin/settings-page.php:231
+#: src/admin/settings-page.php:234
 msgid "Banner sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:233 src/settings.php:134
+#: src/admin/settings-page.php:236 src/settings.php:159
 msgid "Faster in the app."
 msgstr ""
 
-#: src/admin/settings-page.php:234
+#: src/admin/settings-page.php:237
 msgid "Beside the name on the site banner. Empty uses the default text."
 msgstr ""
 
-#: src/admin/settings-page.php:238
+#: src/admin/settings-page.php:241
 msgid "Install page sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:240 src/settings.php:142
+#: src/admin/settings-page.php:243 src/settings.php:167
 msgid "Open it faster, straight from your home screen."
 msgstr ""
 
-#: src/admin/settings-page.php:241
+#: src/admin/settings-page.php:244
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr ""
 
-#: src/admin/settings-page.php:245
+#: src/admin/settings-page.php:248
 msgid "Install page"
 msgstr ""
 
-#: src/admin/settings-page.php:248
+#: src/admin/settings-page.php:251
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr ""
 
-#: src/admin/settings-page.php:252 src/app/frame.php:528
-#: templates/screen-home.php:103 templates/screen-more.php:43
-#: templates/screen-news.php:22
-msgid "News"
+#: src/admin/settings-page.php:255 templates/screen-news.php:24
+msgid "News categories"
 msgstr ""
 
-#: src/admin/settings-page.php:255
+#: src/admin/settings-page.php:258
 msgid "Categories shown in the app"
 msgstr ""
 
-#: src/admin/settings-page.php:266
-msgid "The app shows the posts of the ticked categories, newest first: the three latest on the home screen and all of them under More → News. With none ticked, it shows every post."
+#. translators: %s: a category's name
+#: src/admin/settings-page.php:267
+#, php-format
+msgid "Move %s up"
 msgstr ""
 
-#: src/admin/settings-page.php:270 templates/screen-home.php:121
+#. translators: %s: a category's name
+#: src/admin/settings-page.php:269
+#, php-format
+msgid "Move %s down"
+msgstr ""
+
+#: src/admin/settings-page.php:274
+msgid "The app shows the posts of the ticked categories. The order of the list is the order of the category buttons on the News screen. With none ticked, it shows every post, and the buttons follow the alphabet."
+msgstr ""
+
+#: src/admin/settings-page.php:278
+msgid "News tags"
+msgstr ""
+
+#: src/admin/settings-page.php:282
+msgid "The site has no tags."
+msgstr ""
+
+#: src/admin/settings-page.php:285
+msgid "Tags that filter the app's news"
+msgstr ""
+
+#: src/admin/settings-page.php:298
+msgid "Optional. With tags ticked, only posts carrying at least one of them appear, inside the categories above. Tags filter only; they do not become buttons in the app."
+msgstr ""
+
+#: src/admin/settings-page.php:303
+msgid "News on Home"
+msgstr ""
+
+#. translators: %d: the highest number allowed
+#: src/admin/settings-page.php:307
+#, php-format
+msgid "From 0 to %d. At 0 the home screen shows no news."
+msgstr ""
+
+#: src/admin/settings-page.php:311
+msgid "News per page"
+msgstr ""
+
+#. translators: 1: the lowest number allowed, 2: the highest
+#: src/admin/settings-page.php:315
+#, php-format
+msgid "Under More → News. From %1$d to %2$d."
+msgstr ""
+
+#: src/admin/settings-page.php:319
+msgid "Sticky posts"
+msgstr ""
+
+#: src/admin/settings-page.php:324
+msgid "Sticky posts first"
+msgstr ""
+
+#: src/admin/settings-page.php:326
+msgid "A post made sticky in WordPress opens the home screen and the News list. The other posts follow, newest first."
+msgstr ""
+
+#: src/admin/settings-page.php:330 templates/screen-home.php:123
 msgid "Pages"
 msgstr ""
 
-#: src/admin/settings-page.php:275
+#: src/admin/settings-page.php:335
 msgid "The site has no published pages."
 msgstr ""
 
-#: src/admin/settings-page.php:280
+#: src/admin/settings-page.php:340
 msgid "In the app"
 msgstr ""
 
-#: src/admin/settings-page.php:281 templates/screen-post.php:46
+#: src/admin/settings-page.php:341 templates/screen-post.php:46
 msgid "Open on the site"
 msgstr ""
 
-#: src/admin/settings-page.php:289
+#: src/admin/settings-page.php:349
 msgid "(no title)"
 msgstr ""
 
 #. translators: %s: a page title
-#: src/admin/settings-page.php:304
+#: src/admin/settings-page.php:364
 #, php-format
 msgid "Open %s on the site"
 msgstr ""
 
-#: src/admin/settings-page.php:314
+#: src/admin/settings-page.php:374
 msgid "The ticked pages appear under More and on the home screen. A page opens inside the app, unless it is marked to open on the site, as a page built with a page builder should be."
 msgstr ""
 
-#: src/admin/settings-page.php:318
+#: src/admin/settings-page.php:378
 msgid "Look"
 msgstr ""
 
-#: src/admin/settings-page.php:321
+#: src/admin/settings-page.php:381
 msgid "These settings"
 msgstr ""
 
-#: src/admin/settings-page.php:326
+#: src/admin/settings-page.php:386
 msgid "Where the app takes its accent colour and its corners from. While the chosen design is switched off, or its plugin is inactive, the app uses the theme colour below."
 msgstr ""
 
 #. translators: 1: a colour such as #1d5e8c, 2: corner radius of cards in px, 3: corner radius of buttons in px
-#: src/admin/settings-page.php:333
+#: src/admin/settings-page.php:393
 #, php-format
 msgid "In use now: accent %1$s, cards %2$d px, buttons %3$d px."
 msgstr ""
 
-#: src/admin/settings-page.php:339
+#: src/admin/settings-page.php:399
 msgid "A phone that already installed the app picks up a new colour, name or icon when its browser next refreshes the installed app, which can take a few days; reinstalling the app applies it at once."
 msgstr ""
 
 #. translators: %s: a colour such as #8a6d00
-#: src/admin/settings-page.php:345
+#: src/admin/settings-page.php:405
 #, php-format
 msgid "The accent is too light to read as text, so links and icons use the darker %s."
 msgstr ""
 
-#: src/admin/settings-page.php:355
+#: src/admin/settings-page.php:415
 msgid "Light or dark"
 msgstr ""
 
-#: src/admin/settings-page.php:365
+#: src/admin/settings-page.php:425
 msgid "Whether the app draws light, dark, or follows the device. Following Free Form Certificate's Dark Mode keeps the app's header and menu in the same theme as the screens it draws inside them. While the chosen plugin is inactive, the app follows the device."
 msgstr ""
 
-#: src/admin/settings-page.php:369
+#: src/admin/settings-page.php:429
 msgid "Theme colour"
 msgstr ""
 
-#: src/admin/settings-page.php:373
+#: src/admin/settings-page.php:433
 msgid "Background colour"
 msgstr ""
 
-#: src/admin/settings-page.php:376
+#: src/admin/settings-page.php:436
 msgid "Shown while the app opens."
 msgstr ""
 
-#: src/admin/settings-page.php:380 src/admin/settings-page.php:391
+#: src/admin/settings-page.php:440 src/admin/settings-page.php:451
 msgid "Icon"
 msgstr ""
 
-#: src/admin/settings-page.php:384
+#: src/admin/settings-page.php:444
 msgid "The site icon"
 msgstr ""
 
-#: src/admin/settings-page.php:385
+#: src/admin/settings-page.php:445
 msgid "The plugin's icon"
 msgstr ""
 
-#: src/admin/settings-page.php:386
+#: src/admin/settings-page.php:446
 msgid "A custom icon"
 msgstr ""
 
-#: src/admin/settings-page.php:402
+#: src/admin/settings-page.php:462
 msgid "Choose image"
 msgstr ""
 
-#: src/admin/settings-page.php:404
+#: src/admin/settings-page.php:464
 msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it. Only the plugin's icon is shaped for launchers that crop icons into circles or squircles."
 msgstr ""
 
@@ -301,24 +359,29 @@ msgstr ""
 msgid "Type what identifies your account."
 msgstr ""
 
-#: src/app/frame.php:522 templates/screen-account.php:16
+#: src/app/frame.php:523 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:524 src/app/navigation.php:52 templates/screen-more.php:55
+#: src/app/frame.php:525 src/app/navigation.php:52 templates/screen-more.php:55
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:526 templates/screen-more.php:36
+#: src/app/frame.php:527 templates/screen-more.php:36
 #: templates/screen-preferences.php:18 templates/screen-preferences.php:20
 msgid "Preferences"
 msgstr ""
 
-#: src/app/frame.php:531 src/app/frame.php:534
+#: src/app/frame.php:529 templates/screen-home.php:104
+#: templates/screen-more.php:43 templates/screen-news.php:22
+msgid "News"
+msgstr ""
+
+#: src/app/frame.php:532 src/app/frame.php:535
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:536 src/app/navigation.php:41 templates/screen-home.php:18
+#: src/app/frame.php:537 src/app/navigation.php:41 templates/screen-home.php:18
 msgid "Home"
 msgstr ""
 
@@ -440,7 +503,7 @@ msgstr ""
 msgid "Checking this browser…"
 msgstr ""
 
-#: templates/install.php:62 templates/screen-home.php:143
+#: templates/install.php:62 templates/screen-home.php:145
 msgid "Install the app"
 msgstr ""
 
@@ -456,7 +519,7 @@ msgstr ""
 msgid "Tap Share in Safari’s toolbar, at the bottom."
 msgstr ""
 
-#: templates/install.php:77 templates/screen-home.php:162
+#: templates/install.php:77 templates/screen-home.php:164
 msgid "Choose Add to Home Screen."
 msgstr ""
 
@@ -590,7 +653,7 @@ msgstr ""
 msgid "Turn the lock on"
 msgstr ""
 
-#: templates/partial-lock.php:36 templates/screen-home.php:140
+#: templates/partial-lock.php:36 templates/screen-home.php:142
 #: templates/site-banner.php:24
 msgid "Not now"
 msgstr ""
@@ -644,31 +707,31 @@ msgstr ""
 msgid "Nothing pending."
 msgstr ""
 
-#: templates/screen-home.php:105
+#: templates/screen-home.php:106
 msgid "See all"
 msgstr ""
 
-#: templates/screen-home.php:110 templates/screen-news.php:32
+#: templates/screen-home.php:111 templates/screen-news.php:32
 msgid "No news yet."
 msgstr ""
 
-#: templates/screen-home.php:123
+#: templates/screen-home.php:125
 msgid "No pages yet. The pages chosen in the app's settings appear here."
 msgstr ""
 
-#: templates/screen-home.php:145
+#: templates/screen-home.php:147
 msgid "Open it from your home screen, full screen, like any other app."
 msgstr ""
 
-#: templates/screen-home.php:149
+#: templates/screen-home.php:151
 msgid "Install app"
 msgstr ""
 
-#: templates/screen-home.php:154
+#: templates/screen-home.php:156
 msgid "Add it to your home screen to open it like any other app:"
 msgstr ""
 
-#: templates/screen-home.php:158
+#: templates/screen-home.php:160
 msgid "Tap Share in Safari’s toolbar."
 msgstr ""
 
@@ -702,10 +765,6 @@ msgstr ""
 
 #: templates/screen-more.php:65
 msgid "My details"
-msgstr ""
-
-#: templates/screen-news.php:24
-msgid "News categories"
 msgstr ""
 
 #: templates/screen-news.php:25

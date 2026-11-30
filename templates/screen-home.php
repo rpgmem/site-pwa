@@ -4,7 +4,7 @@
  *
  * @package SitePwa
  *
- * @var array{home_items: array{banners: list<array{id: string, text: string, emphasis: string, tone: string}>, next: array{title: string, meta: string, actions: list<array{label: string, url: string, icon: string, primary: bool}>}|null, pending: list<array{label: string, meta: string, url: string, icon: string, tone: string}>}, news: array{items: list<array{id: int, title: string, excerpt: string, date: string, category: string, image: string, url: string}>, pages: int}, news_url: string, pages: list<array{id: int, label: string, url: string, external: bool}>} $site_pwa Values built by Frame::render().
+ * @var array{home_items: array{banners: list<array{id: string, text: string, emphasis: string, tone: string}>, next: array{title: string, meta: string, actions: list<array{label: string, url: string, icon: string, primary: bool}>}|null, pending: list<array{label: string, meta: string, url: string, icon: string, tone: string}>}, news: array{items: list<array{id: int, title: string, excerpt: string, date: string, category: string, image: string, url: string}>, pages: int}, news_home: bool, news_url: string, pages: list<array{id: int, label: string, url: string, external: bool}>} $site_pwa Values built by Frame::render().
  */
 
 use SitePwa\App\Icons;
@@ -98,6 +98,7 @@ $site_pwa_home = $site_pwa['home_items'];
 		<?php endif; ?>
 	</section>
 
+	<?php if ( $site_pwa['news_home'] ) : ?>
 	<section class="site-pwa-section" aria-labelledby="site-pwa-news-heading">
 		<div class="site-pwa-section-head">
 			<h2 id="site-pwa-news-heading"><?php esc_html_e( 'News', 'site-pwa' ); ?></h2>
@@ -116,6 +117,7 @@ $site_pwa_home = $site_pwa['home_items'];
 			<?php endif; ?>
 		</div>
 	</section>
+	<?php endif; ?>
 </div>
 <section class="site-pwa-card" aria-labelledby="site-pwa-pages-heading">
 	<h2 id="site-pwa-pages-heading"><?php esc_html_e( 'Pages', 'site-pwa' ); ?></h2>

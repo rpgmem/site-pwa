@@ -164,7 +164,8 @@ final class Frame {
 			'screen-' . $route,
 			array(
 				'screens'         => Screens::visible(),
-				'news'            => 'home' === $route ? News::page( 1, News::LATEST ) : ( 'news' === $route ? News::page( News::requested(), News::PER_PAGE, (int) ( News::requestedCategory()['id'] ?? 0 ) ) : null ),
+				'news'            => self::news( $route ),
+				'news_home'       => News::homeCount() > 0,
 				'news_categories' => 'news' === $route ? News::categories() : array(),
 				'news_category'   => 'news' === $route ? News::requestedCategory() : null,
 				'news_page'       => News::requested(),
@@ -600,6 +601,27 @@ final class Frame {
 		$returned = call_user_func( $screen['render'] );
 		$printed  = (string) ob_get_clean();
 		return $printed . ( is_string( $returned ) ? $returned : '' );
+	}
+
+	/**
+	 * The news a route shows: the home screen's latest, at the count the
+	 * settings ask for (none at 0, #101), or a page of the News screen.
+	 *
+	 * @param string $route The route.
+	 * @return array{items: list<array{id: int, title: string, excerpt: string, date: string, category: string, image: string, url: string}>, pages: int}|null
+	 */
+	private static function news( string $route ): ?array {
+		if ( 'home' === $route ) {
+			$count = News::homeCount();
+			return $count > 0 ? News::page( 1, $count ) : array(
+				'items' => array(),
+				'pages' => 0,
+			);
+		}
+		if ( 'news' === $route ) {
+			return News::page( News::requested(), News::perPage(), (int) ( News::requestedCategory()['id'] ?? 0 ) );
+		}
+		return null;
 	}
 
 	/**

@@ -1,7 +1,7 @@
 <?php
 /**
- * The site's news, ten to a page: category chips, the newest as a featured
- * card, then the rest as text cards.
+ * The site's news, a page at a time (the size is a setting): category
+ * chips, the first story as a featured card, then the rest as text cards.
  *
  * @package SitePwa
  *
