@@ -15,7 +15,7 @@ namespace SitePwa;
  * The app is off until an administrator turns it on: a site that installs the
  * plugin gets no manifest and no service worker by surprise.
  *
- * @phpstan-type SettingsShape array{enabled: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, app_pages: array<int, bool>}
+ * @phpstan-type SettingsShape array{enabled: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, app_pages: array<int, bool>}
  */
 final class Settings {
 
@@ -23,6 +23,20 @@ final class Settings {
 	 * Option key. Deleted by uninstall.php.
 	 */
 	public const OPTION = 'site_pwa_settings';
+
+	/**
+	 * News on the home screen: the default and the range (#101). Zero hides
+	 * the home screen's news section.
+	 */
+	public const NEWS_HOME_COUNT = 3;
+	public const NEWS_HOME_MAX   = 10;
+
+	/**
+	 * News per page on the News screen: the default and the range (#101).
+	 */
+	public const NEWS_PER_PAGE     = 10;
+	public const NEWS_PER_PAGE_MIN = 5;
+	public const NEWS_PER_PAGE_MAX = 30;
 
 	/**
 	 * The longest short name the manifest carries; home screens truncate
@@ -63,6 +77,10 @@ final class Settings {
 			'banner_text'        => '',
 			'install_text'       => '',
 			'news_categories'    => array(),
+			'news_tags'          => array(),
+			'news_home_count'    => self::NEWS_HOME_COUNT,
+			'news_per_page'      => self::NEWS_PER_PAGE,
+			'news_sticky_first'  => true,
 			'app_pages'          => array(),
 		);
 	}
@@ -121,7 +139,14 @@ final class Settings {
 			// and installText(), so a site in another language gets its own.
 			'banner_text'        => self::sentence( $input['banner_text'] ?? '', self::BANNER_TEXT_MAX ),
 			'install_text'       => self::sentence( $input['install_text'] ?? '', self::INSTALL_TEXT_MAX ),
+			// The order of the ids is the order of the News screen's chips (#101).
 			'news_categories'    => self::ids( $input['news_categories'] ?? array() ),
+			'news_tags'          => self::ids( $input['news_tags'] ?? array() ),
+			// A cleared number field posts '', which keeps the default rather
+			// than becoming 0 (#101).
+			'news_home_count'    => self::count( $input['news_home_count'] ?? null, self::NEWS_HOME_COUNT, 0, self::NEWS_HOME_MAX ),
+			'news_per_page'      => self::count( $input['news_per_page'] ?? null, self::NEWS_PER_PAGE, self::NEWS_PER_PAGE_MIN, self::NEWS_PER_PAGE_MAX ),
+			'news_sticky_first'  => array_key_exists( 'news_sticky_first', $input ) ? ! empty( $input['news_sticky_first'] ) : $defaults['news_sticky_first'],
 			'app_pages'          => self::pages( $input['app_pages'] ?? array() ),
 		);
 	}
@@ -183,6 +208,22 @@ final class Settings {
 			}
 		}
 		return array_values( array_unique( $ids ) );
+	}
+
+	/**
+	 * A whole number within a range; anything that is not a number, an empty
+	 * field included, keeps the default.
+	 *
+	 * @param mixed $value    Raw value.
+	 * @param int   $fallback When the value is not a number.
+	 * @param int   $min      Lowest accepted.
+	 * @param int   $max      Highest accepted.
+	 */
+	private static function count( $value, int $fallback, int $min, int $max ): int {
+		if ( ! is_numeric( $value ) ) {
+			return $fallback;
+		}
+		return max( $min, min( $max, (int) $value ) );
 	}
 
 	/**
