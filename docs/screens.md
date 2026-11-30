@@ -168,7 +168,7 @@ A login reached from the app starts with "Keep me signed in on this device" tick
 add_filter( 'site_pwa_session_days', static fn( int $days, int $user_id ): int => 30, 10, 2 );
 ```
 
-The app signs people in on its own screen, `/app/login/`, inside the app's scope, so signing in never opens WordPress's login under the browser's bar. It signs in through `wp_signon()`, so the `authenticate` filters, `wp_login_failed` and `wp_login` run as on WordPress's login, and the lost-password flow stays WordPress's. A site whose login form another plugin extends (a hook on `login_form`, such as a captcha or a second factor, or the Two Factor plugin) keeps WordPress's login instead, because a field the app does not draw would refuse every attempt. `site_pwa_app_login` decides either way:
+The app signs people in on its own screen, `/app/login/`, inside the app's scope, so signing in never opens WordPress's login under the browser's bar. It signs in through `wp_signon()`, so the `authenticate` filters, `wp_login_failed` and `wp_login` run as on WordPress's login. A site whose login form another plugin extends (a hook on `login_form`, such as a captcha or a second factor, or the Two Factor plugin) keeps WordPress's login instead, because a field the app does not draw would refuse every attempt. `site_pwa_app_login` decides either way:
 
 ```php
 add_filter( 'site_pwa_app_login', '__return_false' );
@@ -178,6 +178,12 @@ A wrong username or password reads one sentence that never says whether the acco
 
 ```php
 add_filter( 'site_pwa_login_username_label', static fn( string $label ): string => __( 'Username, e-mail or employee number', 'my-plugin' ) );
+```
+
+"Forgot your password?" leads to the app's own request for a reset link, `/app/lost-password/`, with the same label. It asks through `retrieve_password()` and posts WordPress's `user_login` field, so `lostpassword_user_data`, `lostpassword_post`, `lostpassword_errors` and the e-mail filters run as on WordPress's form: a plugin that resolves another identifier there works here unchanged. A known and an unknown account read the same; a refusal from a plugin, or an e-mail the site could not send, is shown as its own message. The link arrives by e-mail and opens in the browser, so choosing the new password stays on WordPress's screen, whose confirmation then offers "Sign in to" the app. The screen follows the sign-in, and a site whose lost-password form another plugin extends (a hook on `lostpassword_form`) keeps WordPress's form. `site_pwa_app_lost_password` decides either way:
+
+```php
+add_filter( 'site_pwa_app_lost_password', '__return_false' );
 ```
 
 ## Requiring a screen

@@ -42,6 +42,7 @@ final class Login {
 		add_filter( 'login_headerurl', array( self::class, 'headerUrl' ) );
 		add_filter( 'login_headertext', array( self::class, 'headerText' ) );
 		add_filter( 'login_message', array( self::class, 'message' ) );
+		add_filter( 'login_message', array( self::class, 'backToApp' ), 20 );
 		add_action( 'login_form', array( self::class, 'lostPasswordLink' ) );
 		add_action( 'login_footer', array( self::class, 'rememberByDefault' ) );
 		add_filter( 'login_display_language_dropdown', array( self::class, 'languageDropdown' ) );
@@ -142,8 +143,32 @@ final class Login {
 		}
 		printf(
 			'<p class="site-pwa-login-lost" hidden><a href="%1$s">%2$s</a></p>',
-			esc_url( wp_lostpassword_url( Routes::url( 'home' ) ) ),
+			esc_url( AppLostPassword::url( Routes::url( 'home' ) ) ),
 			esc_html__( 'Forgot your password?', 'site-pwa' )
+		);
+	}
+
+	/**
+	 * A link back to the app under WordPress's "Your password has been reset"
+	 * while the app is on (#99). The reset link arrives by e-mail and opens
+	 * in the browser, outside the app, wherever the request was made; this
+	 * is the way back to the app's sign-in. `after_password_reset` fires
+	 * only once the new password is saved, so a reset form shown again with
+	 * an error never offers it.
+	 *
+	 * @param string $message What WordPress or another plugin prints there.
+	 */
+	public static function backToApp( string $message ): string {
+		if ( ! did_action( 'after_password_reset' ) || ! Settings::enabled() ) {
+			return $message;
+		}
+		return $message . sprintf(
+			'<p class="message site-pwa-reset-app"><a href="%1$s">%2$s</a></p>',
+			esc_url( AppLogin::enabled() ? AppLogin::url() : wp_login_url( Routes::url( 'home' ) ) ),
+			esc_html(
+				/* translators: %s: the app's name */
+				sprintf( __( 'Sign in to %s', 'site-pwa' ), Settings::get()['name'] )
+			)
 		);
 	}
 

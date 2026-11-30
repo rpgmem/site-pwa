@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Asking for a reset link stays inside the app** (#99). "Forgot your password?" leads to `/app/lost-password/`, which asks through `retrieve_password()`, so a plugin's identifiers (FFC's CPF or RF) work unchanged; known and unknown accounts read the same. The new password is still chosen on WordPress's screen, which then links back to the app (`site_pwa_app_lost_password`).
+
 ## [1.0.0] (2026-11-30) — `6c904e3`
 
 ### Added

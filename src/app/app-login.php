@@ -23,7 +23,8 @@ use WP_User;
  * plugin extends (a captcha or a second factor drawn on the login form, the
  * Two Factor plugin) keeps WordPress's login instead: a field this screen
  * does not draw would refuse every attempt. `site_pwa_app_login` decides
- * either way. The lost-password flow stays WordPress's.
+ * either way. Its "Forgot your password?" leads to the app's own request
+ * for a reset link (AppLostPassword, #99).
  *
  * @phpstan-import-type Response from Routes
  */
@@ -197,7 +198,7 @@ final class AppLogin {
 				'error'      => $error,
 				'remember'   => $remember,
 				'nonce'      => wp_create_nonce( self::NONCE ),
-				'lost'       => wp_lostpassword_url( $back ),
+				'lost'       => AppLostPassword::url( $back ),
 				'site_login' => wp_login_url( $back ),
 				'user_label' => self::usernameLabel(),
 				'tagline'    => trim( wp_strip_all_tags( (string) get_bloginfo( 'description' ) ) ),
@@ -207,9 +208,10 @@ final class AppLogin {
 
 	/**
 	 * The username field's label. A plugin that lets people sign in with
-	 * another identifier names it here (#78).
+	 * another identifier names it here (#78); the request for a reset link
+	 * takes the same identifiers and the same label (#99).
 	 */
-	private static function usernameLabel(): string {
+	public static function usernameLabel(): string {
 		$default = __( 'Username or email', 'site-pwa' );
 		/**
 		 * The label of the username field on the app's sign-in screen.

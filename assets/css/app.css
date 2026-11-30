@@ -1538,6 +1538,19 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	accent-color: var(--site-pwa-accent);
 }
 
+/* The request for a reset link (#99) shares the sign-in's card, with a
+   title and a line saying what happens next. */
+.site-pwa-login-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.site-pwa-login-hint {
+	color: var(--site-pwa-muted);
+	font-size: 14px;
+}
+
 .site-pwa-login-error {
 	color: var(--site-pwa-danger-text);
 	font-size: 14px;
