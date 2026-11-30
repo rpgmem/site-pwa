@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.3
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -57,5 +57,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 0.1.0 =
-The plugin's foundation: it installs and updates itself from GitHub Releases, with each package checked against its SHA-256. The app arrives in later releases. Details in CHANGELOG.md.
+= 1.0.0 =
+First release. Turns the site into an installable phone app: a home screen, Agenda, news, pages, a screen lock and screens other plugins add, such as Free Form Certificate's presence code. Updates come from GitHub Releases, each package checked by SHA-256. Details in CHANGELOG.md.

@@ -49,5 +49,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 0.1.0 =
-A base do plugin: ele se instala e se atualiza pelos releases do GitHub, com cada pacote conferido pelo SHA-256. O app chega nas próximas versões. Detalhes no CHANGELOG.md.
+= 1.0.0 =
+Primeira versão. Transforma o site em um app de celular: início, agenda, notícias, páginas, bloqueio de tela e telas de outros plugins, como o código de presença do Free Form Certificate. Atualiza pelos releases do GitHub, com SHA-256. Detalhes no CHANGELOG.md.
