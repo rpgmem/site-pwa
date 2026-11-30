@@ -41,7 +41,7 @@ final class Routes {
 	 * Bumped whenever the rules change, so an install that updated without
 	 * an activation still gets them: a GitHub update runs no activation hook.
 	 */
-	public const REVISION = 7;
+	public const REVISION = 8;
 
 	/**
 	 * Option holding the rules revision last flushed. Deleted by uninstall.php.
@@ -51,7 +51,7 @@ final class Routes {
 	/**
 	 * The routes and the path each one answers under the prefix.
 	 */
-	public const ROUTES = array( 'home', 'account', 'more', 'preferences', 'news', 'screen', 'post', 'offline', 'install', 'login', 'manifest' );
+	public const ROUTES = array( 'home', 'account', 'more', 'preferences', 'news', 'screen', 'post', 'offline', 'install', 'login', 'lost-password', 'manifest' );
 
 	/**
 	 * The routes drawn inside the app frame; they need a signed-in user.
@@ -95,6 +95,7 @@ final class Routes {
 		add_rewrite_rule( '^' . $prefix . '/offline/?$', 'index.php?' . self::QUERY_VAR . '=offline', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/install/?$', 'index.php?' . self::QUERY_VAR . '=install', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/login/?$', 'index.php?' . self::QUERY_VAR . '=login', 'top' );
+		add_rewrite_rule( '^' . $prefix . '/lost-password/?$', 'index.php?' . self::QUERY_VAR . '=lost-password', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/account/?$', 'index.php?' . self::QUERY_VAR . '=account', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/more/?$', 'index.php?' . self::QUERY_VAR . '=more', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/preferences/?$', 'index.php?' . self::QUERY_VAR . '=preferences', 'top' );
@@ -130,22 +131,23 @@ final class Routes {
 	/**
 	 * The URL of a route.
 	 *
-	 * @param string $route `home`, `account`, `more`, `preferences`, `news`, `offline`, `install`, `login`, `manifest` or `sw`.
+	 * @param string $route `home`, `account`, `more`, `preferences`, `news`, `offline`, `install`, `login`, `lost-password`, `manifest` or `sw`.
 	 */
 	public static function url( string $route ): string {
 		if ( 'sw' === $route ) {
 			return home_url( '/' . self::SW_FILE );
 		}
 		$path = array(
-			'home'        => '/',
-			'account'     => '/account/',
-			'more'        => '/more/',
-			'preferences' => '/preferences/',
-			'news'        => '/news/',
-			'offline'     => '/offline/',
-			'install'     => '/install/',
-			'login'       => '/login/',
-			'manifest'    => '/manifest.webmanifest',
+			'home'          => '/',
+			'account'       => '/account/',
+			'more'          => '/more/',
+			'preferences'   => '/preferences/',
+			'news'          => '/news/',
+			'offline'       => '/offline/',
+			'install'       => '/install/',
+			'login'         => '/login/',
+			'lost-password' => '/lost-password/',
+			'manifest'      => '/manifest.webmanifest',
 		);
 		return home_url( '/' . self::prefix() . ( $path[ $route ] ?? '/' ) );
 	}
@@ -219,6 +221,12 @@ final class Routes {
 		// never cached: it carries a nonce and answers a sign-in.
 		if ( 'login' === $route ) {
 			return AppLogin::response();
+		}
+
+		// The request for a reset link (#99), public and never cached like
+		// the sign-in.
+		if ( 'lost-password' === $route ) {
+			return AppLostPassword::response();
 		}
 
 		// No page of the app may sit in a shared cache: a screen names the

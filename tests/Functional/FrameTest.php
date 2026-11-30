@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SitePwa\Tests\Functional;
 
+use SitePwa\App\AppLostPassword;
 use SitePwa\App\Frame;
 use SitePwa\App\Icons;
 use SitePwa\App\Login;
@@ -333,7 +334,7 @@ final class FrameTest extends WP_UnitTestCase {
 		ob_start();
 		Login::lostPasswordLink();
 		$lost = (string) ob_get_clean();
-		self::assertStringContainsString( '<p class="site-pwa-login-lost" hidden><a href="' . esc_url( wp_lostpassword_url( Routes::url( 'home' ) ) ) . '">Forgot your password?</a></p>', $lost );
+		self::assertStringContainsString( '<p class="site-pwa-login-lost" hidden><a href="' . esc_url( AppLostPassword::url( Routes::url( 'home' ) ) ) . '">Forgot your password?</a></p>', $lost, 'the app\'s own request for a reset link (#99)' );
 
 		self::assertFalse( has_filter( 'gettext', array( Login::class, 'rememberLabel' ) ), 'outside the login screen nothing is relabelled' );
 		Login::relabel();

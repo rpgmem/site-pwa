@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-11-27 23:55+0000\n"
+"POT-Creation-Date: 2026-11-30 10:33+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -144,7 +144,7 @@ msgstr "Página de instalação"
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:252 src/app/frame.php:526
+#: src/admin/settings-page.php:252 src/app/frame.php:528
 #: templates/screen-home.php:103 templates/screen-more.php:43
 #: templates/screen-news.php:22
 msgid "News"
@@ -280,40 +280,44 @@ msgstr "O ícone personalizado precisa ser quadrado; esta imagem tem %1$d × %2$
 msgid "The custom icon must be at least %2$d px wide; this image is %1$d px."
 msgstr "O ícone personalizado precisa ter pelo menos %2$d px de lado; esta imagem tem %1$d px."
 
-#: src/app/app-login.php:157
+#: src/app/app-login.php:158 src/app/app-lost-password.php:131
 msgid "This page expired. Try again."
 msgstr "Esta página expirou. Tente de novo."
 
-#: src/app/app-login.php:162
+#: src/app/app-login.php:163
 msgid "Type your username or email and your password."
 msgstr "Digite seu usuário ou e-mail e sua senha."
 
-#: src/app/app-login.php:179
+#: src/app/app-login.php:180
 msgid "The username or password is incorrect."
 msgstr "Usuário ou senha incorretos."
 
-#: src/app/app-login.php:213
+#: src/app/app-login.php:215
 msgid "Username or email"
 msgstr "Usuário ou e-mail"
 
-#: src/app/frame.php:520 templates/screen-account.php:16
+#: src/app/app-lost-password.php:135
+msgid "Type what identifies your account."
+msgstr "Digite o que identifica a sua conta."
+
+#: src/app/frame.php:522 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:522 src/app/navigation.php:52 templates/screen-more.php:55
+#: src/app/frame.php:524 src/app/navigation.php:52 templates/screen-more.php:55
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:524 templates/screen-more.php:36
+#: src/app/frame.php:526 templates/screen-more.php:36
 #: templates/screen-preferences.php:18 templates/screen-preferences.php:20
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:529 src/app/frame.php:532
+#: src/app/frame.php:531 src/app/frame.php:534
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:534 src/app/navigation.php:41 templates/screen-home.php:18
+#: src/app/frame.php:536 src/app/navigation.php:41 templates/screen-home.php:18
 msgid "Home"
 msgstr "Início"
 
@@ -361,11 +365,17 @@ msgstr "O app não trava mais neste celular."
 msgid "Required for your account: it cannot be turned off."
 msgstr "Obrigatória para a sua conta: não pode ser desativada."
 
-#: src/app/login.php:146 templates/login.php:62
+#: src/app/login.php:147 templates/login.php:62
 msgid "Forgot your password?"
 msgstr "Esqueceu a senha?"
 
-#: src/app/login.php:162 templates/login.php:54
+#. translators: %s: the app's name
+#: src/app/login.php:170 templates/login.php:25
+#, php-format
+msgid "Sign in to %s"
+msgstr "Entrar em %s"
+
+#: src/app/login.php:187 templates/login.php:54
 msgid "Keep me signed in on this device"
 msgstr "Manter conectado neste aparelho"
 
@@ -499,12 +509,6 @@ msgstr "Procure Instalar app ou Adicionar à tela inicial no menu do navegador."
 msgid "Continue in the browser"
 msgstr "Continuar no navegador"
 
-#. translators: %s: the app's name
-#: templates/login.php:25
-#, php-format
-msgid "Sign in to %s"
-msgstr "Entrar em %s"
-
 #: templates/login.php:49
 msgid "Password"
 msgstr "Senha"
@@ -516,6 +520,30 @@ msgstr "Entrar"
 #: templates/login.php:66
 msgid "Sign in on the site instead"
 msgstr "Entrar pela página do site"
+
+#: templates/lost-password.php:23 templates/lost-password.php:46
+msgid "Reset your password"
+msgstr "Redefinir a senha"
+
+#: templates/lost-password.php:38
+msgid "Check your email"
+msgstr "Confira o seu e-mail"
+
+#: templates/lost-password.php:39
+msgid "If an account matches what you typed, a link to choose a new password is on its way to the email address on that account. The link opens in your browser; once the new password is saved, come back to the app to sign in."
+msgstr "Se houver uma conta com o que você digitou, um link para escolher uma nova senha foi enviado para o e-mail dessa conta. O link abre no navegador; depois de salvar a nova senha, volte ao aplicativo para entrar."
+
+#: templates/lost-password.php:41 templates/lost-password.php:61
+msgid "Back to sign in"
+msgstr "Voltar para entrar"
+
+#: templates/lost-password.php:47
+msgid "We will email you a link to choose a new password."
+msgstr "Enviaremos por e-mail um link para você escolher uma nova senha."
+
+#: templates/lost-password.php:58
+msgid "Send the link"
+msgstr "Enviar o link"
 
 #: templates/offline.php:20 templates/offline.php:24
 msgid "No connection"
