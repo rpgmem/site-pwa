@@ -1,0 +1,61 @@
+=== Site PWA ===
+Contributors: rpgmem
+Tags: pwa, app, progressive web app, home screen
+Requires at least: 6.8
+Tested up to: 7.1.3
+Stable tag: 1.0.0
+Requires PHP: 8.3
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+
+Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register.
+
+== Description ==
+
+Site PWA makes a WordPress site installable on a phone or a computer, as an app with its own icon and window. Signed-in users open it on an app shell, and other plugins add their screens to it through a registration contract.
+
+Settings → Site PWA turns the app on; it is off until then. The app is for signed-in users: it opens on its own frame, independent of the theme, with a home screen and the account, and the WordPress login takes the app's look inside the installed app. A post or page opens inside the app at `/app/?p=ID`; Share and Copy link hand out its normal address on the site, and a page built with a page builder or a page template opens on the site instead. The app's accent colour and corners come from its own settings or, under Look, from another plugin's design: Free Form Certificate's Public Design is built in. Light or dark follows Free Form Certificate's Dark Mode by default, so the app's header and menu match the screens inside them; it can also be always light, always dark, or follow the device, and each person can override it on their own phone under More → Preferences (Automatic, Dark or Light). The phone's status and navigation bars follow it too: the accent in the light theme, the dark ground in the dark one. Other plugins add their screens to the app through the `site_pwa_register_screens` action: the bottom navigation holds Home, up to three of them and More, and each screen shows only to whoever may open it. On phones, the app's home screen invites to install it (the browser's own button on Android, the two steps on iPhone), and visitors see an "Install" banner on the site, leading to a public install page at `/app/install/` that needs no login: one tap on Android, the Share steps on iPhone in Safari, Chrome, Edge or Firefox, and "Open the app" where it is already installed. The banner's sentence and the install page's sentence are settings. Neither the card nor the banner shows on a computer or inside the installed app. The home screen shows the site's three latest posts and the pages chosen in the settings, and More → News lists every post; the settings pick the news categories and whether each page opens on the site. The app lives under `/app/` (filterable with `site_pwa_app_prefix`), with the site icon from Settings → General, the plugin's own, or a square PNG chosen in the Media Library on the home screen. An accent too light to read as text is darkened wherever it is text or an icon, and kept exact wherever it is a background. Without a connection, the app shows an offline page. The app's screens arrive in the releases that follow.
+
+== Installation ==
+
+1. Download `site-pwa-X.Y.Z.zip` from the latest GitHub release.
+2. In WordPress, go to Plugins → Add New → Upload Plugin, choose the zip and activate it.
+
+== Screenshots ==
+
+1. The app's home screen, listing the screens other plugins added.
+2. The account screen, reached from More: who is signed in, edit profile, sign out.
+3. The WordPress login inside the installed app.
+4. The account screen in the dark theme.
+5. A post opened inside the app, with Copy link and Open on the site.
+6. The account screen taking its accent and corners from Free Form Certificate's Public Design.
+7. More: the screens that do not fit the bottom navigation, then the account.
+8. A screen another plugin registered, drawn inside the app.
+9. The invite to install on Android: the browser's own install button.
+10. The invite to install on iPhone: the two steps in Safari.
+11. The "Install" banner on the site's pages, on a phone.
+12. The home screen with the latest news and the chosen pages.
+13. The news screen, ten posts to a page.
+
+== Other service workers ==
+
+A browser keeps one service worker per site root, so the app's and another plugin's (OneSignal, SuperPWA, PWA for WP, the PWA plugin) would replace each other on every visit. Three outcomes:
+
+* **No other worker:** turning the app on is enough.
+* **Another plugin registers one:** Settings → Site PWA names it and the app stays off. Deactivate that plugin, or confirm the replacement, which stops that plugin's worker. The screen also lists the workers your own browser already holds for the site.
+* **A push service that must keep working:** it can share the root instead. Its script, on this site, is loaded first by the app's worker when it is returned by the `site_pwa_sw_imports` filter; a push service can also load the app's worker into its own with `importScripts( '/site-pwa-sw.js' )`.
+
+== Privacy ==
+
+The plugin stores no personal data. It keeps its settings, the revision of its URL rules and one cache of the latest GitHub release, all deleted with the plugin. In the browser, the app's service worker caches only the offline page and the app's stylesheet: never a page, so nothing a signed-in user sees stays on the device.
+
+The app lock keeps nothing on the server either: the phone keeps the credential it unlocks with (a passkey for the site, in the phone's password manager), and the app keeps in the browser only that credential's id and when it was last seen.
+
+== Changelog ==
+
+The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem/site-pwa/blob/main/CHANGELOG.md).
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+First release. Turns the site into an installable phone app: a home screen, Agenda, news, pages, a screen lock and screens other plugins add, such as Free Form Certificate's presence code. Updates come from GitHub Releases, each package checked by SHA-256. Details in CHANGELOG.md.

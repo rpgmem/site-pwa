@@ -1,0 +1,131 @@
+/**
+ * The WordPress login inside the installed app. Every rule sits under
+ * `display-mode: standalone`, so the login in a browser tab is untouched;
+ * the form and what other plugins add to it are only restyled, never
+ * replaced. `--site-pwa-logo` and the look (`--site-pwa-accent`,
+ * `--site-pwa-on-accent` and the corners) come from App\Identity.
+ */
+
+@media (display-mode: standalone) {
+	body.login {
+		background: #f4f6f8;
+		font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	}
+
+	.login #login {
+		width: min(360px, calc(100% - 32px));
+		padding-top: calc(48px + env(safe-area-inset-top));
+	}
+
+	.login h1 a {
+		width: 72px;
+		height: 72px;
+		border-radius: 16px;
+		background-image: var(--site-pwa-logo);
+		background-size: cover;
+	}
+
+	/* The card of the approved mockup (#72): the fields, the tick, the
+	   button, then the lost-password link centred under it. */
+	.login form {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 20px;
+		border: 0;
+		border-radius: var(--site-pwa-radius, 16px);
+		box-shadow: 0 1px 2px rgb(20 30 50 / 8%);
+	}
+
+	.login form > * {
+		margin: 0;
+	}
+
+	.login label {
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.login input[type="checkbox"] {
+		width: 18px;
+		height: 18px;
+	}
+
+	/* Site visitors' tools, out of place inside the app. */
+	.login .language-switcher,
+	.login .privacy-policy-page-link {
+		display: none;
+	}
+
+	.login form .input,
+	.login input[type="text"],
+	.login input[type="password"] {
+		min-height: 44px;
+		border-radius: var(--site-pwa-control-radius, 8px);
+		font-size: 16px;
+	}
+
+	.login .button-primary {
+		min-height: 48px;
+		font-weight: 600;
+		padding: 0 20px;
+		border: 0;
+		border-radius: var(--site-pwa-control-radius, 8px);
+		background: var(--site-pwa-accent);
+		color: var(--site-pwa-on-accent, #fff);
+		font-size: 16px;
+	}
+
+	/* A browser tab to the public site has no place in the installed app,
+	   and the lost-password link moved inside the card (Login::lostPasswordLink). */
+	.login #backtoblog,
+	.login:has(.site-pwa-login-lost) #nav {
+		display: none;
+	}
+
+	/* Printed `hidden`, so a browser tab never shows them. */
+	.site-pwa-login-heading[hidden],
+	.site-pwa-login-lost[hidden] {
+		display: block;
+	}
+
+	.site-pwa-login-heading {
+		margin: -8px 0 24px;
+		text-align: center;
+	}
+
+	.site-pwa-login-name {
+		margin: 0;
+		color: #1b2430;
+		font-size: 22px;
+		font-weight: 600;
+	}
+
+	.site-pwa-login-tagline {
+		margin: 4px 0 0;
+		color: #4a5563;
+		font-size: 14px;
+	}
+
+	.login .forgetmenot,
+	.login .submit {
+		float: none;
+	}
+
+
+	.login .button-primary {
+		width: 100%;
+	}
+
+	.site-pwa-login-lost {
+		order: 1;
+		text-align: center;
+	}
+
+	.site-pwa-login-lost a {
+		color: var(--site-pwa-accent-text, var(--site-pwa-accent));
+		font-size: 14px;
+		text-decoration: none;
+	}
+}
+
