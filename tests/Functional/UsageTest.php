@@ -140,13 +140,15 @@ final class UsageTest extends WP_UnitTestCase {
 		SettingsPage::render();
 		$html = (string) ob_get_clean();
 
-		self::assertStringContainsString( 'nav-tab nav-tab-active" aria-current="page">App usage</a>', $html );
+		self::assertMatchesRegularExpression( '#class="site-pwa-settings-tab is-active"[^>]*data-site-pwa-tab="usage"[^>]*aria-current="page">#', $html );
+		self::assertStringContainsString( '<div class="site-pwa-settings-panel is-active" id="site-pwa-panel-usage"', $html );
+		self::assertMatchesRegularExpression( '#data-site-pwa-save\s+hidden>#', $html, 'no Save on a tab outside the form' );
 		self::assertStringContainsString( 'Opened in the last 7 days', $html );
 		self::assertStringContainsString( 'site-pwa-usage-bar-100', $html, 'the widest kind fills its bar' );
 		self::assertStringContainsString( 'Ana Costa', $html );
 		self::assertStringContainsString( 'value="' . UsagePanel::EXPORT . '"', $html );
 		self::assertStringContainsString( 'not who still has it installed', $html );
-		self::assertStringNotContainsString( 'action="options.php"', $html, 'the settings form is the other tab' );
+		self::assertStringContainsString( 'action="options.php"', $html, 'the other tabs stay in the page, hidden by the script' );
 
 		$_GET['period'] = Usage::STALE;
 		ob_start();
@@ -157,8 +159,11 @@ final class UsageTest extends WP_UnitTestCase {
 		ob_start();
 		SettingsPage::render();
 		$html = (string) ob_get_clean();
-		self::assertStringContainsString( 'nav-tab nav-tab-active" aria-current="page">Settings</a>', $html );
-		self::assertStringContainsString( 'action="options.php"', $html );
+		self::assertMatchesRegularExpression( '#class="site-pwa-settings-tab is-active"[^>]*data-site-pwa-tab="general"[^>]*aria-current="page">#', $html );
+		self::assertStringContainsString( 'action="options.php" id="site-pwa-settings-form"', $html );
+		self::assertMatchesRegularExpression( '#data-site-pwa-save>#', $html );
+		$_GET['tab'] = 'nonsense';
+		self::assertSame( SettingsPage::TAB_SETTINGS, SettingsPage::tab() );
 	}
 
 	public function test_a_last_opening_reads_as_today_or_how_long_ago(): void {

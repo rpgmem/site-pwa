@@ -93,7 +93,8 @@ final class UsagePanel {
 				<?php endif; ?>
 			</div>
 
-			<h2><?php esc_html_e( 'By kind of device, last 30 days', 'site-pwa' ); ?></h2>
+			<div class="card">
+			<h2><?php echo Icons::svg( 'grid' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'By kind of device, last 30 days', 'site-pwa' ); ?></span></h2>
 			<ul class="site-pwa-usage-bars">
 				<?php foreach ( $kinds as $site_pwa_kind => $site_pwa_count ) : ?>
 					<li>
@@ -104,7 +105,10 @@ final class UsagePanel {
 				<?php endforeach; ?>
 			</ul>
 
-			<h2><?php esc_html_e( 'Who uses the app', 'site-pwa' ); ?></h2>
+			</div>
+
+			<div class="card">
+			<h2><?php echo Icons::svg( 'user' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Who uses the app', 'site-pwa' ); ?></span></h2>
 			<form method="get" action="<?php echo esc_url( admin_url( 'options-general.php' ) ); ?>" class="site-pwa-usage-filter">
 				<input type="hidden" name="page" value="<?php echo esc_attr( SettingsPage::SLUG ); ?>">
 				<input type="hidden" name="tab" value="<?php echo esc_attr( SettingsPage::TAB_USAGE ); ?>">
@@ -182,6 +186,7 @@ final class UsagePanel {
 
 			<p class="description"><?php esc_html_e( 'This counts who opened the installed app in the period, not who still has it installed: a phone does not tell the site when the app is removed.', 'site-pwa' ); ?></p>
 			<p class="description"><?php esc_html_e( 'Per person, the site keeps only the date of the last opening of the installed app and the kind of device: no IP address, model or device identifier. The record is part of WordPress\'s personal data export and erasure, goes when the account is deleted, and is removed when the plugin is uninstalled.', 'site-pwa' ); ?></p>
+			</div>
 		</div>
 		<?php
 	}
