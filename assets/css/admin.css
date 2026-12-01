@@ -23,6 +23,7 @@
 	--site-pwa-admin-warning-border: #dba617;
 	--site-pwa-admin-danger-bg: #fcf0f1;
 	--site-pwa-admin-danger-text: #8a2424;
+	--site-pwa-admin-danger-border: #d63638;
 	--site-pwa-admin-halo: rgb(34 113 177 / 18%);
 	--site-pwa-admin-primary-hover: #135e96;
 	--site-pwa-admin-primary-light: #e7f3ff;
@@ -744,4 +745,128 @@ a.site-pwa-btn {
 .site-pwa-doc-contents a:focus {
 	background: var(--site-pwa-admin-bg-alt);
 	color: var(--site-pwa-admin-primary-hover);
+}
+
+/* Free Form Certificate's Dark Mode (#124): FFC's dark values for the same
+   tokens, and nothing but colour. assets/js/admin-dark.js puts the class on
+   <html>, on this screen only. */
+:root.site-pwa-admin-dark {
+	color-scheme: dark;
+}
+
+:root.site-pwa-admin-dark body.wp-admin {
+	background-color: #1d2327;
+	color: #e7e8ea;
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin {
+	--site-pwa-admin-primary: #5dabde;
+	--site-pwa-admin-primary-hover: #7cbde8;
+	--site-pwa-admin-primary-light: #1a2f42;
+	--site-pwa-admin-card: #2c3338;
+	--site-pwa-admin-bg-alt: #23282d;
+	--site-pwa-admin-text: #e7e8ea;
+	--site-pwa-admin-muted: #a7aaad;
+	--site-pwa-admin-border: #6f7c89;
+	--site-pwa-admin-border-light: #3c434a;
+	--site-pwa-admin-rail: #3c434a;
+	--site-pwa-admin-neutral-bg: #23282d;
+	--site-pwa-admin-neutral-text: #c3c4c7;
+	--site-pwa-admin-success-bg: #1a2e1a;
+	--site-pwa-admin-success-text: #81c784;
+	--site-pwa-admin-success-border: #4caf50;
+	--site-pwa-admin-warning-bg: #332b10;
+	--site-pwa-admin-warning-text: #ffe082;
+	--site-pwa-admin-warning-border: #f0b849;
+	--site-pwa-admin-danger-bg: #2e1515;
+	--site-pwa-admin-danger-text: #ef9a9a;
+	--site-pwa-admin-danger-border: #e88080;
+	--site-pwa-admin-halo: rgb(93 171 222 / 22%);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin h1,
+:root.site-pwa-admin-dark .site-pwa-admin h2,
+:root.site-pwa-admin-dark .site-pwa-admin .form-table th,
+:root.site-pwa-admin-dark .site-pwa-admin .form-table td,
+:root.site-pwa-admin-dark .site-pwa-admin label,
+:root.site-pwa-admin-dark .site-pwa-admin legend,
+:root.site-pwa-admin-dark .site-pwa-admin p {
+	color: var(--site-pwa-admin-text);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin .description {
+	color: var(--site-pwa-admin-muted);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin a:not(.site-pwa-btn, .site-pwa-settings-tab) {
+	color: var(--site-pwa-admin-primary);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin input[type="text"],
+:root.site-pwa-admin-dark .site-pwa-admin input[type="number"],
+:root.site-pwa-admin-dark .site-pwa-admin input[type="search"],
+:root.site-pwa-admin-dark .site-pwa-admin input[type="url"],
+:root.site-pwa-admin-dark .site-pwa-admin select,
+:root.site-pwa-admin-dark .site-pwa-admin textarea,
+:root.site-pwa-admin-dark .site-pwa-admin input[type="checkbox"],
+:root.site-pwa-admin-dark .site-pwa-admin input[type="radio"] {
+	border-color: var(--site-pwa-admin-border);
+	background-color: var(--site-pwa-admin-bg-alt);
+	color: var(--site-pwa-admin-text);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin .widefat {
+	border-color: var(--site-pwa-admin-border-light);
+	background: var(--site-pwa-admin-card);
+	color: var(--site-pwa-admin-text);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin .widefat thead th,
+:root.site-pwa-admin-dark .site-pwa-admin .widefat td {
+	border-color: var(--site-pwa-admin-border-light);
+	color: var(--site-pwa-admin-text);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin .striped > tbody > :nth-child(odd) {
+	background-color: var(--site-pwa-admin-bg-alt);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin .notice {
+	background: var(--site-pwa-admin-card);
+	color: var(--site-pwa-admin-text);
+}
+
+:root.site-pwa-admin-dark .site-pwa-admin code {
+	background: var(--site-pwa-admin-bg-alt);
+	color: var(--site-pwa-admin-text);
+}
+
+/* The button family's fifth category and its states, as FFC's: the tone's
+   border on hover, and a disabled button loses its colour, never fades. */
+.site-pwa-btn-caution {
+	background: var(--site-pwa-admin-warning-bg);
+	color: var(--site-pwa-admin-warning-text);
+}
+
+.site-pwa-btn-create:hover,
+.site-pwa-btn-create:focus {
+	border-color: var(--site-pwa-admin-success-border);
+}
+
+.site-pwa-btn-caution:hover,
+.site-pwa-btn-caution:focus {
+	border-color: var(--site-pwa-admin-warning-border);
+}
+
+.site-pwa-btn-danger:hover,
+.site-pwa-btn-danger:focus {
+	border-color: var(--site-pwa-admin-danger-border);
+}
+
+.site-pwa-btn:disabled,
+.site-pwa-btn[aria-disabled="true"] {
+	border-color: var(--site-pwa-admin-border-light);
+	background: var(--site-pwa-admin-neutral-bg);
+	color: var(--site-pwa-admin-muted);
+	cursor: not-allowed;
 }

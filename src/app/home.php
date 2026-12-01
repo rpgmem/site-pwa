@@ -190,7 +190,7 @@ final class Home {
 	 * @param string $fallback The icon when the value names none the app has.
 	 */
 	private static function icon( $value, string $fallback ): string {
-		return is_string( $value ) && isset( Icons::PATHS[ $value ] ) ? $value : $fallback;
+		return is_string( $value ) && Icons::has( $value ) ? $value : $fallback;
 	}
 
 	/**
