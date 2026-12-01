@@ -275,6 +275,41 @@ final class SettingsPage {
 							<p class="description"><?php esc_html_e( 'Only needed when another plugin registers a worker at the site root. A push service that wants to keep working can load its script through the site_pwa_sw_imports filter instead.', 'site-pwa' ); ?></p>
 						</td>
 					</tr>
+					<tr id="site-pwa-push">
+						<th scope="row"><?php esc_html_e( 'Notifications', 'site-pwa' ); ?></th>
+						<td>
+							<input type="hidden" name="<?php echo esc_attr( $field( 'push' ) ); ?>" value="0">
+							<label class="site-pwa-toggle">
+								<input type="checkbox" role="switch" name="<?php echo esc_attr( $field( 'push' ) ); ?>" value="1" <?php checked( $settings['push'] ); ?>>
+								<span class="site-pwa-toggle-track" aria-hidden="true"></span>
+								<span><?php esc_html_e( 'Send notifications to the installed app', 'site-pwa' ); ?></span>
+							</label>
+							<p class="description"><?php esc_html_e( 'Each person turns them on under More → Preferences, on each device, and chooses which kinds to receive. Plugins send them through the site_pwa_push action; a notification shows on a locked screen, so it says only where to look. Emails keep being sent. On an iPhone, notifications need the app installed on the home screen.', 'site-pwa' ); ?></p>
+							<?php $site_pwa_sent = PushTest::result(); ?>
+							<?php if ( null !== $site_pwa_sent ) : ?>
+								<p class="site-pwa-push-result" role="status">
+									<?php
+									if ( 0 === $site_pwa_sent ) {
+										esc_html_e( 'No device received the test. Turn notifications on under More → Preferences in the app first.', 'site-pwa' );
+									} elseif ( 1 === $site_pwa_sent ) {
+										esc_html_e( 'The test went to one device.', 'site-pwa' );
+									} else {
+										/* translators: %d: a number of devices, two or more */
+										echo esc_html( sprintf( __( 'The test went to %d devices.', 'site-pwa' ), $site_pwa_sent ) );
+									}
+									?>
+								</p>
+							<?php endif; ?>
+							<?php if ( $settings['push'] && Settings::enabled() ) : ?>
+								<p>
+									<a class="site-pwa-btn" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . PushTest::ACTION ), PushTest::ACTION ) ); ?>">
+										<?php echo Icons::svg( 'bell' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+										<span><?php esc_html_e( 'Send me a test', 'site-pwa' ); ?></span>
+									</a>
+								</p>
+							<?php endif; ?>
+						</td>
+					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Plugins hidden in the app', 'site-pwa' ); ?></th>
 						<td>

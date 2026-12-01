@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Settings → Site PWA → App usage counts who opens the installed app** (#112). The app tells the site once a day, with the kind of device; the tab shows the 7, 30 and 90-day counts, a device split and a filterable list with a CSV export. Only the last opening is kept, and it joins the privacy export and erasure.
 - **The news lists can hide the date and the category** (#114). Two settings under News, on by default, for the home screen and More → News.
 - **Plugins hidden in the app** (#114). Settings → Site PWA lists the active plugins; inside the app only, a chosen one loses its styles, scripts and what it hooks into the page's head, footer and post content, such as a share bar or an AI panel. Plugins that add app screens are never listed.
+- **Push notifications reach the installed app** (#117). Off until turned on in the settings; each person turns them on per device under More → Preferences and picks the kinds. Plugins send through the `site_pwa_push` action, through cron. The site encrypts each message itself (Web Push, VAPID), with no outside service.
 
 ## [1.1.0] (2026-12-01) — `cb1ee3d`
 

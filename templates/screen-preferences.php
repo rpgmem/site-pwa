@@ -9,7 +9,11 @@
  * @var array{pref_sections: list<array{id: string, label: string, html: string}>} $site_pwa Values built by Frame::render().
  */
 
+use SitePwa\App\Icons;
 use SitePwa\App\Scheme;
+use SitePwa\Push\Dispatch;
+use SitePwa\Push\Keys;
+use SitePwa\Push\Types;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,6 +53,46 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p class="site-pwa-lock-status" role="status" aria-live="polite" data-site-pwa-lock="status"></p>
 		</div>
 	</section>
+
+	<?php if ( Dispatch::enabled() ) : ?>
+		<?php // Notifications on this device (#117): push.js shows the one state that fits the browser. ?>
+		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-push">
+			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-push"><?php esc_html_e( 'Notifications', 'site-pwa' ); ?></h2></div>
+			<?php /* translators: %d: a number of devices, two or more */ ?>
+			<div class="site-pwa-panel site-pwa-preferences site-pwa-push" data-site-pwa-push data-key="<?php echo esc_attr( Keys::publicKey() ); ?>" data-rest="<?php echo esc_url( rest_url( 'site-pwa/v1/push/' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-sent-none="<?php esc_attr_e( 'The test reached no device. Turn notifications off and on again.', 'site-pwa' ); ?>" data-sent-one="<?php esc_attr_e( 'Test sent. It should appear in a moment.', 'site-pwa' ); ?>" data-sent-many="<?php echo esc_attr( __( 'Test sent to %d devices.', 'site-pwa' ) ); ?>" data-failed="<?php esc_attr_e( 'That did not work. Check the connection and try again.', 'site-pwa' ); ?>" data-saved="<?php esc_attr_e( 'Saved.', 'site-pwa' ); ?>">
+				<p class="site-pwa-muted" data-push-state="wait"><?php esc_html_e( 'Checking this device…', 'site-pwa' ); ?></p>
+				<p data-push-state="unsupported" hidden><?php esc_html_e( 'This browser cannot receive notifications from the app.', 'site-pwa' ); ?></p>
+				<p data-push-state="install" hidden><?php esc_html_e( 'On an iPhone, notifications need the app on the home screen. Install it, open it from there, then turn them on here.', 'site-pwa' ); ?></p>
+				<p data-push-state="denied" hidden><?php esc_html_e( 'Notifications are blocked for this site in the browser\'s settings. Allow them there, then come back.', 'site-pwa' ); ?></p>
+				<div data-push-state="off" hidden>
+					<p><?php esc_html_e( 'Get a notice on this device when something needs you. Emails keep arriving either way.', 'site-pwa' ); ?></p>
+					<button type="button" class="site-pwa-button" data-push-on>
+						<?php echo Icons::svg( 'bell' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+						<span><?php esc_html_e( 'Turn on notifications', 'site-pwa' ); ?></span>
+					</button>
+				</div>
+				<div data-push-state="on" hidden>
+					<p><strong><?php esc_html_e( 'On for this device.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'Emails keep arriving either way.', 'site-pwa' ); ?></p>
+					<p class="site-pwa-push-actions">
+						<button type="button" class="site-pwa-button site-pwa-button-neutral" data-push-test><?php esc_html_e( 'Send a test', 'site-pwa' ); ?></button>
+						<button type="button" class="site-pwa-button site-pwa-button-neutral" data-push-off><?php esc_html_e( 'Turn off', 'site-pwa' ); ?></button>
+					</p>
+				</div>
+				<?php foreach ( Types::all() as $site_pwa_type => $site_pwa_type_info ) : ?>
+					<label class="site-pwa-switch" data-push-type-row hidden>
+						<span>
+							<strong><?php echo esc_html( $site_pwa_type_info['label'] ); ?></strong>
+							<?php if ( '' !== $site_pwa_type_info['description'] ) : ?>
+								<span><?php echo esc_html( $site_pwa_type_info['description'] ); ?></span>
+							<?php endif; ?>
+						</span>
+						<input type="checkbox" role="switch" data-push-type="<?php echo esc_attr( $site_pwa_type ); ?>" <?php checked( Types::wants( get_current_user_id(), $site_pwa_type ) ); ?>>
+					</label>
+				<?php endforeach; ?>
+				<p class="site-pwa-lock-status" role="status" aria-live="polite" data-push-status></p>
+			</div>
+		</section>
+	<?php endif; ?>
 
 	<?php foreach ( $site_pwa['pref_sections'] as $site_pwa_section ) : ?>
 		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-<?php echo esc_attr( $site_pwa_section['id'] ); ?>">

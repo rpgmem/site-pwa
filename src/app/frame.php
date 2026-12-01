@@ -402,6 +402,20 @@ final class Frame {
 				)
 			);
 		}
+		if ( 'preferences' === Routes::current() && \SitePwa\Push\Dispatch::enabled() ) {
+			// Notifications on this device (#117).
+			$push = Plugin::asset( 'assets/js/push.js' );
+			wp_enqueue_script(
+				'site-pwa-push',
+				Plugin::url() . $push,
+				array(),
+				Plugin::assetVersion( $push ),
+				array(
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				)
+			);
+		}
 		if ( 'preferences' === Routes::current() ) {
 			$more = Plugin::asset( 'assets/js/more.js' );
 			wp_enqueue_script(

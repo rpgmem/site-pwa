@@ -192,6 +192,10 @@
 	padding: 0;
 }
 
+a.site-pwa-btn {
+	text-decoration: none;
+}
+
 .site-pwa-btn:hover,
 .site-pwa-btn:focus {
 	border-color: currentcolor;

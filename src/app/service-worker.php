@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace SitePwa\App;
 
 use SitePwa\Plugin;
+use SitePwa\Settings;
 
 /**
  * Serves `assets/js/sw.js` with its configuration in front of it.
@@ -29,7 +30,7 @@ final class ServiceWorker {
 	/**
 	 * What the worker reads before its code.
 	 *
-	 * @return array{cachePrefix: string, cache: string, appPath: string, offlineUrl: string, precache: list<string>}
+	 * @return array{cachePrefix: string, cache: string, appPath: string, offlineUrl: string, precache: list<string>, name: string, icon: string}
 	 */
 	public static function config(): array {
 		$precache = array( Routes::url( 'offline' ), Pages::stylesheet() );
@@ -39,6 +40,9 @@ final class ServiceWorker {
 			'appPath'     => Routes::scope() . Routes::prefix() . '/',
 			'offlineUrl'  => Routes::url( 'offline' ),
 			'precache'    => $precache,
+			// A push notification's fallback title and its icon (#117).
+			'name'        => Settings::get()['short_name'],
+			'icon'        => Manifest::touchIcon(),
 		);
 	}
 
