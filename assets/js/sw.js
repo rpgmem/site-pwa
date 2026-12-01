@@ -49,8 +49,57 @@
 		return 'network';
 	}
 
+	/**
+	 * Where a tapped notification opens: its URL when it is on this site,
+	 * the app's home otherwise.
+	 *
+	 * @param {string} url    The message's URL.
+	 * @param {Object} config `origin` and `appPath`.
+	 * @return {string} An absolute URL on this site.
+	 */
+	function target( url, config ) {
+		var home = config.origin + config.appPath;
+		try {
+			var parsed = new URL( String( url || '' ), home );
+			return parsed.origin === config.origin ? parsed.href : home;
+		} catch {
+			return home;
+		}
+	}
+
+	/**
+	 * A push message (#117) as showNotification() takes it. A message that is
+	 * not the site's JSON still shows, with the app's name, because a push the
+	 * worker does not show counts against the site on some browsers.
+	 *
+	 * @param {string} text   The decrypted message.
+	 * @param {Object} config `name`, `icon`, `origin` and `appPath`.
+	 * @return {{title: string, options: Object}} The notification.
+	 */
+	function notification( text, config ) {
+		var data = {};
+		try {
+			data = JSON.parse( text || '{}' ) || {};
+		} catch {
+			data = {};
+		}
+		var options = {
+			body: typeof data.body === 'string' ? data.body : '',
+			icon: typeof data.icon === 'string' && data.icon ? data.icon : config.icon,
+			badge: config.icon,
+			data: { url: target( data.url, config ) },
+		};
+		if ( typeof data.tag === 'string' && data.tag ) {
+			options.tag = data.tag;
+		}
+		return {
+			title: typeof data.title === 'string' && data.title ? data.title : config.name,
+			options: options,
+		};
+	}
+
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route };
+		module.exports = { route: route, notification: notification, target: target };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -90,6 +139,30 @@
 		if ( port && event.data && 'site-pwa-release' === event.data.type ) {
 			port.postMessage( { release: config.cache } );
 		}
+	} );
+
+	scope.addEventListener( 'push', function ( event ) {
+		var shown = notification( event.data ? event.data.text() : '', config );
+		event.waitUntil( scope.registration.showNotification( shown.title, shown.options ) );
+	} );
+
+	// A tap focuses the app's window when one is open, on the message's
+	// screen, or opens one there.
+	scope.addEventListener( 'notificationclick', function ( event ) {
+		var url = target( event.notification.data && event.notification.data.url, config );
+		event.notification.close();
+		event.waitUntil(
+			scope.clients.matchAll( { type: 'window', includeUncontrolled: true } ).then( function ( windows ) {
+				for ( var i = 0; i < windows.length; i++ ) {
+					if ( 0 === windows[ i ].url.indexOf( config.origin + config.appPath ) && 'function' === typeof windows[ i ].navigate ) {
+						return windows[ i ].focus().then( function ( client ) {
+							return client.navigate( url );
+						} );
+					}
+				}
+				return scope.clients.openWindow( url );
+			} )
+		);
 	} );
 
 	scope.addEventListener( 'fetch', function ( event ) {

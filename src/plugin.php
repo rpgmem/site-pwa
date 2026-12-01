@@ -62,11 +62,16 @@ final class Plugin {
 		App\Login::register();
 		App\Usage::register();
 		App\Mute::register();
+		// Push runs from cron and the REST API, so outside is_admin() (#117).
+		Push\Dispatch::register();
+		Push\Rest::register();
+		Push\Subscriptions::register();
 
 		if ( is_admin() ) {
 			Admin\SettingsPage::register();
 			Admin\InvitesPanel::register();
 			Admin\UsagePanel::register();
+			Admin\PushTest::register();
 		}
 
 		// Not behind is_admin(): WordPress also scans for updates from cron.

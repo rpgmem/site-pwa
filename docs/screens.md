@@ -225,6 +225,42 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 
 `SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
 
+## Sending notifications
+
+An administrator turns push notifications on under Settings → Site PWA, and each person turns them on per device under More → Preferences. A consumer sends through an action, so it needs no check that the app is installed or that push is on: without either, the action does nothing.
+
+```php
+do_action(
+	'site_pwa_push',
+	$user_ids,                                       // An id or a list of ids.
+	array(
+		'title' => __( 'New recruitment call', 'my-plugin' ),
+		'body'  => __( 'Open the app to answer it.', 'my-plugin' ),
+		'url'   => home_url( '/app/s/my-screen/' ),  // On this site; the app's home otherwise.
+		'tag'   => 'my-plugin-call',                 // Optional: a newer one with the same tag replaces it.
+	),
+	'my_calls'                                       // The kind, declared below.
+);
+```
+
+Declare the kinds you send, so each person can switch each off on Preferences:
+
+```php
+add_filter( 'site_pwa_push_types', static function ( array $types ): array {
+	$types['my_calls'] = array(
+		'label'       => __( 'Recruitment calls', 'my-plugin' ),
+		'description' => __( 'When you are called.', 'my-plugin' ),
+		'default'     => true,
+	);
+	return $types;
+} );
+```
+
+- **A notification shows on a locked screen.** Say only where to look: no name, document number or detail. The title is cut at 80 characters and the body at 240, both as plain text.
+- **Sending goes through WP-Cron,** so the call returns at once. An account receives it while the app is there for it (testers mode included) and while it wants that kind; a kind nobody declared is always sent.
+- **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
+- **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.
+
 ## What the app does and does not do
 
 - **It checks the capability.** A user without it sees the screen nowhere. Its URL answers with the same "not available" page as an unknown id, so the app never confirms the screen exists.

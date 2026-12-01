@@ -20,4 +20,7 @@ delete_option( 'site_pwa_vapid' );
 // Who opened the installed app (#112): two user meta keys on every account.
 delete_metadata( 'user', 0, 'site_pwa_seen_at', '', true );
 delete_metadata( 'user', 0, 'site_pwa_seen_platform', '', true );
+// Push subscriptions and each account's choice of kinds (#117).
+delete_metadata( 'user', 0, 'site_pwa_push', '', true );
+delete_metadata( 'user', 0, 'site_pwa_push_types', '', true );
 delete_site_transient( 'site_pwa_github_update' );

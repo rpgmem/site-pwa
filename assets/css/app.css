@@ -1587,3 +1587,10 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-login-site a {
 	color: var(--site-pwa-accent-text);
 }
+
+/* Notifications on More → Preferences (#117). */
+.site-pwa-push-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}

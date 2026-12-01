@@ -11,6 +11,8 @@ namespace SitePwa\Admin;
 
 use SitePwa\App\Icons;
 use SitePwa\App\Usage;
+use SitePwa\Push\Dispatch;
+use SitePwa\Push\Subscriptions;
 
 /**
  * Who opens the installed app (#112): the counts, the kinds of device and the
@@ -83,6 +85,12 @@ final class UsagePanel {
 						<strong><?php echo esc_html( number_format_i18n( $site_pwa_count ) ); ?></strong>
 					</div>
 				<?php endforeach; ?>
+				<?php if ( Dispatch::enabled() ) : ?>
+					<div class="site-pwa-usage-stat">
+						<span class="site-pwa-usage-label"><?php esc_html_e( 'With notifications on', 'site-pwa' ); ?></span>
+						<strong><?php echo esc_html( number_format_i18n( Subscriptions::accounts() ) ); ?></strong>
+					</div>
+				<?php endif; ?>
 			</div>
 
 			<h2><?php esc_html_e( 'By kind of device, last 30 days', 'site-pwa' ); ?></h2>
