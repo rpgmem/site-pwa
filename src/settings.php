@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, app_pages: array<int, bool>}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, app_pages: array<int, bool>}
  */
 final class Settings {
 
@@ -85,6 +85,9 @@ final class Settings {
 			'news_home_count'    => self::NEWS_HOME_COUNT,
 			'news_per_page'      => self::NEWS_PER_PAGE,
 			'news_sticky_first'  => true,
+			'news_show_date'     => true,
+			'news_show_category' => true,
+			'muted_plugins'      => array(),
 			'app_pages'          => array(),
 		);
 	}
@@ -158,6 +161,11 @@ final class Settings {
 			'news_home_count'    => self::count( $input['news_home_count'] ?? null, self::NEWS_HOME_COUNT, 0, self::NEWS_HOME_MAX ),
 			'news_per_page'      => self::count( $input['news_per_page'] ?? null, self::NEWS_PER_PAGE, self::NEWS_PER_PAGE_MIN, self::NEWS_PER_PAGE_MAX ),
 			'news_sticky_first'  => array_key_exists( 'news_sticky_first', $input ) ? ! empty( $input['news_sticky_first'] ) : $defaults['news_sticky_first'],
+			'news_show_date'     => array_key_exists( 'news_show_date', $input ) ? ! empty( $input['news_show_date'] ) : $defaults['news_show_date'],
+			'news_show_category' => array_key_exists( 'news_show_category', $input ) ? ! empty( $input['news_show_category'] ) : $defaults['news_show_category'],
+			// Plugin directories, kept only while the plugin is active and
+			// may be muted (#114); the check is App\Mute::sanitize().
+			'muted_plugins'      => App\Mute::sanitize( $input['muted_plugins'] ?? array() ),
 			'app_pages'          => self::pages( $input['app_pages'] ?? array() ),
 		);
 	}

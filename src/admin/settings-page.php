@@ -14,6 +14,7 @@ use SitePwa\App\AppIcon;
 use SitePwa\App\Conflicts;
 use SitePwa\App\Icons;
 use SitePwa\App\Identity;
+use SitePwa\App\Mute;
 use SitePwa\App\Scheme;
 use SitePwa\App\Routes;
 use SitePwa\Plugin;
@@ -275,6 +276,27 @@ final class SettingsPage {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><?php esc_html_e( 'Plugins hidden in the app', 'site-pwa' ); ?></th>
+						<td>
+							<?php $site_pwa_candidates = Mute::candidates(); ?>
+							<input type="hidden" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="">
+							<?php if ( array() === $site_pwa_candidates ) : ?>
+								<p class="description"><?php esc_html_e( 'No other active plugin can be hidden.', 'site-pwa' ); ?></p>
+							<?php else : ?>
+								<fieldset>
+									<legend class="screen-reader-text"><?php esc_html_e( 'Plugins hidden in the app', 'site-pwa' ); ?></legend>
+									<?php foreach ( $site_pwa_candidates as $site_pwa_plugin => $site_pwa_plugin_name ) : ?>
+										<label>
+											<input type="checkbox" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['muted_plugins'], true ) ); ?>>
+											<?php echo esc_html( $site_pwa_plugin_name ); ?>
+										</label><br>
+									<?php endforeach; ?>
+								</fieldset>
+							<?php endif; ?>
+							<p class="description"><?php esc_html_e( 'Inside the app only, a hidden plugin loses its styles and scripts and what it adds to the page\'s head and footer and to a post\'s content, such as a share bar or a chat widget. The site itself does not change. Plugins that add screens to the app are not listed, so the app keeps them.', 'site-pwa' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="site-pwa-name"><?php esc_html_e( 'Name', 'site-pwa' ); ?></label></th>
 						<td>
 							<input type="text" class="regular-text" id="site-pwa-name" name="<?php echo esc_attr( $field( 'name' ) ); ?>" value="<?php echo esc_attr( $settings['name'] ); ?>" required>
@@ -399,6 +421,23 @@ final class SettingsPage {
 								<?php esc_html_e( 'Sticky posts first', 'site-pwa' ); ?>
 							</label>
 							<p class="description"><?php esc_html_e( 'A post made sticky in WordPress opens the home screen and the News list. The other posts follow, newest first.', 'site-pwa' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Under each title', 'site-pwa' ); ?></th>
+						<td>
+							<input type="hidden" name="<?php echo esc_attr( $field( 'news_show_date' ) ); ?>" value="0">
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( $field( 'news_show_date' ) ); ?>" value="1" <?php checked( $settings['news_show_date'] ); ?>>
+								<?php esc_html_e( 'Show the date', 'site-pwa' ); ?>
+							</label>
+							<br>
+							<input type="hidden" name="<?php echo esc_attr( $field( 'news_show_category' ) ); ?>" value="0">
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( $field( 'news_show_category' ) ); ?>" value="1" <?php checked( $settings['news_show_category'] ); ?>>
+								<?php esc_html_e( 'Show the category', 'site-pwa' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'In the news on the home screen and under More → News.', 'site-pwa' ); ?></p>
 						</td>
 					</tr>
 					<tr>

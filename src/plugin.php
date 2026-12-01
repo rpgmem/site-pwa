@@ -61,6 +61,7 @@ final class Plugin {
 		App\Invite::register();
 		App\Login::register();
 		App\Usage::register();
+		App\Mute::register();
 
 		if ( is_admin() ) {
 			Admin\SettingsPage::register();
