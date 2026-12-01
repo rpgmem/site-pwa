@@ -36,14 +36,14 @@ final class Pages {
 	}
 
 	/**
-	 * Render the offline page, the install page, the sign-in screen or the
-	 * request for a reset link.
+	 * Render the offline page, the install page, the sign-in screen, the
+	 * request for a reset link or an invitation to test the app.
 	 *
-	 * @param string               $template `offline`, `install`, `login` or `lost-password`.
+	 * @param string               $template `offline`, `install`, `login`, `lost-password` or `invited`.
 	 * @param array<string, mixed> $extra    Values only this page reads.
 	 */
 	public static function render( string $template = 'offline', array $extra = array() ): string {
-		$template = in_array( $template, array( 'install', 'login', 'lost-password' ), true ) ? $template : 'offline';
+		$template = in_array( $template, array( 'install', 'login', 'lost-password', 'invited' ), true ) ? $template : 'offline';
 		$settings = Settings::get();
 		// Someone the app is not there for gets no manifest link and no
 		// worker registration, so no browser offers to install it (#105).

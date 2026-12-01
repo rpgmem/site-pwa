@@ -196,6 +196,11 @@ final class Routes {
 		// signed-out visitor opening a screen goes to WordPress's own login,
 		// which is not an app page, so nothing there offers to install.
 		if ( Access::testing() && ! in_array( $route, array( 'manifest', 'offline' ), true ) && ! Access::allows() ) {
+			// An invite link (#106) is the one way in: an active one invites
+			// a visitor to sign in and lets a signed-in account join.
+			if ( 'install' === $route && '' !== Invites::requested() ) {
+				return Invites::response();
+			}
 			if ( ! is_user_logged_in() && in_array( $route, self::SCREENS, true ) ) {
 				return array(
 					'status'  => 302,

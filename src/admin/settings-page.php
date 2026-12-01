@@ -63,6 +63,8 @@ final class SettingsPage {
 		wp_enqueue_style( 'site-pwa-admin', Plugin::url() . $css, array(), Plugin::assetVersion( $css ) );
 		$testers = Plugin::asset( 'assets/js/admin-testers.js' );
 		wp_enqueue_script( 'site-pwa-admin-testers', Plugin::url() . $testers, array(), Plugin::assetVersion( $testers ), array( 'in_footer' => true ) );
+		$invites = Plugin::asset( 'assets/js/admin-invites.js' );
+		wp_enqueue_script( 'site-pwa-admin-invites', Plugin::url() . $invites, array(), Plugin::assetVersion( $invites ), array( 'in_footer' => true ) );
 		// The news categories are reordered with up / down buttons (#101).
 		$news = Plugin::asset( 'assets/js/admin-news.js' );
 		wp_enqueue_script( 'site-pwa-admin-news', Plugin::url() . $news, array(), Plugin::assetVersion( $news ), array( 'in_footer' => true ) );
@@ -233,6 +235,18 @@ final class SettingsPage {
 								<input type="hidden" name="<?php echo esc_attr( $field( 'testers' ) ); ?>[]" value="0">
 							</div>
 							<p class="description"><?php esc_html_e( 'Type at least two letters to find an account. The site\'s administrators are always testers and need no entry here. Testers see the app as it will ship, with a test-mode strip under the header.', 'site-pwa' ); ?></p>
+						</td>
+					</tr>
+					<tr data-site-pwa-testers-row<?php echo Access::TESTERS === $settings['access'] ? '' : ' hidden'; ?>>
+						<th scope="row"><?php esc_html_e( 'Invite links', 'site-pwa' ); ?></th>
+						<td>
+							<input type="hidden" name="<?php echo esc_attr( $field( 'invites' ) ); ?>" value="0">
+							<label class="site-pwa-toggle">
+								<input type="checkbox" role="switch" id="site-pwa-invites-on" name="<?php echo esc_attr( $field( 'invites' ) ); ?>" value="1" <?php checked( $settings['invites'] ); ?>>
+								<span class="site-pwa-toggle-track" aria-hidden="true"></span>
+								<span><?php esc_html_e( 'Allow invite links', 'site-pwa' ); ?></span>
+							</label>
+							<p class="description"><?php esc_html_e( 'People who open an invite link and sign in become testers. Create and revoke the links under the form.', 'site-pwa' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -513,6 +527,7 @@ final class SettingsPage {
 				</table>
 				<?php submit_button(); ?>
 			</form>
+			<?php InvitesPanel::render( Access::TESTERS === $settings['access'], $settings['invites'] ); ?>
 		</div>
 		<?php
 	}
