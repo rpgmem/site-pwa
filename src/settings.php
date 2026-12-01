@@ -13,9 +13,10 @@ namespace SitePwa;
  * Reads, defaults and sanitizes the `site_pwa_settings` option.
  *
  * The app is off until an administrator turns it on: a site that installs the
- * plugin gets no manifest and no service worker by surprise.
+ * plugin gets no manifest and no service worker by surprise. "On" is either
+ * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, app_pages: array<int, bool>}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, app_pages: array<int, bool>}
  */
 final class Settings {
 
@@ -63,6 +64,8 @@ final class Settings {
 		$name = wp_strip_all_tags( (string) get_bloginfo( 'name' ) );
 		return array(
 			'enabled'            => false,
+			'access'             => App\Access::OFF,
+			'testers'            => array(),
 			'replace_confirmed'  => false,
 			'name'               => $name,
 			'short_name'         => self::shorten( $name ),
@@ -120,8 +123,14 @@ final class Settings {
 		$short_name = sanitize_text_field( (string) ( $input['short_name'] ?? '' ) );
 		$short_name = '' === $short_name ? self::shorten( $name ) : self::shorten( $short_name );
 
+		$access = self::access( $input );
+
 		return array(
-			'enabled'            => ! empty( $input['enabled'] ),
+			// Derived from `access`, kept for every reader that asks whether
+			// the app runs at all (#105).
+			'enabled'            => App\Access::OFF !== $access,
+			'access'             => $access,
+			'testers'            => self::ids( $input['testers'] ?? array() ),
 			'replace_confirmed'  => ! empty( $input['replace_confirmed'] ),
 			'name'               => $name,
 			'short_name'         => $short_name,
@@ -149,6 +158,21 @@ final class Settings {
 			'news_sticky_first'  => array_key_exists( 'news_sticky_first', $input ) ? ! empty( $input['news_sticky_first'] ) : $defaults['news_sticky_first'],
 			'app_pages'          => self::pages( $input['app_pages'] ?? array() ),
 		);
+	}
+
+	/**
+	 * Who may use the app (#105). A setting saved before `access` existed
+	 * carries `enabled` alone, which reads as off or everyone, so no install
+	 * changes on update.
+	 *
+	 * @param array<mixed> $input Raw settings.
+	 */
+	private static function access( array $input ): string {
+		$access = $input['access'] ?? null;
+		if ( is_string( $access ) && in_array( $access, App\Access::MODES, true ) ) {
+			return $access;
+		}
+		return empty( $input['enabled'] ) ? App\Access::OFF : App\Access::EVERYONE;
 	}
 
 	/**

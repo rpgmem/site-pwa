@@ -15,7 +15,8 @@ describe( 'admin-conflicts.js', () => {
 	beforeEach( () => {
 		document.body.innerHTML = `
 			<div id="site-pwa-sw-check" data-own="${ OWN }" data-scope="${ SCOPE }" data-app="${ APP }" hidden><ul class="site-pwa-sw-list"></ul></div>
-			<input type="checkbox" id="site-pwa-enabled">
+			<input type="radio" name="access" value="off" data-site-pwa-access checked>
+			<input type="radio" name="access" value="testers" data-site-pwa-access>
 			<input type="checkbox" id="site-pwa-replace">`;
 		box = document.getElementById( 'site-pwa-sw-check' );
 		delete require.cache[ require.resolve( '../../assets/js/admin-conflicts.js' ) ];
@@ -35,12 +36,12 @@ describe( 'admin-conflicts.js', () => {
 		expect( box.querySelector( 'code' ).textContent ).toBe( 'https://example.org/OneSignalSDKWorker.js?x=<b>' );
 		expect( box.querySelector( 'b' ) ).toBeNull();
 
-		const enabled = document.getElementById( 'site-pwa-enabled' );
+		const testers = document.querySelector( 'input[value="testers"]' );
 		const replace = document.getElementById( 'site-pwa-replace' );
 		expect( replace.required ).toBe( false );
-		enabled.checked = true;
-		enabled.dispatchEvent( new Event( 'change' ) );
-		expect( replace.required ).toBe( true );
+		testers.checked = true;
+		testers.dispatchEvent( new Event( 'change' ) );
+		expect( replace.required ).toBe( true, 'testers only turns the app on too' );
 	} );
 
 	it( 'ignores a registration with no worker yet', () => {

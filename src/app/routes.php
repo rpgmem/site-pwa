@@ -189,6 +189,27 @@ final class Routes {
 			return null;
 		}
 
+		// Testers only (#105): to anyone else the app's pages are an unknown
+		// address. The worker, the manifest and the offline page still
+		// answer, carrying nothing personal; the offline page drops its
+		// manifest link and registration for them (Pages::render()). A
+		// signed-out visitor opening a screen goes to WordPress's own login,
+		// which is not an app page, so nothing there offers to install.
+		if ( Access::testing() && ! in_array( $route, array( 'manifest', 'offline' ), true ) && ! Access::allows() ) {
+			if ( ! is_user_logged_in() && in_array( $route, self::SCREENS, true ) ) {
+				return array(
+					'status'  => 302,
+					'headers' => array(
+						'Content-Type'  => 'text/html; charset=utf-8',
+						'Cache-Control' => 'private, no-store',
+						'Location'      => wp_login_url( self::requested( $route ) ),
+					),
+					'body'    => '',
+				);
+			}
+			return null;
+		}
+
 		if ( 'manifest' === $route ) {
 			return array(
 				'status'  => 200,
@@ -205,13 +226,14 @@ final class Routes {
 
 		// The install page is public and the same for everyone (#34): the
 		// browser decides which of its states shows, so no login and no
-		// personal data. Revalidated, so a changed name or colour shows.
+		// personal data. Revalidated, so a changed name or colour shows. In
+		// testers-only mode it is a tester's page, so it is never cached.
 		if ( 'install' === $route ) {
 			return array(
 				'status'  => 200,
 				'headers' => array(
 					'Content-Type'  => 'text/html; charset=utf-8',
-					'Cache-Control' => 'no-cache',
+					'Cache-Control' => Access::testing() ? 'private, no-store' : 'no-cache',
 				),
 				'body'    => Pages::render( 'install' ),
 			);

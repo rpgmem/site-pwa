@@ -43,13 +43,17 @@
 		} );
 		box.hidden = false;
 
-		var enabled = document.getElementById( 'site-pwa-enabled' );
+		// The app is being turned on when any access but "off" is chosen (#105).
+		var modes = document.querySelectorAll( 'input[data-site-pwa-access]' );
 		var replace = document.getElementById( 'site-pwa-replace' );
-		if ( enabled && replace ) {
+		if ( modes.length && replace ) {
 			var sync = function () {
-				replace.required = enabled.checked;
+				var chosen = document.querySelector( 'input[data-site-pwa-access]:checked' );
+				replace.required = !! chosen && 'off' !== chosen.value;
 			};
-			enabled.addEventListener( 'change', sync );
+			modes.forEach( function ( mode ) {
+				mode.addEventListener( 'change', sync );
+			} );
 			sync();
 		}
 		return foreign.length;

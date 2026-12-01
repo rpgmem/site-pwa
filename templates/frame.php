@@ -4,7 +4,7 @@
  *
  * @package SitePwa
  *
- * @var array{name: string, icon: string, home: string, route: string, greeting: string, user_name: string, pending: int, back: string, navigation: list<array{id: string, label: string, url: string, icon: string, raised: bool, badge: string, current: bool}>, content: string, lock: array{logout: string}} $site_pwa Values built by Frame::render().
+ * @var array{name: string, icon: string, home: string, route: string, greeting: string, user_name: string, pending: int, testing: bool, back: string, navigation: list<array{id: string, label: string, url: string, icon: string, raised: bool, badge: string, current: bool}>, content: string, lock: array{logout: string}} $site_pwa Values built by Frame::render().
  */
 
 use SitePwa\App\Icons;
@@ -57,6 +57,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<span><?php esc_html_e( 'Back', 'site-pwa' ); ?></span>
 	</a>
 </header>
+<?php endif; ?>
+<?php if ( $site_pwa['testing'] ) : ?>
+<p class="site-pwa-testing" role="status">
+	<?php echo Icons::svg( 'wrench' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+	<span><strong><?php esc_html_e( 'Test mode.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'Only testers see the app.', 'site-pwa' ); ?></span>
+</p>
 <?php endif; ?>
 <main id="site-pwa-main" class="site-pwa-main" tabindex="-1">
 	<?php echo $site_pwa['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a screen template, built escaped. ?>
