@@ -48,8 +48,18 @@ final class IconsTest extends TestCase {
 		self::assertNull( Icons::name( 'nonsense' ) );
 		self::assertFalse( Icons::has( 'nonsense' ) );
 		self::assertTrue( Icons::has( 'close' ) );
-		foreach ( array( 'home', 'bell', 'news', 'more', 'share', 'calendar', 'phone', 'wrench', 'palette' ) as $needed ) {
+		self::assertSame( 'event', Icons::name( 'calendar' ), 'the calendar the FFC screens name draws the FFC event' );
+		foreach ( array( 'home', 'bell', 'news', 'more', 'share', 'event', 'phone', 'wrench', 'palette', 'settings', 'book', 'code', 'shield' ) as $needed ) {
 			self::assertArrayHasKey( $needed, Icons::PATHS, "the app and its consumers draw {$needed}" );
 		}
+	}
+
+	public function test_no_drawing_is_carried_under_two_names(): void {
+		$names = array();
+		foreach ( Icons::PATHS as $name => $markup ) {
+			$names[ $markup ][] = $name;
+		}
+		$twice = array_filter( $names, static fn ( array $list ): bool => count( $list ) > 1 );
+		self::assertSame( array(), array_values( $twice ), 'one meaning, one name: an alias goes in Icons::ALIASES' );
 	}
 }

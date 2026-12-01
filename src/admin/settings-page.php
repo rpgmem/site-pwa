@@ -737,7 +737,7 @@ final class SettingsPage {
 		return array(
 			self::TAB_SETTINGS => array(
 				'label' => __( 'General', 'site-pwa' ),
-				'icon'  => 'wrench',
+				'icon'  => 'settings',
 				'form'  => true,
 			),
 			'invites'          => array(
@@ -772,7 +772,7 @@ final class SettingsPage {
 			),
 			Documentation::TAB => array(
 				'label' => __( 'Documentation', 'site-pwa' ),
-				'icon'  => 'document',
+				'icon'  => 'book',
 				'form'  => false,
 			),
 		);

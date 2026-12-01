@@ -2,7 +2,7 @@
 Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
-Tested up to: 7.1.3
+Tested up to: 7.1.5
 Stable tag: 1.1.0
 Requires PHP: 8.3
 License: GPLv3 or later

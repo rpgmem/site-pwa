@@ -16,6 +16,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **The app and its settings screen share Free Form Certificate's icons and Dark Mode** (#124). The app carries a copy of FFC's icon registry, so a consumer's screen may name any of its icons; the settings screen turns dark with FFC's Dark Mode while FFC is active.
 - **The documentation's side column is Free Form Certificate's Quick Navigation** (#126). A search box filters the topics, each topic is a tile with its icon, and the topic text fills its card.
 
+### Changed
+
+- **The settings screen takes Free Form Certificate's measures, icon names and documentation card** (#129). Icons and spacing measure as FFC's, a tab or topic named like one of FFC's wears its icon, and the documentation opens with what the plugin is, who made it and its licence. Tested up to WordPress 7.1.5.
+
+
 ## [1.1.0] (2026-12-01) — `cb1ee3d`
 
 ### Added
