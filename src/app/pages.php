@@ -36,23 +36,28 @@ final class Pages {
 	}
 
 	/**
-	 * Render the offline page, the install page or the sign-in screen.
+	 * Render the offline page, the install page, the sign-in screen, the
+	 * request for a reset link or an invitation to test the app.
 	 *
-	 * @param string               $template `offline`, `install` or `login`.
+	 * @param string               $template `offline`, `install`, `login`, `lost-password` or `invited`.
 	 * @param array<string, mixed> $extra    Values only this page reads.
 	 */
 	public static function render( string $template = 'offline', array $extra = array() ): string {
-		$template = in_array( $template, array( 'install', 'login' ), true ) ? $template : 'offline';
+		$template = in_array( $template, array( 'install', 'login', 'lost-password', 'invited' ), true ) ? $template : 'offline';
 		$settings = Settings::get();
+		// Someone the app is not there for gets no manifest link and no
+		// worker registration, so no browser offers to install it (#105).
+		// The offline page reaches them because the worker precaches it.
+		$installable = Access::allows();
 
 		$vars = array(
 			'lang'        => (string) get_bloginfo( 'language' ),
 			'name'        => $settings['name'],
 			'identity'    => Identity::css(),
-			'manifest'    => Routes::url( 'manifest' ),
+			'manifest'    => $installable ? Routes::url( 'manifest' ) : '',
 			'touch_icon'  => Manifest::touchIcon(),
 			'stylesheet'  => self::stylesheet(),
-			'register'    => self::registerScript(),
+			'register'    => $installable ? self::registerScript() : '',
 			'sw'          => Routes::url( 'sw' ),
 			'scope'       => Routes::scope(),
 			'release'     => ServiceWorker::config()['cache'],

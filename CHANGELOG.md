@@ -5,7 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.0.0] (2026-11-30)
+### Added
+
+- **Asking for a reset link stays inside the app** (#99). "Forgot your password?" leads to `/app/lost-password/`, which asks through `retrieve_password()`, so a plugin's identifiers (FFC's CPF or RF) work unchanged; known and unknown accounts read the same. The new password is still chosen on WordPress's screen, which then links back to the app (`site_pwa_app_lost_password`).
+- **The app's news can be shaped in the settings** (#101). Tags narrow the chosen categories, the categories' order sets the News screen's chips, Home shows 0 to 10 posts and News 5 to 30 a page, and sticky posts can lead both, with pagination intact.
+- **The app can be tested in production before it is distributed** (#105). Who can use it is now Off, Testers only or Everyone; in Testers only, the listed accounts and the administrators get the app with a test-mode strip, while to anyone else it is not found and cannot be installed.
+- **Invite links let people join the app's test themselves** (#106). Created under Settings → Site PWA with a label, an expiry (1, 7 or 30 days) and a use limit, then copied or revoked. An invite never lets anyone in by itself: the person signs in, and their account is a tester until the invite is revoked.
+
+## [1.0.0] (2026-11-30) — `6c904e3`
 
 ### Added
 

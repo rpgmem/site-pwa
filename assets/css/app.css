@@ -279,6 +279,26 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	color: var(--site-pwa-muted);
 }
 
+/* Testers only (#105): a strip under the header, so a tester never mistakes
+   the app for its public release. */
+.site-pwa-testing {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--site-pwa-border);
+	background: var(--site-pwa-warning-bg);
+	color: var(--site-pwa-warning-text);
+	font-size: 13px;
+}
+
+.site-pwa-testing .site-pwa-icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
 /* A required screen still to complete (#80): a line under its title, and
    the way out, since the navigation is not drawn. */
 .site-pwa-required-note {
@@ -1536,6 +1556,19 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	height: 18px;
 	margin: 0;
 	accent-color: var(--site-pwa-accent);
+}
+
+/* The request for a reset link (#99) shares the sign-in's card, with a
+   title and a line saying what happens next. */
+.site-pwa-login-title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.site-pwa-login-hint {
+	color: var(--site-pwa-muted);
+	font-size: 14px;
 }
 
 .site-pwa-login-error {

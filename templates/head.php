@@ -15,8 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <?php echo \SitePwa\App\Frame::themeColorTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside themeColorTags(). ?>
 <meta name="robots" content="noindex">
+<?php if ( '' !== $site_pwa['manifest'] ) : ?>
 <link rel="manifest" href="<?php echo esc_url( $site_pwa['manifest'] ); ?>">
+<?php endif; ?>
 <link rel="apple-touch-icon" href="<?php echo esc_url( $site_pwa['touch_icon'] ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( $site_pwa['stylesheet'] ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- the app page is its own document, printed without wp_head(). ?>">
 <style><?php echo esc_html( $site_pwa['identity'] ); ?></style>
+<?php if ( '' !== $site_pwa['register'] ) : ?>
 <script src="<?php echo esc_url( $site_pwa['register'] ); ?>" data-sw="<?php echo esc_url( $site_pwa['sw'] ); ?>" data-scope="<?php echo esc_attr( $site_pwa['scope'] ); ?>" data-release="<?php echo esc_attr( $site_pwa['release'] ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- the app page is its own document, printed without wp_head(). ?>" defer></script>
+<?php endif; ?>

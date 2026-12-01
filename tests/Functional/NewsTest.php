@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SitePwa\Tests\Functional;
 
+use SitePwa\Admin\SettingsPage;
 use SitePwa\App\AppPages;
 use SitePwa\App\Content;
 use SitePwa\App\Frame;
@@ -24,6 +25,7 @@ use WP_UnitTestCase;
  * @covers \SitePwa\App\Frame
  * @covers \SitePwa\App\Routes
  * @covers \SitePwa\Settings
+ * @covers \SitePwa\Admin\SettingsPage
  */
 final class NewsTest extends WP_UnitTestCase {
 
@@ -61,7 +63,9 @@ final class NewsTest extends WP_UnitTestCase {
 		return self::factory()->post->create(
 			$args + array(
 				'post_status' => 'publish',
-				'post_date'   => sprintf( '2026-01-%02d 10:00:00', $day ),
+				// An hour apart, so the order is the creation order however
+				// many posts the suite creates (a day counter ran past the 31st).
+				'post_date'   => gmdate( 'Y-m-d H:i:s', gmmktime( 0, 0, 0, 1, 1, 2026 ) + $day * HOUR_IN_SECONDS ),
 			)
 		);
 	}
@@ -245,5 +249,132 @@ final class NewsTest extends WP_UnitTestCase {
 		$this->settings( array( 'news_categories' => array( $events ) ) );
 		self::assertSame( array(), News::categories(), 'one category leaves nothing to choose between' );
 		self::assertStringNotContainsString( 'site-pwa-chips', Frame::render( 'news' ) );
+	}
+
+	public function test_the_news_settings_keep_their_defaults_and_ranges(): void {
+		$defaults = Settings::defaults();
+		self::assertSame( array(), $defaults['news_tags'] );
+		self::assertSame( 3, $defaults['news_home_count'] );
+		self::assertSame( 10, $defaults['news_per_page'] );
+		self::assertTrue( $defaults['news_sticky_first'] );
+
+		$clean = Settings::sanitize(
+			array(
+				'news_tags'         => array( '9', 'x', '9' ),
+				'news_home_count'   => '0',
+				'news_per_page'     => '50',
+				'news_sticky_first' => '0',
+			)
+		);
+		self::assertSame( array( 9 ), $clean['news_tags'] );
+		self::assertSame( 0, $clean['news_home_count'], 'zero is a real choice: no news on Home' );
+		self::assertSame( Settings::NEWS_PER_PAGE_MAX, $clean['news_per_page'] );
+		self::assertFalse( $clean['news_sticky_first'] );
+
+		$cleared = Settings::sanitize(
+			array(
+				'news_home_count' => '',
+				'news_per_page'   => '2',
+			)
+		);
+		self::assertSame( 3, $cleared['news_home_count'], 'a cleared field keeps the default, never 0' );
+		self::assertSame( Settings::NEWS_PER_PAGE_MIN, $cleared['news_per_page'] );
+		self::assertSame( 10, Settings::sanitize( array( 'news_home_count' => '99' ) )['news_home_count'] );
+		self::assertSame( array( 7, 3 ), Settings::sanitize( array( 'news_categories' => array( '7', '3' ) ) )['news_categories'], 'the order is kept' );
+	}
+
+	public function test_tags_narrow_the_chosen_categories(): void {
+		$events  = self::factory()->category->create( array( 'name' => 'Events' ) );
+		$app     = self::factory()->tag->create( array( 'name' => 'app' ) );
+		$press   = self::factory()->tag->create( array( 'name' => 'press' ) );
+		$tagged  = $this->post( array( 'post_title' => 'Tagged event', 'post_category' => array( $events ) ) );
+		$other   = $this->post( array( 'post_title' => 'Press event', 'post_category' => array( $events ) ) );
+		$outside = $this->post( array( 'post_title' => 'Tagged elsewhere' ) );
+		wp_set_post_tags( $tagged, array( $app ) );
+		wp_set_post_tags( $other, array( $press ) );
+		wp_set_post_tags( $outside, array( $app ) );
+
+		$this->settings( array( 'news_tags' => array( $app ) ) );
+		self::assertSame( array( 'Tagged elsewhere', 'Tagged event' ), array_column( News::page( 1 )['items'], 'title' ), 'any category, one of the tags' );
+
+		$this->settings(
+			array(
+				'news_categories' => array( $events ),
+				'news_tags'       => array( $app ),
+			)
+		);
+		self::assertSame( array( 'Tagged event' ), array_column( News::page( 1 )['items'], 'title' ), 'a chosen category and a chosen tag' );
+	}
+
+	public function test_sticky_posts_come_first_across_pages_when_the_setting_is_on(): void {
+		$ids = array();
+		for ( $i = 1; $i <= 7; $i++ ) {
+			$ids[ $i ] = $this->post( array( 'post_title' => 'Post ' . $i ) );
+		}
+		stick_post( $ids[2] );
+		stick_post( $ids[5] );
+		$draft = $this->post( array( 'post_title' => 'Sticky draft', 'post_status' => 'draft' ) );
+		stick_post( $draft );
+
+		$all = array_merge(
+			array_column( News::page( 1, 3 )['items'], 'title' ),
+			array_column( News::page( 2, 3 )['items'], 'title' ),
+			array_column( News::page( 3, 3 )['items'], 'title' )
+		);
+		self::assertSame( array( 'Post 5', 'Post 2', 'Post 7', 'Post 6', 'Post 4', 'Post 3', 'Post 1' ), $all, 'no post repeated or skipped' );
+		self::assertSame( 3, News::page( 1, 3 )['pages'] );
+		self::assertSame( array( 'Post 5', 'Post 2' ), array_column( News::page( 1, 2 )['items'], 'title' ), 'the stickies can fill a page' );
+		self::assertSame( array( 'Post 7', 'Post 6' ), array_column( News::page( 2, 2 )['items'], 'title' ) );
+
+		$this->settings( array( 'news_sticky_first' => false ) );
+		self::assertSame( array( 'Post 7', 'Post 6', 'Post 5' ), array_column( News::page( 1, 3 )['items'], 'title' ), 'off: newest first, as before' );
+
+		$events = self::factory()->category->create( array( 'name' => 'Events' ) );
+		wp_set_post_categories( $ids[3], array( $events ) );
+		$this->settings( array( 'news_categories' => array( $events ) ) );
+		self::assertSame( array( 'Post 3' ), array_column( News::page( 1 )['items'], 'title' ), 'a sticky outside the filter stays out' );
+		unstick_post( $ids[2] );
+		unstick_post( $ids[5] );
+		unstick_post( $draft );
+	}
+
+	public function test_the_counts_reach_home_and_the_news_screen(): void {
+		for ( $i = 1; $i <= 8; $i++ ) {
+			$this->post( array( 'post_title' => 'Post ' . $i ) );
+		}
+		$this->signIn();
+
+		$this->settings( array( 'news_home_count' => 5, 'news_per_page' => 6 ) );
+		set_query_var( Routes::QUERY_VAR, 'home' );
+		$home = Frame::render( 'home' );
+		self::assertStringContainsString( 'Post 4', $home );
+		self::assertStringNotContainsString( 'Post 3<', $home );
+		set_query_var( Routes::QUERY_VAR, 'news' );
+		$news = Frame::render( 'news' );
+		self::assertSame( 6, substr_count( $news, 'class="site-pwa-panel site-pwa-story' ) );
+		self::assertStringContainsString( 'Page 1 of 2', $news );
+
+		$this->settings( array( 'news_home_count' => 0 ) );
+		set_query_var( Routes::QUERY_VAR, 'home' );
+		self::assertStringNotContainsString( 'site-pwa-news-heading', Frame::render( 'home' ), 'at 0 the section is gone' );
+	}
+
+	public function test_the_chips_and_the_settings_list_follow_the_chosen_order(): void {
+		$a = self::factory()->category->create( array( 'name' => 'Alpha', 'slug' => 'alpha' ) );
+		$b = self::factory()->category->create( array( 'name' => 'Beta', 'slug' => 'beta' ) );
+		$c = self::factory()->category->create( array( 'name' => 'Gamma', 'slug' => 'gamma' ) );
+		foreach ( array( $a, $b, $c ) as $category ) {
+			$this->post( array( 'post_category' => array( $category ) ) );
+		}
+
+		self::assertSame( array( 'alpha', 'beta', 'gamma' ), array_column( News::categories(), 'slug' ), 'none chosen: by name' );
+
+		$this->settings( array( 'news_categories' => array( $c, $a, $b ) ) );
+		self::assertSame( array( 'gamma', 'alpha', 'beta' ), array_column( News::categories(), 'slug' ) );
+
+		$this->settings( array( 'news_categories' => array( $c, $a ) ) );
+		$names = array_map( static fn( \WP_Term $term ): string => $term->name, SettingsPage::orderedCategories( Settings::get()['news_categories'] ) );
+		self::assertSame( array( 'Gamma', 'Alpha' ), array_slice( $names, 0, 2 ), 'the chosen first, in their order' );
+		self::assertSame( array( 'Beta', 'Uncategorized' ), array_slice( $names, 2 ), 'the rest by name' );
 	}
 }

@@ -41,7 +41,7 @@ final class Routes {
 	 * Bumped whenever the rules change, so an install that updated without
 	 * an activation still gets them: a GitHub update runs no activation hook.
 	 */
-	public const REVISION = 7;
+	public const REVISION = 8;
 
 	/**
 	 * Option holding the rules revision last flushed. Deleted by uninstall.php.
@@ -51,7 +51,7 @@ final class Routes {
 	/**
 	 * The routes and the path each one answers under the prefix.
 	 */
-	public const ROUTES = array( 'home', 'account', 'more', 'preferences', 'news', 'screen', 'post', 'offline', 'install', 'login', 'manifest' );
+	public const ROUTES = array( 'home', 'account', 'more', 'preferences', 'news', 'screen', 'post', 'offline', 'install', 'login', 'lost-password', 'manifest' );
 
 	/**
 	 * The routes drawn inside the app frame; they need a signed-in user.
@@ -95,6 +95,7 @@ final class Routes {
 		add_rewrite_rule( '^' . $prefix . '/offline/?$', 'index.php?' . self::QUERY_VAR . '=offline', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/install/?$', 'index.php?' . self::QUERY_VAR . '=install', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/login/?$', 'index.php?' . self::QUERY_VAR . '=login', 'top' );
+		add_rewrite_rule( '^' . $prefix . '/lost-password/?$', 'index.php?' . self::QUERY_VAR . '=lost-password', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/account/?$', 'index.php?' . self::QUERY_VAR . '=account', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/more/?$', 'index.php?' . self::QUERY_VAR . '=more', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/preferences/?$', 'index.php?' . self::QUERY_VAR . '=preferences', 'top' );
@@ -130,22 +131,23 @@ final class Routes {
 	/**
 	 * The URL of a route.
 	 *
-	 * @param string $route `home`, `account`, `more`, `preferences`, `news`, `offline`, `install`, `login`, `manifest` or `sw`.
+	 * @param string $route `home`, `account`, `more`, `preferences`, `news`, `offline`, `install`, `login`, `lost-password`, `manifest` or `sw`.
 	 */
 	public static function url( string $route ): string {
 		if ( 'sw' === $route ) {
 			return home_url( '/' . self::SW_FILE );
 		}
 		$path = array(
-			'home'        => '/',
-			'account'     => '/account/',
-			'more'        => '/more/',
-			'preferences' => '/preferences/',
-			'news'        => '/news/',
-			'offline'     => '/offline/',
-			'install'     => '/install/',
-			'login'       => '/login/',
-			'manifest'    => '/manifest.webmanifest',
+			'home'          => '/',
+			'account'       => '/account/',
+			'more'          => '/more/',
+			'preferences'   => '/preferences/',
+			'news'          => '/news/',
+			'offline'       => '/offline/',
+			'install'       => '/install/',
+			'login'         => '/login/',
+			'lost-password' => '/lost-password/',
+			'manifest'      => '/manifest.webmanifest',
 		);
 		return home_url( '/' . self::prefix() . ( $path[ $route ] ?? '/' ) );
 	}
@@ -187,6 +189,32 @@ final class Routes {
 			return null;
 		}
 
+		// Testers only (#105): to anyone else the app's pages are an unknown
+		// address. The worker, the manifest and the offline page still
+		// answer, carrying nothing personal; the offline page drops its
+		// manifest link and registration for them (Pages::render()). A
+		// signed-out visitor opening a screen goes to WordPress's own login,
+		// which is not an app page, so nothing there offers to install.
+		if ( Access::testing() && ! in_array( $route, array( 'manifest', 'offline' ), true ) && ! Access::allows() ) {
+			// An invite link (#106) is the one way in: an active one invites
+			// a visitor to sign in and lets a signed-in account join.
+			if ( 'install' === $route && '' !== Invites::requested() ) {
+				return Invites::response();
+			}
+			if ( ! is_user_logged_in() && in_array( $route, self::SCREENS, true ) ) {
+				return array(
+					'status'  => 302,
+					'headers' => array(
+						'Content-Type'  => 'text/html; charset=utf-8',
+						'Cache-Control' => 'private, no-store',
+						'Location'      => wp_login_url( self::requested( $route ) ),
+					),
+					'body'    => '',
+				);
+			}
+			return null;
+		}
+
 		if ( 'manifest' === $route ) {
 			return array(
 				'status'  => 200,
@@ -203,13 +231,14 @@ final class Routes {
 
 		// The install page is public and the same for everyone (#34): the
 		// browser decides which of its states shows, so no login and no
-		// personal data. Revalidated, so a changed name or colour shows.
+		// personal data. Revalidated, so a changed name or colour shows. In
+		// testers-only mode it is a tester's page, so it is never cached.
 		if ( 'install' === $route ) {
 			return array(
 				'status'  => 200,
 				'headers' => array(
 					'Content-Type'  => 'text/html; charset=utf-8',
-					'Cache-Control' => 'no-cache',
+					'Cache-Control' => Access::testing() ? 'private, no-store' : 'no-cache',
 				),
 				'body'    => Pages::render( 'install' ),
 			);
@@ -219,6 +248,12 @@ final class Routes {
 		// never cached: it carries a nonce and answers a sign-in.
 		if ( 'login' === $route ) {
 			return AppLogin::response();
+		}
+
+		// The request for a reset link (#99), public and never cached like
+		// the sign-in.
+		if ( 'lost-password' === $route ) {
+			return AppLostPassword::response();
 		}
 
 		// No page of the app may sit in a shared cache: a screen names the
