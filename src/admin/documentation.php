@@ -132,13 +132,27 @@ final class Documentation {
 	}
 
 	/**
-	 * Print the topic list for the side column.
+	 * Print the side column's quick navigation, drawn like Free Form
+	 * Certificate's: a search box, then one bordered tile per topic with the
+	 * topic's icon. The search filters the tiles and the topic cards together
+	 * (assets/js/admin-tabs.js).
 	 */
 	public static function contents(): void {
+		printf(
+			'<p class="site-pwa-doc-search"><input type="search" id="site-pwa-doc-search" placeholder="%1$s" aria-label="%2$s"></p>',
+			esc_attr__( 'Search documentation…', 'site-pwa' ),
+			esc_attr__( 'Search documentation', 'site-pwa' )
+		);
 		echo '<ul class="site-pwa-doc-contents">';
 		foreach ( self::topics() as $topic => $info ) {
-			printf( '<li><a href="#site-pwa-doc-%1$s">%2$s</a></li>', esc_attr( $topic ), esc_html( $info['title'] ) );
+			printf(
+				'<li><a href="#site-pwa-doc-%1$s">%2$s<span>%3$s</span></a></li>',
+				esc_attr( $topic ),
+				Icons::svg( $info['icon'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS.
+				esc_html( $info['title'] )
+			);
 		}
 		echo '</ul>';
+		printf( '<p class="site-pwa-doc-search-empty" hidden>%s</p>', esc_html__( 'No topic matches this search.', 'site-pwa' ) );
 	}
 }

@@ -711,19 +711,32 @@ a.site-pwa-btn {
 	}
 }
 
-/* Documentation (#122). */
-.site-pwa-doc p {
-	max-width: 72ch;
-	font-size: 14px;
-	line-height: 1.6;
-}
-
+/* Documentation (#122). The text reads at the admin's size and fills its
+   card, as Free Form Certificate's topics do. */
 .site-pwa-doc .site-pwa-doc-tab {
 	margin-top: -8px;
-	font-size: 13px;
+}
+
+.site-pwa-doc[hidden] {
+	display: none;
+}
+
+/* Quick navigation, drawn like Free Form Certificate's: a search box, then
+   one bordered tile per topic with its icon, which fills with the accent on
+   hover. */
+.site-pwa-doc-search {
+	margin: 0 0 12px;
+}
+
+.site-pwa-doc-search input {
+	box-sizing: border-box;
+	width: 100%;
 }
 
 .site-pwa-doc-contents {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -733,18 +746,52 @@ a.site-pwa-btn {
 	margin: 0;
 }
 
+.site-pwa-doc-contents li[hidden] {
+	display: none;
+}
+
 .site-pwa-doc-contents a {
-	display: block;
-	padding: 6px 8px;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 8px 12px;
+	border: 1px solid var(--site-pwa-admin-border);
 	border-radius: var(--site-pwa-admin-radius-md);
-	color: var(--site-pwa-admin-text);
+	background: var(--site-pwa-admin-card);
+	color: var(--site-pwa-admin-primary);
+	font-weight: 500;
 	text-decoration: none;
+	transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.site-pwa-doc-contents a .site-pwa-icon {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	color: var(--site-pwa-admin-muted);
 }
 
 .site-pwa-doc-contents a:hover,
 .site-pwa-doc-contents a:focus {
-	background: var(--site-pwa-admin-bg-alt);
-	color: var(--site-pwa-admin-primary-hover);
+	border-color: var(--site-pwa-admin-primary);
+	background: var(--site-pwa-admin-primary);
+	color: #fff;
+}
+
+.site-pwa-doc-contents a:hover .site-pwa-icon,
+.site-pwa-doc-contents a:focus .site-pwa-icon {
+	color: #fff;
+}
+
+.site-pwa-doc-search-empty {
+	margin: 0;
+	color: var(--site-pwa-admin-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-pwa-doc-contents a {
+		transition: none;
+	}
 }
 
 /* Free Form Certificate's Dark Mode (#124): FFC's dark values for the same

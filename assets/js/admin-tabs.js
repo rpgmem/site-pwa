@@ -100,6 +100,31 @@
 			}, true );
 		}
 
+		// The documentation's search: a topic card shows when its text holds
+		// the query, and its tile follows it.
+		var search = doc.getElementById( 'site-pwa-doc-search' );
+		if ( search ) {
+			var cards = Array.prototype.slice.call( root.querySelectorAll( '.site-pwa-doc' ) );
+			var rows = Array.prototype.slice.call( root.querySelectorAll( '.site-pwa-doc-contents li' ) );
+			var empty = root.querySelector( '.site-pwa-doc-search-empty' );
+			search.addEventListener( 'input', function () {
+				var query = search.value.trim().toLowerCase();
+				var shown = 0;
+				cards.forEach( function ( card ) {
+					card.hidden = '' !== query && -1 === card.textContent.toLowerCase().indexOf( query );
+				} );
+				rows.forEach( function ( row ) {
+					var link = row.querySelector( 'a' );
+					var card = link ? doc.getElementById( link.getAttribute( 'href' ).slice( 1 ) ) : null;
+					row.hidden = card ? card.hidden : false;
+					shown += row.hidden ? 0 : 1;
+				} );
+				if ( empty ) {
+					empty.hidden = 0 !== shown;
+				}
+			} );
+		}
+
 		root.classList.add( 'is-ready' );
 		var current = root.querySelector( '[data-site-pwa-tab].is-active' ) || tabs[ 0 ];
 		if ( current ) {

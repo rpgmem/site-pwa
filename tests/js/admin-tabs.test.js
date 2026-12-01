@@ -89,4 +89,34 @@ describe( 'admin-tabs.js', () => {
 		tabs.show( 'missing', true );
 		expect( active( root ) ).toBe( 'general' );
 	} );
+
+	it( 'filters the documentation topics and their tiles together', () => {
+		const root = page( 'usage' );
+		root.insertAdjacentHTML( 'beforeend', `
+			<div class="site-pwa-doc" id="site-pwa-doc-push"><h2>Notifications</h2><p>Push reaches the app.</p></div>
+			<div class="site-pwa-doc" id="site-pwa-doc-news"><h2>News</h2><p>Posts and pages.</p></div>
+			<input type="search" id="site-pwa-doc-search">
+			<ul class="site-pwa-doc-contents"><li><a href="#site-pwa-doc-push">Notifications</a></li><li><a href="#site-pwa-doc-news">News</a></li></ul>
+			<p class="site-pwa-doc-search-empty" hidden>None</p>` );
+		init( root, win() );
+		const search = root.querySelector( '#site-pwa-doc-search' );
+		const rows = root.querySelectorAll( '.site-pwa-doc-contents li' );
+		const empty = root.querySelector( '.site-pwa-doc-search-empty' );
+
+		search.value = 'PUSH';
+		search.dispatchEvent( new Event( 'input' ) );
+		expect( root.querySelector( '#site-pwa-doc-news' ).hidden ).toBe( true );
+		expect( [ rows[ 0 ].hidden, rows[ 1 ].hidden ] ).toEqual( [ false, true ] );
+		expect( empty.hidden ).toBe( true );
+
+		search.value = 'nothing like this';
+		search.dispatchEvent( new Event( 'input' ) );
+		expect( [ rows[ 0 ].hidden, rows[ 1 ].hidden ] ).toEqual( [ true, true ] );
+		expect( empty.hidden ).toBe( false );
+
+		search.value = '  ';
+		search.dispatchEvent( new Event( 'input' ) );
+		expect( [ rows[ 0 ].hidden, rows[ 1 ].hidden ] ).toEqual( [ false, false ] );
+		expect( empty.hidden ).toBe( true );
+	} );
 } );

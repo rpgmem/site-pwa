@@ -683,7 +683,7 @@ final class SettingsPage {
 						</button>
 					</div>
 					<div class="card site-pwa-doc-nav" data-site-pwa-only="<?php echo esc_attr( Documentation::TAB ); ?>"<?php echo Documentation::TAB === $site_pwa_tab ? '' : ' hidden'; ?>>
-						<h2><?php echo Icons::svg( 'document' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Topics', 'site-pwa' ); ?></span></h2>
+						<h2><?php echo Icons::svg( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Quick Navigation', 'site-pwa' ); ?></span></h2>
 						<?php Documentation::contents(); ?>
 					</div>
 					<div class="card site-pwa-settings-status">
