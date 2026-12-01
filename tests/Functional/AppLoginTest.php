@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SitePwa\Tests\Functional;
 
 use SitePwa\App\AppLogin;
+use SitePwa\App\AppLostPassword;
 use SitePwa\App\Lock;
 use SitePwa\App\Login;
 use SitePwa\App\Routes;
@@ -81,7 +82,7 @@ final class AppLoginTest extends WP_UnitTestCase {
 		self::assertMatchesRegularExpression( '/name="rememberme" value="forever"\s+checked/', $body );
 		self::assertStringContainsString( 'name="redirect_to" value="' . esc_url( Routes::url( 'news' ) ) . '"', $body );
 		self::assertStringContainsString( 'name="_wpnonce" value="' . wp_create_nonce( AppLogin::NONCE ) . '"', $body );
-		self::assertStringContainsString( esc_url( wp_lostpassword_url( Routes::url( 'news' ) ) ), $body );
+		self::assertStringContainsString( esc_url( AppLostPassword::url( Routes::url( 'news' ) ) ), $body, 'the app\'s own request for a reset link (#99)' );
 		self::assertStringContainsString( esc_url( wp_login_url( Routes::url( 'news' ) ) ), $body, 'WordPress\'s login stays one tap away' );
 		self::assertStringContainsString( 'autocomplete="current-password"', $body );
 		self::assertSame( home_url( '/app/login/' ), Routes::url( 'login' ) );

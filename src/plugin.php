@@ -63,6 +63,7 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			Admin\SettingsPage::register();
+			Admin\InvitesPanel::register();
 		}
 
 		// Not behind is_admin(): WordPress also scans for updates from cron.

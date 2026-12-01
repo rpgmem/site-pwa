@@ -13,9 +13,10 @@ use SitePwa\Settings;
 use WP_Query;
 
 /**
- * Lists the site's posts, newest first, from the categories the
- * administrator chose (every category when none is chosen). Built on the
- * server like the rest of the app; a post opens inside the app at
+ * Lists the site's posts from the categories and tags the administrator
+ * chose (every category when none is chosen, no tag filter when no tag is),
+ * sticky posts first when the setting asks for it, then newest first. Built
+ * on the server like the rest of the app; a post opens inside the app at
  * `/app/?p=ID` (see Content).
  *
  * @phpstan-type Item array{id: int, title: string, excerpt: string, date: string, category: string, image: string, url: string}
@@ -24,42 +25,84 @@ use WP_Query;
 final class News {
 
 	/**
-	 * Posts per page on the news screen.
+	 * Posts per page on the news screen (#101).
 	 */
-	public const PER_PAGE = 10;
+	public static function perPage(): int {
+		return Settings::get()['news_per_page'];
+	}
 
 	/**
-	 * Posts on the home screen's card.
+	 * Posts on the home screen; 0 hides its news section (#101).
 	 */
-	public const LATEST = 3;
+	public static function homeCount(): int {
+		return Settings::get()['news_home_count'];
+	}
 
 	/**
 	 * A page of news.
 	 *
-	 * @param int $page     Page number, from 1.
-	 * @param int $count    Posts per page.
-	 * @param int $category Only this category, or 0 for every news category.
+	 * With "sticky posts first" on, the list is the matching sticky posts,
+	 * newest first, followed by every other matching post, newest first, and
+	 * a page is a window on that one list, so pagination neither repeats nor
+	 * skips a post (#101). WordPress's own sticky handling is not used: it
+	 * applies to the blog's home query only.
+	 *
+	 * @param int      $page     Page number, from 1.
+	 * @param int|null $count    Posts per page; null for the setting.
+	 * @param int      $category Only this category, or 0 for every news category.
 	 * @return array{items: list<Item>, pages: int}
 	 */
-	public static function page( int $page, int $count = self::PER_PAGE, int $category = 0 ): array {
-		$args       = array(
+	public static function page( int $page, ?int $count = null, int $category = 0 ): array {
+		$count    = max( 1, $count ?? self::perPage() );
+		$offset   = ( max( 1, $page ) - 1 ) * $count;
+		$settings = Settings::get();
+		$filter   = array(
 			'post_type'           => 'post',
 			'post_status'         => 'publish',
-			'posts_per_page'      => max( 1, $count ),
-			'paged'               => max( 1, $page ),
 			'ignore_sticky_posts' => true,
-			'no_found_rows'       => false,
 		);
-		$categories = Settings::get()['news_categories'];
 		if ( $category > 0 ) {
-			$args['cat'] = $category;
-		} elseif ( array() !== $categories ) {
-			$args['category__in'] = $categories;
+			$filter['cat'] = $category;
+		} elseif ( array() !== $settings['news_categories'] ) {
+			$filter['category__in'] = $settings['news_categories'];
 		}
-		$query = new WP_Query( $args );
+		if ( array() !== $settings['news_tags'] ) {
+			$filter['tag__in'] = $settings['news_tags'];
+		}
+
+		$sticky = array();
+		$stored = $settings['news_sticky_first'] ? array_values( array_filter( array_map( 'intval', (array) get_option( 'sticky_posts', array() ) ) ) ) : array();
+		if ( array() !== $stored ) {
+			$sticky = self::ids(
+				new WP_Query(
+					$filter + array(
+						'post__in'       => $stored,
+						'posts_per_page' => -1,
+						'fields'         => 'ids',
+						'no_found_rows'  => true,
+					)
+				)
+			);
+		}
+
+		$ids  = array_slice( $sticky, $offset, $count );
+		$rest = new WP_Query(
+			$filter + array(
+				'post__not_in'   => $sticky,
+				// One row is enough to learn the total when the stickies fill the page.
+				'posts_per_page' => max( 1, $count - count( $ids ) ),
+				'offset'         => max( 0, $offset - count( $sticky ) ),
+				'fields'         => 'ids',
+			)
+		);
+		if ( count( $ids ) < $count ) {
+			$ids = array_merge( $ids, self::ids( $rest ) );
+		}
+		$total = count( $sticky ) + (int) $rest->found_posts;
 
 		$items = array();
-		foreach ( (array) $query->posts as $post ) {
+		foreach ( $ids as $id ) {
+			$post = get_post( $id );
 			if ( ! $post instanceof \WP_Post ) {
 				continue;
 			}
@@ -79,14 +122,29 @@ final class News {
 
 		return array(
 			'items' => $items,
-			'pages' => (int) $query->max_num_pages,
+			'pages' => (int) ceil( $total / $count ),
 		);
 	}
 
 	/**
+	 * The post ids a query found.
+	 *
+	 * @param WP_Query $query A query run with `'fields' => 'ids'`.
+	 * @return list<int>
+	 */
+	private static function ids( WP_Query $query ): array {
+		$ids = array();
+		foreach ( $query->posts ?? array() as $post ) {
+			$ids[] = $post instanceof \WP_Post ? $post->ID : (int) $post;
+		}
+		return $ids;
+	}
+
+	/**
 	 * The categories the news screen offers as chips: the ones chosen in
-	 * the settings, or every category with a published post when none was
-	 * chosen. Fewer than two leave nothing to choose between, so none.
+	 * the settings, in the order the settings give them (#101), or every
+	 * category with a published post, by name, when none was chosen. Fewer
+	 * than two leave nothing to choose between, so none.
 	 *
 	 * @return list<Category>
 	 */
@@ -96,7 +154,7 @@ final class News {
 			array(
 				'hide_empty' => true,
 				'include'    => $chosen,
-				'orderby'    => 'name',
+				'orderby'    => array() === $chosen ? 'name' : 'include',
 			)
 		);
 		$list   = array();

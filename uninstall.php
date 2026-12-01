@@ -15,4 +15,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'site_pwa_settings' );
 delete_option( 'site_pwa_rewrite_revision' );
+delete_option( 'site_pwa_invites' );
 delete_site_transient( 'site_pwa_github_update' );
