@@ -17,8 +17,9 @@ function page( active = 'general' ) {
 				<div data-site-pwa-panel="general"></div>
 				<div data-site-pwa-panel="design"><input name="name" required></div>
 			</form>
-			<div data-site-pwa-panel="usage"></div>
+			<div data-site-pwa-panel="usage"><a href="#" data-site-pwa-tab-link="design">Open</a><a href="#" data-site-pwa-tab-link="gone">Gone</a></div>
 			<div data-site-pwa-save></div>
+			<div data-site-pwa-only="usage" hidden></div>
 		</div>`;
 	return document.querySelector( '[data-site-pwa-tabs]' );
 }
@@ -42,6 +43,25 @@ describe( 'admin-tabs.js', () => {
 		expect( root.querySelector( '[data-site-pwa-save]' ).hidden ).toBe( true, 'no Save outside the form' );
 		expect( w.history.replaceState ).toHaveBeenCalledWith( null, '', expect.stringContaining( 'tab=usage' ) );
 		expect( root.querySelector( 'input[name=_wp_http_referer]' ).value ).toBe( '/wp-admin/options-general.php?page=site-pwa&tab=usage' );
+	} );
+
+	it( 'shows what belongs to one tab, and follows a link to a tab', () => {
+		const root = page();
+		const w = { ...win(), scrollTo: vi.fn() };
+		init( root, w );
+		const only = root.querySelector( '[data-site-pwa-only]' );
+		expect( only.hidden ).toBe( true );
+		root.querySelector( '[data-site-pwa-tab="usage"]' ).click();
+		expect( only.hidden ).toBe( false );
+
+		root.querySelector( '[data-site-pwa-tab-link="design"]' ).click();
+		expect( active( root ) ).toBe( 'design' );
+		expect( only.hidden ).toBe( true );
+		expect( w.scrollTo ).toHaveBeenCalledWith( 0, 0 );
+
+		const gone = new MouseEvent( 'click', { bubbles: true, cancelable: true } );
+		root.querySelector( '[data-site-pwa-tab-link="gone"]' ).dispatchEvent( gone );
+		expect( gone.defaultPrevented ).toBe( false );
 	} );
 
 	it( 'leaves a modified click to the browser', () => {

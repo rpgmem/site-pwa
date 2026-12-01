@@ -1,0 +1,16 @@
+<?php
+/**
+ * Documentation topic: Notifications.
+ *
+ * Included by {@see \SitePwa\Admin\Documentation::render()}.
+ *
+ * @package SitePwa
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<p><?php esc_html_e( 'Notifications reach the installed app even when it is closed. They are off until switched on here. Then each person turns them on under More → Preferences, on each device, and chooses which kinds to receive. Emails keep being sent either way.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'Other plugins send them; Site PWA delivers them through the browser\'s own push service, encrypting each one on this site, with no outside service. A notification shows on a locked screen, so it only says where to look.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'On an iPhone, notifications need the app installed on the home screen. Send me a test sends one to your own devices, to check that they arrive.', 'site-pwa' ); ?></p>

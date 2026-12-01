@@ -1,0 +1,17 @@
+<?php
+/**
+ * Documentation topic: How the app works.
+ *
+ * Included by {@see \SitePwa\Admin\Documentation::render()}.
+ *
+ * @package SitePwa
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<p><?php esc_html_e( 'Site PWA turns this site into an app people install on their phone or computer. It is the site itself, opened from an icon on the home screen, in a window of its own, under the address /app/: there is no app store and nothing to update by hand.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'On Android, the browser offers to install it with one tap. On an iPhone, it is added in Safari through Share, then Add to Home Screen. A computer with Chrome or Edge installs it from the address bar. The install page explains the steps for the browser that opens it.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'The app is for signed-in users. It has its own sign-in screen, which signs in through WordPress, so security plugins keep working; a site whose login carries a captcha or a second factor keeps WordPress\'s login instead. Without a connection it shows an offline page; the screens themselves are never kept on the device, because they may carry personal data.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'A new version reaches an installed app without a reinstall: when the app comes back after half an hour away, it checks the site and reloads once if anything changed.', 'site-pwa' ); ?></p>

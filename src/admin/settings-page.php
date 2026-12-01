@@ -667,6 +667,9 @@ final class SettingsPage {
 					<?php self::openPanel( self::TAB_USAGE, $site_pwa_tab ); ?>
 						<?php UsagePanel::render(); ?>
 					</div>
+					<?php self::openPanel( Documentation::TAB, $site_pwa_tab ); ?>
+						<?php Documentation::render(); ?>
+					</div>
 				</div>
 				<aside class="site-pwa-settings-side">
 					<div class="card site-pwa-settings-save" data-site-pwa-save<?php echo self::tabs()[ $site_pwa_tab ]['form'] ? '' : ' hidden'; ?>>
@@ -676,6 +679,10 @@ final class SettingsPage {
 							<?php echo Icons::svg( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
 							<span><?php esc_html_e( 'Save Changes', 'site-pwa' ); ?></span>
 						</button>
+					</div>
+					<div class="card site-pwa-doc-nav" data-site-pwa-only="<?php echo esc_attr( Documentation::TAB ); ?>"<?php echo Documentation::TAB === $site_pwa_tab ? '' : ' hidden'; ?>>
+						<h2><?php echo Icons::svg( 'document' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Topics', 'site-pwa' ); ?></span></h2>
+						<?php Documentation::contents(); ?>
 					</div>
 					<div class="card site-pwa-settings-status">
 						<h2><?php echo Icons::svg( 'open' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'The app', 'site-pwa' ); ?></span></h2>
@@ -759,6 +766,11 @@ final class SettingsPage {
 			self::TAB_USAGE    => array(
 				'label' => __( 'App usage', 'site-pwa' ),
 				'icon'  => 'user',
+				'form'  => false,
+			),
+			Documentation::TAB => array(
+				'label' => __( 'Documentation', 'site-pwa' ),
+				'icon'  => 'document',
 				'form'  => false,
 			),
 		);

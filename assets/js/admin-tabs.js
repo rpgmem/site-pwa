@@ -52,6 +52,9 @@
 			if ( save ) {
 				save.hidden = '1' !== tab.getAttribute( 'data-site-pwa-form' );
 			}
+			root.querySelectorAll( '[data-site-pwa-only]' ).forEach( function ( element ) {
+				element.hidden = element.getAttribute( 'data-site-pwa-only' ) !== id;
+			} );
 			if ( remember && win.history && 'function' === typeof win.history.replaceState ) {
 				win.history.replaceState( null, '', tab.href );
 			}
@@ -69,6 +72,20 @@
 				}
 				event.preventDefault();
 				show( tab.getAttribute( 'data-site-pwa-tab' ), true );
+			} );
+		} );
+
+		// The documentation's "Open this tab" links switch in place too.
+		root.querySelectorAll( '[data-site-pwa-tab-link]' ).forEach( function ( link ) {
+			link.addEventListener( 'click', function ( event ) {
+				if ( event.metaKey || event.ctrlKey || event.shiftKey || event.button || ! find( link.getAttribute( 'data-site-pwa-tab-link' ) ) ) {
+					return;
+				}
+				event.preventDefault();
+				show( link.getAttribute( 'data-site-pwa-tab-link' ), true );
+				if ( 'function' === typeof win.scrollTo ) {
+					win.scrollTo( 0, 0 );
+				}
 			} );
 		} );
 
