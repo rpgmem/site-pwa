@@ -42,7 +42,9 @@ $site_pwa_items = $site_pwa['news']['items'];
 					<img src="<?php echo esc_url( $site_pwa_item['image'] ); ?>" alt="" loading="lazy">
 				<?php endif; ?>
 				<span class="site-pwa-story-text">
-					<span class="site-pwa-story-meta"><?php echo esc_html( $site_pwa_meta ); ?></span>
+					<?php if ( '' !== $site_pwa_meta ) : ?>
+						<span class="site-pwa-story-meta"><?php echo esc_html( $site_pwa_meta ); ?></span>
+					<?php endif; ?>
 					<strong><?php echo esc_html( $site_pwa_item['title'] ); ?></strong>
 					<?php if ( $site_pwa_featured && '' !== $site_pwa_item['excerpt'] ) : ?>
 						<span class="site-pwa-news-excerpt"><?php echo esc_html( $site_pwa_item['excerpt'] ); ?></span>

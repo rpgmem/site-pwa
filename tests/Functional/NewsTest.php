@@ -251,6 +251,32 @@ final class NewsTest extends WP_UnitTestCase {
 		self::assertStringNotContainsString( 'site-pwa-chips', Frame::render( 'news' ) );
 	}
 
+	public function test_the_date_and_the_category_under_each_title_can_be_hidden(): void {
+		$events = self::factory()->category->create( array( 'name' => 'Events' ) );
+		$fair   = $this->post( array( 'post_title' => 'Fair', 'post_category' => array( $events ) ) );
+		$item   = static fn(): array => News::page( 1 )['items'][0] ?? array();
+
+		self::assertTrue( Settings::defaults()['news_show_date'] );
+		self::assertTrue( Settings::defaults()['news_show_category'] );
+		self::assertSame( get_the_date( '', $fair ), $item()['date'] ?? null );
+		self::assertSame( 'Events', $item()['category'] ?? null );
+
+		$this->settings( array( 'news_show_date' => '0' ) );
+		self::assertSame( '', $item()['date'] ?? null );
+		self::assertSame( 'Events', $item()['category'] ?? null );
+
+		$this->settings( array( 'news_show_date' => '0', 'news_show_category' => '0' ) );
+		self::assertSame( '', $item()['category'] ?? null );
+
+		$this->signIn();
+		set_query_var( Routes::QUERY_VAR, 'news' );
+		$screen = Frame::render( 'news' );
+		self::assertStringContainsString( 'Fair', $screen );
+		self::assertStringNotContainsString( 'site-pwa-story-meta', $screen, 'no empty line under the title' );
+		set_query_var( Routes::QUERY_VAR, 'home' );
+		self::assertStringNotContainsString( 'site-pwa-muted"></span>', Frame::render( 'home' ) );
+	}
+
 	public function test_the_news_settings_keep_their_defaults_and_ranges(): void {
 		$defaults = Settings::defaults();
 		self::assertSame( array(), $defaults['news_tags'] );
