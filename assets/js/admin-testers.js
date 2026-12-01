@@ -8,16 +8,19 @@
 	'use strict';
 
 	/**
-	 * Show the tester block only for the testers-only mode.
+	 * Show the tester rows and the invite links only for the testers-only
+	 * mode.
 	 *
 	 * @param {Document} doc The document.
 	 */
 	function syncVisibility( doc ) {
-		var block = doc.querySelector( '[data-site-pwa-testers-row]' );
 		var chosen = doc.querySelector( 'input[data-site-pwa-access]:checked' );
-		if ( block && chosen ) {
-			block.hidden = 'testers' !== chosen.value;
+		if ( ! chosen ) {
+			return;
 		}
+		doc.querySelectorAll( '[data-site-pwa-testers-row]' ).forEach( function ( block ) {
+			block.hidden = 'testers' !== chosen.value;
+		} );
 	}
 
 	/**

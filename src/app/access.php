@@ -64,7 +64,8 @@ final class Access {
 	}
 
 	/**
-	 * Whether an account is a tester: listed, or an administrator.
+	 * Whether an account is a tester: listed, joined through an invite still
+	 * in force (#106), or an administrator.
 	 *
 	 * @param WP_User $user The account.
 	 */
@@ -72,7 +73,9 @@ final class Access {
 		if ( ! $user->exists() ) {
 			return false;
 		}
-		return user_can( $user, self::ADMIN_CAPABILITY ) || in_array( (int) $user->ID, Settings::get()['testers'], true );
+		return user_can( $user, self::ADMIN_CAPABILITY )
+			|| in_array( (int) $user->ID, Settings::get()['testers'], true )
+			|| Invites::joined( $user );
 	}
 
 	/**

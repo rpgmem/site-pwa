@@ -18,7 +18,8 @@ function page( mode ) {
 					<li data-site-pwa-tester="7"><input type="hidden" name="s[testers][]" value="7"><button type="button" data-site-pwa-tester-remove>x</button></li>
 				</ul>
 			</div>
-		</td></tr></table>`;
+		</td></tr></table>
+		<section data-site-pwa-testers-row></section>`;
 	return document.querySelector( '[data-site-pwa-testers]' );
 }
 
@@ -37,12 +38,15 @@ describe( 'admin-testers.js', () => {
 	it( 'shows the tester list only while "Testers only" is chosen', () => {
 		init( page( 'everyone' ), users( [] ), now );
 		const block = document.querySelector( '[data-site-pwa-testers-row]' );
+		const invites = document.querySelector( 'section[data-site-pwa-testers-row]' );
 		expect( block.hidden ).toBe( true );
+		expect( invites.hidden ).toBe( true );
 
 		const testers = document.querySelector( 'input[value="testers"]' );
 		testers.checked = true;
 		testers.dispatchEvent( new Event( 'change' ) );
 		expect( block.hidden ).toBe( false );
+		expect( invites.hidden ).toBe( false, 'the invite links follow the tester list' );
 	} );
 
 	it( 'searches users with the REST nonce and adds the picked one as a posted field', async () => {

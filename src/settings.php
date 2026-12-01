@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, app_pages: array<int, bool>}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, app_pages: array<int, bool>}
  */
 final class Settings {
 
@@ -66,6 +66,7 @@ final class Settings {
 			'enabled'            => false,
 			'access'             => App\Access::OFF,
 			'testers'            => array(),
+			'invites'            => false,
 			'replace_confirmed'  => false,
 			'name'               => $name,
 			'short_name'         => self::shorten( $name ),
@@ -131,6 +132,7 @@ final class Settings {
 			'enabled'            => App\Access::OFF !== $access,
 			'access'             => $access,
 			'testers'            => self::ids( $input['testers'] ?? array() ),
+			'invites'            => array_key_exists( 'invites', $input ) ? ! empty( $input['invites'] ) : $defaults['invites'],
 			'replace_confirmed'  => ! empty( $input['replace_confirmed'] ),
 			'name'               => $name,
 			'short_name'         => $short_name,

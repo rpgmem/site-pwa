@@ -285,3 +285,114 @@
 	color: var(--site-pwa-admin-muted);
 	font-size: 12px;
 }
+
+/* Toggle: Free Form Certificate's switch, for one on/off setting (#106). */
+.site-pwa-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+}
+
+.site-pwa-toggle input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+}
+
+.site-pwa-toggle-track {
+	position: relative;
+	flex: none;
+	width: 36px;
+	height: 20px;
+	border-radius: 10px;
+	background: var(--site-pwa-admin-border);
+	transition: background 0.15s ease;
+}
+
+.site-pwa-toggle-track::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--site-pwa-admin-card);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+	transition: transform 0.15s ease;
+}
+
+.site-pwa-toggle input:checked + .site-pwa-toggle-track {
+	background: var(--site-pwa-admin-primary);
+}
+
+.site-pwa-toggle input:checked + .site-pwa-toggle-track::after {
+	transform: translateX(16px);
+}
+
+.site-pwa-toggle input:focus-visible + .site-pwa-toggle-track {
+	outline: 2px solid var(--site-pwa-admin-primary);
+	outline-offset: 2px;
+}
+
+/* Invite links (#106). */
+.site-pwa-invites {
+	max-width: 960px;
+	margin-top: 24px;
+}
+
+.site-pwa-invite-new {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: flex-end;
+	margin: 12px 0 16px;
+}
+
+.site-pwa-invite-new p {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+}
+
+.site-pwa-invite-new input[type="number"] {
+	width: 80px;
+}
+
+.site-pwa-invite-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.site-pwa-invite-actions form {
+	margin: 0;
+}
+
+.site-pwa-invite-url {
+	flex: 1;
+	min-width: 200px;
+	font-family: monospace;
+	font-size: 12px;
+}
+
+.site-pwa-pill-active {
+	border-color: var(--site-pwa-admin-success-border);
+	background: var(--site-pwa-admin-success-bg);
+	color: var(--site-pwa-admin-success-text);
+}
+
+.site-pwa-pill-revoked {
+	border-color: var(--site-pwa-admin-danger-text);
+	background: var(--site-pwa-admin-danger-bg);
+	color: var(--site-pwa-admin-danger-text);
+}
+
+.site-pwa-invites .site-pwa-pill {
+	margin-left: 0;
+}
