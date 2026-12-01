@@ -45,15 +45,19 @@ final class Pages {
 	public static function render( string $template = 'offline', array $extra = array() ): string {
 		$template = in_array( $template, array( 'install', 'login', 'lost-password' ), true ) ? $template : 'offline';
 		$settings = Settings::get();
+		// Someone the app is not there for gets no manifest link and no
+		// worker registration, so no browser offers to install it (#105).
+		// The offline page reaches them because the worker precaches it.
+		$installable = Access::allows();
 
 		$vars = array(
 			'lang'        => (string) get_bloginfo( 'language' ),
 			'name'        => $settings['name'],
 			'identity'    => Identity::css(),
-			'manifest'    => Routes::url( 'manifest' ),
+			'manifest'    => $installable ? Routes::url( 'manifest' ) : '',
 			'touch_icon'  => Manifest::touchIcon(),
 			'stylesheet'  => self::stylesheet(),
-			'register'    => self::registerScript(),
+			'register'    => $installable ? self::registerScript() : '',
 			'sw'          => Routes::url( 'sw' ),
 			'scope'       => Routes::scope(),
 			'release'     => ServiceWorker::config()['cache'],

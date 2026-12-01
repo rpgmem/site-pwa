@@ -9,8 +9,10 @@ declare(strict_types=1);
 
 namespace SitePwa\Admin;
 
+use SitePwa\App\Access;
 use SitePwa\App\AppIcon;
 use SitePwa\App\Conflicts;
+use SitePwa\App\Icons;
 use SitePwa\App\Identity;
 use SitePwa\App\Scheme;
 use SitePwa\App\Routes;
@@ -56,6 +58,11 @@ final class SettingsPage {
 		wp_enqueue_media();
 		$icon = Plugin::asset( 'assets/js/admin-icon.js' );
 		wp_enqueue_script( 'site-pwa-admin-icon', Plugin::url() . $icon, array( 'media-editor' ), Plugin::assetVersion( $icon ), array( 'in_footer' => true ) );
+		// Who may use the app: the steps control and the tester picker (#105).
+		$css = Plugin::asset( 'assets/css/admin.css' );
+		wp_enqueue_style( 'site-pwa-admin', Plugin::url() . $css, array(), Plugin::assetVersion( $css ) );
+		$testers = Plugin::asset( 'assets/js/admin-testers.js' );
+		wp_enqueue_script( 'site-pwa-admin-testers', Plugin::url() . $testers, array(), Plugin::assetVersion( $testers ), array( 'in_footer' => true ) );
 		// The news categories are reordered with up / down buttons (#101).
 		$news = Plugin::asset( 'assets/js/admin-news.js' );
 		wp_enqueue_script( 'site-pwa-admin-news', Plugin::url() . $news, array(), Plugin::assetVersion( $news ), array( 'in_footer' => true ) );
@@ -137,8 +144,11 @@ final class SettingsPage {
 		$conflicts = Conflicts::active();
 		$field     = static fn( string $key ): string => Settings::OPTION . '[' . $key . ']';
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Site PWA', 'site-pwa' ); ?></h1>
+		<div class="wrap site-pwa-admin">
+			<h1>
+				<?php esc_html_e( 'Site PWA', 'site-pwa' ); ?>
+				<span class="site-pwa-pill site-pwa-pill-<?php echo esc_attr( Settings::enabled() ? $settings['access'] : Access::OFF ); ?>"><?php echo esc_html( self::accessLabel( Settings::enabled() ? $settings['access'] : Access::OFF ) ); ?></span>
+			</h1>
 			<?php if ( array() !== $conflicts ) : ?>
 				<div class="notice <?php echo esc_attr( Settings::enabled() ? 'notice-info' : 'notice-warning' ); ?> inline">
 					<p>
@@ -180,13 +190,49 @@ final class SettingsPage {
 				<?php settings_fields( self::SLUG ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'App', 'site-pwa' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Who can use the app', 'site-pwa' ); ?></th>
 						<td>
-							<label>
-								<input type="checkbox" id="site-pwa-enabled" name="<?php echo esc_attr( $field( 'enabled' ) ); ?>" value="1" <?php checked( $settings['enabled'] ); ?>>
-								<?php esc_html_e( 'Turn the installable app on', 'site-pwa' ); ?>
-							</label>
-							<p class="description"><?php esc_html_e( 'While it is off, the site serves no manifest, and a browser that installed the app removes its service worker on its next visit.', 'site-pwa' ); ?></p>
+							<fieldset class="site-pwa-steps">
+								<legend class="screen-reader-text"><?php esc_html_e( 'Who can use the app', 'site-pwa' ); ?></legend>
+								<div class="site-pwa-steps-track">
+									<?php foreach ( Access::MODES as $site_pwa_mode ) : ?>
+										<label class="site-pwa-steps-stop">
+											<input type="radio" name="<?php echo esc_attr( $field( 'access' ) ); ?>" value="<?php echo esc_attr( $site_pwa_mode ); ?>" data-site-pwa-access <?php checked( $settings['access'], $site_pwa_mode ); ?>>
+											<span class="site-pwa-steps-mark" aria-hidden="true"></span>
+											<span class="site-pwa-steps-label"><?php echo esc_html( self::accessLabel( $site_pwa_mode ) ); ?></span>
+										</label>
+									<?php endforeach; ?>
+								</div>
+							</fieldset>
+							<p class="description"><?php esc_html_e( 'Off: nobody; a browser that installed the app removes its service worker on its next visit. Testers only: the app, the site banner and the install page exist only for the testers below and the site\'s administrators; to anyone else its addresses are not found, and no browser offers to install it. Everyone: every user of the site.', 'site-pwa' ); ?></p>
+						</td>
+					</tr>
+					<tr data-site-pwa-testers-row<?php echo Access::TESTERS === $settings['access'] ? '' : ' hidden'; ?>>
+						<th scope="row"><label for="site-pwa-testers-search"><?php esc_html_e( 'Testers', 'site-pwa' ); ?></label></th>
+						<td>
+							<?php /* translators: %s: a person's name */ ?>
+							<div class="site-pwa-testers" data-site-pwa-testers data-rest="<?php echo esc_url( rest_url( 'wp/v2/users' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-field="<?php echo esc_attr( $field( 'testers' ) ); ?>" data-remove-label="<?php echo esc_attr( __( 'Remove %s', 'site-pwa' ) ); ?>">
+								<template data-site-pwa-close-icon><?php echo Icons::svg( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></template>
+								<div class="site-pwa-testers-add">
+									<input type="search" id="site-pwa-testers-search" class="regular-text" data-site-pwa-testers-search placeholder="<?php esc_attr_e( 'Search by name or email', 'site-pwa' ); ?>" autocomplete="off">
+								</div>
+								<ul class="site-pwa-testers-results" data-site-pwa-testers-results aria-live="polite"></ul>
+								<ul class="site-pwa-testers-list" data-site-pwa-testers-list>
+									<?php foreach ( self::testers( $settings['testers'] ) as $site_pwa_tester ) : ?>
+										<li data-site-pwa-tester="<?php echo esc_attr( (string) $site_pwa_tester->ID ); ?>">
+											<span class="site-pwa-testers-who">
+												<strong><?php echo esc_html( $site_pwa_tester->display_name ); ?></strong>
+												<span><?php echo esc_html( $site_pwa_tester->user_email ); ?></span>
+											</span>
+											<input type="hidden" name="<?php echo esc_attr( $field( 'testers' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_tester->ID ); ?>">
+											<?php /* translators: %s: a person's name */ ?>
+											<button type="button" class="site-pwa-btn site-pwa-btn-danger site-pwa-btn-icon" data-site-pwa-tester-remove aria-label="<?php echo esc_attr( sprintf( __( 'Remove %s', 'site-pwa' ), $site_pwa_tester->display_name ) ); ?>" title="<?php echo esc_attr( sprintf( __( 'Remove %s', 'site-pwa' ), $site_pwa_tester->display_name ) ); ?>"><?php echo Icons::svg( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></button>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+								<input type="hidden" name="<?php echo esc_attr( $field( 'testers' ) ); ?>[]" value="0">
+							</div>
+							<p class="description"><?php esc_html_e( 'Type at least two letters to find an account. The site\'s administrators are always testers and need no entry here. Testers see the app as it will ship, with a test-mode strip under the header.', 'site-pwa' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -494,5 +540,38 @@ final class SettingsPage {
 			}
 		}
 		return array_merge( $list, array_values( $by_id ) );
+	}
+
+	/**
+	 * The name of an access mode, as the screen shows it.
+	 *
+	 * @param string $mode One of Access::MODES.
+	 */
+	public static function accessLabel( string $mode ): string {
+		$labels = array(
+			Access::OFF      => __( 'Off', 'site-pwa' ),
+			Access::TESTERS  => __( 'Testers only', 'site-pwa' ),
+			Access::EVERYONE => __( 'Everyone', 'site-pwa' ),
+		);
+		return $labels[ $mode ] ?? $labels[ Access::OFF ];
+	}
+
+	/**
+	 * The listed testers that are still accounts, by name.
+	 *
+	 * @param int[] $ids The stored ids.
+	 * @return list<\WP_User>
+	 */
+	public static function testers( array $ids ): array {
+		if ( array() === $ids ) {
+			return array();
+		}
+		$users = get_users(
+			array(
+				'include' => $ids,
+				'orderby' => 'display_name',
+			)
+		);
+		return array_values( array_filter( $users, static fn( $user ): bool => $user instanceof \WP_User ) );
 	}
 }

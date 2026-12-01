@@ -45,7 +45,7 @@ final class Invite {
 	 * Whether the app's home screen is being drawn.
 	 */
 	public static function onAppHome(): bool {
-		return Settings::enabled() && 'home' === Routes::current();
+		return Access::allows() && 'home' === Routes::current();
 	}
 
 	/**
@@ -60,7 +60,10 @@ final class Invite {
 	 */
 	public static function bannerWanted(): bool {
 		$settings = Settings::get();
-		return Settings::enabled()
+		// Access::allows() is false for a visitor who is not signed in, and
+		// for anyone who is not a tester, while the app is for testers only
+		// (#105).
+		return Access::allows()
 			&& $settings['site_banner']
 			&& ( is_user_logged_in() || $settings['site_banner_guests'] )
 			&& ! is_admin()

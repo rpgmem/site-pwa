@@ -198,6 +198,7 @@ final class Frame {
 				'icon'       => Manifest::touchIcon(),
 				'home'       => Routes::url( 'home' ),
 				'route'      => $route,
+				'testing'    => Access::testing(),
 				'greeting'   => Home::greeting(),
 				'user_name'  => $name,
 				'pending'    => null === $home ? 0 : count( $home['pending'] ),

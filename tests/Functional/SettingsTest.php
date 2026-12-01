@@ -115,7 +115,7 @@ final class SettingsTest extends WP_UnitTestCase {
 		$html = (string) ob_get_clean();
 
 		self::assertStringContainsString( 'action="options.php"', $html );
-		self::assertStringContainsString( 'name="site_pwa_settings[enabled]"', $html );
+		self::assertMatchesRegularExpression( '/name="site_pwa_settings\[access\]" value="everyone" data-site-pwa-access\s+checked/', $html, 'a setting saved as "enabled" reads as open to everyone' );
 		self::assertStringContainsString( home_url( '/app/' ), $html );
 	}
 
