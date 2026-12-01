@@ -376,6 +376,19 @@ final class Frame {
 			)
 		);
 		Lock::enqueue( wp_get_current_user() );
+		// Who opens the installed app (#112): the script posts only when the
+		// page runs installed, at most once a day.
+		$usage = Plugin::asset( 'assets/js/usage.js' );
+		wp_enqueue_script(
+			Usage::HANDLE,
+			Plugin::url() . $usage,
+			array(),
+			Plugin::assetVersion( $usage ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 		if ( 'home' === Routes::current() ) {
 			$home = Plugin::asset( 'assets/js/home.js' );
 			wp_enqueue_script(
@@ -466,12 +479,16 @@ final class Frame {
 	/**
 	 * Hand the registration script the worker's URL and scope, and the
 	 * release this page was built for, which a return to the app compares
-	 * with the worker's (#84).
+	 * with the worker's (#84); and the usage script its route and the REST
+	 * nonce (#112).
 	 *
 	 * @param string $tag    The script tag.
 	 * @param string $handle Its handle.
 	 */
 	public static function scriptTag( string $tag, string $handle ): string {
+		if ( Usage::HANDLE === $handle ) {
+			return (string) preg_replace( '/<script\b/', '<script' . Usage::attributes(), $tag, 1 );
+		}
 		if ( self::REGISTER_HANDLE !== $handle ) {
 			return $tag;
 		}

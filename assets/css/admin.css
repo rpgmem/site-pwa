@@ -161,9 +161,9 @@
 	gap: 6px;
 	height: 34px;
 	padding: 0 14px;
-	border: 1px solid transparent;
+	border: 1px solid var(--site-pwa-admin-border);
 	border-radius: 8px;
-	background: var(--site-pwa-admin-neutral-bg);
+	background: var(--site-pwa-admin-card);
 	color: var(--site-pwa-admin-text);
 	font: inherit;
 	font-weight: 600;
@@ -395,4 +395,109 @@
 
 .site-pwa-invites .site-pwa-pill {
 	margin-left: 0;
+}
+
+/* App usage (#112). */
+.site-pwa-tabs {
+	margin-bottom: 16px;
+}
+
+.site-pwa-usage {
+	max-width: 960px;
+}
+
+.site-pwa-usage-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.site-pwa-usage-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 14px 16px;
+	border: 1px solid var(--site-pwa-admin-border-light);
+	border-radius: 8px;
+	background: var(--site-pwa-admin-card);
+}
+
+.site-pwa-usage-stat strong {
+	color: var(--site-pwa-admin-text);
+	font-size: 28px;
+	line-height: 1.1;
+}
+
+.site-pwa-usage-label {
+	color: var(--site-pwa-admin-muted);
+	font-size: 12px;
+}
+
+.site-pwa-usage-bars {
+	max-width: 560px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.site-pwa-usage-bars li {
+	display: grid;
+	grid-template-columns: 90px 1fr 48px;
+	gap: 10px;
+	align-items: center;
+	margin: 0 0 8px;
+}
+
+.site-pwa-usage-bar {
+	height: 10px;
+	overflow: hidden;
+	border-radius: 5px;
+	background: var(--site-pwa-admin-rail);
+}
+
+.site-pwa-usage-bar-fill {
+	display: block;
+	width: 0;
+	height: 100%;
+	border-radius: 5px;
+	background: var(--site-pwa-admin-primary);
+}
+
+.site-pwa-usage-bar-10 { width: 10%; }
+.site-pwa-usage-bar-20 { width: 20%; }
+.site-pwa-usage-bar-30 { width: 30%; }
+.site-pwa-usage-bar-40 { width: 40%; }
+.site-pwa-usage-bar-50 { width: 50%; }
+.site-pwa-usage-bar-60 { width: 60%; }
+.site-pwa-usage-bar-70 { width: 70%; }
+.site-pwa-usage-bar-80 { width: 80%; }
+.site-pwa-usage-bar-90 { width: 90%; }
+.site-pwa-usage-bar-100 { width: 100%; }
+
+.site-pwa-usage-bar-count {
+	text-align: right;
+}
+
+.site-pwa-usage-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: flex-end;
+	margin: 8px 0;
+}
+
+.site-pwa-usage-filter p {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+}
+
+.site-pwa-usage-export {
+	margin: 0 0 12px;
+}
+
+.site-pwa-usage-table {
+	margin-bottom: 12px;
 }
