@@ -33,6 +33,12 @@ final class SettingsPage {
 	public const SLUG = 'site-pwa';
 
 	/**
+	 * The tabs: the settings, and who uses the app (#112).
+	 */
+	public const TAB_SETTINGS = 'settings';
+	public const TAB_USAGE    = 'usage';
+
+	/**
 	 * Wire the menu and the setting.
 	 */
 	public static function register(): void {
@@ -151,6 +157,15 @@ final class SettingsPage {
 				<?php esc_html_e( 'Site PWA', 'site-pwa' ); ?>
 				<span class="site-pwa-pill site-pwa-pill-<?php echo esc_attr( Settings::enabled() ? $settings['access'] : Access::OFF ); ?>"><?php echo esc_html( self::accessLabel( Settings::enabled() ? $settings['access'] : Access::OFF ) ); ?></span>
 			</h1>
+			<?php
+			$site_pwa_tab = self::tab();
+			self::tabs( $site_pwa_tab );
+			if ( self::TAB_USAGE === $site_pwa_tab ) {
+				UsagePanel::render();
+				echo '</div>';
+				return;
+			}
+			?>
 			<?php if ( array() !== $conflicts ) : ?>
 				<div class="notice <?php echo esc_attr( Settings::enabled() ? 'notice-info' : 'notice-warning' ); ?> inline">
 					<p>
@@ -555,6 +570,39 @@ final class SettingsPage {
 			}
 		}
 		return array_merge( $list, array_values( $by_id ) );
+	}
+
+	/**
+	 * The tab the request asks for.
+	 */
+	public static function tab(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks which tab to draw.
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( (string) $_GET['tab'] ) ) : '';
+		return self::TAB_USAGE === $tab ? self::TAB_USAGE : self::TAB_SETTINGS;
+	}
+
+	/**
+	 * Print the tabs.
+	 *
+	 * @param string $current The tab shown.
+	 */
+	public static function tabs( string $current ): void {
+		$tabs = array(
+			self::TAB_SETTINGS => __( 'Settings', 'site-pwa' ),
+			self::TAB_USAGE    => __( 'App usage', 'site-pwa' ),
+		);
+		echo '<nav class="nav-tab-wrapper site-pwa-tabs">';
+		foreach ( $tabs as $tab => $label ) {
+			$url = admin_url( 'options-general.php?page=' . self::SLUG . ( self::TAB_USAGE === $tab ? '&tab=' . self::TAB_USAGE : '' ) );
+			printf(
+				'<a href="%1$s" class="nav-tab%2$s"%3$s>%4$s</a>',
+				esc_url( $url ),
+				$current === $tab ? ' nav-tab-active' : '',
+				$current === $tab ? ' aria-current="page"' : '',
+				esc_html( $label )
+			);
+		}
+		echo '</nav>';
 	}
 
 	/**

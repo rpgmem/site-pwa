@@ -33,6 +33,13 @@ final class UninstallTest extends TestCase {
 		}
 	}
 
+	public function test_the_app_usage_meta_is_deleted_from_every_account(): void {
+		$uninstall = (string) file_get_contents( __DIR__ . '/../../uninstall.php' );
+		foreach ( array( \SitePwa\App\Usage::META_AT, \SitePwa\App\Usage::META_PLATFORM ) as $key ) {
+			self::assertStringContainsString( "delete_metadata( 'user', 0, '{$key}', '', true )", $uninstall );
+		}
+	}
+
 	public function test_the_update_cache_is_deleted(): void {
 		$uninstall = (string) file_get_contents( __DIR__ . '/../../uninstall.php' );
 		self::assertStringContainsString( "delete_site_transient( '" . \SitePwa\Update\GithubUpdater::CACHE_KEY . "' )", $uninstall );
