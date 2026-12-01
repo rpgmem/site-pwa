@@ -49,5 +49,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.0.0 =
-Primeira versão. Transforma o site em um app de celular: início, agenda, notícias, páginas, bloqueio de tela e telas de outros plugins, como o código de presença do Free Form Certificate. Atualiza pelos releases do GitHub, com SHA-256. Detalhes no CHANGELOG.md.
+= 1.1.0 =
+O modo só para testadores e os links de convite permitem testar o app em produção antes de distribuí-lo. A recuperação de senha fica dentro do app, e as notícias podem ser escolhidas por categoria, tag, quantidade e ordem. Detalhes no CHANGELOG.md.
