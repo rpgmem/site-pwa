@@ -1,0 +1,103 @@
+/**
+ * Settings → Site PWA: the vertical tabs. Every panel is in the page and every
+ * form tab is part of the one settings form, so switching tabs only shows
+ * another panel: an edit in one tab survives a visit to another, and "Save
+ * Changes" saves them all. The address and the form's return address follow
+ * the tab, so a save comes back to it. Without this script every panel shows.
+ */
+( function () {
+	'use strict';
+
+	/**
+	 * Wire the tabs.
+	 *
+	 * @param {Element} root The layout (`[data-site-pwa-tabs]`).
+	 * @param {Window}  win  The window.
+	 * @return {{show: Function}} The switch.
+	 */
+	function init( root, win ) {
+		var doc = root.ownerDocument;
+		var tabs = Array.prototype.slice.call( root.querySelectorAll( '[data-site-pwa-tab]' ) );
+		var panels = Array.prototype.slice.call( root.querySelectorAll( '[data-site-pwa-panel]' ) );
+		var save = root.querySelector( '[data-site-pwa-save]' );
+		var form = doc.getElementById( 'site-pwa-settings-form' );
+		var referer = form ? form.querySelector( 'input[name="_wp_http_referer"]' ) : null;
+
+		function find( id ) {
+			for ( var i = 0; i < tabs.length; i++ ) {
+				if ( tabs[ i ].getAttribute( 'data-site-pwa-tab' ) === id ) {
+					return tabs[ i ];
+				}
+			}
+			return null;
+		}
+
+		function show( id, remember ) {
+			var tab = find( id );
+			if ( ! tab ) {
+				return;
+			}
+			tabs.forEach( function ( item ) {
+				var on = item === tab;
+				item.classList.toggle( 'is-active', on );
+				if ( on ) {
+					item.setAttribute( 'aria-current', 'page' );
+				} else {
+					item.removeAttribute( 'aria-current' );
+				}
+			} );
+			panels.forEach( function ( panel ) {
+				panel.classList.toggle( 'is-active', panel.getAttribute( 'data-site-pwa-panel' ) === id );
+			} );
+			if ( save ) {
+				save.hidden = '1' !== tab.getAttribute( 'data-site-pwa-form' );
+			}
+			if ( remember && win.history && 'function' === typeof win.history.replaceState ) {
+				win.history.replaceState( null, '', tab.href );
+			}
+			if ( referer ) {
+				var back = new URL( referer.value, win.location.href );
+				back.searchParams.set( 'tab', id );
+				referer.value = back.pathname + back.search;
+			}
+		}
+
+		tabs.forEach( function ( tab ) {
+			tab.addEventListener( 'click', function ( event ) {
+				if ( event.metaKey || event.ctrlKey || event.shiftKey || event.button ) {
+					return;
+				}
+				event.preventDefault();
+				show( tab.getAttribute( 'data-site-pwa-tab' ), true );
+			} );
+		} );
+
+		// A required field left empty in a hidden tab: open its tab, so the
+		// browser can point at it instead of refusing the save in silence.
+		if ( form ) {
+			form.addEventListener( 'invalid', function ( event ) {
+				var panel = event.target.closest ? event.target.closest( '[data-site-pwa-panel]' ) : null;
+				if ( panel && ! panel.classList.contains( 'is-active' ) ) {
+					show( panel.getAttribute( 'data-site-pwa-panel' ), true );
+				}
+			}, true );
+		}
+
+		root.classList.add( 'is-ready' );
+		var current = root.querySelector( '[data-site-pwa-tab].is-active' ) || tabs[ 0 ];
+		if ( current ) {
+			show( current.getAttribute( 'data-site-pwa-tab' ), false );
+		}
+		return { show: show };
+	}
+
+	if ( typeof module !== 'undefined' && module.exports ) {
+		module.exports = { init: init };
+		return;
+	}
+
+	var root = document.querySelector( '[data-site-pwa-tabs]' );
+	if ( root ) {
+		init( root, window );
+	}
+}() );

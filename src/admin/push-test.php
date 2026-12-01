@@ -52,7 +52,13 @@ final class PushTest {
 		}
 		check_admin_referer( self::ACTION );
 		$sent = Dispatch::enabled() ? Dispatch::deliver( get_current_user_id(), Dispatch::test() ) : 0;
-		return add_query_arg( self::DONE, (string) $sent, admin_url( 'options-general.php?page=' . SettingsPage::SLUG ) ) . '#site-pwa-push';
+		return add_query_arg(
+			array(
+				'tab'      => 'notifications',
+				self::DONE => (string) $sent,
+			),
+			admin_url( 'options-general.php?page=' . SettingsPage::SLUG )
+		);
 	}
 
 	/**

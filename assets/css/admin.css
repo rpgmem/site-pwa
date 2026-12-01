@@ -24,6 +24,16 @@
 	--site-pwa-admin-danger-bg: #fcf0f1;
 	--site-pwa-admin-danger-text: #8a2424;
 	--site-pwa-admin-halo: rgb(34 113 177 / 18%);
+	--site-pwa-admin-primary-hover: #135e96;
+	--site-pwa-admin-primary-light: #e7f3ff;
+	--site-pwa-admin-bg-alt: #f6f7f7;
+	--site-pwa-admin-radius-md: 6px;
+	--site-pwa-admin-radius-lg: 8px;
+	--site-pwa-admin-nav-width: 220px;
+	--site-pwa-admin-side-width: 300px;
+	--site-pwa-admin-gap: 24px;
+	--site-pwa-admin-side-top: calc(var(--wp-admin--admin-bar--height, 32px) + 20px);
+	--site-pwa-admin-side-max-height: calc(100vh - var(--site-pwa-admin-side-top) - 20px);
 }
 
 /* The status pill beside the screen's title. */
@@ -343,9 +353,8 @@ a.site-pwa-btn {
 }
 
 /* Invite links (#106). */
-.site-pwa-invites {
-	max-width: 960px;
-	margin-top: 24px;
+.site-pwa-invites .site-pwa-invite-new {
+	margin-bottom: 0;
 }
 
 .site-pwa-invite-new {
@@ -406,15 +415,11 @@ a.site-pwa-btn {
 	margin-bottom: 16px;
 }
 
-.site-pwa-usage {
-	max-width: 960px;
-}
-
 .site-pwa-usage-stats {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 	gap: 12px;
-	margin-bottom: 8px;
+	margin-bottom: var(--site-pwa-admin-gap);
 }
 
 .site-pwa-usage-stat {
@@ -422,8 +427,8 @@ a.site-pwa-btn {
 	flex-direction: column;
 	gap: 4px;
 	padding: 14px 16px;
-	border: 1px solid var(--site-pwa-admin-border-light);
-	border-radius: 8px;
+	border: 1px solid var(--site-pwa-admin-border);
+	border-radius: var(--site-pwa-admin-radius-lg);
 	background: var(--site-pwa-admin-card);
 }
 
@@ -504,4 +509,203 @@ a.site-pwa-btn {
 
 .site-pwa-usage-table {
 	margin-bottom: 12px;
+}
+
+/* The screen's layout (FFC's settings screens): a vertical menu card, the
+   open panel and a side column with Save. Every panel is in the page, and
+   without JavaScript all of them show. */
+.site-pwa-settings-tabs {
+	display: flex;
+	gap: var(--site-pwa-admin-gap);
+	align-items: flex-start;
+	margin-top: 20px;
+}
+
+.site-pwa-settings-nav {
+	position: sticky;
+	top: var(--site-pwa-admin-side-top);
+	box-sizing: border-box;
+	flex: 0 0 var(--site-pwa-admin-nav-width);
+	max-height: var(--site-pwa-admin-side-max-height);
+	overflow-y: auto;
+	padding: 4px;
+	border: 1px solid var(--site-pwa-admin-border);
+	border-radius: var(--site-pwa-admin-radius-lg);
+	background: var(--site-pwa-admin-card);
+}
+
+.site-pwa-settings-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.site-pwa-settings-list li {
+	margin: 0;
+}
+
+.site-pwa-settings-tab {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 8px 12px;
+	border-radius: var(--site-pwa-admin-radius-md);
+	color: var(--site-pwa-admin-text);
+	line-height: 1.3;
+	text-decoration: none;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.site-pwa-settings-tab .site-pwa-icon {
+	flex: none;
+	width: 20px;
+	height: 20px;
+}
+
+.site-pwa-settings-tab:hover,
+.site-pwa-settings-tab:focus {
+	background: var(--site-pwa-admin-bg-alt);
+	color: var(--site-pwa-admin-primary-hover);
+	box-shadow: none;
+}
+
+.site-pwa-settings-tab:focus-visible {
+	outline: 2px solid var(--site-pwa-admin-primary);
+	outline-offset: -2px;
+}
+
+.site-pwa-settings-tab.is-active {
+	background: var(--site-pwa-admin-primary-light);
+	color: var(--site-pwa-admin-primary-hover);
+	box-shadow: inset 3px 0 0 var(--site-pwa-admin-primary);
+	font-weight: 600;
+}
+
+.site-pwa-settings-body {
+	display: grid;
+	flex: 1 1 auto;
+	grid-template-columns: minmax(0, 1fr) var(--site-pwa-admin-side-width);
+	gap: var(--site-pwa-admin-gap);
+	align-items: start;
+	min-width: 0;
+}
+
+.site-pwa-settings-main,
+.site-pwa-settings-side {
+	min-width: 0;
+}
+
+.site-pwa-settings-side {
+	position: sticky;
+	top: var(--site-pwa-admin-side-top);
+	max-height: var(--site-pwa-admin-side-max-height);
+	overflow-y: auto;
+}
+
+.site-pwa-settings-tabs.is-ready .site-pwa-settings-panel:not(.is-active) {
+	display: none;
+}
+
+.site-pwa-settings-panel + .site-pwa-settings-panel {
+	margin-top: var(--site-pwa-admin-gap);
+}
+
+.site-pwa-settings-tabs.is-ready .site-pwa-settings-panel + .site-pwa-settings-panel {
+	margin-top: 0;
+}
+
+/* The one card: the corners, the border and the heading with its icon. */
+.site-pwa-settings-wrap .card {
+	box-sizing: border-box;
+	min-width: 255px;
+	max-width: none;
+	margin: 0 0 var(--site-pwa-admin-gap);
+	padding: var(--site-pwa-admin-gap);
+	border: 1px solid var(--site-pwa-admin-border);
+	border-radius: var(--site-pwa-admin-radius-lg);
+	background: var(--site-pwa-admin-card);
+	box-shadow: none;
+}
+
+.site-pwa-settings-panel > .card:last-child,
+.site-pwa-settings-panel > div > .card:last-child,
+.site-pwa-settings-side > .card:last-child {
+	margin-bottom: 0;
+}
+
+.site-pwa-settings-wrap .card h2 {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 0 0 20px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--site-pwa-admin-border-light);
+	color: var(--site-pwa-admin-text);
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.site-pwa-settings-wrap .card h2 .site-pwa-icon {
+	flex: none;
+	width: 20px;
+	height: 20px;
+}
+
+.site-pwa-settings-wrap .card .form-table {
+	margin-top: 0;
+}
+
+.site-pwa-settings-wrap .card .form-table th {
+	padding-top: 16px;
+}
+
+.site-pwa-settings-wrap .card .form-table tr:first-child th,
+.site-pwa-settings-wrap .card .form-table tr:first-child td {
+	padding-top: 0;
+}
+
+.site-pwa-settings-wrap .card:has(table.widefat) {
+	overflow-x: auto;
+}
+
+.site-pwa-settings-save .site-pwa-btn {
+	justify-content: center;
+	width: 100%;
+}
+
+.site-pwa-btn-primary {
+	border-color: var(--site-pwa-admin-primary);
+	background: var(--site-pwa-admin-primary);
+	color: #fff;
+}
+
+.site-pwa-btn-primary:hover,
+.site-pwa-btn-primary:focus {
+	border-color: var(--site-pwa-admin-primary-hover);
+	background: var(--site-pwa-admin-primary-hover);
+	color: #fff;
+}
+
+@media screen and (max-width: 1100px) {
+	.site-pwa-settings-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.site-pwa-settings-side {
+		position: static;
+		max-height: none;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.site-pwa-settings-tabs {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.site-pwa-settings-nav {
+		position: static;
+		flex-basis: auto;
+		max-height: none;
+	}
 }

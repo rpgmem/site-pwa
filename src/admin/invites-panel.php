@@ -78,14 +78,20 @@ final class InvitesPanel {
 	 * @param string $done `created`, `revoked` or `missing`.
 	 */
 	public static function screenUrl( string $done ): string {
-		return add_query_arg( self::DONE, $done, admin_url( 'options-general.php?page=' . SettingsPage::SLUG ) ) . '#site-pwa-invites';
+		return add_query_arg(
+			array(
+				'tab'      => 'invites',
+				self::DONE => $done,
+			),
+			admin_url( 'options-general.php?page=' . SettingsPage::SLUG )
+		);
 	}
 
 	/**
 	 * Print the section.
 	 *
-	 * @param bool $visible Whether testers-only mode is chosen; the section
-	 *                      follows the testers row's visibility.
+	 * @param bool $visible Whether testers-only mode is chosen; otherwise the
+	 *                      tab says that invite links work only in that mode.
 	 * @param bool $allowed Whether invite links are allowed.
 	 */
 	public static function render( bool $visible, bool $allowed ): void {
@@ -93,16 +99,19 @@ final class InvitesPanel {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks which message to show.
 		$done = isset( $_GET[ self::DONE ] ) ? sanitize_key( wp_unslash( (string) $_GET[ self::DONE ] ) ) : '';
 		?>
-		<section id="site-pwa-invites" class="site-pwa-invites" data-site-pwa-testers-row<?php echo $visible ? '' : ' hidden'; ?>>
-			<h2><?php esc_html_e( 'Invite links', 'site-pwa' ); ?></h2>
+		<div id="site-pwa-invites" class="site-pwa-invites">
+			<div class="card">
+			<h2><?php echo Icons::svg( 'link' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Invite links', 'site-pwa' ); ?></span></h2>
 			<p class="description"><?php esc_html_e( 'An invite link lets people join the test themselves. It never lets anyone in by itself: the person signs in with their own account, and the account becomes a tester until the invite is revoked. Expiry and the use limit only stop new people joining.', 'site-pwa' ); ?></p>
 			<?php if ( 'created' === $done ) : ?>
 				<div class="notice notice-success inline"><p><?php esc_html_e( 'Invite created. Copy its link below.', 'site-pwa' ); ?></p></div>
 			<?php elseif ( 'revoked' === $done ) : ?>
 				<div class="notice notice-success inline"><p><?php esc_html_e( 'Invite revoked. Whoever joined through it no longer sees the app.', 'site-pwa' ); ?></p></div>
 			<?php endif; ?>
-			<?php if ( ! $allowed ) : ?>
-				<div class="notice notice-warning inline"><p><?php esc_html_e( 'Invite links are switched off above: none of them lets anyone join until you allow them and save.', 'site-pwa' ); ?></p></div>
+			<?php if ( ! $visible ) : ?>
+				<div class="notice notice-info inline"><p><?php esc_html_e( 'Invite links work only while the app is for testers only, under General → Access.', 'site-pwa' ); ?></p></div>
+			<?php elseif ( ! $allowed ) : ?>
+				<div class="notice notice-warning inline"><p><?php esc_html_e( 'Invite links are switched off under General → Access: none of them lets anyone join until you allow them and save.', 'site-pwa' ); ?></p></div>
 			<?php endif; ?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="site-pwa-invite-new">
@@ -133,7 +142,10 @@ final class InvitesPanel {
 					</button>
 				</p>
 			</form>
+			</div>
 
+			<div class="card">
+			<h2><?php echo Icons::svg( 'document' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Invites', 'site-pwa' ); ?></span></h2>
 			<?php if ( array() === $invites ) : ?>
 				<p class="site-pwa-invites-empty"><?php esc_html_e( 'No invites yet.', 'site-pwa' ); ?></p>
 			<?php else : ?>
@@ -154,7 +166,8 @@ final class InvitesPanel {
 					</tbody>
 				</table>
 			<?php endif; ?>
-		</section>
+			</div>
+		</div>
 		<?php
 	}
 
