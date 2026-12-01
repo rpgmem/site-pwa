@@ -23,13 +23,15 @@ final class UninstallTest extends TestCase {
 	private const KNOWN = array(
 		'Settings::OPTION'        => \SitePwa\Settings::OPTION,
 		'self::REVISION_OPTION'   => \SitePwa\App\Routes::REVISION_OPTION,
-		'self::OPTION'            => \SitePwa\App\Invites::OPTION,
+		'self::OPTION'            => array( \SitePwa\App\Invites::OPTION, \SitePwa\Push\Keys::OPTION ),
 	);
 
 	public function test_every_known_option_is_deleted(): void {
 		$uninstall = (string) file_get_contents( __DIR__ . '/../../uninstall.php' );
-		foreach ( self::KNOWN as $option ) {
-			self::assertStringContainsString( "delete_option( '{$option}' )", $uninstall, "uninstall.php does not delete {$option}." );
+		foreach ( self::KNOWN as $options ) {
+			foreach ( (array) $options as $option ) {
+				self::assertStringContainsString( "delete_option( '{$option}' )", $uninstall, "uninstall.php does not delete {$option}." );
+			}
 		}
 	}
 
