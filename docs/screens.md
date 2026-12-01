@@ -30,7 +30,7 @@ add_action( 'site_pwa_register_screens', static function ( $screens, int $api ):
 | `label` | yes | | The name in the navigation, on the home screen and as the screen's heading. Pass it already translated. Markup is stripped. |
 | `render` | one of the two | | A callable that prints or returns the screen's HTML. The app draws it at `/app/s/<id>/`, inside its frame and under the label as `<h1>`. |
 | `url` | one of the two | | A page on this site, absolute or starting with `/`. The screen links there instead of having a page in the app. Another host is refused. |
-| `icon` | no | `grid` | One of the app's icons: `home`, `user`, `edit`, `logout`, `share`, `link`, `open`, `more`, `grid`, `calendar`, `check`, `document`, `chevron`, `add`, `close`, `download`, `news`, `qr`, `bell`, `back`, `award`. An unknown name draws `grid`. |
+| `icon` | no | `grid` | Any name in Free Form Certificate's icon registry (`Core\Icons`), which the app carries a copy of, so a consumer draws the same icon in its own screens and in the app. The names the app accepted before still work: `open`, `chevron`, `back`, `add`, `close` and `document`. An unknown name draws `grid`. |
 | `place` | no | `more` | `nav` puts the screen in the bottom navigation; `more` puts it in the More list. |
 | `slot` | no | | `center` raises a `nav` screen in the middle of the bar, as the app's main action. Refused on a `more` screen. |
 | `section` | no | `services` | More's group: `services` for what a person uses, `operator` for what they do for others. Anything else is refused. |

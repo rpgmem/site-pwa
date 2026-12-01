@@ -117,3 +117,7 @@ jobs:
           echo "Free Form Certificate at $(git -C ffcertificate rev-parse --short HEAD)"
       - name: Check the contract with Free Form Certificate's script
         run: php ffcertificate/.github/scripts/site-pwa-integration-check.php "$HOME/wp" --write
+      # The app draws Free Form Certificate's icons (#124): the copy in
+      # src/app/icons.php must match that repository's registry.
+      - name: Icons match Free Form Certificate's registry
+        run: php site-pwa/bin/sync-ffc-icons.php --check ffcertificate/includes/core/class-ffc-icons.php

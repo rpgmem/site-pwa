@@ -410,7 +410,7 @@ final class Screens {
 			return new WP_Error( 'site_pwa_screen_required', sprintf( 'Screen "%s": only a screen drawn by the app (render) can be required.', $id ) );
 		}
 
-		$icon = is_string( $args['icon'] ?? null ) && isset( Icons::PATHS[ $args['icon'] ] ) ? $args['icon'] : self::DEFAULT_ICON;
+		$icon = is_string( $args['icon'] ?? null ) && Icons::has( $args['icon'] ) ? $args['icon'] : self::DEFAULT_ICON;
 		$cap  = is_string( $args['capability'] ?? null ) && '' !== $args['capability'] ? $args['capability'] : 'read';
 
 		return array(

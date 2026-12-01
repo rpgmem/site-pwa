@@ -66,6 +66,8 @@ final class SettingsPage {
 		$icon = Plugin::asset( 'assets/js/admin-icon.js' );
 		wp_enqueue_script( 'site-pwa-admin-icon', Plugin::url() . $icon, array( 'media-editor' ), Plugin::assetVersion( $icon ), array( 'in_footer' => true ) );
 		// Who may use the app: the steps control and the tester picker (#105).
+		// FFC's Dark Mode, while FFC is active (#124).
+		Theme::enqueue();
 		$css = Plugin::asset( 'assets/css/admin.css' );
 		wp_enqueue_style( 'site-pwa-admin', Plugin::url() . $css, array(), Plugin::assetVersion( $css ) );
 		$testers = Plugin::asset( 'assets/js/admin-testers.js' );
@@ -321,7 +323,7 @@ final class SettingsPage {
 							</table>
 						</div>
 						<div class="card" id="site-pwa-card-look">
-							<h2><?php echo Icons::svg( 'sliders' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Colours', 'site-pwa' ); ?></span></h2>
+							<h2><?php echo Icons::svg( 'colors' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Colours', 'site-pwa' ); ?></span></h2>
 							<table class="form-table" role="presentation">
 							<tr>
 								<th scope="row"><label for="site-pwa-identity-source"><?php esc_html_e( 'Look', 'site-pwa' ); ?></label></th>
@@ -745,7 +747,7 @@ final class SettingsPage {
 			),
 			'design'           => array(
 				'label' => __( 'Design', 'site-pwa' ),
-				'icon'  => 'sliders',
+				'icon'  => 'palette',
 				'form'  => true,
 			),
 			'install'          => array(

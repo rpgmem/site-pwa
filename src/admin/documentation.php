@@ -54,7 +54,7 @@ final class Documentation {
 			),
 			'design'        => array(
 				'title' => __( 'Design', 'site-pwa' ),
-				'icon'  => 'sliders',
+				'icon'  => 'palette',
 				'tab'   => 'design',
 			),
 			'install'       => array(
