@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-01 22:05+0000\n"
+"POT-Creation-Date: 2026-12-01 22:23+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -65,19 +65,43 @@ msgstr "Privacidade"
 msgid "For developers"
 msgstr "Para desenvolvedores"
 
-#: src/admin/documentation.php:123
+#: src/admin/documentation.php:124
 msgid "Open this tab"
 msgstr "Abrir esta aba"
 
-#: src/admin/documentation.php:143
+#: src/admin/documentation.php:149
+msgid "Complete Plugin Documentation"
+msgstr "Documentação Completa do Plugin"
+
+#: src/admin/documentation.php:150
+msgid "This plugin turns the site into an app people install on their phone or computer, with screens other plugins add and notifications sent from the site."
+msgstr "Este plugin transforma o site num app que as pessoas instalam no celular ou no computador, com telas que outros plugins adicionam e notificações enviadas pelo site."
+
+#. translators: %s: plugin author's name, linked to the author's page.
+#: src/admin/documentation.php:154
+#, php-format
+msgid "Developed by %s."
+msgstr "Desenvolvido por %s."
+
+#. translators: %s: link to the plugin's source repository.
+#: src/admin/documentation.php:160
+#, php-format
+msgid "Source code and issue tracker: %s"
+msgstr "Código-fonte e relato de problemas: %s"
+
+#: src/admin/documentation.php:164
+msgid "Free software under the GPLv3 or later, made in Brazil: free of charge forever, with no paid edition, locked feature or subscription."
+msgstr "Software livre sob a licença GPLv3 ou posterior, feito no Brasil: gratuito para sempre, sem versão paga, recurso bloqueado ou assinatura."
+
+#: src/admin/documentation.php:177
 msgid "Search documentation…"
 msgstr "Pesquisar na documentação…"
 
-#: src/admin/documentation.php:144
+#: src/admin/documentation.php:178
 msgid "Search documentation"
 msgstr "Pesquisar na documentação"
 
-#: src/admin/documentation.php:156
+#: src/admin/documentation.php:190
 msgid "No topic matches this search."
 msgstr "Nenhum tópico corresponde a esta pesquisa."
 

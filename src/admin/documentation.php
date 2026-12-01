@@ -39,12 +39,12 @@ final class Documentation {
 		return array(
 			'how-it-works'  => array(
 				'title' => __( 'How the app works', 'site-pwa' ),
-				'icon'  => 'home',
+				'icon'  => 'info',
 				'tab'   => '',
 			),
 			'general'       => array(
 				'title' => __( 'General and access', 'site-pwa' ),
-				'icon'  => 'wrench',
+				'icon'  => 'settings',
 				'tab'   => 'general',
 			),
 			'invites'       => array(
@@ -84,12 +84,12 @@ final class Documentation {
 			),
 			'privacy'       => array(
 				'title' => __( 'Privacy', 'site-pwa' ),
-				'icon'  => 'lock',
+				'icon'  => 'shield',
 				'tab'   => '',
 			),
 			'developers'    => array(
 				'title' => __( 'For developers', 'site-pwa' ),
-				'icon'  => 'document',
+				'icon'  => 'code',
 				'tab'   => '',
 			),
 		);
@@ -108,6 +108,7 @@ final class Documentation {
 	 * Print the topics, one card each.
 	 */
 	public static function render(): void {
+		self::intro();
 		foreach ( self::topics() as $topic => $info ) {
 			printf(
 				'<div class="card site-pwa-doc" id="site-pwa-doc-%1$s"><h2>%2$s<span>%3$s</span></h2>',
@@ -129,6 +130,39 @@ final class Documentation {
 			}
 			echo '</div>';
 		}
+	}
+
+	/**
+	 * The opening card, as Free Form Certificate's documentation opens: what
+	 * the plugin does, who made it, where its code lives and its licence,
+	 * read from the plugin header so it says what the Plugins screen says.
+	 */
+	private static function intro(): void {
+		$meta = get_file_data(
+			Plugin::file(),
+			array(
+				'author'     => 'Author',
+				'author_uri' => 'Author URI',
+				'plugin_uri' => 'Plugin URI',
+			)
+		);
+		printf( '<div class="card site-pwa-doc-intro"><h2>%1$s<span>%2$s</span></h2>', Icons::svg( 'book' ), esc_html__( 'Complete Plugin Documentation', 'site-pwa' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS.
+		echo '<p>' . esc_html__( 'This plugin turns the site into an app people install on their phone or computer, with screens other plugins add and notifications sent from the site.', 'site-pwa' ) . '</p>';
+		echo '<p>';
+		printf(
+			/* translators: %s: plugin author's name, linked to the author's page. */
+			esc_html__( 'Developed by %s.', 'site-pwa' ),
+			'<a href="' . esc_url( $meta['author_uri'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $meta['author'] ) . '</a>'
+		);
+		echo ' ';
+		printf(
+			/* translators: %s: link to the plugin's source repository. */
+			esc_html__( 'Source code and issue tracker: %s', 'site-pwa' ),
+			'<a href="' . esc_url( $meta['plugin_uri'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( (string) preg_replace( '#^https?://#', '', $meta['plugin_uri'] ) ) . '</a>'
+		);
+		echo '</p>';
+		echo '<p>' . esc_html__( 'Free software under the GPLv3 or later, made in Brazil: free of charge forever, with no paid edition, locked feature or subscription.', 'site-pwa' ) . '</p>';
+		echo '</div>';
 	}
 
 	/**

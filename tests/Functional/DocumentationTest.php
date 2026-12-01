@@ -61,6 +61,12 @@ final class DocumentationTest extends WP_UnitTestCase {
 		self::assertStringContainsString( 'href="#site-pwa-doc-notifications"', $html );
 		self::assertStringContainsString( 'data-site-pwa-tab-link="notifications"', $html );
 		self::assertStringContainsString( 'site_pwa_register_screens', $html );
+		// The opening card, as Free Form Certificate's: the plugin, its author, its code and its licence.
+		self::assertStringContainsString( '<div class="card site-pwa-doc-intro">', $html );
+		self::assertStringContainsString( 'Complete Plugin Documentation', $html );
+		self::assertStringContainsString( 'github.com/rpgmem/site-pwa', $html );
+		self::assertStringContainsString( 'GPLv3 or later', $html );
+		self::assertLessThan( strpos( $html, 'id="site-pwa-doc-how-it-works"' ), strpos( $html, 'site-pwa-doc-intro' ) );
 
 		unset( $_GET['tab'] );
 		ob_start();
