@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Plugins hidden in the app** (#114). Settings → Site PWA lists the active plugins; inside the app only, a chosen one loses its styles, scripts and what it hooks into the page's head, footer and post content, such as a share bar or an AI panel. Plugins that add app screens are never listed.
 - **Push notifications reach the installed app** (#117). Off until turned on in the settings; each person turns them on per device under More → Preferences and picks the kinds. Plugins send through the `site_pwa_push` action, through cron. The site encrypts each message itself (Web Push, VAPID), with no outside service.
 - **Settings → Site PWA follows Free Form Certificate's layout** (#120). A vertical menu (General, Invite links, Design, Install, News and pages, Notifications, App usage), panels of rounded cards with icon headings, and a side column with Save. The form tabs switch in place, so edits survive a tab change.
+- **A Documentation tab** (#122). One topic per settings tab, plus how the app works, privacy and the developers' contract, each in a card, with a topic list beside them. Every settings tab must have a topic, which a test holds.
 
 ## [1.1.0] (2026-12-01) — `cb1ee3d`
 

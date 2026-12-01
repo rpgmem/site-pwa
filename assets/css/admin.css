@@ -709,3 +709,39 @@ a.site-pwa-btn {
 		max-height: none;
 	}
 }
+
+/* Documentation (#122). */
+.site-pwa-doc p {
+	max-width: 72ch;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.site-pwa-doc .site-pwa-doc-tab {
+	margin-top: -8px;
+	font-size: 13px;
+}
+
+.site-pwa-doc-contents {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.site-pwa-doc-contents li {
+	margin: 0;
+}
+
+.site-pwa-doc-contents a {
+	display: block;
+	padding: 6px 8px;
+	border-radius: var(--site-pwa-admin-radius-md);
+	color: var(--site-pwa-admin-text);
+	text-decoration: none;
+}
+
+.site-pwa-doc-contents a:hover,
+.site-pwa-doc-contents a:focus {
+	background: var(--site-pwa-admin-bg-alt);
+	color: var(--site-pwa-admin-primary-hover);
+}

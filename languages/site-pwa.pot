@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-01 21:13+0000\n"
+"POT-Creation-Date: 2026-12-01 21:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,9 +17,57 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/admin/invites-panel.php:104 src/admin/settings-page.php:253
-#: src/admin/settings-page.php:735
+#: src/admin/documentation.php:41
+msgid "How the app works"
+msgstr ""
+
+#: src/admin/documentation.php:46
+msgid "General and access"
+msgstr ""
+
+#: src/admin/documentation.php:51 src/admin/invites-panel.php:104
+#: src/admin/settings-page.php:253 src/admin/settings-page.php:742
 msgid "Invite links"
+msgstr ""
+
+#: src/admin/documentation.php:56 src/admin/settings-page.php:747
+msgid "Design"
+msgstr ""
+
+#: src/admin/documentation.php:61 src/admin/settings-page.php:752
+#: templates/site-banner.php:23
+msgid "Install"
+msgstr ""
+
+#: src/admin/documentation.php:66 src/admin/settings-page.php:757
+msgid "News and pages"
+msgstr ""
+
+#: src/admin/documentation.php:71 src/admin/settings-page.php:623
+#: src/admin/settings-page.php:626 src/admin/settings-page.php:762
+#: templates/screen-preferences.php:60
+msgid "Notifications"
+msgstr ""
+
+#: src/admin/documentation.php:76 src/admin/settings-page.php:767
+#: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
+msgid "App usage"
+msgstr ""
+
+#: src/admin/documentation.php:81 src/admin/settings-page.php:267
+msgid "Other plugins"
+msgstr ""
+
+#: src/admin/documentation.php:86
+msgid "Privacy"
+msgstr ""
+
+#: src/admin/documentation.php:91
+msgid "For developers"
+msgstr ""
+
+#: src/admin/documentation.php:123
+msgid "Open this tab"
 msgstr ""
 
 #: src/admin/invites-panel.php:105
@@ -221,10 +269,6 @@ msgstr ""
 msgid "People who open an invite link and sign in become testers. Create and revoke the links under the form."
 msgstr ""
 
-#: src/admin/settings-page.php:267
-msgid "Other plugins"
-msgstr ""
-
 #: src/admin/settings-page.php:270
 msgid "Other service workers"
 msgstr ""
@@ -387,7 +431,7 @@ msgstr ""
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr ""
 
-#: src/admin/settings-page.php:460 src/admin/settings-page.php:684
+#: src/admin/settings-page.php:460 src/admin/settings-page.php:691
 msgid "Install page"
 msgstr ""
 
@@ -520,11 +564,6 @@ msgstr ""
 msgid "The ticked pages appear under More and on the home screen. A page opens inside the app, unless it is marked to open on the site, as a page built with a page builder should be."
 msgstr ""
 
-#: src/admin/settings-page.php:623 src/admin/settings-page.php:626
-#: src/admin/settings-page.php:755 templates/screen-preferences.php:60
-msgid "Notifications"
-msgstr ""
-
 #: src/admin/settings-page.php:632
 msgid "Send notifications to the installed app"
 msgstr ""
@@ -551,60 +590,51 @@ msgstr ""
 msgid "Send me a test"
 msgstr ""
 
-#: src/admin/settings-page.php:673
+#: src/admin/settings-page.php:676
 msgid "Save"
 msgstr ""
 
-#: src/admin/settings-page.php:674
+#: src/admin/settings-page.php:677
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr ""
 
-#: src/admin/settings-page.php:677
+#: src/admin/settings-page.php:680
 msgid "Save Changes"
 msgstr ""
 
-#: src/admin/settings-page.php:681
+#: src/admin/settings-page.php:684
+msgid "Topics"
+msgstr ""
+
+#: src/admin/settings-page.php:688
 msgid "The app"
 msgstr ""
 
-#: src/admin/settings-page.php:683
+#: src/admin/settings-page.php:690
 msgid "The app is on at"
 msgstr ""
 
-#: src/admin/settings-page.php:686
+#: src/admin/settings-page.php:693
 msgid "The app is off. Choose who can use it under General."
 msgstr ""
 
-#: src/admin/settings-page.php:730
+#: src/admin/settings-page.php:737
 msgid "General"
 msgstr ""
 
-#: src/admin/settings-page.php:740
-msgid "Design"
+#: src/admin/settings-page.php:772
+msgid "Documentation"
 msgstr ""
 
-#: src/admin/settings-page.php:745 templates/site-banner.php:23
-msgid "Install"
-msgstr ""
-
-#: src/admin/settings-page.php:750
-msgid "News and pages"
-msgstr ""
-
-#: src/admin/settings-page.php:760 src/app/usage.php:286 src/app/usage.php:300
-#: src/app/usage.php:325
-msgid "App usage"
-msgstr ""
-
-#: src/admin/settings-page.php:823
+#: src/admin/settings-page.php:835
 msgid "Off"
 msgstr ""
 
-#: src/admin/settings-page.php:824
+#: src/admin/settings-page.php:836
 msgid "Testers only"
 msgstr ""
 
-#: src/admin/settings-page.php:825
+#: src/admin/settings-page.php:837
 msgid "Everyone"
 msgstr ""
 
@@ -881,6 +911,118 @@ msgstr ""
 
 #: src/update/github-updater.php:340
 msgid "Update package integrity check (SHA-256) failed. Installation aborted."
+msgstr ""
+
+#: templates/docs/design.php:14
+msgid "The name shows at the top of the install page, in the browser's install dialog and on the offline page. The short name, up to 12 characters, shows under the icon on the home screen."
+msgstr ""
+
+#: templates/docs/design.php:15
+msgid "Look chooses where the app takes its accent colour and its corners: its own settings, or another plugin's design, such as Free Form Certificate's Public Design. Light or dark chooses whether the app follows the device, stays light or dark, or follows another plugin's dark mode. Each person can still change it on their phone under More → Preferences."
+msgstr ""
+
+#: templates/docs/design.php:16
+msgid "The icon is the site icon from Settings → General, the plugin's own, or a square PNG of at least 512 px. An installed app picks up a new name, colour or icon when the browser next refreshes it, which can take a few days."
+msgstr ""
+
+#: templates/docs/developers.php:14
+msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
+msgstr ""
+
+#: templates/docs/developers.php:15
+msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
+msgstr ""
+
+#: templates/docs/general.php:14
+msgid "Who can use the app is a scale of three steps. Off: nobody, and a browser that installed the app removes it on its next visit. Testers only: the app, its install page and the site banner exist only for the testers and the site's administrators; for anyone else its addresses are not found, so nobody can install it by accident. Everyone: every signed-in user."
+msgstr ""
+
+#: templates/docs/general.php:15
+msgid "Testers are picked by searching for their account, or join through an invite link. Administrators are always testers. A tester sees a Test mode strip under the app's header."
+msgstr ""
+
+#: templates/docs/general.php:16
+msgid "Invite links, when allowed here, let people join the test themselves; they are created and revoked on the Invite links tab."
+msgstr ""
+
+#: templates/docs/how-it-works.php:14
+msgid "Site PWA turns this site into an app people install on their phone or computer. It is the site itself, opened from an icon on the home screen, in a window of its own, under the address /app/: there is no app store and nothing to update by hand."
+msgstr ""
+
+#: templates/docs/how-it-works.php:15
+msgid "On Android, the browser offers to install it with one tap. On an iPhone, it is added in Safari through Share, then Add to Home Screen. A computer with Chrome or Edge installs it from the address bar. The install page explains the steps for the browser that opens it."
+msgstr ""
+
+#: templates/docs/how-it-works.php:16
+msgid "The app is for signed-in users. It has its own sign-in screen, which signs in through WordPress, so security plugins keep working; a site whose login carries a captcha or a second factor keeps WordPress's login instead. Without a connection it shows an offline page; the screens themselves are never kept on the device, because they may carry personal data."
+msgstr ""
+
+#: templates/docs/how-it-works.php:17
+msgid "A new version reaches an installed app without a reinstall: when the app comes back after half an hour away, it checks the site and reloads once if anything changed."
+msgstr ""
+
+#: templates/docs/install.php:14
+msgid "The site banner invites people to install the app from the site's own pages, on phones and tablets only and never inside the installed app. It can also be shown to visitors who are not signed in, who then sign in inside the app. Someone who closes it does not see it again on that device for 30 days."
+msgstr ""
+
+#: templates/docs/install.php:15
+msgid "The banner leads to the install page, which shows the right steps for the browser that opens it. The sentence on the banner and the one on the install page can be changed; empty uses the default text."
+msgstr ""
+
+#: templates/docs/invites.php:14
+msgid "An invite link adds people to the test without picking each account. It never lets anyone in by itself: the person opens the link, signs in with their own account, and that account becomes a tester."
+msgstr ""
+
+#: templates/docs/invites.php:15
+msgid "Each link has a label, an expiry of 1, 7 or 30 days and a number of uses. Expiry and the use limit only stop new people joining; whoever already joined stays a tester until the link is revoked. Revoking ends the access the link gave."
+msgstr ""
+
+#: templates/docs/invites.php:16
+msgid "Invite links work only while the app is for testers only, and only while they are allowed under General."
+msgstr ""
+
+#: templates/docs/news.php:14
+msgid "The app's home screen shows the latest posts, and More → News lists them all. Choose which categories feed the app and in which order they show as filters, narrow them with tags, decide how many posts the home screen and each page show, and whether sticky posts come first."
+msgstr ""
+
+#: templates/docs/news.php:15
+msgid "Under each title the date and the category can be shown or hidden. Pages chosen here show on the home screen; each one opens inside the app or on the site, which is better for a page built with a page builder."
+msgstr ""
+
+#: templates/docs/notifications.php:14
+msgid "Notifications reach the installed app even when it is closed. They are off until switched on here. Then each person turns them on under More → Preferences, on each device, and chooses which kinds to receive. Emails keep being sent either way."
+msgstr ""
+
+#: templates/docs/notifications.php:15
+msgid "Other plugins send them; Site PWA delivers them through the browser's own push service, encrypting each one on this site, with no outside service. A notification shows on a locked screen, so it only says where to look."
+msgstr ""
+
+#: templates/docs/notifications.php:16
+msgid "On an iPhone, notifications need the app installed on the home screen. Send me a test sends one to your own devices, to check that they arrive."
+msgstr ""
+
+#: templates/docs/other-plugins.php:14
+msgid "A browser keeps one service worker per site. If another plugin registers one at the site root, the app stays off until you confirm the replacement under General; that plugin's worker then stops working. A push service that should keep working can load its script into the app's worker through the site_pwa_sw_imports filter instead."
+msgstr ""
+
+#: templates/docs/other-plugins.php:15
+msgid "Plugins hidden in the app keep a plugin's styles, scripts and what it adds to the page or to a post, such as a share bar or a chat widget, out of the app, while the site stays as it is. Plugins that add screens to the app are never listed."
+msgstr ""
+
+#: templates/docs/privacy.php:14
+msgid "Site PWA stores, per account: the testers list, the date of the last opening of the installed app with the kind of device, and, for notifications, each device's push address and the kinds chosen. Nothing typed into the app is sent to anyone else."
+msgstr ""
+
+#: templates/docs/privacy.php:15
+msgid "These records join WordPress's personal data export and erasure, under Tools, and a paragraph for the privacy policy is suggested under Settings → Privacy. They go when the account is deleted, and deleting the plugin removes everything it stored."
+msgstr ""
+
+#: templates/docs/usage.php:14
+msgid "App usage counts who opened the installed app in the last 7, 30 and 90 days, by kind of device, and lists those people with a CSV export. It counts openings, not installs: a phone never tells the site that the app was removed."
+msgstr ""
+
+#: templates/docs/usage.php:15
+msgid "Per person, the site keeps only the date of the last opening and the kind of device. The figure for notifications counts the accounts that turned them on in at least one browser."
 msgstr ""
 
 #: templates/frame.php:26
