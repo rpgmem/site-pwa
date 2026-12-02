@@ -95,11 +95,27 @@
 		return {
 			title: typeof data.title === 'string' && data.title ? data.title : config.name,
 			options: options,
+			badge: typeof data.badge === 'number' && data.badge >= 0 ? Math.floor( data.badge ) : null,
 		};
 	}
 
+	/**
+	 * Show a push's count on the app's icon (#141), or clear it at zero; a
+	 * push without one, or a browser without the Badging API, leaves it.
+	 *
+	 * @param {Object}      nav   The worker's navigator.
+	 * @param {number|null} count The count the push carried.
+	 * @return {Promise} Settled when done.
+	 */
+	function badge( nav, count ) {
+		if ( null === count || ! nav || 'function' !== typeof nav.setAppBadge || 'function' !== typeof nav.clearAppBadge ) {
+			return Promise.resolve();
+		}
+		return Promise.resolve( count > 0 ? nav.setAppBadge( count ) : nav.clearAppBadge() ).catch( function () {} );
+	}
+
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route, notification: notification, target: target };
+		module.exports = { route: route, notification: notification, target: target, badge: badge };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -143,7 +159,10 @@
 
 	scope.addEventListener( 'push', function ( event ) {
 		var shown = notification( event.data ? event.data.text() : '', config );
-		event.waitUntil( scope.registration.showNotification( shown.title, shown.options ) );
+		event.waitUntil( Promise.all( [
+			scope.registration.showNotification( shown.title, shown.options ),
+			badge( scope.navigator, shown.badge ),
+		] ) );
 	} );
 
 	// A tap focuses the app's window when one is open, on the message's

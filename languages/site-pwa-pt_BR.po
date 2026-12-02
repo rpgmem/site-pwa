@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 09:16+0000\n"
+"POT-Creation-Date: 2026-12-02 10:15+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -514,9 +514,9 @@ msgstr "Página de instalação"
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:525 src/app/frame.php:564
-#: templates/screen-home.php:104 templates/screen-more.php:43
-#: templates/screen-news.php:22
+#: src/admin/settings-page.php:525 src/app/frame.php:580
+#: src/app/manifest.php:99 templates/screen-home.php:104
+#: templates/screen-more.php:43 templates/screen-news.php:22
 msgid "News"
 msgstr "Notícias"
 
@@ -852,24 +852,24 @@ msgstr "Usuário ou e-mail"
 msgid "Type what identifies your account."
 msgstr "Digite o que identifica a sua conta."
 
-#: src/app/frame.php:558 templates/screen-account.php:16
+#: src/app/frame.php:574 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:560 src/app/navigation.php:60 templates/screen-more.php:55
+#: src/app/frame.php:576 src/app/navigation.php:60 templates/screen-more.php:55
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:562 templates/screen-more.php:36
+#: src/app/frame.php:578 templates/screen-more.php:36
 #: templates/screen-preferences.php:24 templates/screen-preferences.php:26
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:567 src/app/frame.php:570
+#: src/app/frame.php:583 src/app/frame.php:586
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:572 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:588 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:18
 msgid "Home"
 msgstr "Início"
@@ -976,7 +976,7 @@ msgstr "iPhone"
 msgid "Computer"
 msgstr "Computador"
 
-#: src/push/dispatch.php:184
+#: src/push/dispatch.php:192
 msgid "Notifications work on this device."
 msgstr "As notificações funcionam neste aparelho."
 
@@ -1014,8 +1014,8 @@ msgid "The icon is the site icon from Settings → General, the plugin's own, or
 msgstr "O ícone é o ícone do site, de Configurações → Geral, o do próprio plugin ou um PNG quadrado de pelo menos 512 px. Um app já instalado recebe o novo nome, a nova cor ou o novo ícone quando o navegador o atualiza, o que pode levar alguns dias."
 
 #: templates/docs/developers.php:14
-msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
-msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home e envia notificações pela ação site_pwa_push, declarando os tipos com o filtro site_pwa_push_types. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
+msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
+msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home, envia notificações pela ação site_pwa_push, declarando os tipos com o filtro site_pwa_push_types, e coloca uma contagem no ícone do app instalado por site_pwa_badge. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
 
 #: templates/docs/developers.php:15
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
@@ -1048,6 +1048,10 @@ msgstr "O app é para usuários conectados. Ele tem a própria tela de entrada, 
 #: templates/docs/how-it-works.php:17
 msgid "A new version reaches an installed app without a reinstall: when the app comes back after half an hour away, it checks the site and reloads once if anything changed."
 msgstr "Uma nova versão chega ao app instalado sem reinstalar: quando o app volta depois de meia hora fora, ele consulta o site e recarrega uma vez se algo mudou."
+
+#: templates/docs/how-it-works.php:18
+msgid "On a phone that supports it, a long press on the installed app's icon offers shortcuts to the screens in the bottom bar that anyone signed in may open, then News; and the icon can show a count of what is waiting, which other plugins provide."
+msgstr "Num celular compatível, um toque longo no ícone do app instalado oferece atalhos para as telas da barra inferior que qualquer pessoa conectada pode abrir, e depois Notícias; e o ícone pode mostrar uma contagem do que está pendente, fornecida por outros plugins."
 
 #: templates/docs/install.php:14
 msgid "The site banner invites people to install the app from the site's own pages, on phones and tablets only and never inside the installed app. It can also be shown to visitors who are not signed in, who then sign in inside the app. Someone who closes it does not see it again on that device for 30 days."
@@ -1584,6 +1588,9 @@ msgstr "Conclua esta etapa para continuar usando o app."
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
+#~ msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home e envia notificações pela ação site_pwa_push, declarando os tipos com o filtro site_pwa_push_types. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
 
 #~ msgid "Topics"
 #~ msgstr "Tópicos"

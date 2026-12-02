@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 09:17+0000\n"
+"POT-Creation-Date: 2026-12-02 10:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -515,9 +515,9 @@ msgstr ""
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr ""
 
-#: src/admin/settings-page.php:525 src/app/frame.php:564
-#: templates/screen-home.php:104 templates/screen-more.php:43
-#: templates/screen-news.php:22
+#: src/admin/settings-page.php:525 src/app/frame.php:580
+#: src/app/manifest.php:99 templates/screen-home.php:104
+#: templates/screen-more.php:43 templates/screen-news.php:22
 msgid "News"
 msgstr ""
 
@@ -853,24 +853,24 @@ msgstr ""
 msgid "Type what identifies your account."
 msgstr ""
 
-#: src/app/frame.php:558 templates/screen-account.php:16
+#: src/app/frame.php:574 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:560 src/app/navigation.php:60 templates/screen-more.php:55
+#: src/app/frame.php:576 src/app/navigation.php:60 templates/screen-more.php:55
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:562 templates/screen-more.php:36
+#: src/app/frame.php:578 templates/screen-more.php:36
 #: templates/screen-preferences.php:24 templates/screen-preferences.php:26
 msgid "Preferences"
 msgstr ""
 
-#: src/app/frame.php:567 src/app/frame.php:570
+#: src/app/frame.php:583 src/app/frame.php:586
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:572 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:588 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:18
 msgid "Home"
 msgstr ""
@@ -977,7 +977,7 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
-#: src/push/dispatch.php:184
+#: src/push/dispatch.php:192
 msgid "Notifications work on this device."
 msgstr ""
 
@@ -1015,7 +1015,7 @@ msgid "The icon is the site icon from Settings → General, the plugin's own, or
 msgstr ""
 
 #: templates/docs/developers.php:14
-msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
+msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
 msgstr ""
 
 #: templates/docs/developers.php:15
@@ -1048,6 +1048,10 @@ msgstr ""
 
 #: templates/docs/how-it-works.php:17
 msgid "A new version reaches an installed app without a reinstall: when the app comes back after half an hour away, it checks the site and reloads once if anything changed."
+msgstr ""
+
+#: templates/docs/how-it-works.php:18
+msgid "On a phone that supports it, a long press on the installed app's icon offers shortcuts to the screens in the bottom bar that anyone signed in may open, then News; and the icon can show a count of what is waiting, which other plugins provide."
 msgstr ""
 
 #: templates/docs/install.php:14
