@@ -270,6 +270,7 @@ do_action(
 		'body'  => __( 'Open the app to answer it.', 'my-plugin' ),
 		'url'   => home_url( '/app/s/my-screen/' ),  // On this site; the app's home otherwise.
 		'tag'   => 'my-plugin-call',                 // Optional: a newer one with the same tag replaces it.
+		'image' => $picture_url,                     // Optional: a picture on this site, shown large on Android.
 	),
 	'my_calls'                                       // The kind, declared below.
 );
@@ -289,6 +290,7 @@ add_filter( 'site_pwa_push_types', static function ( array $types ): array {
 ```
 
 - **A notification shows on a locked screen.** Say only where to look: no name, document number or detail. The title is cut at 80 characters and the body at 240, both as plain text.
+- **A picture is shown on a locked screen too** (#153). `image` must be on this site, absolute or starting with `/`; another host is dropped by the site and again by the worker, so a notification never loads anything from elsewhere. Send a public picture, never one of a person or a document. A browser that cannot show pictures ignores it.
 - **Sending goes through WP-Cron,** so the call returns at once. An account receives it while the app is there for it (testers mode included) and while it wants that kind; a kind nobody declared is always sent.
 - **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
 - **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.

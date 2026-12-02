@@ -214,6 +214,15 @@ final class PushTest extends WP_UnitTestCase {
 		self::assertSame( home_url( '/app/s/calls/' ), Dispatch::message( array( 'title' => 'x', 'url' => '/app/s/calls/' ) )['url'] ?? '' );
 	}
 
+	public function test_a_message_carries_a_picture_from_this_site_only(): void {
+		$here = Dispatch::message( array( 'title' => 'x', 'image' => '/wp-content/uploads/a.jpg' ) );
+		self::assertSame( home_url( '/wp-content/uploads/a.jpg' ), $here['image'] ?? '' );
+		foreach ( array( 'https://cdn.example.com/a.jpg', '//evil.example.com/a.jpg', 'javascript:alert(1)', 42, '' ) as $image ) {
+			self::assertArrayNotHasKey( 'image', (array) Dispatch::message( array( 'title' => 'x', 'image' => $image ) ), 'dropped, never sent: ' . wp_json_encode( $image ) );
+		}
+		self::assertArrayNotHasKey( 'image', (array) Dispatch::message( array( 'title' => 'x' ) ) );
+	}
+
 	public function test_the_action_queues_and_the_cron_delivers_to_those_who_want_it(): void {
 		$this->types();
 		$ana = self::factory()->user->create();

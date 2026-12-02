@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { notification, target } = require( '../../assets/js/sw.js' );
+const { notification, target, picture } = require( '../../assets/js/sw.js' );
 
 const config = { origin: 'https://example.org', appPath: '/app/', name: 'Viva', icon: 'https://example.org/icon.png' };
 
@@ -27,6 +27,20 @@ describe( 'push messages in the worker (#117)', () => {
 		expect( plain.options.tag ).toBeUndefined();
 		expect( notification( 'null', config ).title ).toBe( 'Viva' );
 		expect( notification( '', config ).title ).toBe( 'Viva' );
+	} );
+
+	it( 'shows a picture from this site only (#153)', () => {
+		expect( picture( '/wp-content/uploads/a.jpg', config ) ).toBe( 'https://example.org/wp-content/uploads/a.jpg' );
+		expect( picture( 'https://example.org/a.jpg', config ) ).toBe( 'https://example.org/a.jpg' );
+		expect( picture( 'https://cdn.example.com/a.jpg', config ) ).toBe( '' );
+		expect( picture( '//evil.example.com/a.jpg', config ) ).toBe( '' );
+		expect( picture( 'http://[bad', config ) ).toBe( '' );
+		expect( picture( 4, config ) ).toBe( '' );
+		expect( picture( '', config ) ).toBe( '' );
+
+		expect( notification( JSON.stringify( { title: 'x', image: 'https://example.org/a.jpg' } ), config ).options.image ).toBe( 'https://example.org/a.jpg' );
+		expect( notification( JSON.stringify( { title: 'x', image: 'https://evil.example.com/a.jpg' } ), config ).options ).not.toHaveProperty( 'image' );
+		expect( notification( JSON.stringify( { title: 'x' } ), config ).options ).not.toHaveProperty( 'image' );
 	} );
 } );
 
