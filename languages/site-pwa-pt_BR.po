@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-01 22:23+0000\n"
+"POT-Creation-Date: 2026-12-02 00:56+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -44,7 +44,7 @@ msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:625
 #: src/admin/settings-page.php:628 src/admin/settings-page.php:764
-#: templates/screen-preferences.php:60
+#: templates/screen-preferences.php:61
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -474,7 +474,7 @@ msgstr "Página de instalação"
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:473 src/app/frame.php:561
+#: src/admin/settings-page.php:473 src/app/frame.php:564
 #: templates/screen-home.php:104 templates/screen-more.php:43
 #: templates/screen-news.php:22
 msgid "News"
@@ -812,24 +812,24 @@ msgstr "Usuário ou e-mail"
 msgid "Type what identifies your account."
 msgstr "Digite o que identifica a sua conta."
 
-#: src/app/frame.php:555 templates/screen-account.php:16
+#: src/app/frame.php:558 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:557 src/app/navigation.php:52 templates/screen-more.php:55
+#: src/app/frame.php:560 src/app/navigation.php:52 templates/screen-more.php:55
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:559 templates/screen-more.php:36
-#: templates/screen-preferences.php:22 templates/screen-preferences.php:24
+#: src/app/frame.php:562 templates/screen-more.php:36
+#: templates/screen-preferences.php:24 templates/screen-preferences.php:26
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:564 src/app/frame.php:567
+#: src/app/frame.php:567 src/app/frame.php:570
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:569 src/app/navigation.php:41 templates/screen-home.php:18
+#: src/app/frame.php:572 src/app/navigation.php:41 templates/screen-home.php:18
 msgid "Home"
 msgstr "Início"
 
@@ -877,7 +877,7 @@ msgstr "Este celular não tem bloqueio de tela. Isso é altamente inseguro: qual
 msgid "The app no longer locks on this phone."
 msgstr "O app não trava mais neste celular."
 
-#: src/app/lock.php:114 templates/screen-preferences.php:49
+#: src/app/lock.php:114 templates/screen-preferences.php:51
 msgid "Required for your account: it cannot be turned off."
 msgstr "Obrigatória para a sua conta: não pode ser desativada."
 
@@ -1035,6 +1035,10 @@ msgstr "Outros plugins as enviam; o Site PWA as entrega pelo serviço de push do
 #: templates/docs/notifications.php:16
 msgid "On an iPhone, notifications need the app installed on the home screen. Send me a test sends one to your own devices, to check that they arrive."
 msgstr "No iPhone, as notificações exigem o app instalado na tela de início. Enviar um teste para mim envia uma para os seus próprios aparelhos, para conferir se chegam."
+
+#: templates/docs/notifications.php:17
+msgid "In the app, More → Preferences shows one Notifications section: On this device first, where each person turns notifications on, sends a test and picks the kinds, then the blocks other plugins add to it, such as their e-mail options."
+msgstr "No aplicativo, Mais → Preferências mostra uma única seção Notificações: primeiro Neste aparelho, onde cada pessoa ativa as notificações, envia um teste e escolhe os tipos, e depois os blocos que outros plugins acrescentam a ela, como as opções de e-mail."
 
 #: templates/docs/other-plugins.php:14
 msgid "A browser keeps one service worker per site. If another plugin registers one at the site root, the app stays off until you confirm the replacement under General; that plugin's worker then stops working. A push service that should keep working can load its script into the app's worker through the site_pwa_sw_imports filter instead."
@@ -1426,93 +1430,97 @@ msgstr "Compartilhar"
 msgid "Copy link"
 msgstr "Copiar link"
 
-#: templates/screen-preferences.php:28
+#: templates/screen-preferences.php:30
 msgid "Appearance"
 msgstr "Aparência"
 
-#: templates/screen-preferences.php:29
+#: templates/screen-preferences.php:31
 msgid "On this device only. Automatic follows the phone."
 msgstr "Só neste aparelho. Automático segue o celular."
 
-#: templates/screen-preferences.php:35
+#: templates/screen-preferences.php:37
 msgid "Automatic"
 msgstr "Automático"
 
-#: templates/screen-preferences.php:36
+#: templates/screen-preferences.php:38
 msgid "Dark"
 msgstr "Escuro"
 
-#: templates/screen-preferences.php:37
+#: templates/screen-preferences.php:39
 msgid "Light"
 msgstr "Claro"
 
-#: templates/screen-preferences.php:47
+#: templates/screen-preferences.php:49
 msgid "Lock with the phone's screen lock"
 msgstr "Travar com o bloqueio do celular"
 
-#: templates/screen-preferences.php:48
+#: templates/screen-preferences.php:50
 msgid "Fingerprint, face or the phone's PIN when the app opens, and when it comes back after a few seconds away."
 msgstr "Digital, rosto ou PIN do celular quando o app abre e quando volta após alguns segundos fora."
 
-#: templates/screen-preferences.php:62
+#: templates/screen-preferences.php:65
+msgid "On this device"
+msgstr "Neste aparelho"
+
+#: templates/screen-preferences.php:67
 msgid "Saved."
 msgstr "Salvo."
 
-#: templates/screen-preferences.php:62
+#: templates/screen-preferences.php:67
 #, php-format
 msgid "Test sent to %d devices."
 msgstr "Teste enviado para %d aparelhos."
 
-#: templates/screen-preferences.php:62
+#: templates/screen-preferences.php:67
 msgid "Test sent. It should appear in a moment."
 msgstr "Teste enviado. Deve aparecer em instantes."
 
-#: templates/screen-preferences.php:62
+#: templates/screen-preferences.php:67
 msgid "That did not work. Check the connection and try again."
 msgstr "Não deu certo. Verifique a conexão e tente de novo."
 
 #. translators: %d: a number of devices, two or more
-#: templates/screen-preferences.php:62
+#: templates/screen-preferences.php:67
 msgid "The test reached no device. Turn notifications off and on again."
 msgstr "O teste não chegou a nenhum aparelho. Desative e ative as notificações de novo."
 
-#: templates/screen-preferences.php:63
+#: templates/screen-preferences.php:68
 msgid "Checking this device…"
 msgstr "Verificando este aparelho…"
 
-#: templates/screen-preferences.php:64
+#: templates/screen-preferences.php:69
 msgid "This browser cannot receive notifications from the app."
 msgstr "Este navegador não recebe notificações do app."
 
-#: templates/screen-preferences.php:65
+#: templates/screen-preferences.php:70
 msgid "On an iPhone, notifications need the app on the home screen. Install it, open it from there, then turn them on here."
 msgstr "No iPhone, as notificações exigem o app na tela de início. Instale, abra por lá e ative aqui."
 
-#: templates/screen-preferences.php:66
+#: templates/screen-preferences.php:71
 msgid "Notifications are blocked for this site in the browser's settings. Allow them there, then come back."
 msgstr "As notificações deste site estão bloqueadas nas configurações do navegador. Permita por lá e volte aqui."
 
-#: templates/screen-preferences.php:68
+#: templates/screen-preferences.php:73
 msgid "Get a notice on this device when something needs you. Emails keep arriving either way."
 msgstr "Receba um aviso neste aparelho quando algo precisar de você. Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:71
+#: templates/screen-preferences.php:76
 msgid "Turn on notifications"
 msgstr "Ativar notificações"
 
-#: templates/screen-preferences.php:75
+#: templates/screen-preferences.php:80
 msgid "Emails keep arriving either way."
 msgstr "Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:75
+#: templates/screen-preferences.php:80
 msgid "On for this device."
 msgstr "Ativas neste aparelho."
 
-#: templates/screen-preferences.php:77
+#: templates/screen-preferences.php:82
 msgid "Send a test"
 msgstr "Enviar um teste"
 
-#: templates/screen-preferences.php:78
+#: templates/screen-preferences.php:83
 msgid "Turn off"
 msgstr "Desativar"
 

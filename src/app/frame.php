@@ -175,7 +175,10 @@ final class Frame {
 				'profile'         => 'more' === $route ? self::profile( $user ) : null,
 				'account_url'     => self::detailsUrl( $user ),
 				'preferences_url' => Routes::url( 'preferences' ),
-				'pref_sections'   => 'preferences' === $route ? self::preferenceSections( $user ) : array(),
+				'pref_sections'   => 'preferences' === $route ? self::preferenceTree( self::preferenceSections( $user ) ) : array(
+					'notifications' => array(),
+					'sections'      => array(),
+				),
 				'screen'          => $screen,
 				'screen_html'     => null === $screen ? '' : self::screenHtml( $screen ),
 				'gated'           => $gated,
@@ -578,20 +581,35 @@ final class Frame {
 	 * @param array{render: callable|null} $screen The screen.
 	 */
 	/**
+	 * The Preferences section the app owns for notifications (#131): its own
+	 * push panel comes first in it, and a plugin's block joins it by naming
+	 * this id as its `parent`.
+	 */
+	public const NOTIFICATIONS_SECTION = 'notifications';
+
+	/**
 	 * The sections other plugins add to Preferences, through the
 	 * `site_pwa_preference_sections` filter: by id, a `label` and a `render`
 	 * callable that prints or returns the section's markup. An entry without
 	 * a label or a callable, or under an id that is not a slug, is dropped.
 	 *
+	 * An entry may name a `parent` (#131): the id of the section it belongs
+	 * in, the app's own `notifications` or another plugin's, where it is
+	 * drawn as a block with its own heading, ordered by `position` (10 when
+	 * absent). A parent that is not there leaves the entry a section of its
+	 * own, so nothing is lost. An entry registered under the id
+	 * `notifications` without a parent, as consumers did before `parent`
+	 * existed, joins the app's section as a block.
+	 *
 	 * @param \WP_User $user The person.
-	 * @return list<array{id: string, label: string, html: string}>
+	 * @return list<array{id: string, label: string, html: string, parent: string, position: int}>
 	 */
 	public static function preferenceSections( \WP_User $user ): array {
 		/**
 		 * Sections a plugin adds to the app's Preferences screen.
 		 *
-		 * @param array<string, array{label: string, render: callable}> $sections By id.
-		 * @param \WP_User                                              $user     The person.
+		 * @param array<string, array{label: string, render: callable, parent?: string, position?: int}> $sections By id.
+		 * @param \WP_User                                                                                 $user     The person.
 		 */
 		$sections = apply_filters( 'site_pwa_preference_sections', array(), $user );
 		if ( ! is_array( $sections ) ) {
@@ -611,13 +629,74 @@ final class Frame {
 			if ( '' === trim( $html ) ) {
 				continue;
 			}
+			$parent = isset( $section['parent'] ) && is_string( $section['parent'] ) && 1 === preg_match( '/^[a-z0-9-]+$/', $section['parent'] ) && $id !== $section['parent'] ? $section['parent'] : '';
+			if ( '' === $parent && self::NOTIFICATIONS_SECTION === $id ) {
+				$parent = self::NOTIFICATIONS_SECTION;
+			}
 			$out[] = array(
-				'id'    => $id,
-				'label' => $label,
-				'html'  => $html,
+				'id'       => $id,
+				'label'    => $label,
+				'html'     => $html,
+				'parent'   => $parent,
+				'position' => isset( $section['position'] ) && is_numeric( $section['position'] ) ? (int) $section['position'] : 10,
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Arrange the sections for the screen: the app's notifications blocks,
+	 * then each top-level section with the blocks that name it.
+	 *
+	 * @param list<array{id: string, label: string, html: string, parent: string, position: int}> $sections From preferenceSections().
+	 * @return array{notifications: list<array{id: string, label: string, html: string, parent: string, position: int}>, sections: list<array{section: array{id: string, label: string, html: string, parent: string, position: int}, children: list<array{id: string, label: string, html: string, parent: string, position: int}>}>}
+	 */
+	public static function preferenceTree( array $sections ): array {
+		$top = array();
+		foreach ( $sections as $section ) {
+			if ( '' === $section['parent'] ) {
+				$top[ $section['id'] ] = true;
+			}
+		}
+		$children = array();
+		$tree     = array(
+			'notifications' => array(),
+			'sections'      => array(),
+		);
+		foreach ( $sections as $section ) {
+			$parent = $section['parent'];
+			if ( self::NOTIFICATIONS_SECTION === $parent ) {
+				$tree['notifications'][] = $section;
+			} elseif ( '' !== $parent && isset( $top[ $parent ] ) ) {
+				$children[ $parent ][] = $section;
+			}
+		}
+		foreach ( $sections as $section ) {
+			$parent = $section['parent'];
+			if ( '' === $parent || ( self::NOTIFICATIONS_SECTION !== $parent && ! isset( $top[ $parent ] ) ) ) {
+				$tree['sections'][] = array(
+					'section'  => $section,
+					'children' => self::byPosition( $children[ $section['id'] ] ?? array() ),
+				);
+			}
+		}
+		$tree['notifications'] = self::byPosition( $tree['notifications'] );
+		return $tree;
+	}
+
+	/**
+	 * Order blocks by `position`, keeping the filter's order between equals.
+	 *
+	 * @param list<array{id: string, label: string, html: string, parent: string, position: int}> $blocks Blocks.
+	 * @return list<array{id: string, label: string, html: string, parent: string, position: int}>
+	 */
+	private static function byPosition( array $blocks ): array {
+		$order = array_keys( $blocks );
+		usort(
+			$order,
+			static fn( int $a, int $b ): int => array( $blocks[ $a ]['position'], $a ) <=> array( $blocks[ $b ]['position'], $b )
+		);
+		return array_map( static fn( int $i ): array => $blocks[ $i ], $order );
 	}
 
 	/**

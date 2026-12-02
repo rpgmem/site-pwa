@@ -812,6 +812,16 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	text-transform: uppercase;
 }
 
+/* A block inside a Preferences section (#131): the app's push panel and
+   the blocks plugins add with `parent`, each under its own heading. */
+.site-pwa-pref-block {
+	margin: 4px 0 -4px;
+	padding: 0 4px;
+	color: var(--site-pwa-text);
+	font-size: 15px;
+	font-weight: 600;
+}
+
 .site-pwa-section-head a {
 	color: var(--site-pwa-accent-text);
 	font-size: 13px;

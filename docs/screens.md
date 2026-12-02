@@ -57,13 +57,17 @@ More opens on the person: their initials, their name, a line from the `site_pwa_
 
 ```php
 add_filter( 'site_pwa_preference_sections', static function ( array $sections, WP_User $user ): array {
-	$sections['my-plugin'] = array(
-		'label'  => __( 'Notifications', 'my-plugin' ),
-		'render' => static fn(): string => my_plugin_toggles( $user ),
+	$sections['my-plugin-email'] = array(
+		'label'    => __( 'By e-mail', 'my-plugin' ),
+		'parent'   => 'notifications',   // Optional: the section this block joins.
+		'position' => 20,                // Optional: order among the blocks of that section (10 by default).
+		'render'   => static fn(): string => my_plugin_toggles( $user ),
 	);
 	return $sections;
 }, 10, 2 );
 ```
+
+**A block joins a section by naming it as its `parent`** (#131). The app owns one section, `notifications`: its first block is "On this device", the push panel, and a plugin's notification settings join it as blocks with headings of their own, ordered by `position`, so the screen has one "Notifications" and no duplicate. A `parent` may also name another plugin's section, which then draws the block under its own panel. A `parent` that is not there leaves the entry a section of its own, so nothing is lost, and an entry registered under the id `notifications` with no `parent`, as consumers did before the key existed, joins the app's section as a block. The keys are additive: `$api` stays 1, and an app older than them ignores both and draws every entry as its own section.
 
 ```php
 add_filter( 'site_pwa_profile_line', static fn( string $line, WP_User $user ): string => 'RF ***.**1-0 · Teacher', 10, 2 );
