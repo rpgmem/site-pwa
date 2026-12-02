@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 </head>
 <body class="site-pwa-app <?php echo esc_attr( \SitePwa\App\Scheme::bodyClass() ); ?>">
 <?php wp_body_open(); ?>
+<div class="site-pwa-progress" data-app-path="<?php echo esc_attr( \SitePwa\App\ServiceWorker::config()['appPath'] ); ?>" aria-hidden="true" hidden></div>
 <?php echo \SitePwa\App\Frame::template( 'partial-lock', $site_pwa ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a template, built escaped. ?>
 <a class="site-pwa-skip" href="#site-pwa-main"><?php esc_html_e( 'Skip to content', 'site-pwa' ); ?></a>
 <?php if ( 'home' === $site_pwa['route'] ) : ?>
@@ -64,6 +65,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<span><strong><?php esc_html_e( 'Test mode.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'Only testers see the app.', 'site-pwa' ); ?></span>
 </p>
 <?php endif; ?>
+<p class="site-pwa-offline" role="status" hidden>
+	<?php echo Icons::svg( 'wifi' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+	<span><strong><?php esc_html_e( 'You are offline.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'What this screen shows may be out of date.', 'site-pwa' ); ?></span>
+</p>
 <main id="site-pwa-main" class="site-pwa-main" tabindex="-1">
 	<?php echo $site_pwa['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a screen template, built escaped. ?>
 </main>

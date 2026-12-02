@@ -48,6 +48,12 @@ final class Frame {
 	public const MORE_HANDLE = 'site-pwa-more';
 
 	/**
+	 * Handle of the script that shows the loading bar and the offline
+	 * notice (#149, #150).
+	 */
+	public const SHELL_HANDLE = 'site-pwa-shell';
+
+	/**
 	 * Where a device kept the dark theme before the three choices (#62): `1` reads as `dark`.
 	 */
 	public const DARK_KEY = 'site-pwa-dark';
@@ -400,6 +406,19 @@ final class Frame {
 			Plugin::url() . $badge,
 			array(),
 			Plugin::assetVersion( $badge ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+		// The loading bar and the offline notice (#149, #150), both printed
+		// hidden by the frame.
+		$shell = Plugin::asset( 'assets/js/shell.js' );
+		wp_enqueue_script(
+			self::SHELL_HANDLE,
+			Plugin::url() . $shell,
+			array(),
+			Plugin::assetVersion( $shell ),
 			array(
 				'in_footer' => true,
 				'strategy'  => 'defer',

@@ -5,7 +5,8 @@
  * It acts on two kinds of request and lets every other one go to the network
  * untouched:
  * - a navigation to an app page: network first, the offline page if the
- *   network fails; the page itself is never cached, because it may carry
+ *   network fails, and the site-down page if the site answers 502, 503 or
+ *   504 (#150); the page itself is never cached, because it may carry
  *   personal data or a nonce;
  * - one of the files it precached (the offline page, the app's stylesheet):
  *   served from the cache.
@@ -114,8 +115,21 @@
 		return Promise.resolve( count > 0 ? nav.setAppBadge( count ) : nav.clearAppBadge() ).catch( function () {} );
 	}
 
+	/**
+	 * Whether the site's answer to an app page means it is down for now (a
+	 * gateway or maintenance error), so the worker shows its own page (#150).
+	 * Any other status, a 404 or a 500 from a screen included, reaches the
+	 * page as it is.
+	 *
+	 * @param {number} status The answer's HTTP status.
+	 * @return {boolean} Whether the site-down page replaces it.
+	 */
+	function down( status ) {
+		return status === 502 || status === 503 || status === 504;
+	}
+
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route, notification: notification, target: target, badge: badge };
+		module.exports = { route: route, notification: notification, target: target, badge: badge, down: down };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -188,7 +202,14 @@
 		var request = event.request;
 		var kind = route( new URL( request.url ), request.method, request.mode, config );
 		if ( kind === 'app' ) {
-			event.respondWith( fetch( request ).catch( function () {
+			event.respondWith( fetch( request ).then( function ( response ) {
+				if ( ! down( response.status ) ) {
+					return response;
+				}
+				return scope.caches.match( config.unavailableUrl ).then( function ( page ) {
+					return page || response;
+				} );
+			}, function () {
 				return scope.caches.match( config.offlineUrl );
 			} ) );
 		} else if ( kind === 'static' ) {

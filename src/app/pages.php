@@ -15,9 +15,9 @@ use SitePwa\Settings;
 /**
  * Renders the app's pages from `templates/`.
  *
- * The offline page and the install page: each its own small document, with
- * no user data and no nonce. The worker keeps a copy of the offline page; the
- * install page is public. Screens are drawn by Frame.
+ * The offline page, the site-down page and the install page: each its own
+ * small document, with no user data and no nonce. The worker keeps a copy of
+ * the first two; the install page is public. Screens are drawn by Frame.
  */
 final class Pages {
 
@@ -36,14 +36,14 @@ final class Pages {
 	}
 
 	/**
-	 * Render the offline page, the install page, the sign-in screen, the
+	 * Render the offline page, the site-down page (#150), the install page, the sign-in screen, the
 	 * request for a reset link or an invitation to test the app.
 	 *
-	 * @param string               $template `offline`, `install`, `login`, `lost-password` or `invited`.
+	 * @param string               $template `offline`, `unavailable`, `install`, `login`, `lost-password` or `invited`.
 	 * @param array<string, mixed> $extra    Values only this page reads.
 	 */
 	public static function render( string $template = 'offline', array $extra = array() ): string {
-		$template = in_array( $template, array( 'install', 'login', 'lost-password', 'invited' ), true ) ? $template : 'offline';
+		$template = in_array( $template, array( 'unavailable', 'install', 'login', 'lost-password', 'invited' ), true ) ? $template : 'offline';
 		$settings = Settings::get();
 		// Someone the app is not there for gets no manifest link and no
 		// worker registration, so no browser offers to install it (#105).

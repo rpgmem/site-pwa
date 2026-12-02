@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { route } = require( '../../assets/js/sw.js' );
+const { route, down } = require( '../../assets/js/sw.js' );
 
 const config = {
 	origin: 'https://example.org',
@@ -59,6 +59,16 @@ describe( 'route()', () => {
 	} );
 } );
 
+describe( 'down() (#150)', () => {
+	it.each( [ 502, 503, 504 ] )( 'reads %i as the site being down', ( status ) => {
+		expect( down( status ) ).toBe( true );
+	} );
+
+	it.each( [ 200, 301, 404, 500 ] )( 'passes %i through', ( status ) => {
+		expect( down( status ) ).toBe( false );
+	} );
+} );
+
 describe( 'the worker', () => {
 	let listeners;
 	let cacheStore;
@@ -69,7 +79,7 @@ describe( 'the worker', () => {
 		listeners = {};
 		cacheStore = { addAll: vi.fn( () => Promise.resolve() ) };
 		scope = {
-			SITE_PWA_CONFIG: { ...config, cachePrefix: 'site-pwa-', cache: 'site-pwa-new', offlineUrl: 'https://example.org/app/offline/' },
+			SITE_PWA_CONFIG: { ...config, cachePrefix: 'site-pwa-', cache: 'site-pwa-new', offlineUrl: 'https://example.org/app/offline/', unavailableUrl: 'https://example.org/app/unavailable/' },
 			location: { origin: 'https://example.org' },
 			addEventListener: ( type, fn ) => {
 				listeners[ type ] = fn;
@@ -115,6 +125,42 @@ describe( 'the worker', () => {
 		expect( await answer ).toBe( 'offline page' );
 		expect( scope.caches.match ).toHaveBeenCalledWith( 'https://example.org/app/offline/' );
 		expect( scope.caches.open ).not.toHaveBeenCalled();
+	} );
+
+	it( 'shows the site-down page when the site answers an app page with 503 (#150)', async () => {
+		globalThis.fetch = vi.fn( () => Promise.resolve( { status: 503 } ) );
+		scope.caches.match = vi.fn( () => Promise.resolve( 'site-down page' ) );
+		let answer;
+		listeners.fetch( {
+			request: { url: 'https://example.org/app/news/', method: 'GET', mode: 'navigate' },
+			respondWith: ( p ) => ( answer = p ),
+		} );
+		expect( await answer ).toBe( 'site-down page' );
+		expect( scope.caches.match ).toHaveBeenCalledWith( 'https://example.org/app/unavailable/' );
+	} );
+
+	it( 'keeps the site\'s own answer when the site-down page is not in the cache', async () => {
+		const failed = { status: 502 };
+		globalThis.fetch = vi.fn( () => Promise.resolve( failed ) );
+		scope.caches.match = vi.fn( () => Promise.resolve( undefined ) );
+		let answer;
+		listeners.fetch( {
+			request: { url: 'https://example.org/app/', method: 'GET', mode: 'navigate' },
+			respondWith: ( p ) => ( answer = p ),
+		} );
+		expect( await answer ).toBe( failed );
+	} );
+
+	it.each( [ 200, 404, 500 ] )( 'passes an app page answered %i through untouched', async ( status ) => {
+		const page = { status };
+		globalThis.fetch = vi.fn( () => Promise.resolve( page ) );
+		let answer;
+		listeners.fetch( {
+			request: { url: 'https://example.org/app/s/missing/', method: 'GET', mode: 'navigate' },
+			respondWith: ( p ) => ( answer = p ),
+		} );
+		expect( await answer ).toBe( page );
+		expect( scope.caches.match ).not.toHaveBeenCalled();
 	} );
 
 	it( 'serves a precached file from the cache, or from the network when missing', async () => {

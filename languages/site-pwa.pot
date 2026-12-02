@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 10:16+0000\n"
+"POT-Creation-Date: 2026-12-02 10:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -515,7 +515,7 @@ msgstr ""
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr ""
 
-#: src/admin/settings-page.php:525 src/app/frame.php:580
+#: src/admin/settings-page.php:525 src/app/frame.php:599
 #: src/app/manifest.php:99 src/push/new-posts.php:62
 #: templates/screen-home.php:104 templates/screen-more.php:43
 #: templates/screen-news.php:22
@@ -866,24 +866,24 @@ msgstr ""
 msgid "Type what identifies your account."
 msgstr ""
 
-#: src/app/frame.php:574 templates/screen-account.php:16
+#: src/app/frame.php:593 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:576 src/app/navigation.php:60 templates/screen-more.php:55
+#: src/app/frame.php:595 src/app/navigation.php:60 templates/screen-more.php:55
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:578 templates/screen-more.php:36
+#: src/app/frame.php:597 templates/screen-more.php:36
 #: templates/screen-preferences.php:24 templates/screen-preferences.php:26
 msgid "Preferences"
 msgstr ""
 
-#: src/app/frame.php:583 src/app/frame.php:586
+#: src/app/frame.php:602 src/app/frame.php:605
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:588 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:607 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:18
 msgid "Home"
 msgstr ""
@@ -1060,7 +1060,7 @@ msgid "On Android, the browser offers to install it with one tap. On an iPhone, 
 msgstr ""
 
 #: templates/docs/how-it-works.php:16
-msgid "The app is for signed-in users. It has its own sign-in screen, which signs in through WordPress, so security plugins keep working; a site whose login carries a captcha or a second factor keeps WordPress's login instead. Without a connection it shows an offline page; the screens themselves are never kept on the device, because they may carry personal data."
+msgid "The app is for signed-in users. It has its own sign-in screen, which signs in through WordPress, so security plugins keep working; a site whose login carries a captcha or a second factor keeps WordPress's login instead. While the next screen loads, a thin bar runs along the top. Without a connection it says so at the top of the screen and shows an offline page; when the site itself is down for maintenance, it shows its own 'temporarily unavailable' page instead of the server's error. The screens themselves are never kept on the device, because they may carry personal data."
 msgstr ""
 
 #: templates/docs/how-it-works.php:17
@@ -1147,33 +1147,41 @@ msgstr ""
 msgid "Per person, the site keeps only the date of the last opening and the kind of device. The figure for notifications counts the accounts that turned them on in at least one browser."
 msgstr ""
 
-#: templates/frame.php:26
+#: templates/frame.php:27
 msgid "Skip to content"
 msgstr ""
 
-#: templates/frame.php:42
+#: templates/frame.php:43
 msgid "Notifications: nothing pending"
 msgstr ""
 
 #. translators: %d: number of pending items
-#: templates/frame.php:44
+#: templates/frame.php:45
 #, php-format
 msgid "Notifications, pending items: %d"
 msgstr ""
 
-#: templates/frame.php:57
+#: templates/frame.php:58
 msgid "Back"
 msgstr ""
 
-#: templates/frame.php:64
+#: templates/frame.php:65
 msgid "Only testers see the app."
 msgstr ""
 
-#: templates/frame.php:64
+#: templates/frame.php:65
 msgid "Test mode."
 msgstr ""
 
-#: templates/frame.php:71 templates/site-banner.php:17
+#: templates/frame.php:70
+msgid "What this screen shows may be out of date."
+msgstr ""
+
+#: templates/frame.php:70
+msgid "You are offline."
+msgstr ""
+
+#: templates/frame.php:76 templates/site-banner.php:17
 msgid "App"
 msgstr ""
 
@@ -1330,6 +1338,7 @@ msgid "This page needs the internet. Check the connection and try again."
 msgstr ""
 
 #: templates/offline.php:26 templates/partial-lock.php:35
+#: templates/unavailable.php:27
 msgid "Try again"
 msgstr ""
 
@@ -1605,6 +1614,14 @@ msgstr ""
 
 #: templates/screen-screen.php:17
 msgid "Complete this step to go on using the app."
+msgstr ""
+
+#: templates/unavailable.php:21 templates/unavailable.php:25
+msgid "Temporarily unavailable"
+msgstr ""
+
+#: templates/unavailable.php:26
+msgid "The site is not answering right now, probably for maintenance. Wait a few minutes and try again."
 msgstr ""
 
 #. Plugin header: Description
