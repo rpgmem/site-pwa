@@ -361,6 +361,51 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	}
 }
 
+/* Pull to refresh (#144): a round sign that follows the finger down from
+   the top edge and fills with the accent once a release would reload. */
+.site-pwa-pull {
+	position: fixed;
+	top: 0;
+	left: 50%;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin-left: -20px;
+	border-radius: 50%;
+	background: var(--site-pwa-surface);
+	box-shadow: var(--site-pwa-shadow);
+	color: var(--site-pwa-accent-text);
+	pointer-events: none;
+	transform: translateY(calc(var(--site-pwa-pull, 0px) - 40px));
+}
+
+.site-pwa-pull[hidden] {
+	display: none;
+}
+
+.site-pwa-pull svg {
+	width: 22px;
+	height: 22px;
+}
+
+.site-pwa-pull.is-ready {
+	background: var(--site-pwa-accent);
+	color: var(--site-pwa-on-accent);
+}
+
+.site-pwa-pull.is-loading svg {
+	animation: site-pwa-spin 0.8s linear infinite;
+}
+
+@keyframes site-pwa-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
 /* A required screen still to complete (#80): a line under its title, and
    the way out, since the navigation is not drawn. */
 .site-pwa-required-note {
@@ -1339,6 +1384,10 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	/* A still bar the width of the screen instead of the moving one. */
 	.site-pwa-progress::before {
 		width: 100%;
+		animation: none;
+	}
+
+	.site-pwa-pull.is-loading svg {
 		animation: none;
 	}
 }

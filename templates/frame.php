@@ -23,6 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <body class="site-pwa-app <?php echo esc_attr( \SitePwa\App\Scheme::bodyClass() ); ?>">
 <?php wp_body_open(); ?>
 <div class="site-pwa-progress" data-app-path="<?php echo esc_attr( \SitePwa\App\ServiceWorker::config()['appPath'] ); ?>" aria-hidden="true" hidden></div>
+<div class="site-pwa-pull" aria-hidden="true" hidden><?php echo Icons::svg( 'sync' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></div>
 <?php echo \SitePwa\App\Frame::template( 'partial-lock', $site_pwa ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a template, built escaped. ?>
 <a class="site-pwa-skip" href="#site-pwa-main"><?php esc_html_e( 'Skip to content', 'site-pwa' ); ?></a>
 <?php if ( 'home' === $site_pwa['route'] ) : ?>

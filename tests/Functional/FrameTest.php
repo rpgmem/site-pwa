@@ -300,6 +300,7 @@ final class FrameTest extends WP_UnitTestCase {
 
 		self::assertStringContainsString( '<div class="site-pwa-progress" data-app-path="/app/" aria-hidden="true" hidden></div>', $html, 'the bar knows the app\'s path (#149)' );
 		self::assertStringContainsString( '<p class="site-pwa-offline" role="status" hidden>', $html, 'the notice waits for the browser to say it is offline (#150)' );
+		self::assertStringContainsString( '<div class="site-pwa-pull" aria-hidden="true" hidden><svg', $html, 'the pull-to-refresh sign waits for a pull (#144)' );
 		self::assertStringContainsString( 'You are offline.', $html );
 		self::assertStringContainsString( Icons::svg( 'wifi-off' ), $html, 'Wi-Fi struck through, not the connected one' );
 		self::assertStringContainsString( 'assets/js/shell', $html );
