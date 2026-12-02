@@ -232,7 +232,7 @@ final class NoticesTest extends WP_UnitTestCase {
 		$all = Notices::all();
 		self::assertCount( Notices::KEEP, $all );
 		self::assertSame( 'Escola fechada amanhã', $all[0]['title'] );
-		self::assertSame( array( 'id', 'title', 'body', 'url', 'audience', 'at', 'by', 'status', 'count' ), array_keys( $all[0] ) );
+		self::assertSame( array( 'id', 'title', 'body', 'url', 'audience', 'segments', 'segment_labels', 'at', 'by', 'status', 'count' ), array_keys( $all[0] ) );
 		self::assertSame( $this->admin, $all[0]['by'] );
 	}
 

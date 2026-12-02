@@ -13,6 +13,7 @@ use SitePwa\App\Icons;
 use SitePwa\Plugin;
 use SitePwa\Push\Dispatch;
 use SitePwa\Push\Notices;
+use SitePwa\Push\Rest;
 use SitePwa\Settings;
 
 /**
@@ -39,6 +40,11 @@ final class NoticesPage {
 	 * The query argument carrying the result.
 	 */
 	public const DONE = 'site_pwa_notice';
+
+	/**
+	 * The script that keeps the count up to date (#172).
+	 */
+	public const SCRIPT = 'site-pwa-admin-notice';
 
 	/**
 	 * Wire the page, its stylesheet and its actions.
@@ -78,6 +84,17 @@ final class NoticesPage {
 		Theme::enqueue();
 		$css = Plugin::asset( 'assets/css/admin.css' );
 		wp_enqueue_style( 'site-pwa-admin', Plugin::url() . $css, array(), Plugin::assetVersion( $css ) );
+		$js = Plugin::asset( 'assets/js/admin-notice.js' );
+		wp_enqueue_script(
+			self::SCRIPT,
+			Plugin::url() . $js,
+			array(),
+			Plugin::assetVersion( $js ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 	}
 
 	/**
@@ -102,8 +119,9 @@ final class NoticesPage {
 	public static function send(): string {
 		self::check( self::SEND );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in check().
-		$when = isset( $_POST['at'] ) ? sanitize_text_field( wp_unslash( $_POST['at'] ) ) : '';
-		$at   = 0;
+		$segments = isset( $_POST['segments'] ) && is_array( $_POST['segments'] ) ? array_values( array_map( 'sanitize_text_field', wp_unslash( $_POST['segments'] ) ) ) : array();
+		$when     = isset( $_POST['at'] ) ? sanitize_text_field( wp_unslash( $_POST['at'] ) ) : '';
+		$at       = 0;
 		if ( '' !== $when ) {
 			$date = date_create_immutable_from_format( 'Y-m-d\TH:i', $when, wp_timezone() );
 			if ( false === $date ) {
@@ -117,6 +135,7 @@ final class NoticesPage {
 				'body'     => isset( $_POST['body'] ) ? sanitize_textarea_field( wp_unslash( $_POST['body'] ) ) : '',
 				'url'      => isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : '',
 				'audience' => isset( $_POST['audience'] ) ? sanitize_text_field( wp_unslash( $_POST['audience'] ) ) : '',
+				'segments' => $segments,
 				'at'       => $at,
 			),
 			get_current_user_id()
@@ -176,6 +195,7 @@ final class NoticesPage {
 			'title'     => array( 'error', __( 'The notice needs a title.', 'site-pwa' ) ),
 			'url'       => array( 'error', __( 'The link must be a page on this site.', 'site-pwa' ) ),
 			'audience'  => array( 'error', __( 'Choose who receives the notice.', 'site-pwa' ) ),
+			'segment'   => array( 'error', __( 'A group chosen is no longer offered. Choose again.', 'site-pwa' ) ),
 			'past'      => array( 'error', __( 'The date and time chosen have passed.', 'site-pwa' ) ),
 			'invalid'   => array( 'error', __( 'The date and time could not be read.', 'site-pwa' ) ),
 			'limit'     => array( 'error', __( 'The limit of notices for that day is reached. It can be changed under Settings → Site PWA → Notifications.', 'site-pwa' ) ),
@@ -236,6 +256,23 @@ final class NoticesPage {
 								<p class="description"><?php esc_html_e( 'Among the people who use the app: notifications on in some device, or the installed app opened.', 'site-pwa' ); ?></p>
 							</td>
 						</tr>
+						<?php $site_pwa_sources = Notices::sources(); ?>
+						<?php if ( array() !== $site_pwa_sources ) : ?>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Only these groups', 'site-pwa' ); ?></th>
+								<td>
+									<?php foreach ( $site_pwa_sources as $site_pwa_source => $site_pwa_group ) : ?>
+										<fieldset class="site-pwa-notice-segments">
+											<legend><?php echo esc_html( $site_pwa_group['label'] ); ?></legend>
+											<?php foreach ( $site_pwa_group['options'] as $site_pwa_key => $site_pwa_name ) : ?>
+												<label><input type="checkbox" name="segments[]" value="<?php echo esc_attr( $site_pwa_source . ':' . $site_pwa_key ); ?>"> <?php echo esc_html( $site_pwa_name ); ?></label>
+											<?php endforeach; ?>
+										</fieldset>
+									<?php endforeach; ?>
+									<p class="description"><?php esc_html_e( 'Optional. With groups ticked, the notice reaches only the people in "Send to" who are also in at least one of them. Other plugins offer these groups.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+						<?php endif; ?>
 						<tr>
 							<th scope="row"><label for="site-pwa-notice-at"><?php esc_html_e( 'When', 'site-pwa' ); ?></label></th>
 							<td>
@@ -245,6 +282,10 @@ final class NoticesPage {
 							</td>
 						</tr>
 					</table>
+					<p class="site-pwa-notice-count" data-site-pwa-notice-count data-url="<?php echo esc_url( rest_url( Rest::NAMESPACE . '/notices/count' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>">
+						<?php esc_html_e( 'People it reaches now:', 'site-pwa' ); ?>
+						<strong data-site-pwa-notice-total><?php echo esc_html( number_format_i18n( count( Notices::recipients( Notices::ALL ) ) ) ); ?></strong>
+					</p>
 					<?php /* translators: 1: notices still allowed today, 2: the daily limit */ ?>
 					<p class="description"><?php echo esc_html( sprintf( __( 'Notices left today: %1$d of %2$d.', 'site-pwa' ), $left, Settings::get()['notices_per_day'] ) ); ?></p>
 					<p>
@@ -281,7 +322,12 @@ final class NoticesPage {
 								<tr>
 									<td><?php echo esc_html( (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $site_pwa_notice['at'] ) ); ?></td>
 									<td><strong><?php echo esc_html( $site_pwa_notice['title'] ); ?></strong><?php echo '' !== $site_pwa_notice['body'] ? '<br>' . esc_html( $site_pwa_notice['body'] ) : ''; ?></td>
-									<td><?php echo esc_html( Notices::audienceLabel( $site_pwa_notice['audience'] ) ); ?></td>
+									<td>
+										<?php echo esc_html( Notices::audienceLabel( $site_pwa_notice['audience'] ) ); ?>
+										<?php foreach ( $site_pwa_notice['segment_labels'] as $site_pwa_segment ) : ?>
+											<br><?php echo esc_html( $site_pwa_segment ); ?>
+										<?php endforeach; ?>
+									</td>
 									<td><?php echo esc_html( $site_pwa_sender instanceof \WP_User ? $site_pwa_sender->display_name : '—' ); ?></td>
 									<td><?php echo esc_html( Notices::SENT === $site_pwa_notice['status'] ? number_format_i18n( $site_pwa_notice['count'] ) : '—' ); ?></td>
 									<td>
