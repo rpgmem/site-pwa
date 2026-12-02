@@ -426,6 +426,30 @@ a.site-pwa-btn {
 	color: var(--site-pwa-admin-danger-text);
 }
 
+/* The safe-margin preview (#154): a launcher keeps the circle that spans
+   the central 80 % of the icon, so the picture is drawn at 125 % and
+   centred inside it. */
+.site-pwa-icon-mask {
+	width: 120px;
+	height: 120px;
+	margin: 12px 0 8px;
+	overflow: hidden;
+	border: 1px solid var(--site-pwa-admin-border-light);
+	border-radius: 50%;
+}
+
+.site-pwa-icon-mask[hidden] {
+	display: none;
+}
+
+.site-pwa-icon-mask img {
+	display: block;
+	width: 125%;
+	max-width: none;
+	height: 125%;
+	margin: -12.5%;
+}
+
 /* Diagnostics (#152): status, what is checked, what to do. */
 .site-pwa-diagnostics .site-pwa-pill {
 	margin-left: 0;

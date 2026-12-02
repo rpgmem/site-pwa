@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A site-down page replaces the host's error page** (#150). When the site answers an app page with 502, 503 or 504, the service worker shows its own precached page in the app's look, with no personal data; any other answer reaches the page unchanged.
 - **A Diagnostics tab says why the app would not install or notify** (#152). Settings → Site PWA → Diagnostics checks HTTPS, the address rules, a competing service worker, OpenSSL and WP-Cron, and on request fetches the manifest and the worker from the site itself; nothing is stored.
 - **A new-post notification shows the featured image** (#153). Android draws it large under the title. A push message may carry `image`, a picture on this site; another host is dropped by the site and by the service worker.
+- **A site or custom icon can be marked maskable** (#154). Settings → Site PWA → Design → Safe margin, off by default: the manifest also lists the 512 px icon as `maskable`, so Android fills the launcher's shape instead of a white circle. A circle preview shows what a launcher keeps.
 
 ### Changed
 

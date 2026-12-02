@@ -21,8 +21,9 @@ use SitePwa\Settings;
  * - `default`: the plugin's own, which also ships a maskable version;
  * - `custom`: a square PNG of at least 512 px from the Media Library.
  *
- * Neither the site icon nor a custom one is offered as maskable: nothing
- * guarantees its drawing stays inside the safe zone a launcher may crop to.
+ * The site icon or a custom one is offered as maskable only when the
+ * administrator says its drawing keeps inside the safe zone a launcher may
+ * crop to (`icon_maskable`, #154): nothing here can measure that.
  *
  * @phpstan-type IconEntry array{src: string, sizes: string, type: string, purpose: string}
  */
@@ -58,12 +59,47 @@ final class AppIcon {
 		$source   = $settings['icon_source'];
 
 		if ( self::CUSTOM === $source && null === self::problem( $settings['icon_id'] ) ) {
-			return self::custom( $settings['icon_id'] );
+			return self::maskable( self::custom( $settings['icon_id'] ), $settings['icon_maskable'] );
 		}
 		if ( self::SITE === $source && has_site_icon() ) {
-			return self::site();
+			return self::maskable( self::site(), $settings['icon_maskable'] );
 		}
 		return self::plugin();
+	}
+
+	/**
+	 * The icons, plus the largest one again as maskable when the
+	 * administrator says it has the safe margin.
+	 *
+	 * @param list<array{src: string, sizes: string, type: string, purpose: string}> $icons The icons, smallest first.
+	 * @param bool                                                                   $safe  Whether the drawing keeps a safe margin.
+	 * @return list<IconEntry>
+	 */
+	private static function maskable( array $icons, bool $safe ): array {
+		$largest = end( $icons );
+		if ( $safe && false !== $largest ) {
+			$largest['purpose'] = 'maskable';
+			$icons[]            = $largest;
+		}
+		return $icons;
+	}
+
+	/**
+	 * The picture the settings screen crops to show the safe zone, for the
+	 * site icon and a custom one.
+	 *
+	 * @param string $source A source from SOURCES.
+	 * @param int    $id     The custom icon's attachment.
+	 * @return string The address, or '' when there is none to show.
+	 */
+	public static function previewUrl( string $source, int $id ): string {
+		if ( self::CUSTOM === $source ) {
+			return $id > 0 ? (string) wp_get_attachment_image_url( $id, 'medium' ) : '';
+		}
+		if ( self::SITE === $source && has_site_icon() ) {
+			return (string) get_site_icon_url( 270 );
+		}
+		return '';
 	}
 
 	/**

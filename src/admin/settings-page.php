@@ -442,7 +442,26 @@ final class SettingsPage {
 										<img src="<?php echo esc_url( $site_pwa_icon_url ); ?>" alt="" width="64" height="64" data-site-pwa-icon-preview<?php echo '' === $site_pwa_icon_url ? ' hidden' : ''; ?>>
 										<button type="button" class="button" data-site-pwa-icon-choose><?php esc_html_e( 'Choose image', 'site-pwa' ); ?></button>
 									</div>
-									<p class="description"><?php esc_html_e( 'The site icon is the one set in Settings → General; without one, the app uses the plugin\'s icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it. Only the plugin\'s icon is shaped for launchers that crop icons into circles or squircles.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'The site icon is the one set in Settings → General; without one, the app uses the plugin\'s icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Safe margin', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'icon_maskable' ) ); ?>" value="0">
+									<label>
+										<input type="checkbox" name="<?php echo esc_attr( $field( 'icon_maskable' ) ); ?>" value="1" <?php checked( $settings['icon_maskable'] ); ?>>
+										<?php esc_html_e( 'The icon keeps a safe margin (maskable)', 'site-pwa' ); ?>
+									</label>
+									<?php
+									$site_pwa_mask_site   = AppIcon::previewUrl( AppIcon::SITE, 0 );
+									$site_pwa_mask_custom = AppIcon::previewUrl( AppIcon::CUSTOM, $settings['icon_id'] );
+									$site_pwa_mask_url    = AppIcon::previewUrl( $settings['icon_source'], $settings['icon_id'] );
+									?>
+									<div class="site-pwa-icon-mask" data-site-pwa-icon-mask data-site="<?php echo esc_url( $site_pwa_mask_site ); ?>" data-custom="<?php echo esc_url( $site_pwa_mask_custom ); ?>"<?php echo '' === $site_pwa_mask_url ? ' hidden' : ''; ?>>
+										<img src="<?php echo esc_url( $site_pwa_mask_url ); ?>" alt="<?php esc_attr_e( 'The icon as a launcher crops it to a circle', 'site-pwa' ); ?>" width="120" height="120">
+									</div>
+									<p class="description"><?php esc_html_e( 'Android draws an icon that is not maskable inside a white circle or square. Tick this when everything that matters in the drawing sits in its central 80%, over a background that fills the whole square: the circle above shows what a launcher keeps. It applies to the site icon and a custom one; the plugin\'s icon is always shaped for it.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							</table>
