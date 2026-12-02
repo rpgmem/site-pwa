@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 10:46+0000\n"
+"POT-Creation-Date: 2026-12-02 11:48+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -16,6 +16,143 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: site-pwa\n"
 
+#: src/admin/diagnostics.php:92
+msgid "The app is on"
+msgstr "O app está ligado"
+
+#: src/admin/diagnostics.php:94
+msgid "The app is off, so nothing below reaches anyone. Choose who can use it under General."
+msgstr "O app está desligado, então nada abaixo chega a ninguém. Escolha quem pode usá-lo em Geral."
+
+#: src/admin/diagnostics.php:108
+msgid "The site is served over HTTPS"
+msgstr "O site é servido por HTTPS"
+
+#: src/admin/diagnostics.php:110
+msgid "Browsers install an app and run its service worker only over HTTPS. Change the site's address under Settings → General to https://."
+msgstr "Os navegadores só instalam um app e executam o service worker dele por HTTPS. Mude o endereço do site em Configurações → Geral para https://."
+
+#: src/admin/diagnostics.php:121
+msgid "The app's addresses work"
+msgstr "Os endereços do app funcionam"
+
+#: src/admin/diagnostics.php:123
+msgid "The site uses plain permalinks, so /app/ and the worker cannot be reached. Choose any other structure under Settings → Permalinks."
+msgstr "O site usa links permanentes simples, então /app/ e o worker não podem ser acessados. Escolha qualquer outra estrutura em Configurações → Links permanentes."
+
+#: src/admin/diagnostics.php:132
+msgid "The app's address rules are not in place. Open Settings → Permalinks and save it once without changes."
+msgstr "As regras de endereço do app não estão ativas. Abra Configurações → Links permanentes e salve uma vez, sem alterar nada."
+
+#: src/admin/diagnostics.php:143
+msgid "No other plugin takes the service worker"
+msgstr "Nenhum outro plugin ocupa o service worker"
+
+#. translators: %s: plugin names, comma separated
+#: src/admin/diagnostics.php:147
+#, php-format
+msgid "Active and registering its own service worker: %s. The app stays off until it is replaced; see Other plugins in the documentation."
+msgstr "Ativo e registrando o próprio service worker: %s. O app fica desligado até que ele seja substituído; veja Outros plugins na documentação."
+
+#. translators: %s: plugin names, comma separated
+#: src/admin/diagnostics.php:155
+#, php-format
+msgid "Handled: %s (forced sign-out, under General → Other plugins)."
+msgstr "Tratado: %s (logout forçado, em Geral → Outros plugins)."
+
+#: src/admin/diagnostics.php:166
+msgid "The manifest answers"
+msgstr "O manifesto responde"
+
+#: src/admin/diagnostics.php:174
+msgid "The manifest answered, but not as the app's JSON with a 512 px icon. A cache or optimisation plugin may be rewriting it; exclude /app/manifest.webmanifest from it."
+msgstr "O manifesto respondeu, mas não como o JSON do app com um ícone de 512 px. Um plugin de cache ou otimização pode estar reescrevendo-o; exclua /app/manifest.webmanifest dele."
+
+#: src/admin/diagnostics.php:186
+msgid "The service worker answers"
+msgstr "O service worker responde"
+
+#: src/admin/diagnostics.php:194
+msgid "The worker answered, but not as the app's JavaScript allowed at the site root. A cache or optimisation plugin may be rewriting it; exclude it from that plugin."
+msgstr "O worker respondeu, mas não como o JavaScript do app permitido na raiz do site. Um plugin de cache ou otimização pode estar reescrevendo-o; exclua-o desse plugin."
+
+#: src/admin/diagnostics.php:205
+msgid "The server can encrypt notifications"
+msgstr "O servidor consegue criptografar notificações"
+
+#: src/admin/diagnostics.php:207 src/admin/diagnostics.php:229
+msgid "Notifications are off."
+msgstr "As notificações estão desligadas."
+
+#: src/admin/diagnostics.php:215
+msgid "PHP's OpenSSL extension is missing or lacks the P-256 curve, so no notification can be sent. Ask the host to enable it."
+msgstr "A extensão OpenSSL do PHP está ausente ou não tem a curva P-256, então nenhuma notificação pode ser enviada. Peça à hospedagem para habilitá-la."
+
+#: src/admin/diagnostics.php:227
+msgid "Scheduled tasks run (WP-Cron)"
+msgstr "As tarefas agendadas rodam (WP-Cron)"
+
+#. translators: %d: minutes
+#: src/admin/diagnostics.php:240
+#, php-format
+msgid "Notifications queued %d minutes ago have not been sent, so WP-Cron is not running. If DISABLE_WP_CRON is set, the server must call wp-cron.php every few minutes."
+msgstr "Notificações enfileiradas há %d minutos não foram enviadas, então o WP-Cron não está rodando. Se DISABLE_WP_CRON estiver definido, o servidor precisa chamar wp-cron.php a cada poucos minutos."
+
+#: src/admin/diagnostics.php:247
+msgid "DISABLE_WP_CRON is set, so notifications are sent only when the server calls wp-cron.php. Make sure a scheduled task on the server does, every few minutes."
+msgstr "DISABLE_WP_CRON está definido, então as notificações só são enviadas quando o servidor chama wp-cron.php. Confirme que uma tarefa agendada no servidor faz isso a cada poucos minutos."
+
+#: src/admin/diagnostics.php:365
+msgid "Sorry, you are not allowed to run the diagnostics."
+msgstr "Você não tem permissão para executar o diagnóstico."
+
+#: src/admin/diagnostics.php:403 src/admin/documentation.php:81
+#: src/admin/settings-page.php:846
+msgid "Diagnostics"
+msgstr "Diagnóstico"
+
+#: src/admin/diagnostics.php:404
+msgid "What the app needs from the site and the server. The two fetches ask this site for the manifest and the worker, as a phone would; nothing is sent anywhere else."
+msgstr "O que o app precisa do site e do servidor. As duas consultas pedem a este site o manifesto e o worker, como um celular faria; nada é enviado a nenhum outro lugar."
+
+#: src/admin/diagnostics.php:420
+msgid "Fetch the manifest and the worker"
+msgstr "Consultar o manifesto e o worker"
+
+#: src/admin/diagnostics.php:435
+msgid "OK"
+msgstr "OK"
+
+#: src/admin/diagnostics.php:436
+msgid "Warning"
+msgstr "Atenção"
+
+#: src/admin/diagnostics.php:437
+msgid "Problem"
+msgstr "Problema"
+
+#: src/admin/diagnostics.php:438
+msgid "Not checked"
+msgstr "Não verificado"
+
+#: src/admin/diagnostics.php:448
+msgid "Use the button below to fetch it."
+msgstr "Use o botão abaixo para consultá-lo."
+
+#: src/admin/diagnostics.php:449
+msgid "The app is off."
+msgstr "O app está desligado."
+
+#: src/admin/diagnostics.php:459
+msgid "The site could not reach itself. A firewall or the host may block requests from the server to its own address; Tools → Site Health shows the same problem as a failed loopback request."
+msgstr "O site não conseguiu acessar a si mesmo. Um firewall ou a hospedagem pode bloquear requisições do servidor ao próprio endereço; Ferramentas → Saúde do site mostra o mesmo problema como uma requisição de loopback com falha."
+
+#. translators: %s: an HTTP status code
+#: src/admin/diagnostics.php:462
+#, php-format
+msgid "It answered with HTTP %s instead of the app's file. A security or cache plugin may be blocking it, or the address rules need saving under Settings → Permalinks."
+msgstr "Respondeu com HTTP %s em vez do arquivo do app. Um plugin de segurança ou de cache pode estar bloqueando, ou as regras de endereço precisam ser salvas em Configurações → Links permanentes."
+
 #: src/admin/documentation.php:41
 msgid "How the app works"
 msgstr "Como o app funciona"
@@ -25,83 +162,83 @@ msgid "General and access"
 msgstr "Geral e acesso"
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:257 src/admin/settings-page.php:813
+#: src/admin/settings-page.php:257 src/admin/settings-page.php:816
 msgid "Invite links"
 msgstr "Links de convite"
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:818
+#: src/admin/documentation.php:56 src/admin/settings-page.php:821
 msgid "Design"
 msgstr "Design"
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:823
+#: src/admin/documentation.php:61 src/admin/settings-page.php:826
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr "Instalar"
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:828
+#: src/admin/documentation.php:66 src/admin/settings-page.php:831
 msgid "News and pages"
 msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:677
-#: src/admin/settings-page.php:680 src/admin/settings-page.php:833
+#: src/admin/settings-page.php:680 src/admin/settings-page.php:836
 #: templates/screen-preferences.php:61
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:838
+#: src/admin/documentation.php:76 src/admin/settings-page.php:841
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr "Uso do app"
 
-#: src/admin/documentation.php:81 src/admin/settings-page.php:271
+#: src/admin/documentation.php:86 src/admin/settings-page.php:271
 msgid "Other plugins"
 msgstr "Outros plugins"
 
-#: src/admin/documentation.php:86
+#: src/admin/documentation.php:91
 msgid "Privacy"
 msgstr "Privacidade"
 
-#: src/admin/documentation.php:91
+#: src/admin/documentation.php:96
 msgid "For developers"
 msgstr "Para desenvolvedores"
 
-#: src/admin/documentation.php:124
+#: src/admin/documentation.php:129
 msgid "Open this tab"
 msgstr "Abrir esta aba"
 
-#: src/admin/documentation.php:149
+#: src/admin/documentation.php:154
 msgid "Complete Plugin Documentation"
 msgstr "Documentação Completa do Plugin"
 
-#: src/admin/documentation.php:150
+#: src/admin/documentation.php:155
 msgid "This plugin turns the site into an app people install on their phone or computer, with screens other plugins add and notifications sent from the site."
 msgstr "Este plugin transforma o site num app que as pessoas instalam no celular ou no computador, com telas que outros plugins adicionam e notificações enviadas pelo site."
 
 #. translators: %s: plugin author's name, linked to the author's page.
-#: src/admin/documentation.php:154
+#: src/admin/documentation.php:159
 #, php-format
 msgid "Developed by %s."
 msgstr "Desenvolvido por %s."
 
 #. translators: %s: link to the plugin's source repository.
-#: src/admin/documentation.php:160
+#: src/admin/documentation.php:165
 #, php-format
 msgid "Source code and issue tracker: %s"
 msgstr "Código-fonte e relato de problemas: %s"
 
-#: src/admin/documentation.php:164
+#: src/admin/documentation.php:169
 msgid "Free software under the GPLv3 or later, made in Brazil: free of charge forever, with no paid edition, locked feature or subscription."
 msgstr "Software livre sob a licença GPLv3 ou posterior, feito no Brasil: gratuito para sempre, sem versão paga, recurso bloqueado ou assinatura."
 
-#: src/admin/documentation.php:177
+#: src/admin/documentation.php:182
 msgid "Search documentation…"
 msgstr "Pesquisar na documentação…"
 
-#: src/admin/documentation.php:178
+#: src/admin/documentation.php:183
 msgid "Search documentation"
 msgstr "Pesquisar na documentação"
 
-#: src/admin/documentation.php:190
+#: src/admin/documentation.php:195
 msgid "No topic matches this search."
 msgstr "Nenhum tópico corresponde a esta pesquisa."
 
@@ -506,7 +643,7 @@ msgstr "Acesse mais rápido, direto da tela inicial do celular."
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr "Sob o nome, no alto da página de instalação. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:514 src/admin/settings-page.php:762
+#: src/admin/settings-page.php:514 src/admin/settings-page.php:765
 msgid "Install page"
 msgstr "Página de instalação"
 
@@ -678,51 +815,51 @@ msgstr "Categorias cujos posts novos enviam uma notificação"
 msgid "A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing."
 msgstr "Um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título dele, e abre no app. Atualizá-lo não envia nada, e um post com senha nunca é anunciado. Cada pessoa pode desligar Notícias em Mais → Preferências. Sem nenhuma marcada, os posts não enviam nada."
 
-#: src/admin/settings-page.php:747
+#: src/admin/settings-page.php:750
 msgid "Save"
 msgstr "Salvar"
 
-#: src/admin/settings-page.php:748
+#: src/admin/settings-page.php:751
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr "Salva todas as abas do formulário de uma vez; trocar de aba mantém o que você digitou."
 
-#: src/admin/settings-page.php:751
+#: src/admin/settings-page.php:754
 msgid "Save Changes"
 msgstr "Salvar alterações"
 
-#: src/admin/settings-page.php:755
+#: src/admin/settings-page.php:758
 msgid "Quick Navigation"
 msgstr "Navegação Rápida"
 
-#: src/admin/settings-page.php:759
+#: src/admin/settings-page.php:762
 msgid "The app"
 msgstr "O app"
 
-#: src/admin/settings-page.php:761
+#: src/admin/settings-page.php:764
 msgid "The app is on at"
 msgstr "O app está ligado em"
 
-#: src/admin/settings-page.php:764
+#: src/admin/settings-page.php:767
 msgid "The app is off. Choose who can use it under General."
 msgstr "O app está desligado. Escolha quem pode usá-lo em Geral."
 
-#: src/admin/settings-page.php:808
+#: src/admin/settings-page.php:811
 msgid "General"
 msgstr "Geral"
 
-#: src/admin/settings-page.php:843
+#: src/admin/settings-page.php:851
 msgid "Documentation"
 msgstr "Documentação"
 
-#: src/admin/settings-page.php:906
+#: src/admin/settings-page.php:914
 msgid "Off"
 msgstr "Desligado"
 
-#: src/admin/settings-page.php:907
+#: src/admin/settings-page.php:915
 msgid "Testers only"
 msgstr "Somente testadores"
 
-#: src/admin/settings-page.php:908
+#: src/admin/settings-page.php:916
 msgid "Everyone"
 msgstr "Aberto a todos"
 
@@ -1037,6 +1174,18 @@ msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens
 #: templates/docs/developers.php:15
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
+
+#: templates/docs/diagnostics.php:14
+msgid "Diagnostics lists what the app needs from the site and the server, each line marked OK, Warning, Problem or Not checked, with what to do: the app is on, the site uses HTTPS, the app's addresses work, no other plugin takes the service worker, and, while notifications are on, the server can encrypt them and scheduled tasks run."
+msgstr "Diagnóstico lista o que o app precisa do site e do servidor, cada linha marcada OK, Atenção, Problema ou Não verificado, com o que fazer: o app está ligado, o site usa HTTPS, os endereços do app funcionam, nenhum outro plugin ocupa o service worker e, com as notificações ligadas, o servidor consegue criptografá-las e as tarefas agendadas rodam."
+
+#: templates/docs/diagnostics.php:15
+msgid "Every notification is sent from WP-Cron. If notifications wait more than ten minutes, the line warns that WP-Cron is not running; a site with DISABLE_WP_CRON needs a scheduled task on the server that calls wp-cron.php every few minutes."
+msgstr "Toda notificação é enviada pelo WP-Cron. Se as notificações esperam mais de dez minutos, a linha avisa que o WP-Cron não está rodando; um site com DISABLE_WP_CRON precisa de uma tarefa agendada no servidor que chame wp-cron.php a cada poucos minutos."
+
+#: templates/docs/diagnostics.php:16
+msgid "Fetch the manifest and the worker asks this site for the two files a phone reads first, and checks that each is the app's. Nothing is sent outside the site, and nothing is stored: the results travel only in the page's address."
+msgstr "Consultar o manifesto e o worker pede a este site os dois arquivos que um celular lê primeiro e verifica se cada um é do app. Nada é enviado para fora do site e nada é armazenado: os resultados viajam apenas no endereço da página."
 
 #: templates/docs/general.php:14
 msgid "Who can use the app is a scale of three steps. Off: nobody, and a browser that installed the app removes it on its next visit. Testers only: the app, its install page and the site banner exist only for the testers and the site's administrators; for anyone else its addresses are not found, so nobody can install it by accident. Everyone: every signed-in user."

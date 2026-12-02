@@ -738,6 +738,9 @@ final class SettingsPage {
 					<?php self::openPanel( self::TAB_USAGE, $site_pwa_tab ); ?>
 						<?php UsagePanel::render(); ?>
 					</div>
+					<?php self::openPanel( Diagnostics::TAB, $site_pwa_tab ); ?>
+						<?php Diagnostics::render(); ?>
+					</div>
 					<?php self::openPanel( Documentation::TAB, $site_pwa_tab ); ?>
 						<?php Documentation::render(); ?>
 					</div>
@@ -837,6 +840,11 @@ final class SettingsPage {
 			self::TAB_USAGE    => array(
 				'label' => __( 'App usage', 'site-pwa' ),
 				'icon'  => 'user',
+				'form'  => false,
+			),
+			Diagnostics::TAB   => array(
+				'label' => __( 'Diagnostics', 'site-pwa' ),
+				'icon'  => 'gauge',
 				'form'  => false,
 			),
 			Documentation::TAB => array(
