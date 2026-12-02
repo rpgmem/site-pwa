@@ -5,7 +5,8 @@
  * It acts on two kinds of request and lets every other one go to the network
  * untouched:
  * - a navigation to an app page: network first, the offline page if the
- *   network fails; the page itself is never cached, because it may carry
+ *   network fails, and the site-down page if the site answers 502, 503 or
+ *   504 (#150); the page itself is never cached, because it may carry
  *   personal data or a nonce;
  * - one of the files it precached (the offline page, the app's stylesheet):
  *   served from the cache.
@@ -49,8 +50,129 @@
 		return 'network';
 	}
 
+	/**
+	 * Where a tapped notification opens: its URL when it is on this site,
+	 * the app's home otherwise.
+	 *
+	 * @param {string} url    The message's URL.
+	 * @param {Object} config `origin` and `appPath`.
+	 * @return {string} An absolute URL on this site.
+	 */
+	function target( url, config ) {
+		var home = config.origin + config.appPath;
+		try {
+			var parsed = new URL( String( url || '' ), home );
+			return parsed.origin === config.origin ? parsed.href : home;
+		} catch {
+			return home;
+		}
+	}
+
+	/**
+	 * A notification's picture (#153), only from this site: the server
+	 * checks it too, and the worker refuses whatever else arrives.
+	 *
+	 * @param {*}      url    The message's `image`.
+	 * @param {Object} config `origin`.
+	 * @return {string} The address, or '' for none.
+	 */
+	function picture( url, config ) {
+		if ( typeof url !== 'string' || ! url ) {
+			return '';
+		}
+		try {
+			var parsed = new URL( url, config.origin + '/' );
+			return parsed.origin === config.origin ? parsed.href : '';
+		} catch {
+			return '';
+		}
+	}
+
+	/**
+	 * A push message (#117) as showNotification() takes it. A message that is
+	 * not the site's JSON still shows, with the app's name, because a push the
+	 * worker does not show counts against the site on some browsers.
+	 *
+	 * @param {string} text   The decrypted message.
+	 * @param {Object} config `name`, `icon`, `origin` and `appPath`.
+	 * @return {{title: string, options: Object}} The notification.
+	 */
+	function notification( text, config ) {
+		var data = {};
+		try {
+			data = JSON.parse( text || '{}' ) || {};
+		} catch {
+			data = {};
+		}
+		var options = {
+			body: typeof data.body === 'string' ? data.body : '',
+			icon: typeof data.icon === 'string' && data.icon ? data.icon : config.icon,
+			badge: config.icon,
+			data: { url: target( data.url, config ) },
+		};
+		if ( typeof data.tag === 'string' && data.tag ) {
+			options.tag = data.tag;
+		}
+		var image = picture( data.image, config );
+		if ( image ) {
+			options.image = image;
+		}
+		// Where a tap is counted (#142), only on this site, like the picture.
+		var open = picture( data.open, config );
+		if ( open ) {
+			options.data.open = open;
+		}
+		return {
+			title: typeof data.title === 'string' && data.title ? data.title : config.name,
+			options: options,
+			badge: typeof data.badge === 'number' && data.badge >= 0 ? Math.floor( data.badge ) : null,
+		};
+	}
+
+	/**
+	 * Show a push's count on the app's icon (#141), or clear it at zero; a
+	 * push without one, or a browser without the Badging API, leaves it.
+	 *
+	 * @param {Object}      nav   The worker's navigator.
+	 * @param {number|null} count The count the push carried.
+	 * @return {Promise} Settled when done.
+	 */
+	function badge( nav, count ) {
+		if ( null === count || ! nav || 'function' !== typeof nav.setAppBadge || 'function' !== typeof nav.clearAppBadge ) {
+			return Promise.resolve();
+		}
+		return Promise.resolve( count > 0 ? nav.setAppBadge( count ) : nav.clearAppBadge() ).catch( function () {} );
+	}
+
+	/**
+	 * Report a tap to the site (#142): a POST to the signed address the
+	 * message carried, with no cookie, whose failure changes nothing.
+	 *
+	 * @param {*} open The address, or nothing for a message not counted.
+	 * @return {Promise} Settled when done.
+	 */
+	function counted( open ) {
+		if ( typeof open !== 'string' || ! open || typeof fetch !== 'function' ) {
+			return Promise.resolve();
+		}
+		return fetch( open, { method: 'POST', credentials: 'omit', keepalive: true } ).then( function () {}, function () {} );
+	}
+
+	/**
+	 * Whether the site's answer to an app page means it is down for now (a
+	 * gateway or maintenance error), so the worker shows its own page (#150).
+	 * Any other status, a 404 or a 500 from a screen included, reaches the
+	 * page as it is.
+	 *
+	 * @param {number} status The answer's HTTP status.
+	 * @return {boolean} Whether the site-down page replaces it.
+	 */
+	function down( status ) {
+		return status === 502 || status === 503 || status === 504;
+	}
+
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route };
+		module.exports = { route: route, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -92,11 +214,47 @@
 		}
 	} );
 
+	scope.addEventListener( 'push', function ( event ) {
+		var shown = notification( event.data ? event.data.text() : '', config );
+		event.waitUntil( Promise.all( [
+			scope.registration.showNotification( shown.title, shown.options ),
+			badge( scope.navigator, shown.badge ),
+		] ) );
+	} );
+
+	// A tap focuses the app's window when one is open, on the message's
+	// screen, or opens one there.
+	scope.addEventListener( 'notificationclick', function ( event ) {
+		var data = event.notification.data || {};
+		var url = target( data.url, config );
+		event.notification.close();
+		event.waitUntil( Promise.all( [
+			counted( data.open ),
+			scope.clients.matchAll( { type: 'window', includeUncontrolled: true } ).then( function ( windows ) {
+				for ( var i = 0; i < windows.length; i++ ) {
+					if ( 0 === windows[ i ].url.indexOf( config.origin + config.appPath ) && 'function' === typeof windows[ i ].navigate ) {
+						return windows[ i ].focus().then( function ( client ) {
+							return client.navigate( url );
+						} );
+					}
+				}
+				return scope.clients.openWindow( url );
+			} ),
+		] ) );
+	} );
+
 	scope.addEventListener( 'fetch', function ( event ) {
 		var request = event.request;
 		var kind = route( new URL( request.url ), request.method, request.mode, config );
 		if ( kind === 'app' ) {
-			event.respondWith( fetch( request ).catch( function () {
+			event.respondWith( fetch( request ).then( function ( response ) {
+				if ( ! down( response.status ) ) {
+					return response;
+				}
+				return scope.caches.match( config.unavailableUrl ).then( function ( page ) {
+					return page || response;
+				} );
+			}, function () {
 				return scope.caches.match( config.offlineUrl );
 			} ) );
 		} else if ( kind === 'static' ) {

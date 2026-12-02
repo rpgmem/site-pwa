@@ -78,7 +78,7 @@ final class AppIconTest extends WP_UnitTestCase {
 		self::assertSame( AppIcon::CUSTOM, Settings::get()['icon_source'] );
 		$icons = Manifest::icons();
 		self::assertSame( array( '192x192', '512x512' ), array_column( $icons, 'sizes' ) );
-		self::assertSame( array( 'any', 'any' ), array_column( $icons, 'purpose' ), 'never offered as maskable' );
+		self::assertSame( array( 'any', 'any' ), array_column( $icons, 'purpose' ), 'not maskable unless the administrator says so' );
 		foreach ( $icons as $icon ) {
 			$size = (int) explode( 'x', $icon['sizes'] )[0];
 			$path = str_replace( wp_get_upload_dir()['baseurl'], wp_get_upload_dir()['basedir'], $icon['src'] );
@@ -92,6 +92,45 @@ final class AppIconTest extends WP_UnitTestCase {
 		$before = wp_get_attachment_metadata( $id );
 		SettingsPage::save( array( 'icon_source' => AppIcon::CUSTOM, 'icon_id' => $id ) );
 		self::assertSame( $before, wp_get_attachment_metadata( $id ) );
+	}
+
+	public function test_a_custom_or_site_icon_is_maskable_only_when_the_administrator_says_so(): void {
+		self::assertFalse( Settings::defaults()['icon_maskable'], 'off by default' );
+		$id = $this->image( 1024, 1024 );
+		$this->settings( SettingsPage::save( array( 'icon_source' => AppIcon::CUSTOM, 'icon_id' => $id, 'icon_maskable' => '0' ) ) );
+		$before = Manifest::icons();
+		self::assertNotContains( 'maskable', array_column( $before, 'purpose' ), 'the manifest is unchanged until it is turned on' );
+
+		$this->settings( SettingsPage::save( array( 'icon_source' => AppIcon::CUSTOM, 'icon_id' => $id, 'icon_maskable' => '1' ) ) );
+		$icons = Manifest::icons();
+		self::assertSame( array( 'any', 'any', 'maskable' ), array_column( $icons, 'purpose' ) );
+		self::assertSame( array_slice( $icons, 0, 2 ), $before, 'the any icons stay as they were' );
+		self::assertSame( $icons[1]['src'], $icons[2]['src'], 'the 512 px picture, again' );
+		self::assertSame( '512x512', $icons[2]['sizes'] );
+
+		update_option( 'site_icon', self::factory()->attachment->create_upload_object( Plugin::dir() . 'assets/img/brand/icon-512.png' ) );
+		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_maskable' => true ) );
+		self::assertSame( array( 'any', 'any', 'maskable' ), array_column( Manifest::icons(), 'purpose' ) );
+		self::assertSame( (string) get_site_icon_url( 512 ), Manifest::icons()[2]['src'] );
+
+		$this->settings( array( 'icon_source' => AppIcon::DEFAULT, 'icon_maskable' => true ) );
+		self::assertSame( AppIcon::plugin(), Manifest::icons(), 'the plugin\'s own keeps its drawn maskable version' );
+	}
+
+	public function test_the_preview_shows_the_chosen_sources_picture(): void {
+		self::assertSame( '', AppIcon::previewUrl( AppIcon::SITE, 0 ), 'no site icon' );
+		self::assertSame( '', AppIcon::previewUrl( AppIcon::CUSTOM, 0 ) );
+		self::assertSame( '', AppIcon::previewUrl( AppIcon::DEFAULT, 0 ) );
+		$id = $this->image( 1024, 1024 );
+		self::assertSame( (string) wp_get_attachment_image_url( $id, 'medium' ), AppIcon::previewUrl( AppIcon::CUSTOM, $id ) );
+		update_option( 'site_icon', $id );
+		self::assertSame( (string) get_site_icon_url( 270 ), AppIcon::previewUrl( AppIcon::SITE, 0 ) );
+	}
+
+	public function test_the_safe_margin_checkbox_keeps_a_never_saved_default_and_reads_a_hidden_zero_as_off(): void {
+		self::assertFalse( Settings::sanitize( array() )['icon_maskable'] );
+		self::assertTrue( Settings::sanitize( array( 'icon_maskable' => '1' ) )['icon_maskable'] );
+		self::assertFalse( Settings::sanitize( array( 'icon_maskable' => '0' ) )['icon_maskable'] );
 	}
 
 	public function test_a_custom_icon_of_exactly_512_uses_the_original_for_that_size(): void {

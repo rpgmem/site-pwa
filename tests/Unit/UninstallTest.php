@@ -23,13 +23,22 @@ final class UninstallTest extends TestCase {
 	private const KNOWN = array(
 		'Settings::OPTION'        => \SitePwa\Settings::OPTION,
 		'self::REVISION_OPTION'   => \SitePwa\App\Routes::REVISION_OPTION,
-		'self::OPTION'            => \SitePwa\App\Invites::OPTION,
+		'self::OPTION'            => array( \SitePwa\App\Invites::OPTION, \SitePwa\Push\Keys::OPTION, \SitePwa\Push\Stats::OPTION, \SitePwa\Push\Notices::OPTION ),
 	);
 
 	public function test_every_known_option_is_deleted(): void {
 		$uninstall = (string) file_get_contents( __DIR__ . '/../../uninstall.php' );
-		foreach ( self::KNOWN as $option ) {
-			self::assertStringContainsString( "delete_option( '{$option}' )", $uninstall, "uninstall.php does not delete {$option}." );
+		foreach ( self::KNOWN as $options ) {
+			foreach ( (array) $options as $option ) {
+				self::assertStringContainsString( "delete_option( '{$option}' )", $uninstall, "uninstall.php does not delete {$option}." );
+			}
+		}
+	}
+
+	public function test_the_app_usage_meta_is_deleted_from_every_account(): void {
+		$uninstall = (string) file_get_contents( __DIR__ . '/../../uninstall.php' );
+		foreach ( array( \SitePwa\App\Usage::META_AT, \SitePwa\App\Usage::META_PLATFORM, \SitePwa\Push\Subscriptions::META, \SitePwa\Push\Types::META, \SitePwa\Push\Inbox::META, \SitePwa\Push\Inbox::SEEN ) as $key ) {
+			self::assertStringContainsString( "delete_metadata( 'user', 0, '{$key}', '', true )", $uninstall );
 		}
 	}
 

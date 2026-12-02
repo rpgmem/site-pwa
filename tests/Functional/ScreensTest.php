@@ -255,6 +255,7 @@ final class ScreensTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_bar_holds_home_three_nav_screens_and_more_and_the_rest_join_more(): void {
+		$this->centre( Screens::CENTER_NONE ); // The plain bar: Automatic would raise Home here (#135).
 		$this->signIn();
 		$screens = array();
 		foreach ( array( 'a', 'b', 'c', 'd' ) as $i => $id ) {
@@ -293,6 +294,7 @@ final class ScreensTest extends WP_UnitTestCase {
 	}
 
 	public function test_a_screen_in_the_bar_shows_its_badge_over_its_icon_and_keeps_it_in_more(): void {
+		$this->centre( Screens::CENTER_NONE ); // The plain bar: Automatic would raise Home here (#135).
 		$this->signIn();
 		$this->register(
 			array(
@@ -322,6 +324,117 @@ final class ScreensTest extends WP_UnitTestCase {
 		$this->signIn();
 		$this->register( array( 'presence' => array( 'label' => 'Presence', 'place' => 'nav', 'slot' => 'center', 'url' => '/presence/' ) ) );
 		self::assertSame( array( 'home', 'screen:presence', 'more' ), array_column( Navigation::items( 'home' ), 'id' ) );
+	}
+
+	/**
+	 * Store the administrator's choice for the bar's centre (#135).
+	 */
+	private function centre( string $choice ): void {
+		update_option( Settings::OPTION, array( 'enabled' => true, 'name' => 'Escola Viva', 'nav_center' => $choice ) );
+	}
+
+	/**
+	 * Three ordinary `nav` screens and one candidate for the centre.
+	 */
+	private function bar(): void {
+		$this->register(
+			array(
+				'agenda'   => array( 'label' => 'Agenda', 'place' => 'nav', 'position' => 1, 'url' => '/agenda/' ),
+				'certs'    => array( 'label' => 'Certificates', 'place' => 'nav', 'position' => 2, 'url' => '/certs/' ),
+				'presence' => array( 'label' => 'Presence', 'place' => 'nav', 'slot' => 'center', 'position' => 3, 'url' => '/presence/' ),
+				'extra'    => array( 'label' => 'Extra', 'place' => 'nav', 'position' => 4, 'url' => '/extra/' ),
+			)
+		);
+	}
+
+	public function test_without_a_candidate_automatic_raises_home_in_the_middle(): void {
+		$this->signIn();
+		$this->register(
+			array(
+				'agenda' => array( 'label' => 'Agenda', 'place' => 'nav', 'position' => 1, 'url' => '/agenda/' ),
+				'certs'  => array( 'label' => 'Certificates', 'place' => 'nav', 'position' => 2, 'url' => '/certs/' ),
+				'extra'  => array( 'label' => 'Extra', 'place' => 'nav', 'position' => 3, 'url' => '/extra/' ),
+			)
+		);
+
+		$items = Navigation::items( 'home' );
+		self::assertSame( array( 'screen:agenda', 'screen:certs', 'home', 'screen:extra', 'more' ), array_column( $items, 'id' ), 'Home moves to the middle and the three screens keep their places' );
+		self::assertSame( array( false, false, true, false, false ), array_column( $items, 'raised' ) );
+		self::assertSame( 'home', Navigation::key( 'home' ) );
+	}
+
+	public function test_a_bar_with_no_screens_raises_home_before_more(): void {
+		$this->signIn();
+		$items = Navigation::items( 'home' );
+		self::assertSame( array( 'home', 'more' ), array_column( $items, 'id' ) );
+		self::assertSame( array( true, false ), array_column( $items, 'raised' ) );
+	}
+
+	public function test_none_raises_nothing_and_the_candidate_is_an_ordinary_screen(): void {
+		$this->centre( Screens::CENTER_NONE );
+		$this->signIn();
+		$this->bar();
+
+		$items = Navigation::items( 'home' );
+		self::assertSame( array( 'home', 'screen:agenda', 'screen:certs', 'screen:presence', 'more' ), array_column( $items, 'id' ) );
+		self::assertNotContains( true, array_column( $items, 'raised' ) );
+		self::assertSame( array( 'extra' ), array_column( Screens::split()['more'], 'id' ) );
+	}
+
+	public function test_home_raises_home_over_a_candidate(): void {
+		$this->centre( Screens::CENTER_HOME );
+		$this->signIn();
+		$this->bar();
+
+		$items = Navigation::items( 'home' );
+		self::assertSame( array( 'screen:agenda', 'screen:certs', 'home', 'screen:presence', 'more' ), array_column( $items, 'id' ) );
+		self::assertSame( array( false, false, true, false, false ), array_column( $items, 'raised' ) );
+	}
+
+	public function test_a_chosen_screen_is_raised_whether_it_asked_or_not(): void {
+		$this->centre( Screens::CENTER_SCREEN . 'extra' );
+		$this->signIn();
+		$this->bar();
+
+		$items = Navigation::items( 'screen:extra' );
+		self::assertSame( array( 'home', 'screen:agenda', 'screen:extra', 'screen:certs', 'more' ), array_column( $items, 'id' ) );
+		self::assertSame( array( false, false, true, false, false ), array_column( $items, 'raised' ) );
+		self::assertSame( array( 'presence' ), array_column( Screens::split()['more'], 'id' ), 'the candidate that lost is an ordinary nav screen' );
+		self::assertSame( 'screen:extra', Navigation::key( 'screen', 'extra' ) );
+	}
+
+	public function test_a_chosen_screen_the_person_cannot_open_gives_way_to_automatic(): void {
+		$this->centre( Screens::CENTER_SCREEN . 'reports' );
+		$this->signIn();
+		$this->bar();
+		$this->register( array( 'reports' => array( 'label' => 'Reports', 'place' => 'nav', 'capability' => 'manage_options', 'url' => '/reports/' ) ) );
+
+		self::assertSame( 'presence', Screens::split()['center']['id'] ?? null );
+		self::assertFalse( Screens::split()['home'] );
+
+		$this->centre( Screens::CENTER_SCREEN . 'gone' );
+		self::assertSame( 'presence', Screens::split()['center']['id'] ?? null, 'a screen whose plugin is gone gives way too' );
+	}
+
+	public function test_the_choice_is_sanitized_and_a_gone_screen_is_kept(): void {
+		foreach ( array( 'auto', 'none', 'home', 'screen:presence', 'screen:gone' ) as $kept ) {
+			self::assertSame( $kept, Settings::sanitize( array( 'nav_center' => $kept ) )['nav_center'] );
+		}
+		foreach ( array( null, 3, '', 'screen:', 'screen:Bad Id', 'presence', array( 'home' ) ) as $refused ) {
+			self::assertSame( Screens::CENTER_AUTO, Settings::sanitize( array( 'nav_center' => $refused ) )['nav_center'] );
+		}
+	}
+
+	public function test_the_choices_offer_every_nav_screen_the_administrator_sees(): void {
+		$this->signIn( 'administrator' );
+		$this->bar();
+		$this->register( array( 'help' => array( 'label' => 'Help', 'url' => '/help/' ) ) );
+
+		self::assertSame(
+			array( 'auto', 'none', 'home', 'screen:agenda', 'screen:certs', 'screen:presence', 'screen:extra' ),
+			array_keys( Screens::centerChoices() ),
+			'a more screen is never offered'
+		);
 	}
 
 	public function test_more_lists_the_overflow_then_the_account_and_is_current(): void {
@@ -436,5 +549,47 @@ final class ScreensTest extends WP_UnitTestCase {
 		add_filter( 'site_pwa_details_screen', static fn() => array( 'profile' ) );
 		self::assertSame( Routes::url( 'account' ), \SitePwa\App\Frame::detailsUrl( $user ), 'not an id' );
 		remove_all_filters( 'site_pwa_details_screen' );
+	}
+
+	public function test_a_screen_offers_read_aloud_only_when_it_asks_and_is_drawn_by_the_app(): void {
+		$this->signIn();
+		$results = $this->register(
+			array(
+				'notice' => array(
+					'label'      => 'Notice',
+					'render'     => static fn(): string => '<p>Classes resume on Monday.</p>',
+					'read_aloud' => true,
+				),
+				'plain'  => array(
+					'label'  => 'Plain',
+					'render' => static fn(): string => '<p>Nothing to read.</p>',
+				),
+				'away'   => array(
+					'label'      => 'Away',
+					'url'        => '/away/',
+					'read_aloud' => true,
+				),
+				'loose'  => array(
+					'label'      => 'Loose',
+					'render'     => static fn(): string => '<p>x</p>',
+					'read_aloud' => 'yes',
+				),
+			)
+		);
+		self::assertSame( array( 'notice' => true, 'plain' => true, 'away' => true, 'loose' => true ), $results, 'the key is additive: nothing is refused for it' );
+		self::assertTrue( Screens::find( 'notice' )['read_aloud'] );
+		self::assertFalse( Screens::find( 'plain' )['read_aloud'], 'off by default' );
+		self::assertFalse( Screens::find( 'away' )['read_aloud'], 'a url screen has no page to read' );
+		self::assertFalse( Screens::find( 'loose' )['read_aloud'], 'only a real true counts' );
+
+		$notice = $this->open( 'notice' )['body'];
+		self::assertStringContainsString( '<button type="button" class="site-pwa-listen" data-site-pwa-listen data-lang="' . esc_attr( str_replace( '_', '-', get_bloginfo( 'language' ) ) ) . '" aria-pressed="false" hidden>', $notice, 'printed hidden: the script shows it' );
+		self::assertStringContainsString( 'data-site-pwa-reader', $notice );
+		self::assertTrue( Frame::readsAloud( 'screen', Screens::find( 'notice' ) ) );
+
+		$plain = $this->open( 'plain' )['body'];
+		self::assertStringNotContainsString( 'data-site-pwa-listen', $plain );
+		self::assertStringNotContainsString( 'data-site-pwa-reader', $plain );
+		self::assertStringNotContainsString( '<header class="site-pwa-header">', $plain, 'no empty header on a screen without the button' );
 	}
 }

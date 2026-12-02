@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { init, read } = require( '../../assets/js/more.js' );
+const { init, read, size, applySize, initSize, initReadAloud, contrast, isHigh, initContrast } = require( '../../assets/js/more.js' );
 
 function memory( initial = {} ) {
 	const data = new Map( Object.entries( initial ) );
@@ -84,5 +84,147 @@ describe( 'more.js', () => {
 		choose( group, 'sepia' );
 		expect( storage.data.size ).toBe( 0 );
 		expect( reload ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'Reading (#159)', () => {
+	const STEPS = '<fieldset data-site-pwa-text-size>' + [ '100', '115', '130', '150' ].map( ( v ) => `<label><input type="radio" name="s" value="${ v }"></label>` ).join( '' ) + '</fieldset>';
+
+	beforeEach( () => {
+		document.documentElement.className = '';
+		document.body.innerHTML = STEPS + '<input type="checkbox" role="switch" data-site-pwa-read-aloud-switch>';
+	} );
+
+	it( 'reads a kept size, 100 for none or anything else', () => {
+		expect( size( memory( { 'site-pwa-text-size': '130' } ) ) ).toBe( '130' );
+		expect( size( memory( { 'site-pwa-text-size': '999' } ) ) ).toBe( '100' );
+		expect( size( memory() ) ).toBe( '100' );
+		expect( size( null ) ).toBe( '100' );
+		expect( size( { getItem: () => {
+			throw new Error( 'blocked' );
+		} } ) ).toBe( '100' );
+	} );
+
+	it( 'puts one size class on the root, none for 100', () => {
+		const root = document.documentElement;
+		applySize( root, '130' );
+		expect( root.className ).toBe( 'site-pwa-text-130' );
+		applySize( root, '150' );
+		expect( root.className ).toBe( 'site-pwa-text-150' );
+		applySize( root, '100' );
+		expect( root.className ).toBe( '' );
+		applySize( root, 'x' );
+		expect( root.className ).toBe( '' );
+	} );
+
+	it( 'shows the kept size and applies a new one at once, keeping it', () => {
+		const storage = memory( { 'site-pwa-text-size': '115' } );
+		const group = document.querySelector( '[data-site-pwa-text-size]' );
+		initSize( group, storage, document.documentElement );
+		expect( checked( group ) ).toBe( '115' );
+		choose( group, '150' );
+		expect( document.documentElement.classList.contains( 'site-pwa-text-150' ) ).toBe( true );
+		expect( storage.getItem( 'site-pwa-text-size' ) ).toBe( '150' );
+		choose( group, '100' );
+		expect( document.documentElement.className ).toBe( '' );
+		expect( storage.getItem( 'site-pwa-text-size' ) ).toBe( null );
+	} );
+
+	it( 'still applies a size when storage refuses it', () => {
+		const group = document.querySelector( '[data-site-pwa-text-size]' );
+		initSize( group, null, document.documentElement );
+		expect( checked( group ) ).toBe( '100' );
+		choose( group, '130' );
+		expect( document.documentElement.className ).toBe( 'site-pwa-text-130' );
+	} );
+
+	it( 'keeps the Read aloud switch off by default, and on once turned on', () => {
+		const storage = memory();
+		const input = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
+		initReadAloud( input, storage );
+		expect( input.checked ).toBe( false );
+		input.checked = true;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( storage.getItem( 'site-pwa-read-aloud' ) ).toBe( '1' );
+		input.checked = false;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( storage.getItem( 'site-pwa-read-aloud' ) ).toBe( null );
+
+		const again = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
+		const kept = memory( { 'site-pwa-read-aloud': '1' } );
+		initReadAloud( again, kept );
+		expect( again.checked ).toBe( true );
+	} );
+
+	it( 'turns the switch back off when storage refuses it', () => {
+		const input = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
+		initReadAloud( input, null );
+		input.checked = true;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( input.checked ).toBe( false );
+	} );
+} );
+
+describe( 'Contrast (#160)', () => {
+	const CLASSES = JSON.stringify( [ 'site-pwa-contrast-high', 'ffc-contrast' ] );
+	const GROUP = `<fieldset data-site-pwa-contrast='${ CLASSES }'>` + [ 'auto', 'high', 'normal' ].map( ( v ) => `<label><input type="radio" name="c" value="${ v }"></label>` ).join( '' ) + '</fieldset>';
+	const media = ( matches ) => () => ( { matches } );
+
+	beforeEach( () => {
+		document.documentElement.className = '';
+		document.body.innerHTML = GROUP;
+	} );
+
+	it( 'reads a kept choice, Automatic for none or anything else', () => {
+		expect( contrast( memory( { 'site-pwa-contrast': 'high' } ) ) ).toBe( 'high' );
+		expect( contrast( memory( { 'site-pwa-contrast': 'normal' } ) ) ).toBe( 'normal' );
+		expect( contrast( memory( { 'site-pwa-contrast': 'max' } ) ) ).toBe( 'auto' );
+		expect( contrast( null ) ).toBe( 'auto' );
+		expect( contrast( { getItem: () => {
+			throw new Error( 'blocked' );
+		} } ) ).toBe( 'auto' );
+	} );
+
+	it( 'follows the phone on Automatic, and High or Normal override it', () => {
+		expect( isHigh( 'auto', media( true ) ) ).toBe( true );
+		expect( isHigh( 'auto', media( false ) ) ).toBe( false );
+		expect( isHigh( 'auto', null ) ).toBe( false );
+		expect( isHigh( 'high', media( false ) ) ).toBe( true );
+		expect( isHigh( 'normal', media( true ) ) ).toBe( false );
+	} );
+
+	it( 'applies every root class at once and keeps the choice', () => {
+		const storage = memory();
+		const group = document.querySelector( '[data-site-pwa-contrast]' );
+		const root = document.documentElement;
+		initContrast( group, storage, root, media( false ) );
+		expect( checked( group ) ).toBe( 'auto' );
+
+		choose( group, 'high' );
+		expect( root.className ).toBe( 'site-pwa-contrast-high ffc-contrast' );
+		expect( storage.getItem( 'site-pwa-contrast' ) ).toBe( 'high' );
+
+		choose( group, 'normal' );
+		expect( root.className ).toBe( '' );
+		expect( storage.getItem( 'site-pwa-contrast' ) ).toBe( 'normal' );
+
+		choose( group, 'auto' );
+		expect( storage.getItem( 'site-pwa-contrast' ) ).toBe( null );
+		expect( root.className ).toBe( '' );
+	} );
+
+	it( 'shows the kept choice, and still applies one when storage or the class list fails', () => {
+		document.body.innerHTML = GROUP.replace( CLASSES, 'not json' );
+		const group = document.querySelector( '[data-site-pwa-contrast]' );
+		initContrast( group, memory( { 'site-pwa-contrast': 'normal' } ), document.documentElement, media( true ) );
+		expect( checked( group ) ).toBe( 'normal' );
+		choose( group, 'high' );
+		expect( document.documentElement.className ).toBe( '' );
+
+		document.body.innerHTML = GROUP;
+		const other = document.querySelector( '[data-site-pwa-contrast]' );
+		initContrast( other, null, document.documentElement, media( true ) );
+		choose( other, 'auto' );
+		expect( document.documentElement.className ).toBe( 'site-pwa-contrast-high ffc-contrast' );
 	} );
 } );

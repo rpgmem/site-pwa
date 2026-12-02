@@ -9,6 +9,7 @@ use SitePwa\App\Frame;
 use SitePwa\App\Icons;
 use SitePwa\App\Login;
 use SitePwa\App\Navigation;
+use SitePwa\App\Pages;
 use SitePwa\App\Routes;
 use SitePwa\App\ServiceWorker;
 use SitePwa\Settings;
@@ -22,6 +23,7 @@ use WP_UnitTestCase;
  * @covers \SitePwa\App\Navigation
  * @covers \SitePwa\App\Icons
  * @covers \SitePwa\App\Login
+ * @covers \SitePwa\App\Pages
  */
 final class FrameTest extends WP_UnitTestCase {
 
@@ -203,6 +205,79 @@ final class FrameTest extends WP_UnitTestCase {
 		remove_all_filters( 'site_pwa_preference_sections' );
 	}
 
+	/**
+	 * One Notifications section (#131): a block names the section it belongs
+	 * in with `parent`, the app's own or another plugin's, ordered by
+	 * `position`; a parent that is not there leaves it a section, and the
+	 * old `notifications` id with no parent joins the app's section.
+	 */
+	public function test_a_block_joins_the_section_it_names(): void {
+		$block = static fn( string $text ): callable => static fn(): string => '<p>' . $text . '</p>';
+		add_filter(
+			'site_pwa_preference_sections',
+			static function ( array $sections ) use ( $block ): array {
+				$sections['by-email']     = array(
+					'label'    => 'By e-mail',
+					'parent'   => 'notifications',
+					'position' => 20,
+					'render'   => $block( 'email-block' ),
+				);
+				$sections['by-sms']       = array(
+					'label'    => 'By SMS',
+					'parent'   => 'notifications',
+					'position' => 5,
+					'render'   => $block( 'sms-block' ),
+				);
+				$sections['device-check'] = array(
+					'label'  => 'Device test',
+					'render' => $block( 'device-section' ),
+				);
+				$sections['camera']       = array(
+					'label'  => 'Camera',
+					'parent' => 'device-check',
+					'render' => $block( 'camera-block' ),
+				);
+				$sections['orphan']       = array(
+					'label'  => 'Orphan',
+					'parent' => 'nowhere',
+					'render' => $block( 'orphan-section' ),
+				);
+				return $sections;
+			}
+		);
+
+		$tree = Frame::preferenceTree( Frame::preferenceSections( wp_get_current_user() ) );
+		self::assertSame( array( 'by-sms', 'by-email' ), array_column( $tree['notifications'], 'id' ), 'ordered by position' );
+		self::assertSame( array( 'device-check', 'orphan' ), array_map( static fn( array $entry ): string => $entry['section']['id'], $tree['sections'] ), 'an unknown parent keeps its own section' );
+		self::assertSame( array( 'camera' ), array_column( $tree['sections'][0]['children'], 'id' ) );
+
+		$html = $this->screen( 'preferences' );
+		self::assertSame( 1, substr_count( $html, '<h2 id="site-pwa-pref-notifications">Notifications</h2>' ), 'one Notifications section' );
+		self::assertStringContainsString( '<h3 class="site-pwa-pref-block" id="site-pwa-pref-by-email">By e-mail</h3>', $html );
+		self::assertLessThan( strpos( $html, 'email-block' ), strpos( $html, 'sms-block' ) );
+		self::assertLessThan( strpos( $html, 'device-section' ), strpos( $html, 'email-block' ), 'the blocks sit inside Notifications, before the next section' );
+		self::assertLessThan( strpos( $html, 'camera-block' ), strpos( $html, 'device-section' ) );
+		self::assertStringNotContainsString( '<h2 id="site-pwa-pref-by-email"', $html );
+		remove_all_filters( 'site_pwa_preference_sections' );
+
+		// A consumer written before `parent`: its `notifications` section joins as a block.
+		add_filter(
+			'site_pwa_preference_sections',
+			static function ( array $sections ) use ( $block ): array {
+				$sections['notifications'] = array(
+					'label'  => 'Notifications',
+					'render' => $block( 'legacy-block' ),
+				);
+				return $sections;
+			}
+		);
+		$html = $this->screen( 'preferences' );
+		self::assertSame( 1, substr_count( $html, '<h2 id="site-pwa-pref-notifications">' ) );
+		self::assertStringContainsString( 'legacy-block', $html );
+		self::assertStringContainsString( '<h3 class="site-pwa-pref-block" id="site-pwa-pref-notifications">Notifications</h3>', $html );
+		remove_all_filters( 'site_pwa_preference_sections' );
+	}
+
 	public function test_the_account_screen_shows_the_users_own_details_and_the_way_out(): void {
 		$html = $this->screen( 'account' );
 
@@ -220,6 +295,18 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( "noindex", $html );
 		self::assertMatchesRegularExpression( '#<script data-sw="' . preg_quote( esc_url( Routes::url( 'sw' ) ), '#' ) . '" data-scope="/" data-release="' . preg_quote( ServiceWorker::config()['cache'], '#' ) . '"[^>]*register#', $html );
 		self::assertStringContainsString( 'site-pwa-app-css', $html );
+	}
+
+	public function test_the_frame_prints_the_loading_bar_and_the_offline_notice_hidden_with_their_script(): void {
+		$html = $this->screen( 'news' );
+
+		self::assertStringContainsString( '<div class="site-pwa-progress" data-app-path="/app/" aria-hidden="true" hidden></div>', $html, 'the bar knows the app\'s path (#149)' );
+		self::assertStringContainsString( '<p class="site-pwa-offline" role="status" hidden>', $html, 'the notice waits for the browser to say it is offline (#150)' );
+		self::assertStringContainsString( '<div class="site-pwa-pull" aria-hidden="true" hidden><svg', $html, 'the pull-to-refresh sign waits for a pull (#144)' );
+		self::assertStringContainsString( 'You are offline.', $html );
+		self::assertStringContainsString( Icons::svg( 'wifi-off' ), $html, 'Wi-Fi struck through, not the connected one' );
+		self::assertStringContainsString( 'assets/js/shell', $html );
+		self::assertLessThan( strpos( $html, '<main' ), strpos( $html, 'site-pwa-offline' ), 'the notice sits above the screen, never over the navigation' );
 	}
 
 	public function test_the_frame_prints_its_own_title_once_whatever_the_theme_declares(): void {
@@ -440,5 +527,108 @@ final class FrameTest extends WP_UnitTestCase {
 
 		$login = self::factory()->user->create( array( 'user_login' => 'jlima', 'display_name' => '' ) );
 		self::assertSame( 'jlima', Frame::profile( new \WP_User( $login ) )['name'], 'a user with no display name shows their login' );
+	}
+
+	public function test_the_text_size_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {
+		$html = $this->screen( 'home' );
+		$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );
+		self::assertStringContainsString( Frame::textScript(), $head );
+		self::assertStringContainsString( "'" . Frame::TEXT_KEY . "'", Frame::textScript(), 'the head script reads the key Preferences writes' );
+		self::assertStringContainsString( '["115","130","150"]', Frame::textScript(), 'only the offered sizes, 100 being no class at all' );
+		$more = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "'" . Frame::TEXT_KEY . "'", $more );
+		self::assertStringContainsString( "'" . Frame::READ_ALOUD_KEY . "'", $more );
+		self::assertStringContainsString( "'" . Frame::READ_ALOUD_KEY . "'", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/read-aloud.js' ) );
+
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/app.css' );
+		foreach ( array_diff( Frame::TEXT_SIZES, array( '100' ) ) as $size ) {
+			self::assertStringContainsString( ":root.site-pwa-text-{$size} {\n\tfont-size: {$size}%;", $css );
+		}
+		self::assertSame( 0, preg_match_all( '/font-size:\s*\d+px;/', preg_replace( '/\.site-pwa-segmented \.site-pwa-text-step-\d+ \{[^}]*\}/', '', $css ) ), 'every other size is max(px, rem), so it grows with the root' );
+	}
+
+	public function test_preferences_offers_the_text_size_and_the_read_aloud_switch_off(): void {
+		$html = $this->screen( 'preferences' );
+		self::assertStringContainsString( '<h2 id="site-pwa-pref-reading">Reading</h2>', $html );
+		self::assertStringContainsString( 'data-site-pwa-text-size', $html );
+		foreach ( Frame::TEXT_SIZES as $size ) {
+			self::assertStringContainsString( '<input type="radio" name="site-pwa-text-size" value="' . $size . '"', $html );
+		}
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-read-aloud-switch>', $html, 'unchecked in the markup: more.js ticks it only from this device' );
+		self::assertLessThan( strpos( $html, 'site-pwa-pref-reading' ), strpos( $html, 'data-site-pwa-theme' ), 'Reading comes after Appearance' );
+		self::assertTrue( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ) );
+	}
+
+	public function test_the_contrast_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {
+		$html = $this->screen( 'home' );
+		$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );
+		self::assertStringContainsString( Frame::contrastScript(), $head );
+		self::assertStringContainsString( "'" . Frame::CONTRAST_KEY . "'", Frame::contrastScript(), 'the head script reads the key Preferences writes' );
+		self::assertStringContainsString( '(prefers-contrast: more)', Frame::contrastScript(), 'Automatic follows the phone' );
+		self::assertStringContainsString( "'" . Frame::CONTRAST_KEY . "'", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' ) );
+		self::assertStringContainsString( 'html.' . Frame::CONTRAST_CLASS . '[data-site-pwa-scheme="light"]', (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/app.css' ) );
+	}
+
+	/**
+	 * The pages outside the frame follow the same device choices (#170): the
+	 * offline and site-down pages are where a person lands when something
+	 * already went wrong, so they must read as the app does.
+	 */
+	public function test_the_pages_outside_the_frame_apply_the_device_choices_and_take_the_palettes(): void {
+		update_option( Settings::OPTION, array( 'access' => 'everyone' ) );
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/app.css' );
+		$extra = array( 'sign_in' => wp_login_url() );
+		foreach ( array( 'offline', 'unavailable', 'install', 'invited' ) as $page ) {
+			$html = Pages::render( $page, $extra );
+			$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );
+			foreach ( array( Frame::darkScript(), Frame::textScript(), Frame::contrastScript() ) as $script ) {
+				self::assertStringContainsString( $script, $head, "{$page} applies the device's choices before the first paint" );
+			}
+			self::assertLessThan( strpos( $head, Frame::darkScript() ), strpos( $head, 'name="theme-color"' ), "{$page}: the bar colour tags exist when the dark script rewrites them" );
+		}
+		// The sign-in pages are rendered by private methods with their own
+		// values; they share the head above, and their body takes the palettes.
+		foreach ( array( 'offline', 'unavailable', 'install', 'login', 'lost-password', 'invited' ) as $page ) {
+			$html = (string) file_get_contents( dirname( __DIR__, 2 ) . "/templates/{$page}.php" );
+			self::assertStringContainsString( "require __DIR__ . '/head.php';", $html, "{$page} shares the head" );
+			self::assertSame( 1, preg_match( '/<body class="([a-z-]+) /', $html, $body ), "{$page} names its document class first" );
+			foreach ( array( 'dark', 'light' ) as $scheme ) {
+				$selector = 'html.' . Frame::CONTRAST_CLASS . '[data-site-pwa-scheme="' . $scheme . '"] .' . $body[1];
+				self::assertMatchesRegularExpression( '/' . preg_quote( $selector, '/' ) . '[,{ ]/', $css, "{$page} takes the {$scheme} high-contrast palette" );
+			}
+			self::assertMatchesRegularExpression( '/' . preg_quote( '[data-site-pwa-scheme="dark"] .' . $body[1], '/' ) . '[,{ ]/', $css, "{$page} takes the dark theme this device chose" );
+		}
+	}
+
+	public function test_the_contrast_root_classes_start_with_the_apps_own_and_take_plain_names_from_the_filter(): void {
+		self::assertSame( array( Frame::CONTRAST_CLASS ), Frame::contrastRootClasses(), 'no plugin is named by default' );
+		add_filter(
+			'site_pwa_contrast_root_classes',
+			static fn(): array => array( 'ffc-high-contrast', 'bad class', 42, 'ffc-high-contrast', Frame::CONTRAST_CLASS )
+		);
+		self::assertSame( array( Frame::CONTRAST_CLASS, 'ffc-high-contrast' ), Frame::contrastRootClasses() );
+		self::assertStringContainsString( '["' . Frame::CONTRAST_CLASS . '","ffc-high-contrast"]', Frame::contrastScript() );
+		remove_all_filters( 'site_pwa_contrast_root_classes' );
+		add_filter( 'site_pwa_contrast_root_classes', '__return_false' );
+		self::assertSame( array( Frame::CONTRAST_CLASS ), Frame::contrastRootClasses() );
+		remove_all_filters( 'site_pwa_contrast_root_classes' );
+	}
+
+	public function test_preferences_offers_the_contrast_with_the_root_classes(): void {
+		$html = $this->screen( 'preferences' );
+		self::assertStringContainsString( 'data-site-pwa-contrast="' . esc_attr( (string) wp_json_encode( Frame::contrastRootClasses() ) ) . '"', $html );
+		foreach ( array( 'auto', 'high', 'normal' ) as $value ) {
+			self::assertStringContainsString( '<input type="radio" name="site-pwa-contrast" value="' . $value . '"', $html );
+		}
+		self::assertLessThan( strpos( $html, 'data-site-pwa-contrast' ), strpos( $html, 'data-site-pwa-text-size' ), 'Contrast comes after the text size' );
+	}
+
+	public function test_only_a_post_offers_read_aloud_among_the_apps_own_screens(): void {
+		foreach ( array( 'home', 'more', 'preferences', 'news', 'notifications', 'account' ) as $route ) {
+			self::assertFalse( Frame::readsAloud( $route, null ), $route );
+			self::assertStringNotContainsString( 'data-site-pwa-listen', $this->screen( $route ), $route );
+		}
+		self::assertFalse( wp_script_is( Frame::READ_ALOUD_HANDLE, 'enqueued' ) );
+		self::assertTrue( Frame::readsAloud( 'post', null ) );
 	}
 }

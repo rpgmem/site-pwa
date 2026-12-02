@@ -2,6 +2,14 @@
 
 Another plugin adds screens to the app through one action. It needs no check that Site PWA is installed: without it, the action never fires and nothing runs.
 
+**How every extension point is shaped.** The app owns the structure (the sections, the groups, the slots), and a plugin only says where its piece goes and in what order, never how the screen is arranged. Three rules follow, and a new extension point keeps them:
+
+- **A named place, not a hook per place.** An entry names the place it joins (`place`, `section`, `parent`) and its order (`position`). A place is never encoded in a hook's name, so a new place needs no new hook and no consumer learns a new name.
+- **A place that is not there loses nothing.** An entry that names a missing place falls back to somewhere visible, as a `parent` that is not there leaves a block a section of its own. A place only one entry can hold says what happens when two ask for it, so no consumer silently overwrites another.
+- **New keys are additive.** An older app ignores a key it does not know and draws what it can, so `$api` rises only for a change that breaks a consumer of the previous one.
+
+The sign that a point lacks this shape is a heading drawn twice, or two plugins after the one place.
+
 ```php
 add_action( 'site_pwa_register_screens', static function ( $screens, int $api ): void {
 	$screens->add( 'presence', array(
@@ -30,7 +38,7 @@ add_action( 'site_pwa_register_screens', static function ( $screens, int $api ):
 | `label` | yes | | The name in the navigation, on the home screen and as the screen's heading. Pass it already translated. Markup is stripped. |
 | `render` | one of the two | | A callable that prints or returns the screen's HTML. The app draws it at `/app/s/<id>/`, inside its frame and under the label as `<h1>`. |
 | `url` | one of the two | | A page on this site, absolute or starting with `/`. The screen links there instead of having a page in the app. Another host is refused. |
-| `icon` | no | `grid` | One of the app's icons: `home`, `user`, `edit`, `logout`, `share`, `link`, `open`, `more`, `grid`, `calendar`, `check`, `document`, `chevron`, `add`, `close`, `download`, `news`, `qr`, `bell`, `back`, `award`. An unknown name draws `grid`. |
+| `icon` | no | `grid` | Any name in Free Form Certificate's icon registry (`Core\Icons`), which the app carries a copy of, so a consumer draws the same icon in its own screens and in the app. The names the app accepted before still work: `open`, `chevron`, `back`, `add`, `close`, `document` and `calendar` (which draws `event`). An unknown name draws `grid`. |
 | `place` | no | `more` | `nav` puts the screen in the bottom navigation; `more` puts it in the More list. |
 | `slot` | no | | `center` raises a `nav` screen in the middle of the bar, as the app's main action. Refused on a `more` screen. |
 | `section` | no | `services` | More's group: `services` for what a person uses, `operator` for what they do for others. Anything else is refused. |
@@ -39,6 +47,7 @@ add_action( 'site_pwa_register_screens', static function ( $screens, int $api ):
 | `capability` | no | `read` | Who sees the screen. The app checks it everywhere the screen appears: navigation, home, More and its own URL. |
 | `position` | no | `10` | Order, lowest first; screens with the same position sort by label. |
 | `required` | no | | A callable taking the `WP_User` and returning `true` while that person must complete the screen before using the app. `render` screens only, and never listed in the navigation or More. See "Requiring a screen". |
+| `read_aloud` | no | `false` | `true` offers the Read aloud button in the screen's header, for a screen whose content is text to read, such as a notice. `render` screens only. The button shows only on a device whose person turned it on under More → Preferences → Reading, and only where the device has a voice in the site's language. See "Read aloud". |
 
 The id is part of the URL: lowercase letters, digits and hyphens. `home`, `account`, `more`, `news`, `post`, `offline`, `manifest`, `sw` and `s` belong to the app.
 
@@ -51,19 +60,23 @@ The bottom navigation holds at most five items:
 - up to three `nav` screens, by position;
 - More.
 
-A `nav` screen that asks for the `center` slot takes one of the three and sits raised in the middle of them, with Home and one screen on its left and one screen and More on its right. One screen holds the slot: the first by position. A second one stays an ordinary `nav` screen.
+A `nav` screen that asks for the `center` slot is a candidate for the raised item in the middle of the bar; it takes one of the three and sits with Home and one screen on its left and one screen and More on its right. One screen holds the slot: the first candidate by position, and a second one stays an ordinary `nav` screen. The administrator has the last word (Settings → Site PWA → Design → Centre of the bar, #135): Automatic, the default, raises the first candidate, or Home when there is none (Home then moves from the first place to the middle); None raises nothing; Home raises Home; and a chosen `nav` screen is raised whether it asked or not. A chosen screen that is gone, or that a person may not open, gives way to Automatic for that person. So `slot` asks, it does not decide: a consumer must not assume its screen is the one raised.
 
 More opens on the person: their initials, their name, a line from the `site_pwa_profile_line` filter and a link to their details. Then the `more` screens and the `nav` screens that did not fit, in two groups by `section` (an empty group is not drawn), with Preferences and then News at the end of Services; and Sign out. The site's pages are on Home only. Preferences (`/app/preferences/`, reserved) holds the appearance and the screen lock, then the sections other plugins add through `site_pwa_preference_sections`: by id (a slug), a `label` and a `render` callable that prints or returns the section's markup, shown under its own heading. A section without a label or a callable, or that draws nothing, is not shown; a plugin that only offers a section to some people returns nothing for the others.
 
 ```php
 add_filter( 'site_pwa_preference_sections', static function ( array $sections, WP_User $user ): array {
-	$sections['my-plugin'] = array(
-		'label'  => __( 'Notifications', 'my-plugin' ),
-		'render' => static fn(): string => my_plugin_toggles( $user ),
+	$sections['my-plugin-email'] = array(
+		'label'    => __( 'By e-mail', 'my-plugin' ),
+		'parent'   => 'notifications',   // Optional: the section this block joins.
+		'position' => 20,                // Optional: order among the blocks of that section (10 by default).
+		'render'   => static fn(): string => my_plugin_toggles( $user ),
 	);
 	return $sections;
 }, 10, 2 );
 ```
+
+**A block joins a section by naming it as its `parent`** (#131). The app owns one section, `notifications`: its first block is "On this device", the push panel, and a plugin's notification settings join it as blocks with headings of their own, ordered by `position`, so the screen has one "Notifications" and no duplicate. A `parent` may also name another plugin's section, which then draws the block under its own panel. A `parent` that is not there leaves the entry a section of its own, so nothing is lost, and an entry registered under the id `notifications` with no `parent`, as consumers did before the key existed, joins the app's section as a block. The keys are additive: `$api` stays 1, and an app older than them ignores both and draws every entry as its own section.
 
 ```php
 add_filter( 'site_pwa_profile_line', static fn( string $line, WP_User $user ): string => 'RF ***.**1-0 · Teacher', 10, 2 );
@@ -118,8 +131,9 @@ add_filter( 'site_pwa_home', static function ( array $home, WP_User $user, int $
 		'emphasis' => 'Coordinators meeting',
 		'tone'     => 'success',
 	);
-	$home['next'] = array(
-		'title'   => 'Pedagogical meeting',
+	$home['next'][] = array(
+		'title'     => 'Pedagogical meeting',
+		'starts_at' => 1764079200, // Unix UTC: when it starts.
 		'meta'    => 'Paulo Freire Auditorium · Tue 25/11 · 14:00',
 		'actions' => array(
 			array( 'label' => __( 'Presence QR', 'my-plugin' ), 'screen' => 'presence', 'icon' => 'qr', 'primary' => true ),
@@ -136,12 +150,12 @@ add_filter( 'site_pwa_home', static function ( array $home, WP_User $user, int $
 }, 10, 3 );
 ```
 
-`$api` is the contract's version, `1` today, as for screens. Append to the lists rather than replacing them, so other plugins' items stay. `next` holds one card: a later filter that sets it wins.
+`$api` is the contract's version, `1` today, as for screens. Append to the lists rather than replacing them, so other plugins' items stay. `next` is the same: append your card with `$home['next'][] = …` and the app shows **one** of the candidates, the one whose `starts_at` is the earliest still ahead (#134). A card without `starts_at`, or whose moment has passed, comes after every card that has one ahead, and the filter's order breaks ties. Setting `next` to one card, the shape before #134, still works as one candidate, and an append after it keeps it.
 
 | Part | Keys | What the app does with it |
 | --- | --- | --- |
 | `banners` | `id`, `text`, `emphasis`, `tone` | A line on top that the person can dismiss. `text` places `emphasis` in bold with one `%s`; without exactly one, the emphasis is dropped. The `id` (letters, digits, `:`, `_`, `-`) is what the dismissal remembers, on that device only, so give each event its own. At most 3. |
-| `next` | `title`, `meta`, `actions` (`label`, `screen` or `url`, `icon`, `primary`) | The "Next commitment" card. Up to two actions; the one marked `primary` is the accent button. |
+| `next` | `title`, `meta`, `starts_at`, `actions` (`label`, `screen` or `url`, `icon`, `primary`) | The "Next commitment" card, one of the candidates. `starts_at` (a Unix UTC timestamp, an integer) only decides which candidate is shown; `meta` is what the person reads. Up to two actions; the one marked `primary` is the accent button. |
 | `pending` | `label`, `meta`, `screen` or `url`, `icon`, `tone` | A row of the "Pending" list, which also lights the badge on the bell. At most 8. |
 
 `tone` is `info`, `success` or `warning`; anything else is `info`, and a banner without one is `success`. Text loses its markup, and an `icon` must be one of the app's. An action or a pending item leads either to a registered screen, named by `screen` (its id), or to a page in `url`, which must be on this site (absolute, or starting with `/`); a screen the user may not open counts as no link. An item that fails those is left out rather than drawn half-way. Nothing here is cached by the app or its service worker.
@@ -210,6 +224,8 @@ The app locks with the phone's own screen lock (fingerprint, face or the phone's
 add_filter( 'site_pwa_lock_required', static fn( bool $required, WP_User $user ): bool => $required || user_can( $user, 'my_operator_capability' ), 10, 2 );
 ```
 
+The value arrives `true` for a session opened in the app when the administrator keeps app sessions past another plugin's forced sign-out (Settings → Site PWA → General → Other plugins, #138), because the lock is then what protects the phone; see [compatibility.md](compatibility.md). A consumer should keep a `true` it receives.
+
 Only a real `true` counts. The lock lives on the phone, through a platform credential (a passkey) the phone keeps for the site; nothing about it is stored on the server, and unlocking works offline. It protects against someone holding an unlocked phone, not against someone who changes the app's code on the phone.
 
 ## Keeping a screen from reloading
@@ -224,6 +240,115 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 ```
 
 `SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
+
+## Read aloud
+
+A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.
+
+It reads the headings, paragraphs, list items and quotes of `<main>`, one at a time, marking the one being read with `site-pwa-reading`. It skips navigation, buttons, forms, labels, captions and anything `hidden` or `aria-hidden="true"`, so mark what should not be read that way. The key is new and additive: a consumer written for `$api` 1 keeps working without it.
+
+## Text size
+
+Each person chooses a text size on their own phone, from 100 % to 150 %, which the app applies as the `font-size` of `<html>`. A screen grows with it when its sizes are written in `rem`, or as `max(px, rem)`, which never shrinks below the pixels on a site whose root is smaller.
+
+## High contrast
+
+Each person chooses a contrast on their own phone (#160): Automatic, which follows the phone's own setting (`prefers-contrast: more`), High or Normal. High redefines the app's colour tokens over the scheme the person already has, black on white in light and white on black in dark, every pair at 7:1 at least, with 2 px borders and a 3 px focus ring. A screen that draws with the app's `--site-pwa-*` tokens follows with nothing to do.
+
+A plugin whose screens have their own high-contrast palette names the class that switches it on, and the app adds it to `<html>` before the first paint whenever High is on, beside its own `site-pwa-contrast-high`, the same shape as the dark root classes. Only plain class names pass:
+
+```php
+add_filter( 'site_pwa_contrast_root_classes', static fn( array $classes ): array => array_merge( $classes, array( 'my-plugin-high-contrast' ) ) );
+```
+
+The filter is new and additive: a consumer written for `$api` 1 keeps working without it.
+
+## The app's icon: shortcuts and a count
+
+**Shortcuts** (#141). A long press on the installed app's icon offers the registered `nav` screens anyone signed in may open, by `position`, then News, four at most. One manifest serves every visitor and the browser fetches it without the person's cookies, so a screen whose `capability` is not `read`, or one a person must complete first, is never a shortcut; Home is not one either, because the icon opens it. There is nothing to register: a `nav` screen is a shortcut when it fits.
+
+**A count on the icon** (#141). Hook `site_pwa_badge` and put your count under your own key; the app shows the sum, 999 at most, and clears the icon at zero:
+
+```php
+add_filter( 'site_pwa_badge', static function ( array $counts, WP_User $user, int $api ): array {
+	$counts['my-plugin'] = my_plugin_pending_count( $user->ID );
+	return $counts;
+}, 10, 3 );
+```
+
+The app asks (`GET site-pwa/v1/badge`) when the installed app opens and each time it comes back into sight, so keep the count to one cheap query. A count that is not a whole number of zero or more is left out. While the app is closed, a push can carry the new count: add `'badge' => <total>` to the message given to `site_pwa_push`, the sum the person should see now. A browser without the Badging API shows nothing and loses nothing. `$api` is `1`, as for screens.
+
+## Sending notifications
+
+An administrator turns push notifications on under Settings → Site PWA, and each person turns them on per device under More → Preferences. A consumer sends through an action, so it needs no check that the app is installed or that push is on: without either, the action does nothing.
+
+The app sends one kind itself, `site_pwa_news`: a new post in the categories chosen under Notifications (#140). A consumer should not announce the site's posts again.
+
+```php
+do_action(
+	'site_pwa_push',
+	$user_ids,                                       // An id or a list of ids.
+	array(
+		'title' => __( 'New recruitment call', 'my-plugin' ),
+		'body'  => __( 'Open the app to answer it.', 'my-plugin' ),
+		'url'   => home_url( '/app/s/my-screen/' ),  // On this site; the app's home otherwise.
+		'tag'   => 'my-plugin-call',                 // Optional: a newer one with the same tag replaces it.
+		'image' => $picture_url,                     // Optional: a picture on this site, shown large on Android.
+	),
+	'my_calls'                                       // The kind, declared below.
+);
+```
+
+Declare the kinds you send, so each person can switch each off on Preferences:
+
+```php
+add_filter( 'site_pwa_push_types', static function ( array $types ): array {
+	$types['my_calls'] = array(
+		'label'       => __( 'Recruitment calls', 'my-plugin' ),
+		'description' => __( 'When you are called.', 'my-plugin' ),
+		'default'     => true,
+	);
+	return $types;
+} );
+```
+
+- **A notification shows on a locked screen.** Say only where to look: no name, document number or detail. The title is cut at 80 characters and the body at 240, both as plain text.
+- **A picture is shown on a locked screen too** (#153). `image` must be on this site, absolute or starting with `/`; another host is dropped by the site and again by the worker, so a notification never loads anything from elsewhere. Send a public picture, never one of a person or a document. A browser that cannot show pictures ignores it.
+- **Sending goes through WP-Cron,** so the call returns at once. An account receives it while the app is there for it (testers mode included) and while it wants that kind; a kind nobody declared is always sent.
+- **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
+- **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.
+
+## Segments for App notice
+
+Tools → App notice sends a notice by hand to everyone with the app, a role or the testers. A plugin that keeps its own groups of people (Free Form Certificate's audiences, for one) can offer them there, and the notice then reaches the people in "Send to" **and** in any group chosen (#172). The app never reads your data: you answer with user ids.
+
+```php
+add_filter( 'site_pwa_notice_segments', static function ( array $sources ): array {
+	$sources['my_groups'] = array(                       // [a-z0-9_], at most 64.
+		'label'   => __( 'My plugin: groups', 'my-plugin' ),
+		'options' => array(                              // id => label, in the order to show.
+			'12' => __( 'Teachers', 'my-plugin' ),
+			'18' => __( 'Teachers › Primary', 'my-plugin' ),
+		),
+		'users'   => static function ( array $ids ): array {
+			return My_Groups::members_of_any( $ids );    // User ids in ANY of them.
+		},
+		'details' => array(                              // Optional, id => what the picker draws.
+			'12' => array( 'color' => '#d97706', 'count' => 23 ),
+			'18' => array( 'name' => __( 'Primary', 'my-plugin' ), 'color' => '#2563eb', 'count' => 6, 'parent' => '12' ),
+		),
+	);
+	return $sources;
+} );
+```
+
+- **The screen draws each source as a two-column picker** (Available, with a filter, and Selected), as Free Form Certificate's campaigns pick audiences (#174). `details` is optional and each key in it too: `name` is the shorter name the picker draws under the parent (the option's label stays the one the record keeps), `color` (`#rrggbb`) draws a dot, `count` (people in the group, a whole number) follows the name, and `parent` (another option id of the same source) indents the group under it and moves it with its parent. A malformed detail is dropped on its own, and a parent chain that loops stands alone. Without JavaScript the groups are checkboxes.
+- **Chosen groups add up; "Send to" narrows them.** A person in two chosen groups is counted once, and only people who use the app are counted.
+- **Resolve a parent group yourself.** If choosing a group should include its subgroups, return their members too: the app only sees the ids you list.
+- **Asked only when needed:** while the screen draws, while it counts and when a notice goes out. A scheduled notice resolves its groups when it is sent, not when it was written.
+- **A source that is missing or fails adds nobody,** so a notice never reaches more people than were chosen. A malformed source is left out.
+- **The record keeps the group names as they were**, with the count, and never who received the notice.
+- **Additive:** a new optional key may join a source later; `$api` does not change for this filter.
 
 ## What the app does and does not do
 

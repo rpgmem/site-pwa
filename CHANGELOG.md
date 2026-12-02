@@ -5,7 +5,46 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.1.0] (2026-12-01)
+## [1.2.0] (2026-12-02)
+
+### Added
+
+- **Settings → Site PWA → App usage counts who opens the installed app** (#112). The app tells the site once a day, with the kind of device; the tab shows the 7, 30 and 90-day counts, a device split and a filterable list with a CSV export. Only the last opening is kept, and it joins the privacy export and erasure.
+- **The news lists can hide the date and the category** (#114). Two settings under News, on by default, for the home screen and More → News.
+- **Plugins hidden in the app** (#114). Settings → Site PWA lists the active plugins; inside the app only, a chosen one loses its styles, scripts and what it hooks into the page's head, footer and post content, such as a share bar or an AI panel. Plugins that add app screens are never listed.
+- **Push notifications reach the installed app** (#117). Off until turned on in the settings; each person turns them on per device under More → Preferences and picks the kinds. Plugins send through the `site_pwa_push` action, through cron. The site encrypts each message itself (Web Push, VAPID), with no outside service.
+- **Settings → Site PWA follows Free Form Certificate's layout** (#120). A vertical menu (General, Invite links, Design, Install, News and pages, Notifications, App usage), panels of rounded cards with icon headings, and a side column with Save. The form tabs switch in place, so edits survive a tab change.
+- **A Documentation tab** (#122). One topic per settings tab, plus how the app works, privacy and the developers' contract, each in a card, with a topic list beside them. Every settings tab must have a topic, which a test holds.
+- **The app and its settings screen share Free Form Certificate's icons and Dark Mode** (#124). The app carries a copy of FFC's icon registry, so a consumer's screen may name any of its icons; the settings screen turns dark with FFC's Dark Mode while FFC is active.
+- **The documentation's side column is Free Form Certificate's Quick Navigation** (#126). A search box filters the topics, each topic is a tile with its icon, and the topic text fills its card.
+- **The administrator chooses what the bottom bar raises in its centre** (#135). Settings → Site PWA → Design → Centre of the bar: Automatic (the first screen a plugin offers, or Home when none does), None, Home or any `nav` screen. A chosen screen a person cannot open gives way to Automatic.
+- **Several plugins can offer the home screen's next commitment** (#134). Each appends its card to `next` with a `starts_at`, and the app shows the earliest still ahead; a single card, the earlier shape, still counts as one candidate.
+- **The app can stay signed in past a security plugin's forced sign-out** (#138). Settings → Site PWA → General → Other plugins → Forced sign-out: a session opened in the app skips All-In-One Security's forced logout and must use the app lock; computer sessions keep the rule. `docs/compatibility.md` lists every plugin collision the app handles.
+- **A new post can send a push notification** (#140). Settings → Site PWA → Notifications → New posts: the first publish of a post in a ticked category notifies every account with notifications on, with its title, opening in the app. It is the News kind, which each person can turn off.
+- **The installed app's icon offers shortcuts and shows a count** (#141). A long press lists the bottom bar's screens anyone may open, then News; plugins put a count on the icon through `site_pwa_badge`, asked on each return, and a push can carry the new one while the app is closed.
+- **The app shows when the next screen is loading and when it is offline** (#149, #150). A thin bar at the top follows a tap or a submit to another app screen, after 150 ms so a fast screen never flashes it; a notice stays at the top while the device is offline.
+- **A site-down page replaces the host's error page** (#150). When the site answers an app page with 502, 503 or 504, the service worker shows its own precached page in the app's look, with no personal data; any other answer reaches the page unchanged.
+- **A Diagnostics tab says why the app would not install or notify** (#152). Settings → Site PWA → Diagnostics checks HTTPS, the address rules, a competing service worker, OpenSSL and WP-Cron, and on request fetches the manifest and the worker from the site itself; nothing is stored.
+- **A new-post notification shows the featured image** (#153). Android draws it large under the title. A push message may carry `image`, a picture on this site; another host is dropped by the site and by the service worker.
+- **A site or custom icon can be marked maskable** (#154). Settings → Site PWA → Design → Safe margin, off by default: the manifest also lists the 512 px icon as `maskable`, so Android fills the launcher's shape instead of a white circle. A circle preview shows what a launcher keeps.
+- **The home screen invites people to turn notifications on** (#143). In the installed app only, from the third opening and while the browser has not been asked: Turn on asks for the permission and subscribes as Preferences does, Not now quiets it for 30 days. What it counts stays on the phone.
+- **More → Notifications keeps what the app sent** (#145). The last 30 notices to the account, newest first, with what arrived since the last visit marked new and counted on More. Kept at delivery even without a device, they join the privacy export and erasure. A new post's image now reaches the phone (#153).
+- **App usage counts notifications sent and opened** (#142). For 7, 30 and 90 days and per kind: how many people's phones took a notice and how many tapped it. Only daily totals are kept, for 90 days; a tap counts once through an address the site signs into the notice.
+- **Pull to refresh in the installed app** (#144). Pulling a screen down from the top reloads it, with a sign that follows the finger; nothing happens while a screen declares itself busy or the app is locked, nor in a browser tab, which has its own.
+- **Text size and Read aloud in the app** (#159). More → Preferences → Reading: four text sizes up to 150 %, applied before the first paint and followed by other plugins' screens, and a Read aloud button, off by default, that reads a post or page with the phone's own voice. Screens opt in with `read_aloud`.
+- **Tools → App notice sends a notice by hand** (#146). A title, a text and a same-site link, to everyone with the app, a role or the testers, now or later; cancellable while scheduled. Its own capability, a daily limit (3 by default) and a record of who sent what to how many. Each person can turn the kind off.
+- **High contrast in the app** (#160). More → Preferences → Reading → Contrast: Automatic follows the phone's setting, High draws black on white or white on black at 7:1 with 2 px borders, keeping the site's accent darkened. Other plugins' screens follow through `site_pwa_contrast_root_classes`. The offline, site-down, install and sign-in pages follow this device's contrast, text size and appearance too (#170).
+- **The app's icon can have a background colour, and iOS gets startup images** (#164). Design → Icon background: the site draws the icon on that colour as the maskable and the iPhone icon. It also draws one startup image per common iPhone and iPad from the icon on the Background colour. Both need PHP's GD, which Diagnostics checks.
+- **App notice to another plugin's groups** (#172). Tools → App notice lists the groups a plugin offers through `site_pwa_notice_segments`, such as Free Form Certificate's audiences: the notice reaches "Send to" and any ticked group, with a live count of the people it reaches. The record keeps the groups' names, never who.
+- **App notice picks groups in two columns** (#174). Each plugin's groups are a transfer list (Available with a filter, Selected), as Free Form Certificate's campaigns pick audiences; a source may add `details` with a short name, a colour, a count and a parent, and a parent moves with its subgroups.
+
+### Changed
+
+- **The settings screen takes Free Form Certificate's measures, icon names and documentation card** (#129). Icons and spacing measure as FFC's, a tab or topic named like one of FFC's wears its icon, and the documentation opens with what the plugin is, who made it and its licence. Tested up to WordPress 7.1.5.
+- **Preferences has one Notifications section, and plugins add blocks to it** (#131). The push panel is "On this device"; a plugin's entry in `site_pwa_preference_sections` can name a `parent` section and a `position`, so its e-mail options sit under the same heading instead of a second "Notifications".
+- **News categories and tags are chosen in two columns** (#176). Settings → Site PWA → News draws both as App notice's picker, with a filter; the categories' Selected column carries their order, with Move up and Move down in place of the ↑/↓ buttons. The checkboxes still post the same values.
+
+## [1.1.0] (2026-12-01) — `cb1ee3d`
 
 ### Added
 

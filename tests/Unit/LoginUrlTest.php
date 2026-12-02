@@ -32,7 +32,7 @@ final class LoginUrlTest extends TestCase {
 			self::assertStringNotContainsString( 'wp-login.php', (string) file_get_contents( $file ), "{$file} names wp-login.php; use wp_login_url()." );
 		}
 
-		$expected = 2 + count( glob( $root . '/src/*.php' ) ?: array() ) + count( glob( $root . '/src/*/*.php' ) ?: array() ) + count( glob( $root . '/templates/*.php' ) ?: array() );
+		$expected = 2 + count( glob( $root . '/src/*.php' ) ?: array() ) + count( glob( $root . '/src/*/*.php' ) ?: array() ) + count( glob( $root . '/templates/*.php' ) ?: array() ) + count( glob( $root . '/templates/*/*.php' ) ?: array() );
 		self::assertSame( $expected, $read, 'The walk and a glob recount disagree; the scan missed files.' );
 	}
 }

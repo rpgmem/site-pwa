@@ -20,7 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endif; ?>
 				<span class="site-pwa-news-text">
 					<strong><?php echo esc_html( $site_pwa_item['title'] ); ?></strong>
-					<span class="site-pwa-muted"><?php echo esc_html( implode( ' · ', array_filter( array( $site_pwa_item['date'], $site_pwa_item['category'] ) ) ) ); ?></span>
+					<?php $site_pwa_meta = implode( ' · ', array_filter( array( $site_pwa_item['date'], $site_pwa_item['category'] ), static fn( string $part ): bool => '' !== $part ) ); ?>
+					<?php if ( '' !== $site_pwa_meta ) : ?>
+						<span class="site-pwa-muted"><?php echo esc_html( $site_pwa_meta ); ?></span>
+					<?php endif; ?>
 					<?php if ( '' !== $site_pwa_item['excerpt'] ) : ?>
 						<span class="site-pwa-news-excerpt"><?php echo esc_html( $site_pwa_item['excerpt'] ); ?></span>
 					<?php endif; ?>

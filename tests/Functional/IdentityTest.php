@@ -143,7 +143,7 @@ final class IdentityTest extends WP_UnitTestCase {
 		self::$design = self::FFC_ON;
 
 		self::assertSame(
-			':root{--site-pwa-radius:20px;--site-pwa-control-radius:2px;--site-pwa-accent:#b32d2e;--site-pwa-on-accent:#ffffff;--site-pwa-accent-text:#b32d2e;--site-pwa-info-bg:#f6e6e6}',
+			':root{--site-pwa-radius:20px;--site-pwa-control-radius:2px;--site-pwa-accent:#b32d2e;--site-pwa-on-accent:#ffffff;--site-pwa-accent-text:#b32d2e;--site-pwa-info-bg:#f6e6e6;--site-pwa-accent-high:#a5292a}',
 			Identity::css()
 		);
 	}

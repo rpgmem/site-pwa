@@ -198,7 +198,9 @@ final class InvitesTest extends WP_UnitTestCase {
 		SettingsPage::render();
 		$html = (string) ob_get_clean();
 
-		self::assertStringContainsString( '<section id="site-pwa-invites" class="site-pwa-invites" data-site-pwa-testers-row>', $html );
+		self::assertStringContainsString( '<div class="site-pwa-settings-panel" id="site-pwa-panel-invites" data-site-pwa-panel="invites">', $html, 'its own tab, outside the settings form' );
+		self::assertStringContainsString( '<div id="site-pwa-invites" class="site-pwa-invites">', $html );
+		self::assertStringNotContainsString( 'notice-info inline"><p>Invite links work only', $html );
 		self::assertStringContainsString( 'Invite created.', $html );
 		self::assertStringNotContainsString( 'Invite links are switched off', $html );
 		self::assertMatchesRegularExpression( '/name="site_pwa_settings\[invites\]" value="1"\s+checked/', $html );
@@ -220,9 +222,14 @@ final class InvitesTest extends WP_UnitTestCase {
 		ob_start();
 		SettingsPage::render();
 		$html = (string) ob_get_clean();
-		self::assertStringContainsString( 'data-site-pwa-testers-row hidden>', $html );
+		self::assertStringContainsString( 'notice-info inline"><p>Invite links work only while the app is for testers only', $html );
 		self::assertStringContainsString( 'No invites yet.', $html );
-		self::assertStringContainsString( 'Invite links are switched off', $html );
+
+		$this->settings( false );
+		ob_start();
+		SettingsPage::render();
+		self::assertStringContainsString( 'Invite links are switched off', (string) ob_get_clean() );
+		self::assertStringContainsString( 'tab=invites', InvitesPanel::screenUrl( 'created' ), 'a create or revoke comes back to its tab' );
 	}
 
 	public function test_creating_and_revoking_need_the_capability_and_the_nonce(): void {

@@ -48,6 +48,12 @@ final class Frame {
 	public const MORE_HANDLE = 'site-pwa-more';
 
 	/**
+	 * Handle of the script that shows the loading bar and the offline
+	 * notice (#149, #150).
+	 */
+	public const SHELL_HANDLE = 'site-pwa-shell';
+
+	/**
 	 * Where a device kept the dark theme before the three choices (#62): `1` reads as `dark`.
 	 */
 	public const DARK_KEY = 'site-pwa-dark';
@@ -57,6 +63,40 @@ final class Frame {
 	 * (follow the phone), `dark` or `light`. Absent, the site's scheme applies.
 	 */
 	public const SCHEME_KEY = 'site-pwa-scheme';
+
+	/**
+	 * Where this device keeps its text size chosen under More → Preferences
+	 * (#159): `115`, `130` or `150` (per cent). Absent or anything else, 100.
+	 */
+	public const TEXT_KEY = 'site-pwa-text-size';
+
+	/**
+	 * The text sizes offered, per cent of the browser's own, in order.
+	 */
+	public const TEXT_SIZES = array( '100', '115', '130', '150' );
+
+	/**
+	 * Where this device keeps the Read aloud switch (#159): `1` shows the
+	 * button. Absent, it is off.
+	 */
+	public const READ_ALOUD_KEY = 'site-pwa-read-aloud';
+
+	/**
+	 * Where this device keeps its contrast chosen under More → Preferences
+	 * (#160): `high` or `normal`. Absent or anything else, Automatic, which
+	 * follows the phone's own setting (`prefers-contrast: more`).
+	 */
+	public const CONTRAST_KEY = 'site-pwa-contrast';
+
+	/**
+	 * The root class of the high-contrast palette, which app.css reads.
+	 */
+	public const CONTRAST_CLASS = 'site-pwa-contrast-high';
+
+	/**
+	 * The script that reads a screen aloud.
+	 */
+	public const READ_ALOUD_HANDLE = 'site-pwa-read-aloud';
 
 	/**
 	 * A class name the dark root list accepts: what a stylesheet can select.
@@ -78,7 +118,35 @@ final class Frame {
 		 *
 		 * @param list<string> $classes Class names.
 		 */
-		$classes = apply_filters( 'site_pwa_dark_root_classes', array() );
+		return self::rootClasses( apply_filters( 'site_pwa_dark_root_classes', array() ) );
+	}
+
+	/**
+	 * The classes the app adds to `<html>` while the high-contrast palette is
+	 * on (#160): its own, then those other plugins name, so screens with a
+	 * high-contrast palette of their own follow it. The same shape as
+	 * {@see darkRootClasses()}.
+	 *
+	 * @return list<string>
+	 */
+	public static function contrastRootClasses(): array {
+		/**
+		 * The root classes that turn another plugin's screens to high contrast inside the app.
+		 *
+		 * @param list<string> $classes Class names.
+		 */
+		$classes = self::rootClasses( apply_filters( 'site_pwa_contrast_root_classes', array() ) );
+		return array_values( array_unique( array_merge( array( self::CONTRAST_CLASS ), $classes ) ) );
+	}
+
+	/**
+	 * A filtered list of root classes, anything that is not a plain class
+	 * name dropped.
+	 *
+	 * @param mixed $classes What a filter returned.
+	 * @return list<string>
+	 */
+	private static function rootClasses( $classes ): array {
 		if ( ! is_array( $classes ) ) {
 			return array();
 		}
@@ -113,6 +181,47 @@ final class Frame {
 			self::DARK_BAR,
 			Identity::current()['accent']
 		);
+	}
+
+	/**
+	 * Applies the text size chosen on this device before the first paint
+	 * (#159): `site-pwa-text-<size>` on the root, which app.css turns into
+	 * the root's `font-size`. Every size in app.css is `max(px, rem)`, the
+	 * shape Free Form Certificate's tokens use, so its screens grow with it.
+	 */
+	public static function textScript(): string {
+		$sizes = array_values( array_diff( self::TEXT_SIZES, array( '100' ) ) );
+		return sprintf(
+			"try{var t=localStorage.getItem('%1\$s');if(%2\$s.indexOf(t)!==-1){document.documentElement.classList.add('site-pwa-text-'+t);}}catch(e){}",
+			self::TEXT_KEY,
+			(string) wp_json_encode( $sizes )
+		);
+	}
+
+	/**
+	 * Applies the contrast chosen on this device before the first paint
+	 * (#160): `high` or `normal` wins; without one, the phone's own setting
+	 * decides, and keeps deciding while the app is open. High puts
+	 * {@see contrastRootClasses()} on the root.
+	 */
+	public static function contrastScript(): string {
+		return sprintf(
+			"try{var r=document.documentElement,v=null;try{v=localStorage.getItem('%1\$s');}catch(e){}var c=%2\$s,s=function(h){c.forEach(function(n){r.classList.toggle(n,h);});};if(v==='high'||v==='normal'){s(v==='high');}else if(window.matchMedia){var q=window.matchMedia('(prefers-contrast: more)');s(q.matches);if(q.addEventListener){q.addEventListener('change',function(e){s(e.matches);});}}}catch(e){}",
+			self::CONTRAST_KEY,
+			(string) wp_json_encode( self::contrastRootClasses() )
+		);
+	}
+
+	/**
+	 * Whether a screen offers the Read aloud button (#159): a post or page
+	 * drawn in the app, or a registered screen that asked for it.
+	 *
+	 * @param string     $route  The route drawn.
+	 * @param array|null $screen The registered screen drawn, if any.
+	 * @phpstan-param array{read_aloud: bool}|null $screen
+	 */
+	public static function readsAloud( string $route, ?array $screen ): bool {
+		return 'post' === $route || ( 'screen' === $route && null !== $screen && $screen['read_aloud'] );
 	}
 
 	/**
@@ -175,7 +284,14 @@ final class Frame {
 				'profile'         => 'more' === $route ? self::profile( $user ) : null,
 				'account_url'     => self::detailsUrl( $user ),
 				'preferences_url' => Routes::url( 'preferences' ),
-				'pref_sections'   => 'preferences' === $route ? self::preferenceSections( $user ) : array(),
+				'inbox'           => 'notifications' === $route ? \SitePwa\Push\Inbox::open( (int) $user->ID ) : array(),
+				'inbox_link'      => 'more' === $route && \SitePwa\Push\Dispatch::enabled(),
+				'inbox_unread'    => 'more' === $route ? \SitePwa\Push\Inbox::unread( (int) $user->ID ) : 0,
+				'inbox_url'       => Routes::url( 'notifications' ),
+				'pref_sections'   => 'preferences' === $route ? self::preferenceTree( self::preferenceSections( $user ) ) : array(
+					'notifications' => array(),
+					'sections'      => array(),
+				),
 				'screen'          => $screen,
 				'screen_html'     => null === $screen ? '' : self::screenHtml( $screen ),
 				'gated'           => $gated,
@@ -203,6 +319,8 @@ final class Frame {
 				'user_name'  => $name,
 				'pending'    => null === $home ? 0 : count( $home['pending'] ),
 				'back'       => self::back( $route ),
+				'read_aloud' => self::readsAloud( $route, $gated ? null : $screen ),
+				'language'   => str_replace( '_', '-', get_bloginfo( 'language' ) ),
 				'navigation' => $gated ? array() : Navigation::items( Navigation::key( $route, Routes::screen() ) ),
 				'content'    => $content,
 				'lock'       => Lock::config( $user ),
@@ -296,7 +414,7 @@ final class Frame {
 	 * @param string $route The route being drawn.
 	 */
 	public static function back( string $route ): string {
-		if ( ! in_array( $route, array( 'post', 'account', 'preferences', 'news' ), true ) ) {
+		if ( ! in_array( $route, array( 'post', 'account', 'preferences', 'news', 'notifications' ), true ) ) {
 			return '';
 		}
 		$previous = self::previous();
@@ -376,6 +494,45 @@ final class Frame {
 			)
 		);
 		Lock::enqueue( wp_get_current_user() );
+		// Who opens the installed app (#112): the script posts only when the
+		// page runs installed, at most once a day.
+		$usage = Plugin::asset( 'assets/js/usage.js' );
+		wp_enqueue_script(
+			Usage::HANDLE,
+			Plugin::url() . $usage,
+			array(),
+			Plugin::assetVersion( $usage ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+		// The count on the installed app's icon (#141), asked on opening and
+		// on every return.
+		$badge = Plugin::asset( 'assets/js/badge.js' );
+		wp_enqueue_script(
+			Badge::HANDLE,
+			Plugin::url() . $badge,
+			array(),
+			Plugin::assetVersion( $badge ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+		// The loading bar and the offline notice (#149, #150), both printed
+		// hidden by the frame.
+		$shell = Plugin::asset( 'assets/js/shell.js' );
+		wp_enqueue_script(
+			self::SHELL_HANDLE,
+			Plugin::url() . $shell,
+			array(),
+			Plugin::assetVersion( $shell ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 		if ( 'home' === Routes::current() ) {
 			$home = Plugin::asset( 'assets/js/home.js' );
 			wp_enqueue_script(
@@ -389,6 +546,20 @@ final class Frame {
 				)
 			);
 		}
+		if ( in_array( Routes::current(), array( 'preferences', 'home' ), true ) && \SitePwa\Push\Dispatch::enabled() ) {
+			// Notifications on this device (#117), and the invite on the home screen (#143).
+			$push = Plugin::asset( 'assets/js/push.js' );
+			wp_enqueue_script(
+				'site-pwa-push',
+				Plugin::url() . $push,
+				array(),
+				Plugin::assetVersion( $push ),
+				array(
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				)
+			);
+		}
 		if ( 'preferences' === Routes::current() ) {
 			$more = Plugin::asset( 'assets/js/more.js' );
 			wp_enqueue_script(
@@ -396,6 +567,22 @@ final class Frame {
 				Plugin::url() . $more,
 				array(),
 				Plugin::assetVersion( $more ),
+				array(
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				)
+			);
+		}
+		// Read aloud (#159): only where the frame prints its button; the script
+		// shows it once the device turned it on and has a voice.
+		$screen = 'screen' === Routes::current() ? Screens::page( Routes::screen() ) : null;
+		if ( self::readsAloud( Routes::current(), $screen ) ) {
+			$read = Plugin::asset( 'assets/js/read-aloud.js' );
+			wp_enqueue_script(
+				self::READ_ALOUD_HANDLE,
+				Plugin::url() . $read,
+				array(),
+				Plugin::assetVersion( $read ),
 				array(
 					'in_footer' => true,
 					'strategy'  => 'defer',
@@ -435,10 +622,15 @@ final class Frame {
 		printf( '<link rel="manifest" href="%s">' . "\n", esc_url( Routes::url( 'manifest' ) ) );
 		echo self::themeColorTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside themeColorTags().
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( Manifest::touchIcon() ) );
+		echo IconGround::startupTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside startupTags().
 		// The dark theme chosen on More, on this device only (#23), applied
 		// before the first paint, with the root classes other plugins name so
 		// the screens they draw inside the frame turn dark with it (#48).
 		wp_print_inline_script_tag( self::darkScript() );
+		// The text size chosen on this device (#159), for the same reason.
+		wp_print_inline_script_tag( self::textScript() );
+		// The contrast chosen on this device (#160), for the same reason.
+		wp_print_inline_script_tag( self::contrastScript() );
 		// The app lock (#38), also before the first paint: a locked app
 		// shows nothing until the phone is unlocked.
 		wp_print_inline_script_tag( Lock::headScript( wp_get_current_user() ) );
@@ -466,12 +658,19 @@ final class Frame {
 	/**
 	 * Hand the registration script the worker's URL and scope, and the
 	 * release this page was built for, which a return to the app compares
-	 * with the worker's (#84).
+	 * with the worker's (#84); and the usage script its route and the REST
+	 * nonce (#112), as the badge script its own (#141).
 	 *
 	 * @param string $tag    The script tag.
 	 * @param string $handle Its handle.
 	 */
 	public static function scriptTag( string $tag, string $handle ): string {
+		if ( Usage::HANDLE === $handle ) {
+			return (string) preg_replace( '/<script\b/', '<script' . Usage::attributes(), $tag, 1 );
+		}
+		if ( Badge::HANDLE === $handle ) {
+			return (string) preg_replace( '/<script\b/', '<script' . Badge::attributes(), $tag, 1 );
+		}
 		if ( self::REGISTER_HANDLE !== $handle ) {
 			return $tag;
 		}
@@ -528,6 +727,8 @@ final class Frame {
 				return __( 'Preferences', 'site-pwa' );
 			case 'news':
 				return __( 'News', 'site-pwa' );
+			case 'notifications':
+				return __( 'Notifications', 'site-pwa' );
 			case 'post':
 				$post = Content::current();
 				return null === $post ? __( 'Not available', 'site-pwa' ) : wp_strip_all_tags( get_the_title( $post ) );
@@ -547,20 +748,35 @@ final class Frame {
 	 * @param array{render: callable|null} $screen The screen.
 	 */
 	/**
+	 * The Preferences section the app owns for notifications (#131): its own
+	 * push panel comes first in it, and a plugin's block joins it by naming
+	 * this id as its `parent`.
+	 */
+	public const NOTIFICATIONS_SECTION = 'notifications';
+
+	/**
 	 * The sections other plugins add to Preferences, through the
 	 * `site_pwa_preference_sections` filter: by id, a `label` and a `render`
 	 * callable that prints or returns the section's markup. An entry without
 	 * a label or a callable, or under an id that is not a slug, is dropped.
 	 *
+	 * An entry may name a `parent` (#131): the id of the section it belongs
+	 * in, the app's own `notifications` or another plugin's, where it is
+	 * drawn as a block with its own heading, ordered by `position` (10 when
+	 * absent). A parent that is not there leaves the entry a section of its
+	 * own, so nothing is lost. An entry registered under the id
+	 * `notifications` without a parent, as consumers did before `parent`
+	 * existed, joins the app's section as a block.
+	 *
 	 * @param \WP_User $user The person.
-	 * @return list<array{id: string, label: string, html: string}>
+	 * @return list<array{id: string, label: string, html: string, parent: string, position: int}>
 	 */
 	public static function preferenceSections( \WP_User $user ): array {
 		/**
 		 * Sections a plugin adds to the app's Preferences screen.
 		 *
-		 * @param array<string, array{label: string, render: callable}> $sections By id.
-		 * @param \WP_User                                              $user     The person.
+		 * @param array<string, array{label: string, render: callable, parent?: string, position?: int}> $sections By id.
+		 * @param \WP_User                                                                                 $user     The person.
 		 */
 		$sections = apply_filters( 'site_pwa_preference_sections', array(), $user );
 		if ( ! is_array( $sections ) ) {
@@ -580,13 +796,74 @@ final class Frame {
 			if ( '' === trim( $html ) ) {
 				continue;
 			}
+			$parent = isset( $section['parent'] ) && is_string( $section['parent'] ) && 1 === preg_match( '/^[a-z0-9-]+$/', $section['parent'] ) && $id !== $section['parent'] ? $section['parent'] : '';
+			if ( '' === $parent && self::NOTIFICATIONS_SECTION === $id ) {
+				$parent = self::NOTIFICATIONS_SECTION;
+			}
 			$out[] = array(
-				'id'    => $id,
-				'label' => $label,
-				'html'  => $html,
+				'id'       => $id,
+				'label'    => $label,
+				'html'     => $html,
+				'parent'   => $parent,
+				'position' => isset( $section['position'] ) && is_numeric( $section['position'] ) ? (int) $section['position'] : 10,
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Arrange the sections for the screen: the app's notifications blocks,
+	 * then each top-level section with the blocks that name it.
+	 *
+	 * @param list<array{id: string, label: string, html: string, parent: string, position: int}> $sections From preferenceSections().
+	 * @return array{notifications: list<array{id: string, label: string, html: string, parent: string, position: int}>, sections: list<array{section: array{id: string, label: string, html: string, parent: string, position: int}, children: list<array{id: string, label: string, html: string, parent: string, position: int}>}>}
+	 */
+	public static function preferenceTree( array $sections ): array {
+		$top = array();
+		foreach ( $sections as $section ) {
+			if ( '' === $section['parent'] ) {
+				$top[ $section['id'] ] = true;
+			}
+		}
+		$children = array();
+		$tree     = array(
+			'notifications' => array(),
+			'sections'      => array(),
+		);
+		foreach ( $sections as $section ) {
+			$parent = $section['parent'];
+			if ( self::NOTIFICATIONS_SECTION === $parent ) {
+				$tree['notifications'][] = $section;
+			} elseif ( '' !== $parent && isset( $top[ $parent ] ) ) {
+				$children[ $parent ][] = $section;
+			}
+		}
+		foreach ( $sections as $section ) {
+			$parent = $section['parent'];
+			if ( '' === $parent || ( self::NOTIFICATIONS_SECTION !== $parent && ! isset( $top[ $parent ] ) ) ) {
+				$tree['sections'][] = array(
+					'section'  => $section,
+					'children' => self::byPosition( $children[ $section['id'] ] ?? array() ),
+				);
+			}
+		}
+		$tree['notifications'] = self::byPosition( $tree['notifications'] );
+		return $tree;
+	}
+
+	/**
+	 * Order blocks by `position`, keeping the filter's order between equals.
+	 *
+	 * @param list<array{id: string, label: string, html: string, parent: string, position: int}> $blocks Blocks.
+	 * @return list<array{id: string, label: string, html: string, parent: string, position: int}>
+	 */
+	private static function byPosition( array $blocks ): array {
+		$order = array_keys( $blocks );
+		usort(
+			$order,
+			static fn( int $a, int $b ): int => array( $blocks[ $a ]['position'], $a ) <=> array( $blocks[ $b ]['position'], $b )
+		);
+		return array_map( static fn( int $i ): array => $blocks[ $i ], $order );
 	}
 
 	/**

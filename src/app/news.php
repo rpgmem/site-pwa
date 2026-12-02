@@ -100,7 +100,9 @@ final class News {
 		}
 		$total = count( $sticky ) + (int) $rest->found_posts;
 
-		$items = array();
+		// The date and the category under each title are settings (#114).
+		$settings = Settings::get();
+		$items    = array();
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );
 			if ( ! $post instanceof \WP_Post ) {
@@ -113,8 +115,8 @@ final class News {
 				// get_the_excerpt() runs wp_trim_excerpt(), which strips
 				// shortcodes and blocks before trimming the text.
 				'excerpt'  => wp_strip_all_tags( get_the_excerpt( $post ) ),
-				'date'     => (string) get_the_date( '', $post ),
-				'category' => self::categoryName( $post->ID ),
+				'date'     => $settings['news_show_date'] ? (string) get_the_date( '', $post ) : '',
+				'category' => $settings['news_show_category'] ? self::categoryName( $post->ID ) : '',
 				'image'    => false === $image ? '' : (string) $image,
 				'url'      => Content::url( $post->ID ),
 			);

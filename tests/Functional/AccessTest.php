@@ -106,9 +106,11 @@ final class AccessTest extends WP_UnitTestCase {
 		self::assertSame( 200, Routes::response( 'manifest' )['status'], 'the manifest carries nothing personal' );
 		self::assertStringContainsString( 'SITE_PWA_CONFIG', Routes::response( 'sw' )['body'], 'an installed tester\'s browser still reads the worker' );
 
-		$offline = Routes::response( 'offline' )['body'];
-		self::assertStringNotContainsString( 'rel="manifest"', $offline );
-		self::assertStringNotContainsString( 'data-sw=', $offline, 'no registration, so nothing to install' );
+		foreach ( array( 'offline', 'unavailable' ) as $route ) {
+			$page = Routes::response( $route )['body'];
+			self::assertStringNotContainsString( 'rel="manifest"', $page, $route );
+			self::assertStringNotContainsString( 'data-sw=', $page, "{$route}: no registration, so nothing to install" );
+		}
 	}
 
 	public function test_a_signed_in_non_tester_gets_the_unknown_address(): void {

@@ -1,10 +1,32 @@
 /**
  * Settings → Site PWA: choose the custom app icon in the Media Library
  * (#26). The server checks the image on save; this only fills the field,
- * shows the choice and selects "A custom icon".
+ * shows the choice and selects "A custom icon". It also keeps the
+ * safe-margin preview (#154) on the picture of the source chosen.
  */
 ( function () {
 	'use strict';
+
+	/**
+	 * Show the source chosen's picture in the safe-margin circle, or hide
+	 * the circle for the plugin's icon and a source with no picture.
+	 *
+	 * @param {Document} doc The document.
+	 */
+	function mask( doc ) {
+		var box = doc.querySelector( '[data-site-pwa-icon-mask]' );
+		var chosen = doc.querySelector( 'input[type="radio"][name$="[icon_source]"]:checked' );
+		if ( ! box ) {
+			return;
+		}
+		var source = chosen ? chosen.value : '';
+		var url = ( 'site' === source || 'custom' === source ) ? box.getAttribute( 'data-' + source ) || '' : '';
+		var img = box.querySelector( 'img' );
+		if ( img && url ) {
+			img.src = url;
+		}
+		box.hidden = ! url;
+	}
 
 	/**
 	 * Wire one picker.
@@ -39,6 +61,11 @@
 					if ( custom ) {
 						custom.checked = true;
 					}
+					var box = document.querySelector( '[data-site-pwa-icon-mask]' );
+					if ( box ) {
+						box.setAttribute( 'data-custom', ( sizes.medium || picked ).url );
+					}
+					mask( document );
 				} );
 			}
 			media.open();
@@ -46,9 +73,15 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { init: init };
+		module.exports = { init: init, mask: mask };
 		return;
 	}
+
+	document.querySelectorAll( 'input[type="radio"][name$="[icon_source]"]' ).forEach( function ( radio ) {
+		radio.addEventListener( 'change', function () {
+			mask( document );
+		} );
+	} );
 
 	var root = document.querySelector( '[data-site-pwa-icon]' );
 	if ( root && window.wp && window.wp.media ) {

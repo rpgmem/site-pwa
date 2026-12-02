@@ -16,4 +16,37 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 delete_option( 'site_pwa_settings' );
 delete_option( 'site_pwa_rewrite_revision' );
 delete_option( 'site_pwa_invites' );
+delete_option( 'site_pwa_vapid' );
+// The sent and opened counts (#142).
+delete_option( 'site_pwa_push_stats' );
+// The record of manual notices, the scheduled ones, and the capability that
+// sends them where a role editor stored it on a role (#146).
+delete_option( 'site_pwa_notices' );
+wp_unschedule_hook( 'site_pwa_notice_send' );
+foreach ( wp_roles()->role_objects as $site_pwa_role ) {
+	$site_pwa_role->remove_cap( 'site_pwa_send_notices' );
+}
+// Who opened the installed app (#112): two user meta keys on every account.
+delete_metadata( 'user', 0, 'site_pwa_seen_at', '', true );
+delete_metadata( 'user', 0, 'site_pwa_seen_platform', '', true );
+// Push subscriptions and each account's choice of kinds (#117).
+delete_metadata( 'user', 0, 'site_pwa_push', '', true );
+delete_metadata( 'user', 0, 'site_pwa_push_types', '', true );
+// The notices kept for More → Notifications, and when it was last opened (#145).
+delete_metadata( 'user', 0, 'site_pwa_inbox', '', true );
+delete_metadata( 'user', 0, 'site_pwa_inbox_seen', '', true );
+// The mark of a post already announced (#140).
+delete_post_meta_by_key( '_site_pwa_announced' );
 delete_site_transient( 'site_pwa_github_update' );
+// The icon pictures the site drew (#164): the background and the startup images.
+wp_unschedule_hook( 'site_pwa_icon_build' );
+$site_pwa_uploads = wp_upload_dir( null, false );
+$site_pwa_folder  = trailingslashit( (string) $site_pwa_uploads['basedir'] ) . 'site-pwa';
+if ( is_dir( $site_pwa_folder ) ) {
+	foreach ( (array) glob( $site_pwa_folder . '/*' ) as $site_pwa_file ) {
+		if ( is_string( $site_pwa_file ) ) {
+			wp_delete_file( $site_pwa_file );
+		}
+	}
+	rmdir( $site_pwa_folder ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- the plugin's own uploads folder, emptied just above; WP_Filesystem may need credentials at uninstall.
+}

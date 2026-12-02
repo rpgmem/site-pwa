@@ -1,0 +1,239 @@
+<?php
+/**
+ * Push notifications: what consumers send, and how it reaches the devices.
+ *
+ * @package SitePwa
+ */
+
+declare(strict_types=1);
+
+namespace SitePwa\Push;
+
+use SitePwa\App\Access;
+use SitePwa\App\Badge;
+use SitePwa\App\Manifest;
+use SitePwa\App\Routes;
+use SitePwa\App\Screens;
+use SitePwa\Settings;
+
+/**
+ * The consumer contract is an action rather than a function, as screens are.
+ * A consumer sends like this, and needs no check that Site PWA is active:
+ *     do_action( 'site_pwa_push', $user_ids, array(
+ *         'title' => __( 'New recruitment call', 'my-plugin' ),
+ *         'body'  => __( 'Open the app to answer it.', 'my-plugin' ),
+ *         'url'   => home_url( '/app/s/my-screen/' ),
+ *     ), 'my_type' );
+ *
+ * Without Site PWA, or with push off, the action does nothing. The message
+ * shows on a locked screen, so it stays generic: no name, document or detail,
+ * only where to look. Sending goes through WP-Cron, so the caller never waits
+ * on push services; each account receives it only while the app is there for
+ * it (Access::allows()) and while it wants that kind (Types::wants()).
+ *
+ * @phpstan-type Message array{title: string, body: string, url: string, tag: string, image?: string, badge?: int}
+ */
+final class Dispatch {
+
+	/**
+	 * The action consumers call.
+	 */
+	public const ACTION = 'site_pwa_push';
+
+	/**
+	 * The cron event that delivers.
+	 */
+	public const CRON = 'site_pwa_push_send';
+
+	/**
+	 * The longest title and body, in characters: what a lock screen shows.
+	 */
+	public const TITLE_MAX = 80;
+	public const BODY_MAX  = 240;
+
+	/**
+	 * Wire the action and the delivery.
+	 */
+	public static function register(): void {
+		add_action( self::ACTION, array( self::class, 'onAction' ), 10, 3 );
+		add_action( self::CRON, array( self::class, 'run' ), 10, 3 );
+	}
+
+	/**
+	 * Whether push is on: the setting, with the app running.
+	 */
+	public static function enabled(): bool {
+		return Settings::enabled() && Settings::get()['push'];
+	}
+
+	/**
+	 * A message as it is sent: plain title and body cut to length, a same-site
+	 * URL (the app's home otherwise), a tag, and the count for the app's icon
+	 * when the consumer gives one (`badge`, a whole number, #141); null
+	 * without a title.
+	 *
+	 * @param mixed $message The consumer's message.
+	 * @return array{title: string, body: string, url: string, tag: string, badge?: int}|null
+	 */
+	public static function message( $message ): ?array {
+		if ( ! is_array( $message ) ) {
+			return null;
+		}
+		$title = mb_substr( sanitize_text_field( (string) ( $message['title'] ?? '' ) ), 0, self::TITLE_MAX );
+		if ( '' === $title ) {
+			return null;
+		}
+		$url   = Screens::sameSite( $message['url'] ?? '' );
+		$sent  = array(
+			'title' => $title,
+			'body'  => mb_substr( sanitize_text_field( (string) ( $message['body'] ?? '' ) ), 0, self::BODY_MAX ),
+			'url'   => '' === $url ? Routes::url( 'home' ) : $url,
+			'tag'   => sanitize_key( (string) ( $message['tag'] ?? '' ) ),
+		);
+		$image = Screens::sameSite( $message['image'] ?? '' );
+		if ( '' !== $image ) {
+			$sent['image'] = $image;
+		}
+		if ( is_int( $message['badge'] ?? null ) && $message['badge'] >= 0 ) {
+			$sent['badge'] = min( $message['badge'], Badge::MAX );
+		}
+		return $sent;
+	}
+
+	/**
+	 * The action's callback: queue, and return nothing, as an action does.
+	 *
+	 * @param mixed  $users   An account id or a list of them.
+	 * @param mixed  $message The message.
+	 * @param string $type    Its kind, or ''.
+	 */
+	public static function onAction( $users, $message = array(), $type = '' ): void {
+		self::queue( $users, $message, $type );
+	}
+
+	/**
+	 * Queue a message for accounts.
+	 *
+	 * @param mixed  $users   An account id or a list of them.
+	 * @param mixed  $message The message (see message()).
+	 * @param string $type    A kind declared through `site_pwa_push_types`, or ''.
+	 * @return bool Whether it was queued.
+	 */
+	public static function queue( $users, $message = array(), $type = '' ): bool {
+		$ids  = array_values( array_unique( array_filter( array_map( 'intval', (array) $users ), static fn( int $id ): bool => $id > 0 ) ) );
+		$sent = self::message( $message );
+		if ( ! self::enabled() || array() === $ids || null === $sent ) {
+			return false;
+		}
+		// The unique id keeps WordPress from dropping a second identical
+		// message within ten minutes as a duplicate event.
+		$sent['id'] = wp_generate_uuid4();
+		return true === wp_schedule_single_event( time(), self::CRON, array( $ids, $sent, sanitize_key( (string) $type ) ) );
+	}
+
+	/**
+	 * Deliver a queued message (the cron event).
+	 *
+	 * @param mixed  $users   The account ids.
+	 * @param mixed  $message The message.
+	 * @param string $type    Its kind.
+	 */
+	public static function run( $users, $message = array(), $type = '' ): void {
+		$sent = self::message( $message );
+		if ( null === $sent || ! self::enabled() ) {
+			return;
+		}
+		foreach ( (array) $users as $user ) {
+			// Kept for the account's list first (#145), so a notice reaches
+			// it even where no device has notifications on.
+			if ( self::recipient( (int) $user, (string) $type ) ) {
+				Inbox::add( (int) $user, $sent, (string) $type );
+			}
+			self::deliver( (int) $user, $sent, (string) $type, true );
+		}
+	}
+
+	/**
+	 * Whether an account receives a message of this kind: the app is there
+	 * for it and it wants the kind.
+	 *
+	 * @param int    $user The account.
+	 * @param string $type The kind, or ''.
+	 */
+	private static function recipient( int $user, string $type ): bool {
+		$account = get_userdata( $user );
+		return $account instanceof \WP_User && Access::allows( $account ) && Types::wants( $user, $type );
+	}
+
+	/**
+	 * Send a message to every device of an account now.
+	 *
+	 * @param int                       $user    The account.
+	 * @param array<string, int|string> $message A message from message().
+	 * @param string                    $type    Its kind, or ''.
+	 * @param bool                      $count   Whether it counts toward the App usage figures (#142); the test message does not.
+	 * @phpstan-param Message $message
+	 * @return int How many devices accepted it.
+	 */
+	public static function deliver( int $user, array $message, string $type = '', bool $count = false ): int {
+		if ( ! self::recipient( $user, $type ) ) {
+			return 0;
+		}
+		$payload  = self::payload( $message, $count ? Stats::openUrl( $type ) : '' );
+		$accepted = 0;
+		foreach ( Subscriptions::all( $user ) as $subscription ) {
+			$result = Sender::send( $subscription, $payload, 'normal' );
+			if ( $result['gone'] ) {
+				Subscriptions::remove( $user, $subscription['endpoint'] );
+			} elseif ( $result['status'] >= 200 && $result['status'] < 300 ) {
+				++$accepted;
+			}
+		}
+		if ( $count && $accepted > 0 ) {
+			Stats::sent( $type );
+		}
+		return $accepted;
+	}
+
+	/**
+	 * What a device receives: the message as JSON, with the app's icon and,
+	 * for a counted message, the address a tap reports to (#142).
+	 *
+	 * @param array<string, int|string> $message A message from message().
+	 * @param string                    $open    Stats::openUrl(), or ''.
+	 * @phpstan-param Message $message
+	 */
+	public static function payload( array $message, string $open = '' ): string {
+		$data = array(
+			'title' => $message['title'],
+			'body'  => $message['body'],
+			'url'   => $message['url'],
+			'tag'   => $message['tag'],
+			'icon'  => Manifest::touchIcon(),
+		);
+		if ( isset( $message['image'] ) ) {
+			$data['image'] = $message['image'];
+		}
+		if ( isset( $message['badge'] ) ) {
+			$data['badge'] = $message['badge'];
+		}
+		if ( '' !== $open ) {
+			$data['open'] = $open;
+		}
+		return (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+	}
+
+	/**
+	 * The test message an account sends itself.
+	 *
+	 * @return array{title: string, body: string, url: string, tag: string}
+	 */
+	public static function test(): array {
+		return array(
+			'title' => Settings::get()['short_name'],
+			'body'  => __( 'Notifications work on this device.', 'site-pwa' ),
+			'url'   => Routes::url( 'preferences' ),
+			'tag'   => 'site-pwa-test',
+		);
+	}
+}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SitePwa\Tests\Functional;
 
 use SitePwa\Admin\SettingsPage;
+use SitePwa\Admin\TransferList;
 use SitePwa\App\AppPages;
 use SitePwa\App\Content;
 use SitePwa\App\Frame;
@@ -251,6 +252,32 @@ final class NewsTest extends WP_UnitTestCase {
 		self::assertStringNotContainsString( 'site-pwa-chips', Frame::render( 'news' ) );
 	}
 
+	public function test_the_date_and_the_category_under_each_title_can_be_hidden(): void {
+		$events = self::factory()->category->create( array( 'name' => 'Events' ) );
+		$fair   = $this->post( array( 'post_title' => 'Fair', 'post_category' => array( $events ) ) );
+		$item   = static fn(): array => News::page( 1 )['items'][0] ?? array();
+
+		self::assertTrue( Settings::defaults()['news_show_date'] );
+		self::assertTrue( Settings::defaults()['news_show_category'] );
+		self::assertSame( get_the_date( '', $fair ), $item()['date'] ?? null );
+		self::assertSame( 'Events', $item()['category'] ?? null );
+
+		$this->settings( array( 'news_show_date' => '0' ) );
+		self::assertSame( '', $item()['date'] ?? null );
+		self::assertSame( 'Events', $item()['category'] ?? null );
+
+		$this->settings( array( 'news_show_date' => '0', 'news_show_category' => '0' ) );
+		self::assertSame( '', $item()['category'] ?? null );
+
+		$this->signIn();
+		set_query_var( Routes::QUERY_VAR, 'news' );
+		$screen = Frame::render( 'news' );
+		self::assertStringContainsString( 'Fair', $screen );
+		self::assertStringNotContainsString( 'site-pwa-story-meta', $screen, 'no empty line under the title' );
+		set_query_var( Routes::QUERY_VAR, 'home' );
+		self::assertStringNotContainsString( 'site-pwa-muted"></span>', Frame::render( 'home' ) );
+	}
+
 	public function test_the_news_settings_keep_their_defaults_and_ranges(): void {
 		$defaults = Settings::defaults();
 		self::assertSame( array(), $defaults['news_tags'] );
@@ -376,5 +403,34 @@ final class NewsTest extends WP_UnitTestCase {
 		$names = array_map( static fn( \WP_Term $term ): string => $term->name, SettingsPage::orderedCategories( Settings::get()['news_categories'] ) );
 		self::assertSame( array( 'Gamma', 'Alpha' ), array_slice( $names, 0, 2 ), 'the chosen first, in their order' );
 		self::assertSame( array( 'Beta', 'Uncategorized' ), array_slice( $names, 2 ), 'the rest by name' );
+	}
+
+	public function test_the_news_tab_draws_categories_and_tags_as_transfer_lists(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$alpha = self::factory()->category->create( array( 'name' => 'Alpha' ) );
+		$gamma = self::factory()->category->create( array( 'name' => 'Gamma' ) );
+		$tag   = self::factory()->tag->create( array( 'name' => 'Featured' ) );
+		$this->settings(
+			array(
+				'news_categories' => array( $gamma, $alpha ),
+				'news_tags'       => array( $tag ),
+			)
+		);
+
+		ob_start();
+		SettingsPage::render();
+		$html = (string) ob_get_clean();
+
+		// The categories keep their order and carry the ordered picker (#176).
+		self::assertMatchesRegularExpression( '/<fieldset class="site-pwa-transfer-field" data-site-pwa-transfer data-site-pwa-transfer-ordered>/', $html );
+		self::assertMatchesRegularExpression( '/value="' . $gamma . '" data-key="' . $gamma . '" data-name="Gamma"\s+checked.*value="' . $alpha . '" data-key="' . $alpha . '" data-name="Alpha"\s+checked/s', $html );
+		self::assertMatchesRegularExpression( '/value="' . $tag . '" data-key="' . $tag . '" data-name="Featured"\s+checked/', $html );
+		self::assertSame( 1, substr_count( $html, 'data-site-pwa-transfer-template' ), 'one template for the page' );
+		self::assertStringContainsString( 'data-transfer-up', $html );
+		self::assertStringNotContainsString( 'data-site-pwa-news-move', $html );
+
+		SettingsPage::enqueue( 'settings_page_' . SettingsPage::SLUG );
+		self::assertTrue( wp_script_is( TransferList::HANDLE, 'enqueued' ) );
+		self::assertFalse( wp_script_is( 'site-pwa-admin-news', 'enqueued' ) );
 	}
 }

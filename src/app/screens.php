@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace SitePwa\App;
 
 use WP_Error;
+use SitePwa\Settings;
 
 /**
  * The screen registration contract.
@@ -38,7 +39,7 @@ use WP_Error;
  * was going. Any plugin can classify a screen this way; the app knows only
  * the answer.
  *
- * @phpstan-type Screen array{id: string, label: string, icon: string, place: string, slot: string, section: string, subtitle: string, badge: callable|string, capability: string, render: callable|null, url: string, position: int, required: callable|null}
+ * @phpstan-type Screen array{id: string, label: string, icon: string, place: string, slot: string, section: string, subtitle: string, badge: callable|string, capability: string, render: callable|null, url: string, position: int, required: callable|null, read_aloud: bool}
  */
 final class Screens {
 
@@ -78,9 +79,14 @@ final class Screens {
 	public const NAV_SLOTS = 3;
 
 	/**
+	 * What a screen id looks like: lowercase words joined by hyphens.
+	 */
+	public const ID_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
+
+	/**
 	 * Ids the app's own screens and routes use.
 	 */
-	public const RESERVED = array( 'home', 'account', 'more', 'preferences', 'news', 'post', 'offline', 'manifest', 'sw', 's' );
+	public const RESERVED = array( 'home', 'account', 'more', 'preferences', 'news', 'notifications', 'post', 'offline', 'manifest', 'sw', 's' );
 
 	/**
 	 * The icon of a screen that names none, or one the app does not draw.
@@ -199,29 +205,83 @@ final class Screens {
 	}
 
 	/**
+	 * What the administrator chose for the bar's centre (`nav_center`, #135):
+	 * the first candidate by position, nothing, Home, or a `nav` screen
+	 * stored as `screen:<id>`.
+	 */
+	public const CENTER_AUTO   = 'auto';
+	public const CENTER_NONE   = 'none';
+	public const CENTER_HOME   = 'home';
+	public const CENTER_SCREEN = 'screen:';
+
+	/**
 	 * The `nav` screens that fit the bar, the one raised in its centre, and
-	 * the rest, which join More. The centre takes one of the bar's slots, so
-	 * the bar still holds Home, three screens and More.
+	 * the rest, which join More. A raised screen takes one of the bar's slots,
+	 * so the bar still holds Home, three screens and More; a raised Home
+	 * (`home` true) takes none, because Home is always in the bar.
 	 *
-	 * @return array{nav: list<Screen>, center: Screen|null, more: list<Screen>}
+	 * The administrator's choice decides the centre (#135). Automatic raises
+	 * the first screen that asked for the `center` slot, or Home when none
+	 * did; a chosen screen this person cannot see falls back to Automatic,
+	 * so the bar never shows a hole. A candidate that is not raised stays an
+	 * ordinary `nav` screen.
+	 *
+	 * @return array{nav: list<Screen>, center: Screen|null, home: bool, more: list<Screen>}
 	 */
 	public static function split(): array {
 		$nav    = self::visible( 'nav' );
+		$choice = Settings::get()['nav_center'];
 		$center = null;
-		foreach ( $nav as $index => $screen ) {
-			if ( 'center' === $screen['slot'] ) {
-				$center = $screen;
-				unset( $nav[ $index ] );
-				break;
-			}
+		$home   = self::CENTER_HOME === $choice;
+		if ( str_starts_with( $choice, self::CENTER_SCREEN ) ) {
+			list( $center, $nav ) = self::take( $nav, static fn( array $screen ): bool => self::CENTER_SCREEN . $screen['id'] === $choice );
 		}
-		$nav   = array_values( $nav );
+		if ( null === $center && ! $home && self::CENTER_NONE !== $choice ) {
+			list( $center, $nav ) = self::take( $nav, static fn( array $screen ): bool => 'center' === $screen['slot'] );
+			$home                 = null === $center;
+		}
 		$slots = null === $center ? self::NAV_SLOTS : self::NAV_SLOTS - 1;
 		return array(
 			'nav'    => array_slice( $nav, 0, $slots ),
 			'center' => $center,
+			'home'   => $home,
 			'more'   => array_merge( array_slice( $nav, $slots ), self::visible( 'more' ) ),
 		);
+	}
+
+	/**
+	 * The first screen that matches, and the list without it.
+	 *
+	 * @param Screen[]               $screens The list.
+	 * @param callable(Screen): bool $test    Which screen.
+	 * @return array{0: Screen|null, 1: list<Screen>}
+	 */
+	private static function take( array $screens, callable $test ): array {
+		foreach ( $screens as $index => $screen ) {
+			if ( $test( $screen ) ) {
+				unset( $screens[ $index ] );
+				return array( $screen, array_values( $screens ) );
+			}
+		}
+		return array( null, array_values( $screens ) );
+	}
+
+	/**
+	 * The choices for the bar's centre, value => label, the registered `nav`
+	 * screens the current administrator can see included.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function centerChoices(): array {
+		$choices = array(
+			self::CENTER_AUTO => __( 'Automatic', 'site-pwa' ),
+			self::CENTER_NONE => __( 'None', 'site-pwa' ),
+			self::CENTER_HOME => __( 'Home', 'site-pwa' ),
+		);
+		foreach ( self::visible( 'nav' ) as $screen ) {
+			$choices[ self::CENTER_SCREEN . $screen['id'] ] = $screen['label'];
+		}
+		return $choices;
 	}
 
 	/**
@@ -349,7 +409,7 @@ final class Screens {
 	 * @return Screen|WP_Error
 	 */
 	private static function validate( string $id, array $args, array $existing ) {
-		if ( ! preg_match( '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $id ) ) {
+		if ( ! preg_match( self::ID_PATTERN, $id ) ) {
 			return new WP_Error( 'site_pwa_screen_id', sprintf( 'Screen id "%s" must be lowercase letters, digits and hyphens.', $id ) );
 		}
 		if ( in_array( $id, self::RESERVED, true ) ) {
@@ -410,7 +470,7 @@ final class Screens {
 			return new WP_Error( 'site_pwa_screen_required', sprintf( 'Screen "%s": only a screen drawn by the app (render) can be required.', $id ) );
 		}
 
-		$icon = is_string( $args['icon'] ?? null ) && isset( Icons::PATHS[ $args['icon'] ] ) ? $args['icon'] : self::DEFAULT_ICON;
+		$icon = is_string( $args['icon'] ?? null ) && Icons::has( $args['icon'] ) ? $args['icon'] : self::DEFAULT_ICON;
 		$cap  = is_string( $args['capability'] ?? null ) && '' !== $args['capability'] ? $args['capability'] : 'read';
 
 		return array(
@@ -427,6 +487,7 @@ final class Screens {
 			'url'        => $link,
 			'position'   => is_numeric( $args['position'] ?? null ) ? (int) $args['position'] : 10,
 			'required'   => $required,
+			'read_aloud' => null !== $render && true === ( $args['read_aloud'] ?? false ),
 		);
 	}
 

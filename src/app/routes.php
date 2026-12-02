@@ -41,7 +41,7 @@ final class Routes {
 	 * Bumped whenever the rules change, so an install that updated without
 	 * an activation still gets them: a GitHub update runs no activation hook.
 	 */
-	public const REVISION = 8;
+	public const REVISION = 10;
 
 	/**
 	 * Option holding the rules revision last flushed. Deleted by uninstall.php.
@@ -51,14 +51,14 @@ final class Routes {
 	/**
 	 * The routes and the path each one answers under the prefix.
 	 */
-	public const ROUTES = array( 'home', 'account', 'more', 'preferences', 'news', 'screen', 'post', 'offline', 'install', 'login', 'lost-password', 'manifest' );
+	public const ROUTES = array( 'home', 'account', 'more', 'preferences', 'news', 'notifications', 'screen', 'post', 'offline', 'unavailable', 'install', 'login', 'lost-password', 'manifest' );
 
 	/**
 	 * The routes drawn inside the app frame; they need a signed-in user.
 	 * `post` is the home URL with `?p=ID` (see Content::request()); `screen`
 	 * is one registered by another plugin (see Screens).
 	 */
-	public const SCREENS = array( 'home', 'account', 'more', 'preferences', 'news', 'screen', 'post' );
+	public const SCREENS = array( 'home', 'account', 'more', 'preferences', 'news', 'notifications', 'screen', 'post' );
 
 	/**
 	 * Wire the rules and the handler.
@@ -93,6 +93,7 @@ final class Routes {
 		add_rewrite_rule( '^' . preg_quote( self::SW_FILE, '/' ) . '$', 'index.php?' . self::QUERY_VAR . '=sw', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/manifest\.webmanifest$', 'index.php?' . self::QUERY_VAR . '=manifest', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/offline/?$', 'index.php?' . self::QUERY_VAR . '=offline', 'top' );
+		add_rewrite_rule( '^' . $prefix . '/unavailable/?$', 'index.php?' . self::QUERY_VAR . '=unavailable', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/install/?$', 'index.php?' . self::QUERY_VAR . '=install', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/login/?$', 'index.php?' . self::QUERY_VAR . '=login', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/lost-password/?$', 'index.php?' . self::QUERY_VAR . '=lost-password', 'top' );
@@ -100,6 +101,7 @@ final class Routes {
 		add_rewrite_rule( '^' . $prefix . '/more/?$', 'index.php?' . self::QUERY_VAR . '=more', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/preferences/?$', 'index.php?' . self::QUERY_VAR . '=preferences', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/news/?$', 'index.php?' . self::QUERY_VAR . '=news', 'top' );
+		add_rewrite_rule( '^' . $prefix . '/notifications/?$', 'index.php?' . self::QUERY_VAR . '=notifications', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/s/([a-z0-9-]+)/?$', 'index.php?' . self::QUERY_VAR . '=screen&' . self::SCREEN_VAR . '=$matches[1]', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/?$', 'index.php?' . self::QUERY_VAR . '=home', 'top' );
 	}
@@ -131,7 +133,7 @@ final class Routes {
 	/**
 	 * The URL of a route.
 	 *
-	 * @param string $route `home`, `account`, `more`, `preferences`, `news`, `offline`, `install`, `login`, `lost-password`, `manifest` or `sw`.
+	 * @param string $route `home`, `account`, `more`, `preferences`, `news`, `notifications`, `offline`, `unavailable`, `install`, `login`, `lost-password`, `manifest` or `sw`.
 	 */
 	public static function url( string $route ): string {
 		if ( 'sw' === $route ) {
@@ -143,7 +145,9 @@ final class Routes {
 			'more'          => '/more/',
 			'preferences'   => '/preferences/',
 			'news'          => '/news/',
+			'notifications' => '/notifications/',
 			'offline'       => '/offline/',
+			'unavailable'   => '/unavailable/',
 			'install'       => '/install/',
 			'login'         => '/login/',
 			'lost-password' => '/lost-password/',
@@ -191,11 +195,12 @@ final class Routes {
 
 		// Testers only (#105): to anyone else the app's pages are an unknown
 		// address. The worker, the manifest and the offline page still
-		// answer, carrying nothing personal; the offline page drops its
-		// manifest link and registration for them (Pages::render()). A
+		// answer, carrying nothing personal (the site-down page is the
+		// worker's too, #150); both drop their manifest link and
+		// registration for them (Pages::render()). A
 		// signed-out visitor opening a screen goes to WordPress's own login,
 		// which is not an app page, so nothing there offers to install.
-		if ( Access::testing() && ! in_array( $route, array( 'manifest', 'offline' ), true ) && ! Access::allows() ) {
+		if ( Access::testing() && ! in_array( $route, array( 'manifest', 'offline', 'unavailable' ), true ) && ! Access::allows() ) {
 			// An invite link (#106) is the one way in: an active one invites
 			// a visitor to sign in and lets a signed-in account join.
 			if ( 'install' === $route && '' !== Invites::requested() ) {
@@ -257,7 +262,8 @@ final class Routes {
 		}
 
 		// No page of the app may sit in a shared cache: a screen names the
-		// signed-in user, and the offline page is the worker's to keep.
+		// signed-in user, and the offline and site-down pages are the
+		// worker's to keep.
 		$headers = array(
 			'Content-Type'  => 'text/html; charset=utf-8',
 			'Cache-Control' => 'private, no-store',
@@ -330,7 +336,7 @@ final class Routes {
 		return array(
 			'status'  => 200,
 			'headers' => $headers,
-			'body'    => in_array( $route, self::SCREENS, true ) ? Frame::render( $route ) : Pages::render(),
+			'body'    => in_array( $route, self::SCREENS, true ) ? Frame::render( $route ) : Pages::render( $route ),
 		);
 	}
 

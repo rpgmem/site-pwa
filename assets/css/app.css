@@ -28,6 +28,8 @@
 	--site-pwa-radius: 12px;
 	--site-pwa-control-radius: 8px;
 	--site-pwa-nav-height: 64px;
+	/* The width of a border, 2px in high contrast (#160). */
+	--site-pwa-line: 1px;
 	color-scheme: light;
 }
 
@@ -41,6 +43,8 @@
  * which turns the site's dark and "auto" palettes off.
  */
 html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark,
+[data-site-pwa-scheme="dark"] .site-pwa,
+[data-site-pwa-scheme="dark"] .site-pwa-install-doc,
 [data-site-pwa-scheme="dark"] .site-pwa-app {
 	--site-pwa-bg: #10161d;
 	--site-pwa-surface: #1a232d;
@@ -83,13 +87,68 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark,
 	}
 }
 
+/*
+ * High contrast (#160): the root carries site-pwa-contrast-high when this
+ * device chose High, or chose Automatic on a phone set to increase contrast
+ * (Frame::contrastScript()). It redefines colour tokens only, over the
+ * scheme the person already has: black on white in light, white on black in
+ * dark, every pair at 7:1 at least (HighContrastPaletteTest measures them).
+ * The light accent keeps the site's hue, darkened to 7:1 on white by
+ * App\\Identity as --site-pwa-accent-high. The pages outside the frame (the
+ * offline, site-down, install and sign-in pages, #170) run the same three
+ * scripts, so their bodies take the same palettes.
+ */
+html.site-pwa-contrast-high[data-site-pwa-scheme="light"] .site-pwa,
+html.site-pwa-contrast-high[data-site-pwa-scheme="light"] .site-pwa-install-doc,
+html.site-pwa-contrast-high[data-site-pwa-scheme="light"] .site-pwa-app {
+	--site-pwa-bg: #fff;
+	--site-pwa-surface: #fff;
+	--site-pwa-text: #000;
+	--site-pwa-muted: #333;
+	--site-pwa-border: #000;
+	--site-pwa-accent: var(--site-pwa-accent-high, #1c5c89);
+	--site-pwa-on-accent: #fff;
+	--site-pwa-accent-text: var(--site-pwa-accent-high, #1c5c89);
+	--site-pwa-neutral-bg: #fff;
+	--site-pwa-success-bg: #fff;
+	--site-pwa-success-text: #0b3a1d;
+	--site-pwa-warning-bg: #fff;
+	--site-pwa-warning-text: #523500;
+	--site-pwa-info-bg: #fff;
+	--site-pwa-danger-text: #7d0d10;
+	--site-pwa-shadow: none;
+	--site-pwa-line: 2px;
+}
+
+html.site-pwa-contrast-high[data-site-pwa-scheme="dark"] .site-pwa,
+html.site-pwa-contrast-high[data-site-pwa-scheme="dark"] .site-pwa-install-doc,
+html.site-pwa-contrast-high[data-site-pwa-scheme="dark"] .site-pwa-app {
+	--site-pwa-bg: #000;
+	--site-pwa-surface: #000;
+	--site-pwa-text: #fff;
+	--site-pwa-muted: #d6d6d6;
+	--site-pwa-border: #fff;
+	--site-pwa-accent: #9fd8ff;
+	--site-pwa-on-accent: #000;
+	--site-pwa-accent-text: #9fd8ff;
+	--site-pwa-neutral-bg: #000;
+	--site-pwa-success-bg: #000;
+	--site-pwa-success-text: #b8f0cc;
+	--site-pwa-warning-bg: #000;
+	--site-pwa-warning-text: #ffe08a;
+	--site-pwa-info-bg: #000;
+	--site-pwa-danger-text: #ffc2bf;
+	--site-pwa-shadow: none;
+	--site-pwa-line: 2px;
+}
+
 .site-pwa,
 .site-pwa-app {
 	margin: 0;
 	min-height: 100vh;
 	background: var(--site-pwa-bg);
 	color: var(--site-pwa-text);
-	font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font: max(16px, 1rem)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Offline page: one centred card. */
@@ -165,14 +224,14 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 [data-site-pwa-scheme="dark"] .site-pwa-header-home {
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-text);
-	border-bottom: 1px solid var(--site-pwa-border);
+	border-bottom: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 @media (prefers-color-scheme: dark) {
 	html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-auto .site-pwa-header-home {
 		background: var(--site-pwa-surface);
 		color: var(--site-pwa-text);
-		border-bottom: 1px solid var(--site-pwa-border);
+		border-bottom: var(--site-pwa-line) solid var(--site-pwa-border);
 	}
 }
 
@@ -199,13 +258,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-hello span {
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 	opacity: 0.9;
 }
 
 .site-pwa-hello strong {
 	overflow: hidden;
-	font-size: 18px;
+	font-size: max(18px, 1.125rem);
 	font-weight: 600;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -247,7 +306,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-title {
 	margin: 0 0 16px;
-	font-size: 28px;
+	font-size: max(28px, 1.75rem);
 	line-height: 1.25;
 	text-wrap: balance;
 }
@@ -256,7 +315,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	width: 100%;
 	box-sizing: border-box;
 	padding: 20px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-radius);
 	background: var(--site-pwa-surface);
 }
@@ -264,7 +323,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-card h1,
 .site-pwa-card h2 {
 	margin: 0 0 8px;
-	font-size: 18px;
+	font-size: max(18px, 1.125rem);
 }
 
 .site-pwa-card p {
@@ -287,16 +346,236 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	gap: 10px;
 	margin: 0;
 	padding: 10px 16px;
-	border-bottom: 1px solid var(--site-pwa-border);
+	border-bottom: var(--site-pwa-line) solid var(--site-pwa-border);
 	background: var(--site-pwa-warning-bg);
 	color: var(--site-pwa-warning-text);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-testing .site-pwa-icon {
 	flex: none;
 	width: 18px;
 	height: 18px;
+}
+
+/* The device is offline (#150): kept at the top while the screen scrolls,
+   never over the bottom navigation. */
+.site-pwa-offline {
+	display: flex;
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 10px 16px;
+	border-bottom: var(--site-pwa-line) solid var(--site-pwa-border);
+	background: var(--site-pwa-warning-bg);
+	color: var(--site-pwa-warning-text);
+	font-size: max(13px, 0.8125rem);
+}
+
+.site-pwa-offline[hidden] {
+	display: none;
+}
+
+.site-pwa-offline .site-pwa-icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+/* The next screen is loading (#149): a thin bar along the top edge. */
+.site-pwa-progress {
+	position: fixed;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 100;
+	height: 3px;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.site-pwa-progress[hidden] {
+	display: none;
+}
+
+.site-pwa-progress::before {
+	display: block;
+	width: 40%;
+	height: 100%;
+	background: var(--site-pwa-accent);
+	content: "";
+	animation: site-pwa-progress 1.2s ease-in-out infinite;
+}
+
+@keyframes site-pwa-progress {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(250%);
+	}
+}
+
+/* Text size chosen on this device (#159): every size in this sheet is
+   max(px, rem), so the root's size scales the app and the screens other
+   plugins draw in the same shape, and never shrinks below the px. */
+:root.site-pwa-text-115 {
+	font-size: 115%;
+}
+
+:root.site-pwa-text-130 {
+	font-size: 130%;
+}
+
+:root.site-pwa-text-150 {
+	font-size: 150%;
+}
+
+/* The text size steps: the same "A", larger at each step, in fixed pixels so
+   the control keeps its shape whatever size is chosen. */
+.site-pwa-text-steps span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 28px;
+	line-height: 1;
+}
+
+.site-pwa-segmented .site-pwa-text-step-100 {
+	font-size: 14px;
+}
+
+.site-pwa-segmented .site-pwa-text-step-115 {
+	font-size: 17px;
+}
+
+.site-pwa-segmented .site-pwa-text-step-130 {
+	font-size: 20px;
+}
+
+.site-pwa-segmented .site-pwa-text-step-150 {
+	font-size: 24px;
+}
+
+/* Read aloud (#159): the button at the end of the header, the bar above the
+   bottom navigation while it reads, and the block being read. */
+.site-pwa-listen {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	margin-left: auto;
+	padding: 0 12px;
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
+	border-radius: var(--site-pwa-control-radius);
+	background: var(--site-pwa-surface);
+	color: var(--site-pwa-accent-text);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.site-pwa-listen[hidden] {
+	display: none;
+}
+
+.site-pwa-listen[aria-pressed="true"] {
+	background: var(--site-pwa-accent);
+	border-color: var(--site-pwa-accent);
+	color: var(--site-pwa-on-accent);
+}
+
+.site-pwa-listen svg {
+	width: 20px;
+	height: 20px;
+}
+
+.site-pwa-listen:focus-visible {
+	outline: 2px solid var(--site-pwa-accent-text);
+	outline-offset: 2px;
+}
+
+.site-pwa-reader {
+	position: fixed;
+	right: 0;
+	bottom: calc(var(--site-pwa-nav-height) + env(safe-area-inset-bottom));
+	left: 0;
+	z-index: 11;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+	background: var(--site-pwa-surface);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
+	box-shadow: var(--site-pwa-shadow);
+}
+
+.site-pwa-reader[hidden] {
+	display: none;
+}
+
+.site-pwa-reader-progress {
+	flex: 1 1 auto;
+	min-width: 0;
+	color: var(--site-pwa-muted);
+	font-size: max(14px, 0.875rem);
+	text-align: center;
+}
+
+.site-pwa-reading {
+	border-radius: 4px;
+	background: var(--site-pwa-info-bg);
+	outline: 2px solid var(--site-pwa-accent-text);
+	outline-offset: 2px;
+}
+
+/* Pull to refresh (#144): a round sign that follows the finger down from
+   the top edge and fills with the accent once a release would reload. */
+.site-pwa-pull {
+	position: fixed;
+	top: 0;
+	left: 50%;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	margin-left: -20px;
+	border-radius: 50%;
+	background: var(--site-pwa-surface);
+	box-shadow: var(--site-pwa-shadow);
+	color: var(--site-pwa-accent-text);
+	pointer-events: none;
+	transform: translateY(calc(var(--site-pwa-pull, 0px) - 40px));
+}
+
+.site-pwa-pull[hidden] {
+	display: none;
+}
+
+.site-pwa-pull svg {
+	width: 22px;
+	height: 22px;
+}
+
+.site-pwa-pull.is-ready {
+	background: var(--site-pwa-accent);
+	color: var(--site-pwa-on-accent);
+}
+
+.site-pwa-pull.is-loading svg {
+	animation: site-pwa-spin 0.8s linear infinite;
+}
+
+@keyframes site-pwa-spin {
+	to {
+		transform: rotate(360deg);
+	}
 }
 
 /* A required screen still to complete (#80): a line under its title, and
@@ -410,7 +689,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-content th,
 .site-pwa-content td {
 	padding: 6px 8px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-content pre,
@@ -445,7 +724,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-list li + li {
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-list a {
@@ -498,7 +777,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-news li + li {
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-news a {
@@ -536,7 +815,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-news-text .site-pwa-muted {
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-news-excerpt {
@@ -565,12 +844,14 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	margin-top: 16px;
 }
 
-/* The invite to install, on the home screen. */
-.site-pwa-install {
+/* The invites to install and to turn notifications on, on the home screen. */
+.site-pwa-install,
+.site-pwa-push-invite {
 	position: relative;
 }
 
-.site-pwa-install h2 {
+.site-pwa-install h2,
+.site-pwa-push-invite h2 {
 	padding-right: 40px;
 }
 
@@ -622,7 +903,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	height: 24px;
 	border-radius: 50%;
 	background: var(--site-pwa-neutral-bg);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 	font-weight: 600;
 }
 
@@ -638,7 +919,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	z-index: 10;
 	padding-bottom: env(safe-area-inset-bottom);
 	background: var(--site-pwa-surface);
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-nav ul {
@@ -661,7 +942,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	gap: 2px;
 	min-height: var(--site-pwa-nav-height);
 	color: var(--site-pwa-muted);
-	font-size: 12px;
+	font-size: max(12px, 0.75rem);
 	text-decoration: none;
 }
 
@@ -688,7 +969,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-radius: 9px;
 	background: #ffb020;
 	color: #1d2433;
-	font-size: 11px;
+	font-size: max(11px, 0.6875rem);
 	font-weight: 700;
 	line-height: 18px;
 	text-align: center;
@@ -733,7 +1014,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	gap: 10px;
 	padding: 10px 6px 10px 14px;
 	border-radius: var(--site-pwa-radius);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-banner[hidden] {
@@ -806,15 +1087,25 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-next h2 {
 	margin: 0;
 	color: var(--site-pwa-muted);
-	font-size: 12px;
+	font-size: max(12px, 0.75rem);
 	font-weight: 600;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
 
+/* A block inside a Preferences section (#131): the app's push panel and
+   the blocks plugins add with `parent`, each under its own heading. */
+.site-pwa-pref-block {
+	margin: 4px 0 -4px;
+	padding: 0 4px;
+	color: var(--site-pwa-text);
+	font-size: max(15px, 0.9375rem);
+	font-weight: 600;
+}
+
 .site-pwa-section-head a {
 	color: var(--site-pwa-accent-text);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 	font-weight: 500;
 }
 
@@ -832,20 +1123,20 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-next-title {
 	margin: 0;
-	font-size: 17px;
+	font-size: max(17px, 1.0625rem);
 	font-weight: 600;
 }
 
 .site-pwa-next-meta {
 	margin: 4px 0 0;
 	color: var(--site-pwa-muted);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-next .site-pwa-actions .site-pwa-button {
 	min-height: 44px;
 	border-radius: 10px;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-next .site-pwa-actions .site-pwa-button:not(.site-pwa-button-neutral) {
@@ -859,7 +1150,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-pending li + li {
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-pending a {
@@ -900,17 +1191,30 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-pending-text strong {
-	font-size: 15px;
+	font-size: max(15px, 0.9375rem);
 	font-weight: 500;
 }
 
 .site-pwa-pending-text span {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-pending .site-pwa-tone-warning + .site-pwa-pending-text span {
 	color: var(--site-pwa-warning-text);
+}
+
+/* More → Notifications (#145): a new notice is bold, with its icon in the info tone. */
+.site-pwa-inbox .site-pwa-pending-icon:not(.site-pwa-tone-info) {
+	color: var(--site-pwa-muted);
+}
+
+.site-pwa-inbox-unread .site-pwa-pending-text strong {
+	font-weight: 700;
+}
+
+.site-pwa-inbox .site-pwa-inbox-time {
+	font-size: max(12px, 0.75rem);
 }
 
 .site-pwa-pending a > .site-pwa-icon:last-child {
@@ -966,11 +1270,11 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-chips a {
 	flex: 0 0 auto;
 	padding: 6px 14px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: 999px;
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-text);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	text-decoration: none;
 }
 
@@ -1017,22 +1321,22 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-story-meta {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-story strong {
-	font-size: 16px;
+	font-size: max(16px, 1rem);
 	font-weight: 600;
 	line-height: 1.35;
 }
 
 .site-pwa-story-featured strong {
-	font-size: 18px;
+	font-size: max(18px, 1.125rem);
 }
 
 .site-pwa-story .site-pwa-news-excerpt {
 	color: var(--site-pwa-muted);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 /* More: the person, the sections, the preferences and the way out. */
@@ -1062,7 +1366,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-radius: 50%;
 	background: var(--site-pwa-accent);
 	color: var(--site-pwa-on-accent);
-	font-size: 17px;
+	font-size: max(17px, 1.0625rem);
 	font-weight: 600;
 }
 
@@ -1076,7 +1380,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-profile-text strong {
 	overflow: hidden;
-	font-size: 16px;
+	font-size: max(16px, 1rem);
 	font-weight: 600;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -1084,13 +1388,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-profile-text span {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-profile-link {
 	flex: 0 0 auto;
 	color: var(--site-pwa-accent-text);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	font-weight: 600;
 	text-decoration: none;
 }
@@ -1101,7 +1405,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-radius: 999px;
 	background: var(--site-pwa-warning-bg);
 	color: var(--site-pwa-warning-text);
-	font-size: 12px;
+	font-size: max(12px, 0.75rem);
 	font-weight: 600;
 }
 
@@ -1125,13 +1429,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-switch strong {
-	font-size: 15px;
+	font-size: max(15px, 0.9375rem);
 	font-weight: 500;
 }
 
 .site-pwa-switch span span {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-switch input {
@@ -1191,19 +1495,19 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-theme legend strong {
-	font-size: 15px;
+	font-size: max(15px, 0.9375rem);
 	font-weight: 500;
 }
 
 .site-pwa-theme legend span {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-segmented {
 	display: flex;
 	padding: 3px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-control-radius);
 	background: var(--site-pwa-bg);
 }
@@ -1229,7 +1533,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	padding: 8px 4px;
 	border-radius: calc(var(--site-pwa-control-radius) - 2px);
 	color: var(--site-pwa-muted);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	text-align: center;
 }
 
@@ -1247,6 +1551,16 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 @media (prefers-reduced-motion: reduce) {
 	.site-pwa-switch input::after {
 		transition: none;
+	}
+
+	/* A still bar the width of the screen instead of the moving one. */
+	.site-pwa-progress::before {
+		width: 100%;
+		animation: none;
+	}
+
+	.site-pwa-pull.is-loading svg {
+		animation: none;
 	}
 }
 
@@ -1321,7 +1635,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-lock-card h1 {
 	margin: 0;
-	font-size: 22px;
+	font-size: max(22px, 1.375rem);
 	line-height: 1.25;
 	text-wrap: balance;
 }
@@ -1337,7 +1651,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-lock-signout,
 .site-pwa-lock .site-pwa-link-button {
 	color: var(--site-pwa-accent-text);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 /* Each part shows in its mode only. */
@@ -1382,7 +1696,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-preferences .site-pwa-lock-status {
 	margin: 0;
 	padding: 0 14px 12px;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 /* The public install page, /app/install/ (#34): its own document, in the
    app's look. The accent band carries the icon, the name and the sentence;
@@ -1392,7 +1706,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	min-height: 100vh;
 	background: var(--site-pwa-bg);
 	color: var(--site-pwa-text);
-	font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font: max(16px, 1rem)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 .site-pwa-install-page {
@@ -1421,7 +1735,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-install-hero h1 {
 	margin: 0;
-	font-size: 28px;
+	font-size: max(28px, 1.75rem);
 	line-height: 1.2;
 }
 
@@ -1449,7 +1763,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	width: 100%;
 	min-height: 52px;
 	box-sizing: border-box;
-	font-size: 17px;
+	font-size: max(17px, 1.0625rem);
 	text-decoration: none;
 }
 
@@ -1475,12 +1789,12 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	min-height: 44px;
 	box-sizing: border-box;
 	padding: 0 12px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-control-radius);
 	background: var(--site-pwa-bg);
 	color: var(--site-pwa-text);
 	font: inherit;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-install-continue {
@@ -1522,7 +1836,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-login-field label {
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	font-weight: 500;
 }
 
@@ -1530,12 +1844,12 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	min-height: 44px;
 	box-sizing: border-box;
 	padding: 0 12px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-control-radius);
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-text);
 	font: inherit;
-	font-size: 16px;
+	font-size: max(16px, 1rem);
 }
 
 .site-pwa-login-field input:focus-visible {
@@ -1548,7 +1862,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	align-items: center;
 	gap: 8px;
 	min-height: 32px;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-login-remember input {
@@ -1562,28 +1876,74 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
    title and a line saying what happens next. */
 .site-pwa-login-title {
 	margin: 0;
-	font-size: 18px;
+	font-size: max(18px, 1.125rem);
 	font-weight: 600;
 }
 
 .site-pwa-login-hint {
 	color: var(--site-pwa-muted);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-login-error {
 	color: var(--site-pwa-danger-text);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	font-weight: 600;
 }
 
 .site-pwa-login-lost,
 .site-pwa-login-site {
 	text-align: center;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-login-lost a,
 .site-pwa-login-site a {
 	color: var(--site-pwa-accent-text);
+}
+
+/* Notifications on More → Preferences (#117). */
+.site-pwa-push-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+/* High contrast (#160): a focus and a reading highlight no one can miss. */
+html.site-pwa-contrast-high .site-pwa :focus-visible,
+html.site-pwa-contrast-high .site-pwa-install-doc :focus-visible,
+html.site-pwa-contrast-high .site-pwa-app :focus-visible {
+	outline: 3px solid var(--site-pwa-text);
+	outline-offset: 2px;
+}
+
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-reading {
+	outline: 3px solid var(--site-pwa-text);
+}
+
+/* A panel keeps its edge once the ground and the surface are one colour. */
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-panel {
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
+}
+
+/* A switch that is off reads as an outline, never as a filled track. */
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input {
+	border: var(--site-pwa-line) solid var(--site-pwa-text);
+	background: var(--site-pwa-surface);
+}
+
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input::after {
+	top: 1px;
+	left: 1px;
+	background: var(--site-pwa-text);
+	box-shadow: none;
+}
+
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input:checked {
+	border-color: var(--site-pwa-accent);
+	background: var(--site-pwa-accent);
+}
+
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input:checked::after {
+	background: var(--site-pwa-on-accent);
 }

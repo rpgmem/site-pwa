@@ -11,9 +11,10 @@ namespace SitePwa\App;
 
 /**
  * The items of the bottom navigation, in order: Home, up to
- * Screens::NAV_SLOTS registered `nav` screens, and More. A screen that asked
- * for the `center` slot sits in the middle of them, raised, and takes one of
- * those slots. More lists the `more` screens, the `nav` screens that did not
+ * Screens::NAV_SLOTS registered `nav` screens, and More. The item raised in
+ * the centre (Screens::split(), #135) sits in the middle of them: a screen
+ * takes one of those slots, and a raised Home moves there from the first
+ * place. More lists the `more` screens, the `nav` screens that did not
  * fit, and the account, so the bar holds at most five items whatever is
  * registered.
  *
@@ -30,21 +31,28 @@ final class Navigation {
 	public static function items( string $current ): array {
 		$split   = Screens::split();
 		$screens = array_map( array( self::class, 'screen' ), $split['nav'] );
+		$home    = array(
+			'id'     => 'home',
+			'label'  => __( 'Home', 'site-pwa' ),
+			'url'    => Routes::url( 'home' ),
+			'icon'   => 'home',
+			'raised' => $split['home'],
+			'badge'  => '',
+		);
+		$middle  = null;
 		if ( null !== $split['center'] ) {
-			// The middle of the five, or as close as fewer screens allow.
-			array_splice( $screens, (int) ceil( count( $screens ) / 2 ), 0, array( self::screen( $split['center'], true ) ) );
+			$middle = self::screen( $split['center'], true );
+		} elseif ( $split['home'] ) {
+			// Home leaves the first place for the middle (#135).
+			$middle = $home;
+			$home   = null;
+		}
+		if ( null !== $middle ) {
+			// The middle of the five, or as close as fewer items allow.
+			array_splice( $screens, (int) ceil( count( $screens ) / 2 ), 0, array( $middle ) );
 		}
 		$items = array_merge(
-			array(
-				array(
-					'id'     => 'home',
-					'label'  => __( 'Home', 'site-pwa' ),
-					'url'    => Routes::url( 'home' ),
-					'icon'   => 'home',
-					'raised' => false,
-					'badge'  => '',
-				),
-			),
+			null === $home ? array() : array( $home ),
 			$screens,
 			array(
 				array(
@@ -101,6 +109,6 @@ final class Navigation {
 			$in_bar = in_array( $screen, $bar, true );
 			return $in_bar ? 'screen:' . $screen : 'more';
 		}
-		return in_array( $route, array( 'more', 'preferences', 'account', 'news' ), true ) ? 'more' : '';
+		return in_array( $route, array( 'more', 'preferences', 'account', 'news', 'notifications' ), true ) ? 'more' : '';
 	}
 }

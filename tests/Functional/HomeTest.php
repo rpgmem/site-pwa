@@ -129,6 +129,56 @@ final class HomeTest extends WP_UnitTestCase {
 		self::assertStringNotContainsString( 'javascript:', $html );
 	}
 
+	public function test_two_plugins_cards_both_reach_the_app_and_the_earliest_ahead_is_shown(): void {
+		$soon  = time() + HOUR_IN_SECONDS;
+		$later = time() + DAY_IN_SECONDS;
+		add_filter(
+			Home::FILTER,
+			static function ( array $home ) use ( $later ): array {
+				$home['next'][] = array( 'title' => 'Later event', 'starts_at' => $later );
+				return $home;
+			}
+		);
+		add_filter(
+			Home::FILTER,
+			static function ( array $home ) use ( $soon ): array {
+				$home['next'][] = array( 'title' => 'Soon appointment', 'starts_at' => $soon );
+				return $home;
+			},
+			20
+		);
+
+		self::assertSame( 'Soon appointment', Home::items( wp_get_current_user() )['next']['title'] ?? null );
+		self::assertStringContainsString( '<p class="site-pwa-next-title">Soon appointment</p>', $this->home() );
+	}
+
+	public function test_a_single_card_still_works_and_an_append_after_it_keeps_it(): void {
+		$now = 1_000_000;
+		self::assertSame( 'Old shape', Home::nextOf( array( 'title' => 'Old shape' ), $now )['title'] ?? null );
+
+		$mixed   = array( 'title' => 'Set by one plugin' );
+		$mixed[] = array( 'title' => 'Appended by another', 'starts_at' => $now + 60 );
+		self::assertSame( 'Appended by another', Home::nextOf( $mixed, $now )['title'] ?? null, 'a card with a moment ahead beats one without' );
+
+		$mixed   = array( 'title' => 'Set by one plugin', 'starts_at' => $now + 30 );
+		$mixed[] = array( 'title' => 'Appended by another', 'starts_at' => $now + 60 );
+		self::assertSame( 'Set by one plugin', Home::nextOf( $mixed, $now )['title'] ?? null, 'the single card is a candidate like any other' );
+	}
+
+	public function test_the_order_of_candidates(): void {
+		$now = 1_000_000;
+		$pick = static fn( array $cards ): ?string => Home::nextOf( $cards, $now )['title'] ?? null;
+
+		self::assertSame( 'First', $pick( array( array( 'title' => 'First' ), array( 'title' => 'Second' ) ) ), 'without a moment, the filter\'s order' );
+		self::assertSame( 'Tie A', $pick( array( array( 'title' => 'Tie A', 'starts_at' => $now + 5 ), array( 'title' => 'Tie B', 'starts_at' => $now + 5 ) ) ) );
+		self::assertSame( 'Past', $pick( array( array( 'title' => 'Past', 'starts_at' => $now - 5 ), array( 'title' => 'Undated' ) ) ), 'so the filter\'s order decides between them' );
+		self::assertSame( 'Now', $pick( array( array( 'title' => 'Undated' ), array( 'title' => 'Now', 'starts_at' => $now ) ) ), 'a moment that is now is still ahead' );
+		self::assertSame( 'Dated', $pick( array( array( 'title' => 'Text moment', 'starts_at' => (string) ( $now + 1 ) ), array( 'title' => 'Dated', 'starts_at' => $now + 9 ) ) ), 'starts_at is an integer' );
+		self::assertSame( 'Valid', $pick( array( array( 'meta' => 'no title', 'starts_at' => $now + 1 ), 'not a card', array( 'title' => 'Valid' ) ) ), 'a candidate that fails the checks gives way' );
+		self::assertNull( $pick( array() ) );
+		self::assertNull( Home::nextOf( 'nonsense', $now ) );
+	}
+
 	public function test_a_card_without_a_title_and_a_filter_that_returns_nonsense_draw_nothing(): void {
 		$this->feed( array( 'next' => array( 'meta' => 'no title' ) ) );
 		self::assertNull( Home::items( wp_get_current_user() )['next'] );
