@@ -66,7 +66,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 </p>
 <?php endif; ?>
 <p class="site-pwa-offline" role="status" hidden>
-	<?php echo Icons::svg( 'wifi' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+	<?php echo Icons::svg( 'wifi-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
 	<span><strong><?php esc_html_e( 'You are offline.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'What this screen shows may be out of date.', 'site-pwa' ); ?></span>
 </p>
 <main id="site-pwa-main" class="site-pwa-main" tabindex="-1">
