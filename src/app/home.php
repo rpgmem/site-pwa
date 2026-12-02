@@ -37,6 +37,9 @@ use WP_User;
  * @phpstan-type Next array{title: string, meta: string, actions: list<Action>}
  * @phpstan-type Pending array{label: string, meta: string, url: string, icon: string, tone: string}
  * @phpstan-type Items array{banners: list<Banner>, next: Next|null, pending: list<Pending>}
+ *
+ * `next` takes candidates from several plugins and shows one (#134): see
+ * {@see self::nextOf()}.
  */
 final class Home {
 
@@ -82,7 +85,7 @@ final class Home {
 		/**
 		 * Feed the app's home screen.
 		 *
-		 * @param array   $home `banners` (list), `next` (one card or null) and `pending` (list).
+		 * @param array   $home `banners` (list), `next` (null, one card, or candidate cards appended with `[]`) and `pending` (list).
 		 * @param WP_User $user The signed-in user.
 		 * @param int     $api  The contract's version.
 		 */
@@ -116,7 +119,7 @@ final class Home {
 
 		return array(
 			'banners' => array_slice( $banners, 0, self::MAX_BANNERS ),
-			'next'    => is_array( $home['next'] ?? null ) ? self::next( $home['next'] ) : null,
+			'next'    => self::nextOf( $home['next'] ?? null, time() ),
 			'pending' => array_slice( $pending, 0, self::MAX_PENDING ),
 		);
 	}
@@ -217,6 +220,55 @@ final class Home {
 			'emphasis' => $emphasis,
 			'tone'     => self::tone( $raw['tone'] ?? 'success' ),
 		);
+	}
+
+	/**
+	 * The one card the home screen shows out of every candidate (#134).
+	 *
+	 * `next` is null, one card (the shape before #134), or cards appended
+	 * with `$home['next'][] = $card`, and both at once when a plugin
+	 * appends after another set one card: the card's own keys are one
+	 * candidate and every numbered entry is another. The earliest
+	 * `starts_at` still ahead wins; a card without one, or whose moment has
+	 * passed, comes after every card that has one ahead, and the filter's
+	 * order breaks ties. A candidate that does not pass the checks is left
+	 * out, so the next one is shown instead of nothing.
+	 *
+	 * @param mixed $raw What the filter left in `next`.
+	 * @param int   $now The current Unix UTC time.
+	 * @return Next|null
+	 */
+	public static function nextOf( $raw, int $now ): ?array {
+		if ( ! is_array( $raw ) ) {
+			return null;
+		}
+		$candidates = array();
+		$own        = array_filter( $raw, 'is_string', ARRAY_FILTER_USE_KEY );
+		if ( array() !== $own ) {
+			$candidates[] = $own;
+		}
+		foreach ( $raw as $key => $card ) {
+			if ( is_int( $key ) && is_array( $card ) ) {
+				$candidates[] = $card;
+			}
+		}
+
+		$best      = null;
+		$best_rank = null;
+		foreach ( $candidates as $card ) {
+			$clean = self::next( $card );
+			if ( null === $clean ) {
+				continue;
+			}
+			$starts = $card['starts_at'] ?? null;
+			// Ahead first, the earliest of them; then the rest, in order.
+			$rank = is_int( $starts ) && $starts >= $now ? array( 0, $starts ) : array( 1, 0 );
+			if ( null === $best_rank || $rank < $best_rank ) {
+				$best      = $clean;
+				$best_rank = $rank;
+			}
+		}
+		return $best;
 	}
 
 	/**
