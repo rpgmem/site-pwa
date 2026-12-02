@@ -28,6 +28,8 @@
 	--site-pwa-radius: 12px;
 	--site-pwa-control-radius: 8px;
 	--site-pwa-nav-height: 64px;
+	/* The width of a border, 2px in high contrast (#160). */
+	--site-pwa-line: 1px;
 	color-scheme: light;
 }
 
@@ -81,6 +83,55 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark,
 	--site-pwa-shadow: none;
 		color-scheme: dark;
 	}
+}
+
+/*
+ * High contrast (#160): the root carries site-pwa-contrast-high when this
+ * device chose High, or chose Automatic on a phone set to increase contrast
+ * (Frame::contrastScript()). It redefines colour tokens only, over the
+ * scheme the person already has: black on white in light, white on black in
+ * dark, every pair at 7:1 at least (HighContrastPaletteTest measures them).
+ * The light accent keeps the site's hue, darkened to 7:1 on white by
+ * App\\Identity as --site-pwa-accent-high.
+ */
+html.site-pwa-contrast-high[data-site-pwa-scheme="light"] .site-pwa-app {
+	--site-pwa-bg: #fff;
+	--site-pwa-surface: #fff;
+	--site-pwa-text: #000;
+	--site-pwa-muted: #333;
+	--site-pwa-border: #000;
+	--site-pwa-accent: var(--site-pwa-accent-high, #1c5c89);
+	--site-pwa-on-accent: #fff;
+	--site-pwa-accent-text: var(--site-pwa-accent-high, #1c5c89);
+	--site-pwa-neutral-bg: #fff;
+	--site-pwa-success-bg: #fff;
+	--site-pwa-success-text: #0b3a1d;
+	--site-pwa-warning-bg: #fff;
+	--site-pwa-warning-text: #523500;
+	--site-pwa-info-bg: #fff;
+	--site-pwa-danger-text: #7d0d10;
+	--site-pwa-shadow: none;
+	--site-pwa-line: 2px;
+}
+
+html.site-pwa-contrast-high[data-site-pwa-scheme="dark"] .site-pwa-app {
+	--site-pwa-bg: #000;
+	--site-pwa-surface: #000;
+	--site-pwa-text: #fff;
+	--site-pwa-muted: #d6d6d6;
+	--site-pwa-border: #fff;
+	--site-pwa-accent: #9fd8ff;
+	--site-pwa-on-accent: #000;
+	--site-pwa-accent-text: #9fd8ff;
+	--site-pwa-neutral-bg: #000;
+	--site-pwa-success-bg: #000;
+	--site-pwa-success-text: #b8f0cc;
+	--site-pwa-warning-bg: #000;
+	--site-pwa-warning-text: #ffe08a;
+	--site-pwa-info-bg: #000;
+	--site-pwa-danger-text: #ffc2bf;
+	--site-pwa-shadow: none;
+	--site-pwa-line: 2px;
 }
 
 .site-pwa,
@@ -165,14 +216,14 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 [data-site-pwa-scheme="dark"] .site-pwa-header-home {
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-text);
-	border-bottom: 1px solid var(--site-pwa-border);
+	border-bottom: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 @media (prefers-color-scheme: dark) {
 	html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-auto .site-pwa-header-home {
 		background: var(--site-pwa-surface);
 		color: var(--site-pwa-text);
-		border-bottom: 1px solid var(--site-pwa-border);
+		border-bottom: var(--site-pwa-line) solid var(--site-pwa-border);
 	}
 }
 
@@ -256,7 +307,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	width: 100%;
 	box-sizing: border-box;
 	padding: 20px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-radius);
 	background: var(--site-pwa-surface);
 }
@@ -287,7 +338,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	gap: 10px;
 	margin: 0;
 	padding: 10px 16px;
-	border-bottom: 1px solid var(--site-pwa-border);
+	border-bottom: var(--site-pwa-line) solid var(--site-pwa-border);
 	background: var(--site-pwa-warning-bg);
 	color: var(--site-pwa-warning-text);
 	font-size: max(13px, 0.8125rem);
@@ -310,7 +361,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	gap: 10px;
 	margin: 0;
 	padding: 10px 16px;
-	border-bottom: 1px solid var(--site-pwa-border);
+	border-bottom: var(--site-pwa-line) solid var(--site-pwa-border);
 	background: var(--site-pwa-warning-bg);
 	color: var(--site-pwa-warning-text);
 	font-size: max(13px, 0.8125rem);
@@ -411,7 +462,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	min-height: 44px;
 	margin-left: auto;
 	padding: 0 12px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-control-radius);
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-accent-text);
@@ -451,7 +502,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	gap: 8px;
 	padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
 	background: var(--site-pwa-surface);
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 	box-shadow: var(--site-pwa-shadow);
 }
 
@@ -630,7 +681,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-content th,
 .site-pwa-content td {
 	padding: 6px 8px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-content pre,
@@ -665,7 +716,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-list li + li {
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-list a {
@@ -718,7 +769,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-news li + li {
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-news a {
@@ -860,7 +911,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	z-index: 10;
 	padding-bottom: env(safe-area-inset-bottom);
 	background: var(--site-pwa-surface);
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-nav ul {
@@ -1091,7 +1142,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-pending li + li {
-	border-top: 1px solid var(--site-pwa-border);
+	border-top: var(--site-pwa-line) solid var(--site-pwa-border);
 }
 
 .site-pwa-pending a {
@@ -1211,7 +1262,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-chips a {
 	flex: 0 0 auto;
 	padding: 6px 14px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: 999px;
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-text);
@@ -1448,7 +1499,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-segmented {
 	display: flex;
 	padding: 3px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-control-radius);
 	background: var(--site-pwa-bg);
 }
@@ -1730,7 +1781,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	min-height: 44px;
 	box-sizing: border-box;
 	padding: 0 12px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-control-radius);
 	background: var(--site-pwa-bg);
 	color: var(--site-pwa-text);
@@ -1785,7 +1836,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	min-height: 44px;
 	box-sizing: border-box;
 	padding: 0 12px;
-	border: 1px solid var(--site-pwa-border);
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
 	border-radius: var(--site-pwa-control-radius);
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-text);
@@ -1848,4 +1899,41 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
+}
+
+/* High contrast (#160): a focus and a reading highlight no one can miss. */
+html.site-pwa-contrast-high .site-pwa-app :focus-visible {
+	outline: 3px solid var(--site-pwa-text);
+	outline-offset: 2px;
+}
+
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-reading {
+	outline: 3px solid var(--site-pwa-text);
+}
+
+/* A panel keeps its edge once the ground and the surface are one colour. */
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-panel {
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
+}
+
+/* A switch that is off reads as an outline, never as a filled track. */
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input {
+	border: var(--site-pwa-line) solid var(--site-pwa-text);
+	background: var(--site-pwa-surface);
+}
+
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input::after {
+	top: 1px;
+	left: 1px;
+	background: var(--site-pwa-text);
+	box-shadow: none;
+}
+
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input:checked {
+	border-color: var(--site-pwa-accent);
+	background: var(--site-pwa-accent);
+}
+
+html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input:checked::after {
+	background: var(--site-pwa-on-accent);
 }

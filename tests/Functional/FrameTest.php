@@ -557,6 +557,39 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertTrue( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ) );
 	}
 
+	public function test_the_contrast_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {
+		$html = $this->screen( 'home' );
+		$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );
+		self::assertStringContainsString( Frame::contrastScript(), $head );
+		self::assertStringContainsString( "'" . Frame::CONTRAST_KEY . "'", Frame::contrastScript(), 'the head script reads the key Preferences writes' );
+		self::assertStringContainsString( '(prefers-contrast: more)', Frame::contrastScript(), 'Automatic follows the phone' );
+		self::assertStringContainsString( "'" . Frame::CONTRAST_KEY . "'", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' ) );
+		self::assertStringContainsString( 'html.' . Frame::CONTRAST_CLASS . '[data-site-pwa-scheme="light"]', (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/app.css' ) );
+	}
+
+	public function test_the_contrast_root_classes_start_with_the_apps_own_and_take_plain_names_from_the_filter(): void {
+		self::assertSame( array( Frame::CONTRAST_CLASS ), Frame::contrastRootClasses(), 'no plugin is named by default' );
+		add_filter(
+			'site_pwa_contrast_root_classes',
+			static fn(): array => array( 'ffc-high-contrast', 'bad class', 42, 'ffc-high-contrast', Frame::CONTRAST_CLASS )
+		);
+		self::assertSame( array( Frame::CONTRAST_CLASS, 'ffc-high-contrast' ), Frame::contrastRootClasses() );
+		self::assertStringContainsString( '["' . Frame::CONTRAST_CLASS . '","ffc-high-contrast"]', Frame::contrastScript() );
+		remove_all_filters( 'site_pwa_contrast_root_classes' );
+		add_filter( 'site_pwa_contrast_root_classes', '__return_false' );
+		self::assertSame( array( Frame::CONTRAST_CLASS ), Frame::contrastRootClasses() );
+		remove_all_filters( 'site_pwa_contrast_root_classes' );
+	}
+
+	public function test_preferences_offers_the_contrast_with_the_root_classes(): void {
+		$html = $this->screen( 'preferences' );
+		self::assertStringContainsString( 'data-site-pwa-contrast="' . esc_attr( (string) wp_json_encode( Frame::contrastRootClasses() ) ) . '"', $html );
+		foreach ( array( 'auto', 'high', 'normal' ) as $value ) {
+			self::assertStringContainsString( '<input type="radio" name="site-pwa-contrast" value="' . $value . '"', $html );
+		}
+		self::assertLessThan( strpos( $html, 'data-site-pwa-contrast' ), strpos( $html, 'data-site-pwa-text-size' ), 'Contrast comes after the text size' );
+	}
+
 	public function test_only_a_post_offers_read_aloud_among_the_apps_own_screens(): void {
 		foreach ( array( 'home', 'more', 'preferences', 'news', 'notifications', 'account' ) as $route ) {
 			self::assertFalse( Frame::readsAloud( $route, null ), $route );

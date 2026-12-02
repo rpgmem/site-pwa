@@ -11,6 +11,10 @@
  * Reading (#159): the text size applies at once, by the same root class the
  * head script (Frame::textScript()) sets before the first paint, and the Read
  * aloud switch only stores `1` or nothing, read by read-aloud.js.
+ *
+ * Contrast (#160): Automatic, High or Normal, applied at once with the root
+ * classes the head script (Frame::contrastScript()) sets before the first
+ * paint; Automatic follows the phone's own setting.
  */
 ( function () {
 	'use strict';
@@ -21,6 +25,8 @@
 	var TEXT_KEY = 'site-pwa-text-size';
 	var SIZES = [ '100', '115', '130', '150' ];
 	var READ_KEY = 'site-pwa-read-aloud';
+	var CONTRAST_KEY = 'site-pwa-contrast';
+	var CONTRASTS = [ 'auto', 'high', 'normal' ];
 
 	/**
 	 * Wire the choice.
@@ -170,8 +176,77 @@
 		} );
 	}
 
+	/**
+	 * The contrast kept on this device, 'auto' when none.
+	 *
+	 * @param {Storage|null} storage Where the choice is kept.
+	 * @return {string} `auto`, `high` or `normal`.
+	 */
+	function contrast( storage ) {
+		try {
+			var value = storage ? storage.getItem( CONTRAST_KEY ) : null;
+			return 'high' === value || 'normal' === value ? value : 'auto';
+		} catch {
+			return 'auto';
+		}
+	}
+
+	/**
+	 * Whether a choice means high contrast: High, or Automatic on a phone
+	 * set to increase contrast.
+	 *
+	 * @param {string}        value A choice.
+	 * @param {Function|null} media `window.matchMedia`, when there is one.
+	 * @return {boolean} Whether the palette is on.
+	 */
+	function isHigh( value, media ) {
+		if ( 'auto' !== value ) {
+			return 'high' === value;
+		}
+		return !! media && media( '(prefers-contrast: more)' ).matches;
+	}
+
+	/**
+	 * Wire the contrast choice: it applies at once and is kept on the device.
+	 *
+	 * @param {Element}       group   The fieldset holding the radios, with the root classes in `data-site-pwa-contrast`.
+	 * @param {Storage|null}  storage Where the choice is kept.
+	 * @param {Element}       root    The document's root.
+	 * @param {Function|null} media   `window.matchMedia`, when there is one.
+	 */
+	function initContrast( group, storage, root, media ) {
+		var classes = [];
+		try {
+			classes = JSON.parse( group.getAttribute( 'data-site-pwa-contrast' ) || '[]' );
+		} catch {
+			classes = [];
+		}
+		var current = contrast( storage );
+		group.querySelectorAll( 'input[type=radio]' ).forEach( function ( radio ) {
+			radio.checked = radio.value === current;
+			radio.addEventListener( 'change', function () {
+				if ( ! radio.checked || -1 === CONTRASTS.indexOf( radio.value ) ) {
+					return;
+				}
+				var high = isHigh( radio.value, media );
+				classes.forEach( function ( name ) {
+					root.classList.toggle( name, high );
+				} );
+				try {
+					if ( 'auto' === radio.value ) {
+						storage.removeItem( CONTRAST_KEY );
+					} else {
+						storage.setItem( CONTRAST_KEY, radio.value );
+					}
+				} catch {
+					// Not kept: the contrast holds until the page is left.
+				}
+			} );
+		} );
+	}
+
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud };
+		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, contrast: contrast, isHigh: isHigh, initContrast: initContrast };
 		return;
 	}
 
@@ -190,6 +265,10 @@
 	var sizes = document.querySelector( '[data-site-pwa-text-size]' );
 	if ( sizes ) {
 		initSize( sizes, storage, document.documentElement );
+	}
+	var contrastGroup = document.querySelector( '[data-site-pwa-contrast]' );
+	if ( contrastGroup ) {
+		initContrast( contrastGroup, storage, document.documentElement, window.matchMedia ? window.matchMedia.bind( window ) : null );
 	}
 	var listen = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
 	if ( listen ) {
