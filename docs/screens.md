@@ -240,6 +240,21 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 
 `SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
 
+## The app's icon: shortcuts and a count
+
+**Shortcuts** (#141). A long press on the installed app's icon offers the registered `nav` screens anyone signed in may open, by `position`, then News, four at most. One manifest serves every visitor and the browser fetches it without the person's cookies, so a screen whose `capability` is not `read`, or one a person must complete first, is never a shortcut; Home is not one either, because the icon opens it. There is nothing to register: a `nav` screen is a shortcut when it fits.
+
+**A count on the icon** (#141). Hook `site_pwa_badge` and put your count under your own key; the app shows the sum, 999 at most, and clears the icon at zero:
+
+```php
+add_filter( 'site_pwa_badge', static function ( array $counts, WP_User $user, int $api ): array {
+	$counts['my-plugin'] = my_plugin_pending_count( $user->ID );
+	return $counts;
+}, 10, 3 );
+```
+
+The app asks (`GET site-pwa/v1/badge`) when the installed app opens and each time it comes back into sight, so keep the count to one cheap query. A count that is not a whole number of zero or more is left out. While the app is closed, a push can carry the new count: add `'badge' => <total>` to the message given to `site_pwa_push`, the sum the person should see now. A browser without the Badging API shows nothing and loses nothing. `$api` is `1`, as for screens.
+
 ## Sending notifications
 
 An administrator turns push notifications on under Settings → Site PWA, and each person turns them on per device under More → Preferences. A consumer sends through an action, so it needs no check that the app is installed or that push is on: without either, the action does nothing.

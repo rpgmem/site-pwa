@@ -17,6 +17,12 @@ use SitePwa\Settings;
 final class Manifest {
 
 	/**
+	 * The most shortcuts the manifest lists: what Android shows on a long
+	 * press of the icon.
+	 */
+	public const SHORTCUTS = 4;
+
+	/**
 	 * The manifest, as an array for `wp_json_encode()`.
 	 *
 	 * @return array<string, mixed>
@@ -43,6 +49,7 @@ final class Manifest {
 			'lang'                 => (string) get_bloginfo( 'language' ),
 			'dir'                  => is_rtl() ? 'rtl' : 'ltr',
 			'icons'                => self::icons(),
+			'shortcuts'            => self::shortcuts(),
 			// The app names itself, so its install page can ask the browser
 			// whether it is already installed (getInstalledRelatedApps, #34).
 			// It is not preferred over itself: the browser still offers it.
@@ -57,6 +64,55 @@ final class Manifest {
 			$manifest['theme_color'] = $dark ? Frame::DARK_BAR : Identity::current()['accent'];
 		}
 		return $manifest;
+	}
+
+	/**
+	 * The shortcuts a long press on the installed app's icon offers (#141):
+	 * the `nav` screens anyone signed in may open, by position, then News.
+	 *
+	 * One manifest serves every visitor, and the browser fetches it without
+	 * the person's cookies, so a shortcut cannot depend on who holds the
+	 * phone: a screen that needs more than `read`, or one a person must
+	 * complete first, is left out, and a shortcut that leaves the app's
+	 * scope would be ignored by the browser. Home is not listed: the icon
+	 * itself opens it.
+	 *
+	 * @return list<array{name: string, short_name: string, url: string}>
+	 */
+	public static function shortcuts(): array {
+		$scope   = Routes::url( 'home' );
+		$screens = array_filter(
+			Screens::all(),
+			static fn( array $screen ): bool => 'nav' === $screen['place'] && 'read' === $screen['capability'] && null === $screen['required']
+		);
+		usort(
+			$screens,
+			static fn( array $a, array $b ): int => array( $a['position'], $a['label'] ) <=> array( $b['position'], $b['label'] )
+		);
+		$shortcuts = array();
+		foreach ( $screens as $screen ) {
+			$url = Screens::link( $screen );
+			if ( str_starts_with( $url, $scope ) ) {
+				$shortcuts[] = self::shortcut( $screen['label'], $url );
+			}
+		}
+		$shortcuts[] = self::shortcut( __( 'News', 'site-pwa' ), Routes::url( 'news' ) );
+		return array_slice( $shortcuts, 0, self::SHORTCUTS );
+	}
+
+	/**
+	 * One shortcut.
+	 *
+	 * @param string $name Its name.
+	 * @param string $url  Where it opens.
+	 * @return array{name: string, short_name: string, url: string}
+	 */
+	private static function shortcut( string $name, string $url ): array {
+		return array(
+			'name'       => $name,
+			'short_name' => $name,
+			'url'        => $url,
+		);
 	}
 
 	/**

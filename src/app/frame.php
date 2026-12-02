@@ -392,6 +392,19 @@ final class Frame {
 				'strategy'  => 'defer',
 			)
 		);
+		// The count on the installed app's icon (#141), asked on opening and
+		// on every return.
+		$badge = Plugin::asset( 'assets/js/badge.js' );
+		wp_enqueue_script(
+			Badge::HANDLE,
+			Plugin::url() . $badge,
+			array(),
+			Plugin::assetVersion( $badge ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 		if ( 'home' === Routes::current() ) {
 			$home = Plugin::asset( 'assets/js/home.js' );
 			wp_enqueue_script(
@@ -497,7 +510,7 @@ final class Frame {
 	 * Hand the registration script the worker's URL and scope, and the
 	 * release this page was built for, which a return to the app compares
 	 * with the worker's (#84); and the usage script its route and the REST
-	 * nonce (#112).
+	 * nonce (#112), as the badge script its own (#141).
 	 *
 	 * @param string $tag    The script tag.
 	 * @param string $handle Its handle.
@@ -505,6 +518,9 @@ final class Frame {
 	public static function scriptTag( string $tag, string $handle ): string {
 		if ( Usage::HANDLE === $handle ) {
 			return (string) preg_replace( '/<script\b/', '<script' . Usage::attributes(), $tag, 1 );
+		}
+		if ( Badge::HANDLE === $handle ) {
+			return (string) preg_replace( '/<script\b/', '<script' . Badge::attributes(), $tag, 1 );
 		}
 		if ( self::REGISTER_HANDLE !== $handle ) {
 			return $tag;

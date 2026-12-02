@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace SitePwa\Push;
 
 use SitePwa\App\Access;
+use SitePwa\App\Badge;
 use SitePwa\App\Manifest;
 use SitePwa\App\Routes;
 use SitePwa\App\Screens;
@@ -30,7 +31,7 @@ use SitePwa\Settings;
  * on push services; each account receives it only while the app is there for
  * it (Access::allows()) and while it wants that kind (Types::wants()).
  *
- * @phpstan-type Message array{title: string, body: string, url: string, tag: string}
+ * @phpstan-type Message array{title: string, body: string, url: string, tag: string, badge?: int}
  */
 final class Dispatch {
 
@@ -67,10 +68,12 @@ final class Dispatch {
 
 	/**
 	 * A message as it is sent: plain title and body cut to length, a same-site
-	 * URL (the app's home otherwise) and a tag; null without a title.
+	 * URL (the app's home otherwise), a tag, and the count for the app's icon
+	 * when the consumer gives one (`badge`, a whole number, #141); null
+	 * without a title.
 	 *
 	 * @param mixed $message The consumer's message.
-	 * @return array{title: string, body: string, url: string, tag: string}|null
+	 * @return array{title: string, body: string, url: string, tag: string, badge?: int}|null
 	 */
 	public static function message( $message ): ?array {
 		if ( ! is_array( $message ) ) {
@@ -80,13 +83,17 @@ final class Dispatch {
 		if ( '' === $title ) {
 			return null;
 		}
-		$url = Screens::sameSite( $message['url'] ?? '' );
-		return array(
+		$url  = Screens::sameSite( $message['url'] ?? '' );
+		$sent = array(
 			'title' => $title,
 			'body'  => mb_substr( sanitize_text_field( (string) ( $message['body'] ?? '' ) ), 0, self::BODY_MAX ),
 			'url'   => '' === $url ? Routes::url( 'home' ) : $url,
 			'tag'   => sanitize_key( (string) ( $message['tag'] ?? '' ) ),
 		);
+		if ( is_int( $message['badge'] ?? null ) && $message['badge'] >= 0 ) {
+			$sent['badge'] = min( $message['badge'], Badge::MAX );
+		}
+		return $sent;
 	}
 
 	/**
@@ -140,9 +147,9 @@ final class Dispatch {
 	/**
 	 * Send a message to every device of an account now.
 	 *
-	 * @param int                   $user    The account.
-	 * @param array<string, string> $message A message from message().
-	 * @param string                $type    Its kind, or ''.
+	 * @param int                       $user    The account.
+	 * @param array<string, int|string> $message A message from message().
+	 * @param string                    $type    Its kind, or ''.
 	 * @phpstan-param Message $message
 	 * @return int How many devices accepted it.
 	 */
@@ -151,16 +158,17 @@ final class Dispatch {
 		if ( ! $account instanceof \WP_User || ! Access::allows( $account ) || ! Types::wants( $user, $type ) ) {
 			return 0;
 		}
-		$payload  = (string) wp_json_encode(
-			array(
-				'title' => $message['title'],
-				'body'  => $message['body'],
-				'url'   => $message['url'],
-				'tag'   => $message['tag'],
-				'icon'  => Manifest::touchIcon(),
-			),
-			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+		$data = array(
+			'title' => $message['title'],
+			'body'  => $message['body'],
+			'url'   => $message['url'],
+			'tag'   => $message['tag'],
+			'icon'  => Manifest::touchIcon(),
 		);
+		if ( isset( $message['badge'] ) ) {
+			$data['badge'] = $message['badge'];
+		}
+		$payload  = (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		$accepted = 0;
 		foreach ( Subscriptions::all( $user ) as $subscription ) {
 			$result = Sender::send( $subscription, $payload, 'normal' );
