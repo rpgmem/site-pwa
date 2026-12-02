@@ -23,4 +23,6 @@ delete_metadata( 'user', 0, 'site_pwa_seen_platform', '', true );
 // Push subscriptions and each account's choice of kinds (#117).
 delete_metadata( 'user', 0, 'site_pwa_push', '', true );
 delete_metadata( 'user', 0, 'site_pwa_push_types', '', true );
+// The mark of a post already announced (#140).
+delete_post_meta_by_key( '_site_pwa_announced' );
 delete_site_transient( 'site_pwa_github_update' );

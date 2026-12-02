@@ -218,6 +218,22 @@ final class Subscriptions {
 	}
 
 	/**
+	 * The accounts with notifications on in at least one browser (#140).
+	 *
+	 * @return list<int>
+	 */
+	public static function accountIds(): array {
+		$query = new WP_User_Query(
+			array(
+				'fields'   => 'ID',
+				'number'   => -1,
+				'meta_key' => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- once per announced post, on the plugin's own key.
+			)
+		);
+		return array_values( array_map( 'intval', (array) $query->get_results() ) );
+	}
+
+	/**
 	 * The accounts that hold an endpoint.
 	 *
 	 * @param string $endpoint The endpoint.

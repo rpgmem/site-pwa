@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>}
  */
 final class Settings {
 
@@ -63,35 +63,36 @@ final class Settings {
 	public static function defaults(): array {
 		$name = wp_strip_all_tags( (string) get_bloginfo( 'name' ) );
 		return array(
-			'enabled'            => false,
-			'access'             => App\Access::OFF,
-			'testers'            => array(),
-			'invites'            => false,
-			'replace_confirmed'  => false,
-			'name'               => $name,
-			'short_name'         => self::shorten( $name ),
-			'theme_color'        => '#1d5e8c',
-			'background_color'   => '#ffffff',
-			'identity_source'    => App\Identity::OWN,
-			'color_scheme'       => App\Scheme::FFC,
-			'icon_source'        => App\AppIcon::SITE,
-			'icon_id'            => 0,
-			'site_banner'        => true,
-			'site_banner_guests' => true,
-			'banner_text'        => '',
-			'install_text'       => '',
-			'news_categories'    => array(),
-			'news_tags'          => array(),
-			'news_home_count'    => self::NEWS_HOME_COUNT,
-			'news_per_page'      => self::NEWS_PER_PAGE,
-			'news_sticky_first'  => true,
-			'news_show_date'     => true,
-			'news_show_category' => true,
-			'muted_plugins'      => array(),
-			'push'               => false,
-			'app_pages'          => array(),
-			'nav_center'         => App\Screens::CENTER_AUTO,
-			'keep_app_sessions'  => false,
+			'enabled'              => false,
+			'access'               => App\Access::OFF,
+			'testers'              => array(),
+			'invites'              => false,
+			'replace_confirmed'    => false,
+			'name'                 => $name,
+			'short_name'           => self::shorten( $name ),
+			'theme_color'          => '#1d5e8c',
+			'background_color'     => '#ffffff',
+			'identity_source'      => App\Identity::OWN,
+			'color_scheme'         => App\Scheme::FFC,
+			'icon_source'          => App\AppIcon::SITE,
+			'icon_id'              => 0,
+			'site_banner'          => true,
+			'site_banner_guests'   => true,
+			'banner_text'          => '',
+			'install_text'         => '',
+			'news_categories'      => array(),
+			'news_tags'            => array(),
+			'news_home_count'      => self::NEWS_HOME_COUNT,
+			'news_per_page'        => self::NEWS_PER_PAGE,
+			'news_sticky_first'    => true,
+			'news_show_date'       => true,
+			'news_show_category'   => true,
+			'muted_plugins'        => array(),
+			'push'                 => false,
+			'app_pages'            => array(),
+			'nav_center'           => App\Screens::CENTER_AUTO,
+			'keep_app_sessions'    => false,
+			'push_news_categories' => array(),
 		);
 	}
 
@@ -135,49 +136,51 @@ final class Settings {
 		return array(
 			// Derived from `access`, kept for every reader that asks whether
 			// the app runs at all (#105).
-			'enabled'            => App\Access::OFF !== $access,
-			'access'             => $access,
-			'testers'            => self::ids( $input['testers'] ?? array() ),
-			'invites'            => array_key_exists( 'invites', $input ) ? ! empty( $input['invites'] ) : $defaults['invites'],
-			'replace_confirmed'  => ! empty( $input['replace_confirmed'] ),
-			'name'               => $name,
-			'short_name'         => $short_name,
-			'theme_color'        => self::color( $input['theme_color'] ?? '', $defaults['theme_color'] ),
-			'background_color'   => self::color( $input['background_color'] ?? '', $defaults['background_color'] ),
-			'identity_source'    => self::source( $input['identity_source'] ?? '' ),
-			'color_scheme'       => self::scheme( $input['color_scheme'] ?? '' ),
-			'icon_source'        => in_array( $input['icon_source'] ?? null, App\AppIcon::SOURCES, true ) ? (string) $input['icon_source'] : $defaults['icon_source'],
-			'icon_id'            => is_numeric( $input['icon_id'] ?? null ) ? max( 0, (int) $input['icon_id'] ) : 0,
+			'enabled'              => App\Access::OFF !== $access,
+			'access'               => $access,
+			'testers'              => self::ids( $input['testers'] ?? array() ),
+			'invites'              => array_key_exists( 'invites', $input ) ? ! empty( $input['invites'] ) : $defaults['invites'],
+			'replace_confirmed'    => ! empty( $input['replace_confirmed'] ),
+			'name'                 => $name,
+			'short_name'           => $short_name,
+			'theme_color'          => self::color( $input['theme_color'] ?? '', $defaults['theme_color'] ),
+			'background_color'     => self::color( $input['background_color'] ?? '', $defaults['background_color'] ),
+			'identity_source'      => self::source( $input['identity_source'] ?? '' ),
+			'color_scheme'         => self::scheme( $input['color_scheme'] ?? '' ),
+			'icon_source'          => in_array( $input['icon_source'] ?? null, App\AppIcon::SOURCES, true ) ? (string) $input['icon_source'] : $defaults['icon_source'],
+			'icon_id'              => is_numeric( $input['icon_id'] ?? null ) ? max( 0, (int) $input['icon_id'] ) : 0,
 			// Absent means "never saved", so the default holds; the form posts
 			// a hidden 0 before the checkbox, so unticking it is a real false.
-			'site_banner'        => array_key_exists( 'site_banner', $input ) ? ! empty( $input['site_banner'] ) : $defaults['site_banner'],
-			'site_banner_guests' => array_key_exists( 'site_banner_guests', $input ) ? ! empty( $input['site_banner_guests'] ) : $defaults['site_banner_guests'],
+			'site_banner'          => array_key_exists( 'site_banner', $input ) ? ! empty( $input['site_banner'] ) : $defaults['site_banner'],
+			'site_banner_guests'   => array_key_exists( 'site_banner_guests', $input ) ? ! empty( $input['site_banner_guests'] ) : $defaults['site_banner_guests'],
 			// Empty keeps the translated default, read through bannerText()
 			// and installText(), so a site in another language gets its own.
-			'banner_text'        => self::sentence( $input['banner_text'] ?? '', self::BANNER_TEXT_MAX ),
-			'install_text'       => self::sentence( $input['install_text'] ?? '', self::INSTALL_TEXT_MAX ),
+			'banner_text'          => self::sentence( $input['banner_text'] ?? '', self::BANNER_TEXT_MAX ),
+			'install_text'         => self::sentence( $input['install_text'] ?? '', self::INSTALL_TEXT_MAX ),
 			// The order of the ids is the order of the News screen's chips (#101).
-			'news_categories'    => self::ids( $input['news_categories'] ?? array() ),
-			'news_tags'          => self::ids( $input['news_tags'] ?? array() ),
+			'news_categories'      => self::ids( $input['news_categories'] ?? array() ),
+			'news_tags'            => self::ids( $input['news_tags'] ?? array() ),
 			// A cleared number field posts '', which keeps the default rather
 			// than becoming 0 (#101).
-			'news_home_count'    => self::count( $input['news_home_count'] ?? null, self::NEWS_HOME_COUNT, 0, self::NEWS_HOME_MAX ),
-			'news_per_page'      => self::count( $input['news_per_page'] ?? null, self::NEWS_PER_PAGE, self::NEWS_PER_PAGE_MIN, self::NEWS_PER_PAGE_MAX ),
-			'news_sticky_first'  => array_key_exists( 'news_sticky_first', $input ) ? ! empty( $input['news_sticky_first'] ) : $defaults['news_sticky_first'],
-			'news_show_date'     => array_key_exists( 'news_show_date', $input ) ? ! empty( $input['news_show_date'] ) : $defaults['news_show_date'],
-			'news_show_category' => array_key_exists( 'news_show_category', $input ) ? ! empty( $input['news_show_category'] ) : $defaults['news_show_category'],
+			'news_home_count'      => self::count( $input['news_home_count'] ?? null, self::NEWS_HOME_COUNT, 0, self::NEWS_HOME_MAX ),
+			'news_per_page'        => self::count( $input['news_per_page'] ?? null, self::NEWS_PER_PAGE, self::NEWS_PER_PAGE_MIN, self::NEWS_PER_PAGE_MAX ),
+			'news_sticky_first'    => array_key_exists( 'news_sticky_first', $input ) ? ! empty( $input['news_sticky_first'] ) : $defaults['news_sticky_first'],
+			'news_show_date'       => array_key_exists( 'news_show_date', $input ) ? ! empty( $input['news_show_date'] ) : $defaults['news_show_date'],
+			'news_show_category'   => array_key_exists( 'news_show_category', $input ) ? ! empty( $input['news_show_category'] ) : $defaults['news_show_category'],
 			// Plugin directories, kept only while the plugin is active and
 			// may be muted (#114); the check is App\Mute::sanitize().
-			'muted_plugins'      => App\Mute::sanitize( $input['muted_plugins'] ?? array() ),
+			'muted_plugins'        => App\Mute::sanitize( $input['muted_plugins'] ?? array() ),
 			// Off until an administrator turns it on (#117).
-			'push'               => array_key_exists( 'push', $input ) ? ! empty( $input['push'] ) : $defaults['push'],
-			'app_pages'          => self::pages( $input['app_pages'] ?? array() ),
+			'push'                 => array_key_exists( 'push', $input ) ? ! empty( $input['push'] ) : $defaults['push'],
+			'app_pages'            => self::pages( $input['app_pages'] ?? array() ),
 			// A screen that is gone is kept: Screens::split() falls back at
 			// draw time, so a plugin switched off and on keeps its place (#135).
-			'nav_center'         => self::center( $input['nav_center'] ?? null ),
+			'nav_center'           => self::center( $input['nav_center'] ?? null ),
 			// Off until an administrator turns it on (#138): it skips another
 			// plugin's security rule for app sessions.
-			'keep_app_sessions'  => array_key_exists( 'keep_app_sessions', $input ) ? ! empty( $input['keep_app_sessions'] ) : $defaults['keep_app_sessions'],
+			'keep_app_sessions'    => array_key_exists( 'keep_app_sessions', $input ) ? ! empty( $input['keep_app_sessions'] ) : $defaults['keep_app_sessions'],
+			// Empty sends nothing (#140).
+			'push_news_categories' => self::ids( $input['push_news_categories'] ?? array() ),
 		);
 	}
 

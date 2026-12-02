@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 09:16+0000\n"
+"POT-Creation-Date: 2026-12-02 10:10+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -25,30 +25,30 @@ msgid "General and access"
 msgstr "Geral e acesso"
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:257 src/admin/settings-page.php:796
+#: src/admin/settings-page.php:257 src/admin/settings-page.php:813
 msgid "Invite links"
 msgstr "Links de convite"
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:801
+#: src/admin/documentation.php:56 src/admin/settings-page.php:818
 msgid "Design"
 msgstr "Design"
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:806
+#: src/admin/documentation.php:61 src/admin/settings-page.php:823
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr "Instalar"
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:811
+#: src/admin/documentation.php:66 src/admin/settings-page.php:828
 msgid "News and pages"
 msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:677
-#: src/admin/settings-page.php:680 src/admin/settings-page.php:816
+#: src/admin/settings-page.php:680 src/admin/settings-page.php:833
 #: templates/screen-preferences.php:61
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:821
+#: src/admin/documentation.php:76 src/admin/settings-page.php:838
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr "Uso do app"
@@ -486,7 +486,7 @@ msgstr "Só em celulares e tablets, e nunca dentro do app instalado. O banner le
 msgid "Banner sentence"
 msgstr "Frase do banner"
 
-#: src/admin/settings-page.php:502 src/settings.php:221
+#: src/admin/settings-page.php:502 src/settings.php:224
 msgid "Faster in the app."
 msgstr "Mais rápido no app."
 
@@ -498,7 +498,7 @@ msgstr "Ao lado do nome, no banner do site. Vazio usa o texto padrão."
 msgid "Install page sentence"
 msgstr "Frase da página de instalação"
 
-#: src/admin/settings-page.php:509 src/settings.php:229
+#: src/admin/settings-page.php:509 src/settings.php:232
 msgid "Open it faster, straight from your home screen."
 msgstr "Acesse mais rápido, direto da tela inicial do celular."
 
@@ -506,7 +506,7 @@ msgstr "Acesse mais rápido, direto da tela inicial do celular."
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr "Sob o nome, no alto da página de instalação. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:514 src/admin/settings-page.php:745
+#: src/admin/settings-page.php:514 src/admin/settings-page.php:762
 msgid "Install page"
 msgstr "Página de instalação"
 
@@ -515,8 +515,8 @@ msgid "Public, no login. The banner leads here, and the address can go on a post
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
 #: src/admin/settings-page.php:525 src/app/frame.php:564
-#: templates/screen-home.php:104 templates/screen-more.php:43
-#: templates/screen-news.php:22
+#: src/push/new-posts.php:62 templates/screen-home.php:104
+#: templates/screen-more.php:43 templates/screen-news.php:22
 msgid "News"
 msgstr "Notícias"
 
@@ -665,51 +665,63 @@ msgstr "O teste foi para %d aparelhos."
 msgid "Send me a test"
 msgstr "Enviar um teste para mim"
 
-#: src/admin/settings-page.php:730
+#: src/admin/settings-page.php:715
+msgid "New posts"
+msgstr "Posts novos"
+
+#: src/admin/settings-page.php:720
+msgid "Categories whose new posts send a notification"
+msgstr "Categorias cujos posts novos enviam uma notificação"
+
+#: src/admin/settings-page.php:728
+msgid "A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing."
+msgstr "Um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título dele, e abre no app. Atualizá-lo não envia nada, e um post com senha nunca é anunciado. Cada pessoa pode desligar Notícias em Mais → Preferências. Sem nenhuma marcada, os posts não enviam nada."
+
+#: src/admin/settings-page.php:747
 msgid "Save"
 msgstr "Salvar"
 
-#: src/admin/settings-page.php:731
+#: src/admin/settings-page.php:748
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr "Salva todas as abas do formulário de uma vez; trocar de aba mantém o que você digitou."
 
-#: src/admin/settings-page.php:734
+#: src/admin/settings-page.php:751
 msgid "Save Changes"
 msgstr "Salvar alterações"
 
-#: src/admin/settings-page.php:738
+#: src/admin/settings-page.php:755
 msgid "Quick Navigation"
 msgstr "Navegação Rápida"
 
-#: src/admin/settings-page.php:742
+#: src/admin/settings-page.php:759
 msgid "The app"
 msgstr "O app"
 
-#: src/admin/settings-page.php:744
+#: src/admin/settings-page.php:761
 msgid "The app is on at"
 msgstr "O app está ligado em"
 
-#: src/admin/settings-page.php:747
+#: src/admin/settings-page.php:764
 msgid "The app is off. Choose who can use it under General."
 msgstr "O app está desligado. Escolha quem pode usá-lo em Geral."
 
-#: src/admin/settings-page.php:791
+#: src/admin/settings-page.php:808
 msgid "General"
 msgstr "Geral"
 
-#: src/admin/settings-page.php:826
+#: src/admin/settings-page.php:843
 msgid "Documentation"
 msgstr "Documentação"
 
-#: src/admin/settings-page.php:889
+#: src/admin/settings-page.php:906
 msgid "Off"
 msgstr "Desligado"
 
-#: src/admin/settings-page.php:890
+#: src/admin/settings-page.php:907
 msgid "Testers only"
 msgstr "Somente testadores"
 
-#: src/admin/settings-page.php:891
+#: src/admin/settings-page.php:908
 msgid "Everyone"
 msgstr "Aberto a todos"
 
@@ -980,6 +992,10 @@ msgstr "Computador"
 msgid "Notifications work on this device."
 msgstr "As notificações funcionam neste aparelho."
 
+#: src/push/new-posts.php:63
+msgid "A new post on the site."
+msgstr "Um post novo no site."
+
 #: src/push/subscriptions.php:54 src/push/subscriptions.php:68
 #: src/push/subscriptions.php:89
 msgid "App notifications"
@@ -1092,6 +1108,10 @@ msgstr "No iPhone, as notificações exigem o app instalado na tela de início. 
 #: templates/docs/notifications.php:17
 msgid "In the app, More → Preferences shows one Notifications section: On this device first, where each person turns notifications on, sends a test and picks the kinds, then the blocks other plugins add to it, such as their e-mail options."
 msgstr "No aplicativo, Mais → Preferências mostra uma única seção Notificações: primeiro Neste aparelho, onde cada pessoa ativa as notificações, envia um teste e escolhe os tipos, e depois os blocos que outros plugins acrescentam a ela, como as opções de e-mail."
+
+#: templates/docs/notifications.php:18
+msgid "New posts: a post in a ticked category sends a notification the first time it is published, with its title, and opens inside the app. Updating a post sends nothing again, and a post with a password is never announced. In the app it is the News kind, which each person can turn off."
+msgstr "Posts novos: um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título dele, e abre dentro do app. Atualizar um post não envia nada de novo, e um post com senha nunca é anunciado. No app, é o tipo Notícias, que cada pessoa pode desligar."
 
 #: templates/docs/other-plugins.php:14
 msgid "A browser keeps one service worker per site. If another plugin registers one at the site root, the app stays off until you confirm the replacement under General; that plugin's worker then stops working. A push service that should keep working can load its script into the app's worker through the site_pwa_sw_imports filter instead."
