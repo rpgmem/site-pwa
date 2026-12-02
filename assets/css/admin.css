@@ -408,6 +408,36 @@ a.site-pwa-btn {
 	color: var(--site-pwa-admin-danger-text);
 }
 
+.site-pwa-pill-pass {
+	border-color: var(--site-pwa-admin-success-border);
+	background: var(--site-pwa-admin-success-bg);
+	color: var(--site-pwa-admin-success-text);
+}
+
+.site-pwa-pill-warning {
+	border-color: var(--site-pwa-admin-warning-border);
+	background: var(--site-pwa-admin-warning-bg);
+	color: var(--site-pwa-admin-warning-text);
+}
+
+.site-pwa-pill-fail {
+	border-color: var(--site-pwa-admin-danger-text);
+	background: var(--site-pwa-admin-danger-bg);
+	color: var(--site-pwa-admin-danger-text);
+}
+
+/* Diagnostics (#152): status, what is checked, what to do. */
+.site-pwa-diagnostics .site-pwa-pill {
+	margin-left: 0;
+	white-space: nowrap;
+}
+
+.site-pwa-diagnostics th {
+	width: 30%;
+	font-weight: 600;
+	text-align: left;
+}
+
 .site-pwa-invites .site-pwa-pill {
 	margin-left: 0;
 }

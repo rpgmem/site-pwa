@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 11:52+0000\n"
+"POT-Creation-Date: 2026-12-02 11:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,143 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: src/admin/diagnostics.php:92
+msgid "The app is on"
+msgstr ""
+
+#: src/admin/diagnostics.php:94
+msgid "The app is off, so nothing below reaches anyone. Choose who can use it under General."
+msgstr ""
+
+#: src/admin/diagnostics.php:108
+msgid "The site is served over HTTPS"
+msgstr ""
+
+#: src/admin/diagnostics.php:110
+msgid "Browsers install an app and run its service worker only over HTTPS. Change the site's address under Settings → General to https://."
+msgstr ""
+
+#: src/admin/diagnostics.php:121
+msgid "The app's addresses work"
+msgstr ""
+
+#: src/admin/diagnostics.php:123
+msgid "The site uses plain permalinks, so /app/ and the worker cannot be reached. Choose any other structure under Settings → Permalinks."
+msgstr ""
+
+#: src/admin/diagnostics.php:132
+msgid "The app's address rules are not in place. Open Settings → Permalinks and save it once without changes."
+msgstr ""
+
+#: src/admin/diagnostics.php:143
+msgid "No other plugin takes the service worker"
+msgstr ""
+
+#. translators: %s: plugin names, comma separated
+#: src/admin/diagnostics.php:147
+#, php-format
+msgid "Active and registering its own service worker: %s. The app stays off until it is replaced; see Other plugins in the documentation."
+msgstr ""
+
+#. translators: %s: plugin names, comma separated
+#: src/admin/diagnostics.php:155
+#, php-format
+msgid "Handled: %s (forced sign-out, under General → Other plugins)."
+msgstr ""
+
+#: src/admin/diagnostics.php:166
+msgid "The manifest answers"
+msgstr ""
+
+#: src/admin/diagnostics.php:174
+msgid "The manifest answered, but not as the app's JSON with a 512 px icon. A cache or optimisation plugin may be rewriting it; exclude /app/manifest.webmanifest from it."
+msgstr ""
+
+#: src/admin/diagnostics.php:186
+msgid "The service worker answers"
+msgstr ""
+
+#: src/admin/diagnostics.php:194
+msgid "The worker answered, but not as the app's JavaScript allowed at the site root. A cache or optimisation plugin may be rewriting it; exclude it from that plugin."
+msgstr ""
+
+#: src/admin/diagnostics.php:205
+msgid "The server can encrypt notifications"
+msgstr ""
+
+#: src/admin/diagnostics.php:207 src/admin/diagnostics.php:229
+msgid "Notifications are off."
+msgstr ""
+
+#: src/admin/diagnostics.php:215
+msgid "PHP's OpenSSL extension is missing or lacks the P-256 curve, so no notification can be sent. Ask the host to enable it."
+msgstr ""
+
+#: src/admin/diagnostics.php:227
+msgid "Scheduled tasks run (WP-Cron)"
+msgstr ""
+
+#. translators: %d: minutes
+#: src/admin/diagnostics.php:240
+#, php-format
+msgid "Notifications queued %d minutes ago have not been sent, so WP-Cron is not running. If DISABLE_WP_CRON is set, the server must call wp-cron.php every few minutes."
+msgstr ""
+
+#: src/admin/diagnostics.php:247
+msgid "DISABLE_WP_CRON is set, so notifications are sent only when the server calls wp-cron.php. Make sure a scheduled task on the server does, every few minutes."
+msgstr ""
+
+#: src/admin/diagnostics.php:365
+msgid "Sorry, you are not allowed to run the diagnostics."
+msgstr ""
+
+#: src/admin/diagnostics.php:403 src/admin/documentation.php:81
+#: src/admin/settings-page.php:846
+msgid "Diagnostics"
+msgstr ""
+
+#: src/admin/diagnostics.php:404
+msgid "What the app needs from the site and the server. The two fetches ask this site for the manifest and the worker, as a phone would; nothing is sent anywhere else."
+msgstr ""
+
+#: src/admin/diagnostics.php:420
+msgid "Fetch the manifest and the worker"
+msgstr ""
+
+#: src/admin/diagnostics.php:435
+msgid "OK"
+msgstr ""
+
+#: src/admin/diagnostics.php:436
+msgid "Warning"
+msgstr ""
+
+#: src/admin/diagnostics.php:437
+msgid "Problem"
+msgstr ""
+
+#: src/admin/diagnostics.php:438
+msgid "Not checked"
+msgstr ""
+
+#: src/admin/diagnostics.php:448
+msgid "Use the button below to fetch it."
+msgstr ""
+
+#: src/admin/diagnostics.php:449
+msgid "The app is off."
+msgstr ""
+
+#: src/admin/diagnostics.php:459
+msgid "The site could not reach itself. A firewall or the host may block requests from the server to its own address; Tools → Site Health shows the same problem as a failed loopback request."
+msgstr ""
+
+#. translators: %s: an HTTP status code
+#: src/admin/diagnostics.php:462
+#, php-format
+msgid "It answered with HTTP %s instead of the app's file. A security or cache plugin may be blocking it, or the address rules need saving under Settings → Permalinks."
+msgstr ""
 
 #: src/admin/documentation.php:41
 msgid "How the app works"
@@ -26,83 +163,83 @@ msgid "General and access"
 msgstr ""
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:257 src/admin/settings-page.php:813
+#: src/admin/settings-page.php:257 src/admin/settings-page.php:816
 msgid "Invite links"
 msgstr ""
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:818
+#: src/admin/documentation.php:56 src/admin/settings-page.php:821
 msgid "Design"
 msgstr ""
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:823
+#: src/admin/documentation.php:61 src/admin/settings-page.php:826
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr ""
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:828
+#: src/admin/documentation.php:66 src/admin/settings-page.php:831
 msgid "News and pages"
 msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:677
-#: src/admin/settings-page.php:680 src/admin/settings-page.php:833
+#: src/admin/settings-page.php:680 src/admin/settings-page.php:836
 #: templates/screen-preferences.php:61
 msgid "Notifications"
 msgstr ""
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:838
+#: src/admin/documentation.php:76 src/admin/settings-page.php:841
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr ""
 
-#: src/admin/documentation.php:81 src/admin/settings-page.php:271
+#: src/admin/documentation.php:86 src/admin/settings-page.php:271
 msgid "Other plugins"
 msgstr ""
 
-#: src/admin/documentation.php:86
+#: src/admin/documentation.php:91
 msgid "Privacy"
 msgstr ""
 
-#: src/admin/documentation.php:91
+#: src/admin/documentation.php:96
 msgid "For developers"
 msgstr ""
 
-#: src/admin/documentation.php:124
+#: src/admin/documentation.php:129
 msgid "Open this tab"
 msgstr ""
 
-#: src/admin/documentation.php:149
+#: src/admin/documentation.php:154
 msgid "Complete Plugin Documentation"
 msgstr ""
 
-#: src/admin/documentation.php:150
+#: src/admin/documentation.php:155
 msgid "This plugin turns the site into an app people install on their phone or computer, with screens other plugins add and notifications sent from the site."
 msgstr ""
 
 #. translators: %s: plugin author's name, linked to the author's page.
-#: src/admin/documentation.php:154
+#: src/admin/documentation.php:159
 #, php-format
 msgid "Developed by %s."
 msgstr ""
 
 #. translators: %s: link to the plugin's source repository.
-#: src/admin/documentation.php:160
+#: src/admin/documentation.php:165
 #, php-format
 msgid "Source code and issue tracker: %s"
 msgstr ""
 
-#: src/admin/documentation.php:164
+#: src/admin/documentation.php:169
 msgid "Free software under the GPLv3 or later, made in Brazil: free of charge forever, with no paid edition, locked feature or subscription."
 msgstr ""
 
-#: src/admin/documentation.php:177
+#: src/admin/documentation.php:182
 msgid "Search documentation…"
 msgstr ""
 
-#: src/admin/documentation.php:178
+#: src/admin/documentation.php:183
 msgid "Search documentation"
 msgstr ""
 
-#: src/admin/documentation.php:190
+#: src/admin/documentation.php:195
 msgid "No topic matches this search."
 msgstr ""
 
@@ -507,7 +644,7 @@ msgstr ""
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr ""
 
-#: src/admin/settings-page.php:514 src/admin/settings-page.php:762
+#: src/admin/settings-page.php:514 src/admin/settings-page.php:765
 msgid "Install page"
 msgstr ""
 
@@ -679,51 +816,51 @@ msgstr ""
 msgid "A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing."
 msgstr ""
 
-#: src/admin/settings-page.php:747
+#: src/admin/settings-page.php:750
 msgid "Save"
 msgstr ""
 
-#: src/admin/settings-page.php:748
+#: src/admin/settings-page.php:751
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr ""
 
-#: src/admin/settings-page.php:751
+#: src/admin/settings-page.php:754
 msgid "Save Changes"
 msgstr ""
 
-#: src/admin/settings-page.php:755
+#: src/admin/settings-page.php:758
 msgid "Quick Navigation"
 msgstr ""
 
-#: src/admin/settings-page.php:759
+#: src/admin/settings-page.php:762
 msgid "The app"
 msgstr ""
 
-#: src/admin/settings-page.php:761
+#: src/admin/settings-page.php:764
 msgid "The app is on at"
 msgstr ""
 
-#: src/admin/settings-page.php:764
+#: src/admin/settings-page.php:767
 msgid "The app is off. Choose who can use it under General."
 msgstr ""
 
-#: src/admin/settings-page.php:808
+#: src/admin/settings-page.php:811
 msgid "General"
 msgstr ""
 
-#: src/admin/settings-page.php:843
+#: src/admin/settings-page.php:851
 msgid "Documentation"
 msgstr ""
 
-#: src/admin/settings-page.php:906
+#: src/admin/settings-page.php:914
 msgid "Off"
 msgstr ""
 
-#: src/admin/settings-page.php:907
+#: src/admin/settings-page.php:915
 msgid "Testers only"
 msgstr ""
 
-#: src/admin/settings-page.php:908
+#: src/admin/settings-page.php:916
 msgid "Everyone"
 msgstr ""
 
@@ -1037,6 +1174,18 @@ msgstr ""
 
 #: templates/docs/developers.php:15
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
+msgstr ""
+
+#: templates/docs/diagnostics.php:14
+msgid "Diagnostics lists what the app needs from the site and the server, each line marked OK, Warning, Problem or Not checked, with what to do: the app is on, the site uses HTTPS, the app's addresses work, no other plugin takes the service worker, and, while notifications are on, the server can encrypt them and scheduled tasks run."
+msgstr ""
+
+#: templates/docs/diagnostics.php:15
+msgid "Every notification is sent from WP-Cron. If notifications wait more than ten minutes, the line warns that WP-Cron is not running; a site with DISABLE_WP_CRON needs a scheduled task on the server that calls wp-cron.php every few minutes."
+msgstr ""
+
+#: templates/docs/diagnostics.php:16
+msgid "Fetch the manifest and the worker asks this site for the two files a phone reads first, and checks that each is the app's. Nothing is sent outside the site, and nothing is stored: the results travel only in the page's address."
 msgstr ""
 
 #: templates/docs/general.php:14

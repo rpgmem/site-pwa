@@ -75,6 +75,7 @@ final class Plugin {
 			Admin\InvitesPanel::register();
 			Admin\UsagePanel::register();
 			Admin\PushTest::register();
+			Admin\Diagnostics::register();
 		}
 
 		// Not behind is_admin(): WordPress also scans for updates from cron.
