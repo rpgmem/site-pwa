@@ -3,10 +3,18 @@
  * this browser, turns notifications on (the browser's own permission, then a
  * push subscription the site keeps), sends a test, turns them off, and saves
  * the switch of each kind. The site's REST routes act on the signed-in
- * account only; this script never names a user.
+ * account only; this script never names a user. The same script wires the
+ * invite on the home screen (#143).
  */
 ( function () {
 	'use strict';
+
+	var DAY = 24 * 60 * 60 * 1000;
+	var QUIET_DAYS = 30;
+	var FROM_OPENING = 3;
+	var QUIET = 'site-pwa-push-invite';
+	var OPENS = 'site-pwa-push-opens';
+	var OPENED = 'site-pwa-push-opened';
 
 	/**
 	 * A base64url key as the bytes `applicationServerKey` takes.
@@ -44,6 +52,147 @@
 	 */
 	function installed( win ) {
 		return true === win.navigator.standalone || ( 'function' === typeof win.matchMedia && win.matchMedia( '(display-mode: standalone)' ).matches );
+	}
+
+	/**
+	 * Read a stored value, or null when storage is unavailable.
+	 *
+	 * @param {Storage|null} storage The storage.
+	 * @param {string}       key     Key.
+	 * @return {string|null} The value.
+	 */
+	function read( storage, key ) {
+		try {
+			return storage ? storage.getItem( key ) : null;
+		} catch {
+			return null;
+		}
+	}
+
+	/**
+	 * Store a value, ignoring a storage that refuses it.
+	 *
+	 * @param {Storage|null} storage The storage.
+	 * @param {string}       key     Key.
+	 * @param {string}       value   Value.
+	 */
+	function write( storage, key, value ) {
+		try {
+			if ( storage ) {
+				storage.setItem( key, value );
+			}
+		} catch {
+			// Private mode or full storage: the invite simply counts again.
+		}
+	}
+
+	/**
+	 * Whether this browser can receive notifications from the app at all.
+	 *
+	 * @param {Window} win The window.
+	 * @return {boolean} Supported.
+	 */
+	function supported( win ) {
+		return !! ( win.navigator.serviceWorker && win.PushManager && win.Notification );
+	}
+
+	/**
+	 * Turn notifications on: the browser's own permission, then the push
+	 * subscription, which the site keeps for the signed-in account. Shared by
+	 * Preferences and the invite on the home screen (#143).
+	 *
+	 * @param {Window} win   The window.
+	 * @param {string} rest  The push REST base, ending in a slash.
+	 * @param {string} nonce The REST nonce.
+	 * @param {string} key   The site's public key, base64url.
+	 * @return {Promise<string>} `on`, `denied`, or `off` when the prompt was closed.
+	 */
+	function enable( win, rest, nonce, key ) {
+		return win.Notification.requestPermission().then( function ( permission ) {
+			if ( 'granted' !== permission ) {
+				return 'denied' === permission ? 'denied' : 'off';
+			}
+			return win.navigator.serviceWorker.ready.then( function ( registration ) {
+				return registration.pushManager.getSubscription().then( function ( subscription ) {
+					return subscription || registration.pushManager.subscribe( { userVisibleOnly: true, applicationServerKey: bytes( key ) } );
+				} );
+			} ).then( function ( subscription ) {
+				return win.fetch( rest + 'subscription', {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': nonce },
+					body: JSON.stringify( subscription.toJSON() ),
+				} );
+			} ).then( function ( response ) {
+				if ( ! response.ok ) {
+					throw new Error( String( response.status ) );
+				}
+				return 'on';
+			} );
+		} );
+	}
+
+	/**
+	 * The invite on the home screen (#143). It shows only in the installed
+	 * app, where the browser has not been asked yet, from the third opening,
+	 * and not within 30 days of Not now. Everything it remembers stays on the
+	 * device.
+	 *
+	 * @param {Element}      card    The card (`[data-site-pwa-push-invite]`).
+	 * @param {Window}       win     The window.
+	 * @param {Storage|null} storage Local storage.
+	 * @param {Storage|null} session Session storage.
+	 * @param {number}       now     The current time, ms.
+	 * @return {boolean} Whether the card shows.
+	 */
+	function invite( card, win, storage, session, now ) {
+		if ( ! installed( win ) || ! supported( win ) || 'default' !== win.Notification.permission ) {
+			return false;
+		}
+		// One opening is one session of the app, however many screens it shows.
+		var opens = parseInt( read( storage, OPENS ), 10 ) || 0;
+		if ( null === read( session, OPENED ) ) {
+			write( session, OPENED, '1' );
+			opens += 1;
+			write( storage, OPENS, String( opens ) );
+		}
+		if ( opens < FROM_OPENING ) {
+			return false;
+		}
+		var when = parseInt( read( storage, QUIET ), 10 );
+		if ( ! isNaN( when ) && now - when < QUIET_DAYS * DAY ) {
+			return false;
+		}
+
+		var status = card.querySelector( '[data-push-status]' );
+		var later = function () {
+			write( storage, QUIET, String( now ) );
+			card.hidden = true;
+		};
+		card.querySelectorAll( '[data-push-later]' ).forEach( function ( button ) {
+			button.addEventListener( 'click', later );
+		} );
+		var on = card.querySelector( '[data-push-on]' );
+		if ( on ) {
+			on.addEventListener( 'click', function () {
+				if ( status ) {
+					status.textContent = '';
+				}
+				enable( win, card.getAttribute( 'data-rest' ) || '', card.getAttribute( 'data-nonce' ) || '', card.getAttribute( 'data-key' ) || '' ).then( function ( state ) {
+					if ( 'off' === state ) {
+						later();
+						return;
+					}
+					card.hidden = true;
+				} ).catch( function () {
+					if ( status ) {
+						status.textContent = card.getAttribute( 'data-failed' ) || '';
+					}
+				} );
+			} );
+		}
+		card.hidden = false;
+		return true;
 	}
 
 	/**
@@ -101,7 +250,7 @@
 		if ( ios( nav ) && ! installed( win ) ) {
 			return Promise.resolve( show( 'install' ) );
 		}
-		if ( ! nav.serviceWorker || ! win.PushManager || ! win.Notification ) {
+		if ( ! supported( win ) ) {
 			return Promise.resolve( show( 'unsupported' ) );
 		}
 		if ( 'denied' === win.Notification.permission ) {
@@ -115,19 +264,7 @@
 		if ( on ) {
 			on.addEventListener( 'click', function () {
 				say( '' );
-				win.Notification.requestPermission().then( function ( permission ) {
-					if ( 'granted' !== permission ) {
-						show( 'denied' === permission ? 'denied' : 'off' );
-						return null;
-					}
-					return current().then( function ( state ) {
-						return state.subscription || state.registration.pushManager.subscribe( { userVisibleOnly: true, applicationServerKey: bytes( text( 'key' ) ) } );
-					} ).then( function ( subscription ) {
-						return call( 'subscription', 'POST', subscription.toJSON() );
-					} ).then( function () {
-						show( 'on' );
-					} );
-				} ).catch( function () {
+				enable( win, text( 'rest' ), text( 'nonce' ), text( 'key' ) ).then( show ).catch( function () {
 					say( text( 'failed' ) );
 				} );
 			} );
@@ -189,12 +326,24 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { init: init, bytes: bytes, ios: ios };
+		module.exports = { init: init, bytes: bytes, ios: ios, enable: enable, invite: invite };
 		return;
 	}
 
 	var root = document.querySelector( '[data-site-pwa-push]' );
 	if ( root ) {
 		init( root, window );
+	}
+	var card = document.querySelector( '[data-site-pwa-push-invite]' );
+	if ( card ) {
+		var local = null;
+		var session = null;
+		try {
+			local = window.localStorage;
+			session = window.sessionStorage;
+		} catch {
+			// Storage refused: the invite counts no openings, so it stays hidden.
+		}
+		invite( card, window, local, session, Date.now() );
 	}
 }() );

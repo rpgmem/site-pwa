@@ -8,6 +8,8 @@
  */
 
 use SitePwa\App\Icons;
+use SitePwa\Push\Dispatch;
+use SitePwa\Push\Keys;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -166,3 +168,21 @@ $site_pwa_home = $site_pwa['home_items'];
 		</ol>
 	</div>
 </section>
+<?php if ( Dispatch::enabled() ) : ?>
+	<?php // The invite to turn notifications on (#143): push.js shows it only in the installed app, from the third opening. ?>
+	<section class="site-pwa-card site-pwa-push-invite" data-site-pwa-push-invite data-key="<?php echo esc_attr( Keys::publicKey() ); ?>" data-rest="<?php echo esc_url( rest_url( 'site-pwa/v1/push/' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-failed="<?php esc_attr_e( 'That did not work. Check the connection and try again.', 'site-pwa' ); ?>" aria-labelledby="site-pwa-push-invite-heading" hidden>
+		<button type="button" class="site-pwa-install-close" data-push-later aria-label="<?php esc_attr_e( 'Not now', 'site-pwa' ); ?>">
+			<?php echo Icons::svg( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+		</button>
+		<h2 id="site-pwa-push-invite-heading"><?php esc_html_e( 'Receive notices on this phone?', 'site-pwa' ); ?></h2>
+		<p><?php esc_html_e( 'Get a notice when something needs you, even with the app closed. Emails keep arriving either way.', 'site-pwa' ); ?></p>
+		<p class="site-pwa-actions">
+			<button type="button" class="site-pwa-button" data-push-on>
+				<?php echo Icons::svg( 'bell' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+				<span><?php esc_html_e( 'Turn on', 'site-pwa' ); ?></span>
+			</button>
+			<button type="button" class="site-pwa-button site-pwa-button-neutral" data-push-later><?php esc_html_e( 'Not now', 'site-pwa' ); ?></button>
+		</p>
+		<p class="site-pwa-lock-status" role="status" aria-live="polite" data-push-status></p>
+	</section>
+<?php endif; ?>

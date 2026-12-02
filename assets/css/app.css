@@ -627,12 +627,14 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	margin-top: 16px;
 }
 
-/* The invite to install, on the home screen. */
-.site-pwa-install {
+/* The invites to install and to turn notifications on, on the home screen. */
+.site-pwa-install,
+.site-pwa-push-invite {
 	position: relative;
 }
 
-.site-pwa-install h2 {
+.site-pwa-install h2,
+.site-pwa-push-invite h2 {
 	padding-right: 40px;
 }
 

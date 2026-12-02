@@ -437,8 +437,8 @@ final class Frame {
 				)
 			);
 		}
-		if ( 'preferences' === Routes::current() && \SitePwa\Push\Dispatch::enabled() ) {
-			// Notifications on this device (#117).
+		if ( in_array( Routes::current(), array( 'preferences', 'home' ), true ) && \SitePwa\Push\Dispatch::enabled() ) {
+			// Notifications on this device (#117), and the invite on the home screen (#143).
 			$push = Plugin::asset( 'assets/js/push.js' );
 			wp_enqueue_script(
 				'site-pwa-push',
