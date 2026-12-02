@@ -1002,16 +1002,25 @@ a.site-pwa-btn {
 	font-weight: 600;
 }
 
-/* The picker admin-transfer.js draws over a source's checkboxes (#174),
-   Free Form Certificate's transfer list: Available with a filter, the four
+/* The news categories and tags (#176): one box per line until the picker
+   draws over them. */
+.site-pwa-transfer-field {
+	display: grid;
+	gap: 4px;
+}
+
+/* The picker admin-transfer.js draws over a fieldset's checkboxes (#174,
+   #176), Free Form Certificate's transfer list: Available with a filter, the
    moves, Selected. The checkboxes stay in the form, out of sight. */
-.site-pwa-notice-segments.is-enhanced {
+.site-pwa-notice-segments.is-enhanced,
+.site-pwa-transfer-field.is-enhanced {
 	display: block;
 	max-height: none;
 	overflow: visible;
 }
 
-.site-pwa-notice-segments.is-enhanced > label {
+.site-pwa-notice-segments.is-enhanced > label,
+.site-pwa-transfer-field.is-enhanced > label {
 	display: none;
 }
 

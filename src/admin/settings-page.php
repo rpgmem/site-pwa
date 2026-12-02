@@ -80,9 +80,8 @@ final class SettingsPage {
 		wp_enqueue_script( 'site-pwa-admin-tabs', Plugin::url() . $tabs, array(), Plugin::assetVersion( $tabs ), array( 'in_footer' => true ) );
 		$invites = Plugin::asset( 'assets/js/admin-invites.js' );
 		wp_enqueue_script( 'site-pwa-admin-invites', Plugin::url() . $invites, array(), Plugin::assetVersion( $invites ), array( 'in_footer' => true ) );
-		// The news categories are reordered with up / down buttons (#101).
-		$news = Plugin::asset( 'assets/js/admin-news.js' );
-		wp_enqueue_script( 'site-pwa-admin-news', Plugin::url() . $news, array(), Plugin::assetVersion( $news ), array( 'in_footer' => true ) );
+		// The news categories and tags are two-column pickers (#176).
+		TransferList::enqueue();
 		wp_localize_script(
 			'site-pwa-admin-icon',
 			'sitePwaIcon',
@@ -566,24 +565,18 @@ final class SettingsPage {
 							<tr>
 								<th scope="row"><?php esc_html_e( 'News categories', 'site-pwa' ); ?></th>
 								<td>
-									<fieldset>
+									<fieldset class="site-pwa-transfer-field" data-site-pwa-transfer data-site-pwa-transfer-ordered>
 										<legend class="screen-reader-text"><?php esc_html_e( 'Categories shown in the app', 'site-pwa' ); ?></legend>
-										<ul class="site-pwa-news-order" data-site-pwa-news-order>
-											<?php foreach ( self::orderedCategories( $settings['news_categories'] ) as $site_pwa_category ) : ?>
-												<li data-site-pwa-news-item>
-													<label>
-														<input type="checkbox" name="<?php echo esc_attr( $field( 'news_categories' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_category->term_id ); ?>" <?php checked( in_array( $site_pwa_category->term_id, $settings['news_categories'], true ) ); ?>>
-														<?php echo esc_html( $site_pwa_category->name ); ?>
-													</label>
-													<?php /* translators: %s: a category's name */ ?>
-													<button type="button" class="button button-small" data-site-pwa-news-move="up" aria-label="<?php echo esc_attr( sprintf( __( 'Move %s up', 'site-pwa' ), $site_pwa_category->name ) ); ?>" hidden>&uarr;</button>
-													<?php /* translators: %s: a category's name */ ?>
-													<button type="button" class="button button-small" data-site-pwa-news-move="down" aria-label="<?php echo esc_attr( sprintf( __( 'Move %s down', 'site-pwa' ), $site_pwa_category->name ) ); ?>" hidden>&darr;</button>
-												</li>
-											<?php endforeach; ?>
-										</ul>
+										<?php
+										// The checkboxes post the categories in the order they
+										// stand; admin-transfer.js draws them as a picker whose
+										// Selected column sets that order (#176).
+										?>
+										<?php foreach ( self::orderedCategories( $settings['news_categories'] ) as $site_pwa_category ) : ?>
+											<label><input type="checkbox" name="<?php echo esc_attr( $field( 'news_categories' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_category->term_id ); ?>" data-key="<?php echo esc_attr( (string) $site_pwa_category->term_id ); ?>" data-name="<?php echo esc_attr( $site_pwa_category->name ); ?>" <?php checked( in_array( $site_pwa_category->term_id, $settings['news_categories'], true ) ); ?>> <?php echo esc_html( $site_pwa_category->name ); ?></label>
+										<?php endforeach; ?>
 									</fieldset>
-									<p class="description"><?php esc_html_e( 'The app shows the posts of the ticked categories. The order of the list is the order of the category buttons on the News screen. With none ticked, it shows every post, and the buttons follow the alphabet.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'The app shows the posts of the chosen categories. Their order in Selected, set with Move up and Move down, is the order of the category buttons on the News screen. With none chosen, it shows every post, and the buttons follow the alphabet.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							<tr>
@@ -593,7 +586,7 @@ final class SettingsPage {
 									<?php if ( ! is_array( $site_pwa_tags ) || array() === $site_pwa_tags ) : ?>
 										<p class="description"><?php esc_html_e( 'The site has no tags.', 'site-pwa' ); ?></p>
 									<?php else : ?>
-										<fieldset>
+										<fieldset class="site-pwa-transfer-field" data-site-pwa-transfer>
 											<legend class="screen-reader-text"><?php esc_html_e( 'Tags that filter the app\'s news', 'site-pwa' ); ?></legend>
 											<?php foreach ( $site_pwa_tags as $site_pwa_tag ) : ?>
 												<?php
@@ -601,13 +594,10 @@ final class SettingsPage {
 													continue;
 												}
 												?>
-												<label>
-													<input type="checkbox" name="<?php echo esc_attr( $field( 'news_tags' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_tag->term_id ); ?>" <?php checked( in_array( $site_pwa_tag->term_id, $settings['news_tags'], true ) ); ?>>
-													<?php echo esc_html( $site_pwa_tag->name ); ?>
-												</label><br>
+												<label><input type="checkbox" name="<?php echo esc_attr( $field( 'news_tags' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_tag->term_id ); ?>" data-key="<?php echo esc_attr( (string) $site_pwa_tag->term_id ); ?>" data-name="<?php echo esc_attr( $site_pwa_tag->name ); ?>" <?php checked( in_array( $site_pwa_tag->term_id, $settings['news_tags'], true ) ); ?>> <?php echo esc_html( $site_pwa_tag->name ); ?></label>
 											<?php endforeach; ?>
 										</fieldset>
-										<p class="description"><?php esc_html_e( 'Optional. With tags ticked, only posts carrying at least one of them appear, inside the categories above. Tags filter only; they do not become buttons in the app.', 'site-pwa' ); ?></p>
+										<p class="description"><?php esc_html_e( 'Optional. With tags chosen, only posts carrying at least one of them appear, inside the categories above. Tags filter only; they do not become buttons in the app.', 'site-pwa' ); ?></p>
 									<?php endif; ?>
 								</td>
 							</tr>
@@ -656,6 +646,7 @@ final class SettingsPage {
 								</td>
 							</tr>
 							</table>
+							<?php TransferList::template(); ?>
 						</div>
 						<div class="card" id="site-pwa-card-pages">
 							<h2><?php echo Icons::svg( 'document' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Pages', 'site-pwa' ); ?></span></h2>

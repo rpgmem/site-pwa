@@ -17,7 +17,7 @@ function page() {
 			<template data-site-pwa-transfer-template>
 				<div class="site-pwa-transfer">
 					<div data-transfer-available><input type="search" class="site-pwa-transfer-search"><ul class="site-pwa-transfer-items"></ul></div>
-					<div><button type="button" data-transfer-add></button><button type="button" data-transfer-add-all></button><button type="button" data-transfer-remove></button><button type="button" data-transfer-remove-all></button></div>
+					<div><button type="button" data-transfer-add></button><button type="button" data-transfer-add-all></button><button type="button" data-transfer-remove></button><button type="button" data-transfer-remove-all></button><button type="button" data-transfer-up hidden></button><button type="button" data-transfer-down hidden></button></div>
 					<div data-transfer-selected><ul class="site-pwa-transfer-items"></ul></div>
 				</div>
 			</template>
@@ -132,5 +132,85 @@ describe( 'admin-transfer.js', () => {
 		fieldset.querySelectorAll( 'label' ).forEach( ( label ) => label.remove() );
 		expect( enhance( fieldset, document.querySelector( 'template' ) ) ).toBe( null );
 		expect( fieldset.classList.contains( 'is-enhanced' ) ).toBe( false );
+	} );
+
+	it( 'keeps the up and down moves hidden where nothing is ordered', () => {
+		const { fieldset, template } = page();
+		enhance( fieldset, template );
+		expect( fieldset.querySelector( '[data-transfer-up]' ).hidden ).toBe( true );
+		expect( fieldset.querySelector( '[data-transfer-down]' ).hidden ).toBe( true );
+	} );
+
+	describe( 'an ordered source (#176)', () => {
+		function news() {
+			const { form, template } = page();
+			const fieldset = document.createElement( 'fieldset' );
+			fieldset.setAttribute( 'data-site-pwa-transfer', '' );
+			fieldset.setAttribute( 'data-site-pwa-transfer-ordered', '' );
+			fieldset.innerHTML = [ [ 7, 'Events', true ], [ 5, 'Notices', true ], [ 9, 'Training', false ], [ 3, 'Archive', false ] ]
+				.map( ( [ id, name, on ] ) => `<label><input type="checkbox" name="cats[]" value="${ id }" data-key="${ id }" data-name="${ name }"${ on ? ' checked' : '' }> ${ name }</label>` )
+				.join( '' );
+			form.appendChild( fieldset );
+			return { form, fieldset, picker: enhance( fieldset, template ) };
+		}
+		const posted = ( form ) => Array.from( form.querySelectorAll( 'input[name="cats[]"]:checked' ) ).map( ( box ) => box.value );
+		const selectedOf = ( fieldset ) => fieldset.querySelector( '[data-transfer-selected] ul' );
+
+		it( 'lists Selected in the order the boxes post, with no colour dots', () => {
+			const { form, fieldset } = news();
+			expect( keys( selectedOf( fieldset ) ) ).toEqual( [ '7', '5' ] );
+			expect( posted( form ) ).toEqual( [ '7', '5' ] );
+			expect( fieldset.querySelector( '.site-pwa-transfer-dot' ) ).toBe( null );
+			expect( fieldset.querySelector( '[data-transfer-up]' ).hidden ).toBe( false );
+		} );
+
+		it( 'adds a category at the end, whatever its place in the page', () => {
+			const { form, fieldset, picker } = news();
+			picker.move( [ '3' ], true );
+			picker.move( [ '9' ], true );
+			expect( posted( form ) ).toEqual( [ '7', '5', '3', '9' ] );
+			expect( keys( selectedOf( fieldset ) ) ).toEqual( [ '7', '5', '3', '9' ] );
+		} );
+
+		it( 'moves the highlighted categories up and down, and keeps them highlighted', () => {
+			const { form, fieldset } = news();
+			const selected = selectedOf( fieldset );
+			selected.children[ 1 ].click();
+			fieldset.querySelector( '[data-transfer-up]' ).click();
+			expect( posted( form ) ).toEqual( [ '5', '7' ] );
+			expect( selected.children[ 0 ].getAttribute( 'aria-selected' ) ).toBe( 'true' );
+			fieldset.querySelector( '[data-transfer-up]' ).click();
+			expect( posted( form ) ).toEqual( [ '5', '7' ] );
+			fieldset.querySelector( '[data-transfer-down]' ).click();
+			fieldset.querySelector( '[data-transfer-down]' ).click();
+			expect( posted( form ) ).toEqual( [ '7', '5' ] );
+		} );
+
+		it( 'moves two neighbours together without swapping them', () => {
+			const { form, fieldset, picker } = news();
+			picker.move( [ '9' ], true );
+			picker.shift( [ '5', '9' ], -1 );
+			expect( posted( form ) ).toEqual( [ '5', '9', '7' ] );
+			picker.shift( [ '5', '9' ], 1 );
+			expect( posted( form ) ).toEqual( [ '7', '5', '9' ] );
+		} );
+
+		it( 'moves with Alt and an arrow key in Selected, keeping the focus', () => {
+			const { form, fieldset } = news();
+			const selected = selectedOf( fieldset );
+			selected.children[ 0 ].dispatchEvent( new KeyboardEvent( 'keydown', { key: 'ArrowDown', altKey: true, bubbles: true } ) );
+			expect( posted( form ) ).toEqual( [ '5', '7' ] );
+			expect( document.activeElement.getAttribute( 'data-key' ) ).toBe( '7' );
+			const available = fieldset.querySelector( '[data-transfer-available] ul' );
+			available.children[ 0 ].dispatchEvent( new KeyboardEvent( 'keydown', { key: 'ArrowUp', altKey: true, bubbles: true } ) );
+			expect( posted( form ) ).toEqual( [ '5', '7' ] );
+		} );
+
+		it( 'removes a category and keeps the order of the rest', () => {
+			const { form, picker } = news();
+			picker.move( [ '9' ], true );
+			picker.move( [ '5' ], false );
+			expect( posted( form ) ).toEqual( [ '7', '9' ] );
+		} );
 	} );
 } );
