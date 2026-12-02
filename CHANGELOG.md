@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A Documentation tab** (#122). One topic per settings tab, plus how the app works, privacy and the developers' contract, each in a card, with a topic list beside them. Every settings tab must have a topic, which a test holds.
 - **The app and its settings screen share Free Form Certificate's icons and Dark Mode** (#124). The app carries a copy of FFC's icon registry, so a consumer's screen may name any of its icons; the settings screen turns dark with FFC's Dark Mode while FFC is active.
 - **The documentation's side column is Free Form Certificate's Quick Navigation** (#126). A search box filters the topics, each topic is a tile with its icon, and the topic text fills its card.
+- **The administrator chooses what the bottom bar raises in its centre** (#135). Settings → Site PWA → Design → Centre of the bar: Automatic (the first screen a plugin offers, or Home when none does), None, Home or any `nav` screen. A chosen screen a person cannot open gives way to Automatic.
 
 ### Changed
 
