@@ -9,6 +9,7 @@ use SitePwa\App\Frame;
 use SitePwa\App\Icons;
 use SitePwa\App\Login;
 use SitePwa\App\Navigation;
+use SitePwa\App\Pages;
 use SitePwa\App\Routes;
 use SitePwa\App\ServiceWorker;
 use SitePwa\Settings;
@@ -22,6 +23,7 @@ use WP_UnitTestCase;
  * @covers \SitePwa\App\Navigation
  * @covers \SitePwa\App\Icons
  * @covers \SitePwa\App\Login
+ * @covers \SitePwa\App\Pages
  */
 final class FrameTest extends WP_UnitTestCase {
 
@@ -565,6 +567,37 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( '(prefers-contrast: more)', Frame::contrastScript(), 'Automatic follows the phone' );
 		self::assertStringContainsString( "'" . Frame::CONTRAST_KEY . "'", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' ) );
 		self::assertStringContainsString( 'html.' . Frame::CONTRAST_CLASS . '[data-site-pwa-scheme="light"]', (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/app.css' ) );
+	}
+
+	/**
+	 * The pages outside the frame follow the same device choices (#170): the
+	 * offline and site-down pages are where a person lands when something
+	 * already went wrong, so they must read as the app does.
+	 */
+	public function test_the_pages_outside_the_frame_apply_the_device_choices_and_take_the_palettes(): void {
+		update_option( Settings::OPTION, array( 'access' => 'everyone' ) );
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/app.css' );
+		$extra = array( 'sign_in' => wp_login_url() );
+		foreach ( array( 'offline', 'unavailable', 'install', 'invited' ) as $page ) {
+			$html = Pages::render( $page, $extra );
+			$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );
+			foreach ( array( Frame::darkScript(), Frame::textScript(), Frame::contrastScript() ) as $script ) {
+				self::assertStringContainsString( $script, $head, "{$page} applies the device's choices before the first paint" );
+			}
+			self::assertLessThan( strpos( $head, Frame::darkScript() ), strpos( $head, 'name="theme-color"' ), "{$page}: the bar colour tags exist when the dark script rewrites them" );
+		}
+		// The sign-in pages are rendered by private methods with their own
+		// values; they share the head above, and their body takes the palettes.
+		foreach ( array( 'offline', 'unavailable', 'install', 'login', 'lost-password', 'invited' ) as $page ) {
+			$html = (string) file_get_contents( dirname( __DIR__, 2 ) . "/templates/{$page}.php" );
+			self::assertStringContainsString( "require __DIR__ . '/head.php';", $html, "{$page} shares the head" );
+			self::assertSame( 1, preg_match( '/<body class="([a-z-]+) /', $html, $body ), "{$page} names its document class first" );
+			foreach ( array( 'dark', 'light' ) as $scheme ) {
+				$selector = 'html.' . Frame::CONTRAST_CLASS . '[data-site-pwa-scheme="' . $scheme . '"] .' . $body[1];
+				self::assertMatchesRegularExpression( '/' . preg_quote( $selector, '/' ) . '[,{ ]/', $css, "{$page} takes the {$scheme} high-contrast palette" );
+			}
+			self::assertMatchesRegularExpression( '/' . preg_quote( '[data-site-pwa-scheme="dark"] .' . $body[1], '/' ) . '[,{ ]/', $css, "{$page} takes the dark theme this device chose" );
+		}
 	}
 
 	public function test_the_contrast_root_classes_start_with_the_apps_own_and_take_plain_names_from_the_filter(): void {
