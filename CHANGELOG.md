@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.0] (2026-12-02)
+
 ### Added
 
 - **Settings → Site PWA → App usage counts who opens the installed app** (#112). The app tells the site once a day, with the kind of device; the tab shows the 7, 30 and 90-day counts, a device split and a filterable list with a CSV export. Only the last opening is kept, and it joins the privacy export and erasure.
