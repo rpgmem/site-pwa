@@ -23,13 +23,13 @@ Settings → Site PWA turns the app on; it is off until then. It can be on for t
 
 == Screenshots ==
 
-1. The app's home screen, listing the screens other plugins added.
+1. The app's home screen: a greeting, what is pending, the latest news and the chosen pages.
 2. The account screen, reached from More: who is signed in, edit profile, sign out.
 3. The WordPress login inside the installed app.
 4. The account screen in the dark theme.
 5. A post opened inside the app, with Copy link and Open on the site.
 6. The account screen taking its accent and corners from Free Form Certificate's Public Design.
-7. More: the screens that do not fit the bottom navigation, then the account.
+7. More: the person, the services that do not fit the bottom navigation, and sign out.
 8. A screen another plugin registered, drawn inside the app.
 9. The invite to install on Android: the browser's own install button.
 10. The invite to install on iPhone: the two steps in Safari.

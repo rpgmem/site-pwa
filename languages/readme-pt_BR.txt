@@ -15,13 +15,13 @@ Configurações → Site PWA liga o app; até lá ele fica desligado. Ele pode s
 
 == Screenshots ==
 
-1. A tela inicial do app, com as telas que outros plugins adicionaram.
+1. A tela inicial do app: a saudação, o que está pendente, as últimas notícias e as páginas escolhidas.
 2. A tela da conta, aberta por Mais: quem está conectado, editar perfil, sair.
 3. O login do WordPress dentro do app instalado.
 4. A tela da conta no tema escuro.
 5. Um post aberto dentro do app, com Copiar link e Abrir no site.
 6. A tela da conta com a cor de destaque e os cantos do Design Público do Free Form Certificate.
-7. Mais: as telas que não cabem na navegação inferior, e depois a conta.
+7. Mais: a pessoa, os serviços que não cabem na navegação inferior e a saída.
 8. Uma tela registrada por outro plugin, desenhada dentro do app.
 9. O convite para instalar no Android: o botão de instalação do próprio navegador.
 10. O convite para instalar no iPhone: os dois passos no Safari.
