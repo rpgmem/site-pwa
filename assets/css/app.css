@@ -299,6 +299,68 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	height: 18px;
 }
 
+/* The device is offline (#150): kept at the top while the screen scrolls,
+   never over the bottom navigation. */
+.site-pwa-offline {
+	display: flex;
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--site-pwa-border);
+	background: var(--site-pwa-warning-bg);
+	color: var(--site-pwa-warning-text);
+	font-size: 13px;
+}
+
+.site-pwa-offline[hidden] {
+	display: none;
+}
+
+.site-pwa-offline .site-pwa-icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+/* The next screen is loading (#149): a thin bar along the top edge. */
+.site-pwa-progress {
+	position: fixed;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 100;
+	height: 3px;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.site-pwa-progress[hidden] {
+	display: none;
+}
+
+.site-pwa-progress::before {
+	display: block;
+	width: 40%;
+	height: 100%;
+	background: var(--site-pwa-accent);
+	content: "";
+	animation: site-pwa-progress 1.2s ease-in-out infinite;
+}
+
+@keyframes site-pwa-progress {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(250%);
+	}
+}
+
 /* A required screen still to complete (#80): a line under its title, and
    the way out, since the navigation is not drawn. */
 .site-pwa-required-note {
@@ -1257,6 +1319,12 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 @media (prefers-reduced-motion: reduce) {
 	.site-pwa-switch input::after {
 		transition: none;
+	}
+
+	/* A still bar the width of the screen instead of the moving one. */
+	.site-pwa-progress::before {
+		width: 100%;
+		animation: none;
 	}
 }
 

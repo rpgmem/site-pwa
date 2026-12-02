@@ -30,19 +30,22 @@ final class ServiceWorker {
 	/**
 	 * What the worker reads before its code.
 	 *
-	 * @return array{cachePrefix: string, cache: string, appPath: string, offlineUrl: string, precache: list<string>, name: string, icon: string}
+	 * @return array{cachePrefix: string, cache: string, appPath: string, offlineUrl: string, unavailableUrl: string, precache: list<string>, name: string, icon: string}
 	 */
 	public static function config(): array {
-		$precache = array( Routes::url( 'offline' ), Pages::stylesheet() );
+		$precache = array( Routes::url( 'offline' ), Routes::url( 'unavailable' ), Pages::stylesheet() );
 		return array(
-			'cachePrefix' => self::CACHE_PREFIX,
-			'cache'       => self::CACHE_PREFIX . substr( md5( implode( '|', array_merge( array( Plugin::VERSION, Plugin::assetVersion( Plugin::asset( 'assets/js/sw.js' ) ), Identity::css(), Scheme::current() ), $precache ) ) ), 0, 12 ),
-			'appPath'     => Routes::scope() . Routes::prefix() . '/',
-			'offlineUrl'  => Routes::url( 'offline' ),
-			'precache'    => $precache,
+			'cachePrefix'    => self::CACHE_PREFIX,
+			'cache'          => self::CACHE_PREFIX . substr( md5( implode( '|', array_merge( array( Plugin::VERSION, Plugin::assetVersion( Plugin::asset( 'assets/js/sw.js' ) ), Identity::css(), Scheme::current() ), $precache ) ) ), 0, 12 ),
+			'appPath'        => Routes::scope() . Routes::prefix() . '/',
+			'offlineUrl'     => Routes::url( 'offline' ),
+			// Shown in place of the host's error page when the site answers
+			// an app page with 502, 503 or 504 (#150).
+			'unavailableUrl' => Routes::url( 'unavailable' ),
+			'precache'       => $precache,
 			// A push notification's fallback title and its icon (#117).
-			'name'        => Settings::get()['short_name'],
-			'icon'        => Manifest::touchIcon(),
+			'name'           => Settings::get()['short_name'],
+			'icon'           => Manifest::touchIcon(),
 		);
 	}
 

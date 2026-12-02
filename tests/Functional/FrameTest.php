@@ -295,6 +295,17 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( 'site-pwa-app-css', $html );
 	}
 
+	public function test_the_frame_prints_the_loading_bar_and_the_offline_notice_hidden_with_their_script(): void {
+		$html = $this->screen( 'news' );
+
+		self::assertStringContainsString( '<div class="site-pwa-progress" data-app-path="/app/" aria-hidden="true" hidden></div>', $html, 'the bar knows the app\'s path (#149)' );
+		self::assertStringContainsString( '<p class="site-pwa-offline" role="status" hidden>', $html, 'the notice waits for the browser to say it is offline (#150)' );
+		self::assertStringContainsString( 'You are offline.', $html );
+		self::assertStringContainsString( Icons::svg( 'wifi-off' ), $html, 'Wi-Fi struck through, not the connected one' );
+		self::assertStringContainsString( 'assets/js/shell', $html );
+		self::assertLessThan( strpos( $html, '<main' ), strpos( $html, 'site-pwa-offline' ), 'the notice sits above the screen, never over the navigation' );
+	}
+
 	public function test_the_frame_prints_its_own_title_once_whatever_the_theme_declares(): void {
 		remove_theme_support( 'title-tag' );
 		$html = $this->screen( 'account' );

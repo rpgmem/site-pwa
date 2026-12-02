@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SitePwa\Tests\Functional;
 
+use SitePwa\App\Identity;
 use SitePwa\App\Manifest;
 use SitePwa\App\Pages;
 use SitePwa\App\Routes;
@@ -63,7 +64,8 @@ final class AppRoutesTest extends WP_UnitTestCase {
 		$config = ServiceWorker::config();
 
 		self::assertSame( '/app/', $config['appPath'] );
-		self::assertSame( array( Routes::url( 'offline' ), Pages::stylesheet() ), $config['precache'] );
+		self::assertSame( array( Routes::url( 'offline' ), Routes::url( 'unavailable' ), Pages::stylesheet() ), $config['precache'] );
+		self::assertSame( Routes::url( 'unavailable' ), $config['unavailableUrl'] );
 		self::assertStringStartsWith( ServiceWorker::CACHE_PREFIX, $config['cache'] );
 	}
 
@@ -146,6 +148,22 @@ final class AppRoutesTest extends WP_UnitTestCase {
 		self::assertStringContainsString( 'data-release="' . esc_attr( ServiceWorker::config()['cache'] ) . '"', $body, 'the page knows the release it was built for (#84)' );
 	}
 
+	public function test_the_site_down_page_carries_no_user_data_and_no_nonce(): void {
+		$this->turnOn();
+		wp_set_current_user( self::factory()->user->create( array( 'display_name' => 'Maria Souza' ) ) );
+
+		$response = Routes::response( 'unavailable' );
+		$body     = $response['body'];
+
+		self::assertSame( 200, $response['status'] );
+		self::assertSame( 'private, no-store', $response['headers']['Cache-Control'], 'only the worker keeps it (#150)' );
+		self::assertStringContainsString( '<h1>Temporarily unavailable</h1>', $body );
+		self::assertStringNotContainsString( 'Maria Souza', $body );
+		self::assertStringNotContainsString( '_wpnonce', $body );
+		self::assertStringContainsString( esc_url( Routes::url( 'home' ) ), $body );
+		self::assertStringContainsString( '<style>' . Identity::css() . '</style>', $body, 'in the app\'s look' );
+	}
+
 	public function test_the_install_page_is_public_and_in_the_apps_look(): void {
 		update_option( Settings::OPTION, array( 'enabled' => true, 'name' => 'Escola Viva', 'short_name' => 'Viva', 'theme_color' => '#841d8c', 'install_text' => 'Tudo da escola no celular.' ) );
 		wp_set_current_user( 0 );
@@ -203,6 +221,8 @@ final class AppRoutesTest extends WP_UnitTestCase {
 		self::assertSame( 'index.php?site_pwa_route=sw', $rules['^site\-pwa\-sw\.js$'] );
 		self::assertSame( 'index.php?site_pwa_route=manifest', $rules['^app/manifest\.webmanifest$'] );
 		self::assertSame( 'index.php?site_pwa_route=offline', $rules['^app/offline/?$'] );
+		self::assertSame( 'index.php?site_pwa_route=unavailable', $rules['^app/unavailable/?$'] );
+		self::assertSame( home_url( '/app/unavailable/' ), Routes::url( 'unavailable' ) );
 		self::assertSame( 'index.php?site_pwa_route=install', $rules['^app/install/?$'] );
 		self::assertSame( home_url( '/app/install/' ), Routes::url( 'install' ) );
 		self::assertSame( 'index.php?site_pwa_route=home', $rules['^app/?$'] );

@@ -20,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **The app can stay signed in past a security plugin's forced sign-out** (#138). Settings → Site PWA → General → Other plugins → Forced sign-out: a session opened in the app skips All-In-One Security's forced logout and must use the app lock; computer sessions keep the rule. `docs/compatibility.md` lists every plugin collision the app handles.
 - **A new post can send a push notification** (#140). Settings → Site PWA → Notifications → New posts: the first publish of a post in a ticked category notifies every account with notifications on, with its title, opening in the app. It is the News kind, which each person can turn off.
 - **The installed app's icon offers shortcuts and shows a count** (#141). A long press lists the bottom bar's screens anyone may open, then News; plugins put a count on the icon through `site_pwa_badge`, asked on each return, and a push can carry the new one while the app is closed.
+- **The app shows when the next screen is loading and when it is offline** (#149, #150). A thin bar at the top follows a tap or a submit to another app screen, after 150 ms so a fast screen never flashes it; a notice stays at the top while the device is offline.
+- **A site-down page replaces the host's error page** (#150). When the site answers an app page with 502, 503 or 504, the service worker shows its own precached page in the app's look, with no personal data; any other answer reaches the page unchanged.
 
 ### Changed
 
