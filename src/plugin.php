@@ -66,6 +66,7 @@ final class Plugin {
 		App\Badge::register();
 		// Push runs from cron and the REST API, so outside is_admin() (#117).
 		Push\Dispatch::register();
+		Push\NewPosts::register();
 		Push\Rest::register();
 		Push\Subscriptions::register();
 

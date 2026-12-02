@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 10:15+0000\n"
+"POT-Creation-Date: 2026-12-02 10:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,30 +26,30 @@ msgid "General and access"
 msgstr ""
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:257 src/admin/settings-page.php:796
+#: src/admin/settings-page.php:257 src/admin/settings-page.php:813
 msgid "Invite links"
 msgstr ""
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:801
+#: src/admin/documentation.php:56 src/admin/settings-page.php:818
 msgid "Design"
 msgstr ""
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:806
+#: src/admin/documentation.php:61 src/admin/settings-page.php:823
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr ""
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:811
+#: src/admin/documentation.php:66 src/admin/settings-page.php:828
 msgid "News and pages"
 msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:677
-#: src/admin/settings-page.php:680 src/admin/settings-page.php:816
+#: src/admin/settings-page.php:680 src/admin/settings-page.php:833
 #: templates/screen-preferences.php:61
 msgid "Notifications"
 msgstr ""
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:821
+#: src/admin/documentation.php:76 src/admin/settings-page.php:838
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr ""
@@ -487,7 +487,7 @@ msgstr ""
 msgid "Banner sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:502 src/settings.php:221
+#: src/admin/settings-page.php:502 src/settings.php:224
 msgid "Faster in the app."
 msgstr ""
 
@@ -499,7 +499,7 @@ msgstr ""
 msgid "Install page sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:509 src/settings.php:229
+#: src/admin/settings-page.php:509 src/settings.php:232
 msgid "Open it faster, straight from your home screen."
 msgstr ""
 
@@ -507,7 +507,7 @@ msgstr ""
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr ""
 
-#: src/admin/settings-page.php:514 src/admin/settings-page.php:745
+#: src/admin/settings-page.php:514 src/admin/settings-page.php:762
 msgid "Install page"
 msgstr ""
 
@@ -516,8 +516,9 @@ msgid "Public, no login. The banner leads here, and the address can go on a post
 msgstr ""
 
 #: src/admin/settings-page.php:525 src/app/frame.php:580
-#: src/app/manifest.php:99 templates/screen-home.php:104
-#: templates/screen-more.php:43 templates/screen-news.php:22
+#: src/app/manifest.php:99 src/push/new-posts.php:62
+#: templates/screen-home.php:104 templates/screen-more.php:43
+#: templates/screen-news.php:22
 msgid "News"
 msgstr ""
 
@@ -666,51 +667,63 @@ msgstr ""
 msgid "Send me a test"
 msgstr ""
 
-#: src/admin/settings-page.php:730
-msgid "Save"
+#: src/admin/settings-page.php:715
+msgid "New posts"
 msgstr ""
 
-#: src/admin/settings-page.php:731
-msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
+#: src/admin/settings-page.php:720
+msgid "Categories whose new posts send a notification"
 msgstr ""
 
-#: src/admin/settings-page.php:734
-msgid "Save Changes"
-msgstr ""
-
-#: src/admin/settings-page.php:738
-msgid "Quick Navigation"
-msgstr ""
-
-#: src/admin/settings-page.php:742
-msgid "The app"
-msgstr ""
-
-#: src/admin/settings-page.php:744
-msgid "The app is on at"
+#: src/admin/settings-page.php:728
+msgid "A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing."
 msgstr ""
 
 #: src/admin/settings-page.php:747
+msgid "Save"
+msgstr ""
+
+#: src/admin/settings-page.php:748
+msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
+msgstr ""
+
+#: src/admin/settings-page.php:751
+msgid "Save Changes"
+msgstr ""
+
+#: src/admin/settings-page.php:755
+msgid "Quick Navigation"
+msgstr ""
+
+#: src/admin/settings-page.php:759
+msgid "The app"
+msgstr ""
+
+#: src/admin/settings-page.php:761
+msgid "The app is on at"
+msgstr ""
+
+#: src/admin/settings-page.php:764
 msgid "The app is off. Choose who can use it under General."
 msgstr ""
 
-#: src/admin/settings-page.php:791
+#: src/admin/settings-page.php:808
 msgid "General"
 msgstr ""
 
-#: src/admin/settings-page.php:826
+#: src/admin/settings-page.php:843
 msgid "Documentation"
 msgstr ""
 
-#: src/admin/settings-page.php:889
+#: src/admin/settings-page.php:906
 msgid "Off"
 msgstr ""
 
-#: src/admin/settings-page.php:890
+#: src/admin/settings-page.php:907
 msgid "Testers only"
 msgstr ""
 
-#: src/admin/settings-page.php:891
+#: src/admin/settings-page.php:908
 msgid "Everyone"
 msgstr ""
 
@@ -981,6 +994,10 @@ msgstr ""
 msgid "Notifications work on this device."
 msgstr ""
 
+#: src/push/new-posts.php:63
+msgid "A new post on the site."
+msgstr ""
+
 #: src/push/subscriptions.php:54 src/push/subscriptions.php:68
 #: src/push/subscriptions.php:89
 msgid "App notifications"
@@ -1096,6 +1113,10 @@ msgstr ""
 
 #: templates/docs/notifications.php:17
 msgid "In the app, More → Preferences shows one Notifications section: On this device first, where each person turns notifications on, sends a test and picks the kinds, then the blocks other plugins add to it, such as their e-mail options."
+msgstr ""
+
+#: templates/docs/notifications.php:18
+msgid "New posts: a post in a ticked category sends a notification the first time it is published, with its title, and opens inside the app. Updating a post sends nothing again, and a post with a password is never announced. In the app it is the News kind, which each person can turn off."
 msgstr ""
 
 #: templates/docs/other-plugins.php:14
