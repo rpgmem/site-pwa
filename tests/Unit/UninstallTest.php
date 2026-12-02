@@ -23,7 +23,7 @@ final class UninstallTest extends TestCase {
 	private const KNOWN = array(
 		'Settings::OPTION'        => \SitePwa\Settings::OPTION,
 		'self::REVISION_OPTION'   => \SitePwa\App\Routes::REVISION_OPTION,
-		'self::OPTION'            => array( \SitePwa\App\Invites::OPTION, \SitePwa\Push\Keys::OPTION ),
+		'self::OPTION'            => array( \SitePwa\App\Invites::OPTION, \SitePwa\Push\Keys::OPTION, \SitePwa\Push\Stats::OPTION ),
 	);
 
 	public function test_every_known_option_is_deleted(): void {

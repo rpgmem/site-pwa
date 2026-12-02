@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { notification, target, picture } = require( '../../assets/js/sw.js' );
+const { notification, target, picture, counted } = require( '../../assets/js/sw.js' );
 
 const config = { origin: 'https://example.org', appPath: '/app/', name: 'Viva', icon: 'https://example.org/icon.png' };
 
@@ -41,6 +41,19 @@ describe( 'push messages in the worker (#117)', () => {
 		expect( notification( JSON.stringify( { title: 'x', image: 'https://example.org/a.jpg' } ), config ).options.image ).toBe( 'https://example.org/a.jpg' );
 		expect( notification( JSON.stringify( { title: 'x', image: 'https://evil.example.com/a.jpg' } ), config ).options ).not.toHaveProperty( 'image' );
 		expect( notification( JSON.stringify( { title: 'x' } ), config ).options ).not.toHaveProperty( 'image' );
+	} );
+
+	it( 'carries the address a tap is counted at, on this site only (#142)', async () => {
+		const open = 'https://example.org/wp-json/site-pwa/v1/push/opened?n=1';
+		expect( notification( JSON.stringify( { title: 'x', open } ), config ).options.data.open ).toBe( open );
+		expect( notification( JSON.stringify( { title: 'x', open: 'https://evil.example.com/o' } ), config ).options.data ).not.toHaveProperty( 'open' );
+
+		const fetch = vi.fn( () => Promise.reject( new Error( 'offline' ) ) );
+		globalThis.fetch = fetch;
+		await expect( counted( open ) ).resolves.toBeUndefined();
+		expect( fetch ).toHaveBeenCalledWith( open, { method: 'POST', credentials: 'omit', keepalive: true } );
+		await counted( undefined );
+		expect( fetch ).toHaveBeenCalledTimes( 1 );
 	} );
 } );
 
@@ -91,5 +104,15 @@ describe( 'the worker\'s push events', () => {
 		listeners.notificationclick( { notification: { close, data: null }, waitUntil: ( p ) => ( done = p ) } );
 		await done;
 		expect( scope.clients.openWindow ).toHaveBeenCalledWith( 'https://example.org/app/' );
+	} );
+
+	it( 'a tap on a counted message reports it', async () => {
+		const fetch = vi.fn( () => Promise.resolve( {} ) );
+		globalThis.fetch = fetch;
+		scope.clients.matchAll = vi.fn( () => Promise.resolve( [] ) );
+		let done;
+		listeners.notificationclick( { notification: { close: vi.fn(), data: { url: '/app/', open: 'https://example.org/o' } }, waitUntil: ( p ) => ( done = p ) } );
+		await done;
+		expect( fetch ).toHaveBeenCalledWith( 'https://example.org/o', expect.objectContaining( { method: 'POST' } ) );
 	} );
 } );

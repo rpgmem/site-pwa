@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A site or custom icon can be marked maskable** (#154). Settings → Site PWA → Design → Safe margin, off by default: the manifest also lists the 512 px icon as `maskable`, so Android fills the launcher's shape instead of a white circle. A circle preview shows what a launcher keeps.
 - **The home screen invites people to turn notifications on** (#143). In the installed app only, from the third opening and while the browser has not been asked: Turn on asks for the permission and subscribes as Preferences does, Not now quiets it for 30 days. What it counts stays on the phone.
 - **More → Notifications keeps what the app sent** (#145). The last 30 notices to the account, newest first, with what arrived since the last visit marked new and counted on More. Kept at delivery even without a device, they join the privacy export and erasure. A new post's image now reaches the phone (#153).
+- **App usage counts notifications sent and opened** (#142). For 7, 30 and 90 days and per kind: how many people's phones took a notice and how many tapped it. Only daily totals are kept, for 90 days; a tap counts once through an address the site signs into the notice.
 
 ### Changed
 

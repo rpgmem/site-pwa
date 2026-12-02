@@ -17,7 +17,9 @@ use WP_REST_Response;
  * `site-pwa/v1/push/…`: keep or forget this browser's subscription, send a
  * test to the signed-in account's own devices, and switch a kind on or off.
  * Every route runs as the signed-in account (cookie and REST nonce) and acts
- * on that account only: no route takes a user id.
+ * on that account only: no route takes a user id. The one exception is the
+ * count of a tap (#142), which the service worker sends without a session
+ * and which names no account at all.
  */
 final class Rest {
 
@@ -96,7 +98,47 @@ final class Rest {
 					),
 				),
 			)
+		);      // A tap on a notification (#142). Public on purpose: the service worker
+		// posts without a REST nonce. What it carries is signed by the site
+		// and counted once, and it names no account.
+		register_rest_route(
+			self::NAMESPACE,
+			Stats::ROUTE,
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( self::class, 'opened' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'n' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					't' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+					'd' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+					's' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+				),
+			)
 		);
+	}
+
+	/**
+	 * Count a tap. The answer is the same whether it counted or not, so a
+	 * caller learns nothing from it.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 */
+	public static function opened( WP_REST_Request $request ): WP_REST_Response {
+		Stats::opened( (string) $request['n'], (string) $request['t'], (string) $request['d'], (string) $request['s'] );
+		return new WP_REST_Response( null, 204 );
 	}
 
 	/**

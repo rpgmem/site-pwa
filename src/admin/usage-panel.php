@@ -12,7 +12,9 @@ namespace SitePwa\Admin;
 use SitePwa\App\Icons;
 use SitePwa\App\Usage;
 use SitePwa\Push\Dispatch;
+use SitePwa\Push\Stats;
 use SitePwa\Push\Subscriptions;
+use SitePwa\Push\Types;
 
 /**
  * Who opens the installed app (#112): the counts, the kinds of device and the
@@ -35,6 +37,80 @@ final class UsagePanel {
 	 */
 	public static function register(): void {
 		add_action( 'admin_post_' . self::EXPORT, array( self::class, 'export' ) );
+	}
+
+	/**
+	 * The notifications card (#142): sent and opened over each period, then
+	 * per kind over the last 30 days. Counts only, never a person.
+	 */
+	private static function notifications(): void {
+		$labels = array_map( static fn( array $type ): string => $type['label'], Types::all() );
+		?>
+		<div class="card">
+		<h2><?php echo Icons::svg( 'bell' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Notifications sent and opened', 'site-pwa' ); ?></span></h2>
+		<p class="description"><?php esc_html_e( 'Sent counts each person whose phone received a notice; opened counts a tap on it. Only these totals are kept, for 90 days.', 'site-pwa' ); ?></p>
+		<table class="widefat striped site-pwa-usage-push">
+			<thead>
+				<tr>
+					<th scope="col"><?php esc_html_e( 'Period', 'site-pwa' ); ?></th>
+					<th scope="col"><?php echo esc_html( _x( 'Sent', 'notifications sent, a column', 'site-pwa' ) ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Opened', 'site-pwa' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( Usage::PERIODS as $site_pwa_days ) : ?>
+					<?php $site_pwa_counts = Stats::totals( $site_pwa_days ); ?>
+					<tr>
+						<th scope="row">
+							<?php
+							/* translators: %d: a number of days */
+							echo esc_html( sprintf( __( 'Last %d days', 'site-pwa' ), $site_pwa_days ) );
+							?>
+						</th>
+						<td><?php echo esc_html( number_format_i18n( $site_pwa_counts['sent'] ) ); ?></td>
+						<td><?php echo esc_html( self::opened( $site_pwa_counts ) ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php $site_pwa_kinds = Stats::byType( 30 ); ?>
+		<?php if ( array() !== $site_pwa_kinds ) : ?>
+			<h3><?php esc_html_e( 'By kind, last 30 days', 'site-pwa' ); ?></h3>
+			<table class="widefat striped site-pwa-usage-push">
+				<thead>
+					<tr>
+						<th scope="col"><?php esc_html_e( 'Kind', 'site-pwa' ); ?></th>
+						<th scope="col"><?php echo esc_html( _x( 'Sent', 'notifications sent, a column', 'site-pwa' ) ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Opened', 'site-pwa' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $site_pwa_kinds as $site_pwa_kind => $site_pwa_counts ) : ?>
+						<tr>
+							<th scope="row"><?php echo esc_html( '' === $site_pwa_kind ? __( 'Without a kind', 'site-pwa' ) : ( $labels[ $site_pwa_kind ] ?? $site_pwa_kind ) ); ?></th>
+							<td><?php echo esc_html( number_format_i18n( $site_pwa_counts['sent'] ) ); ?></td>
+							<td><?php echo esc_html( self::opened( $site_pwa_counts ) ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The opened count with its share of the sent ones.
+	 *
+	 * @param array{sent: int, opened: int} $counts The counts.
+	 */
+	public static function opened( array $counts ): string {
+		$rate = Stats::rate( $counts );
+		if ( null === $rate ) {
+			return number_format_i18n( $counts['opened'] );
+		}
+		/* translators: 1: a number of notifications opened, 2: the share of those sent, as a percentage */
+		return sprintf( __( '%1$s (%2$d%%)', 'site-pwa' ), number_format_i18n( $counts['opened'] ), $rate );
 	}
 
 	/**
@@ -106,6 +182,10 @@ final class UsagePanel {
 			</ul>
 
 			</div>
+
+			<?php if ( Dispatch::enabled() || array() !== Stats::byType( Stats::DAYS ) ) : ?>
+				<?php self::notifications(); ?>
+			<?php endif; ?>
 
 			<div class="card">
 			<h2><?php echo Icons::svg( 'user' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Who uses the app', 'site-pwa' ); ?></span></h2>
