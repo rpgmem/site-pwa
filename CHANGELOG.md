@@ -34,6 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **High contrast in the app** (#160). More → Preferences → Reading → Contrast: Automatic follows the phone's setting, High draws black on white or white on black at 7:1 with 2 px borders, keeping the site's accent darkened. Other plugins' screens follow through `site_pwa_contrast_root_classes`. The offline, site-down, install and sign-in pages follow this device's contrast, text size and appearance too (#170).
 - **The app's icon can have a background colour, and iOS gets startup images** (#164). Design → Icon background: the site draws the icon on that colour as the maskable and the iPhone icon. It also draws one startup image per common iPhone and iPad from the icon on the Background colour. Both need PHP's GD, which Diagnostics checks.
 - **App notice to another plugin's groups** (#172). Tools → App notice lists the groups a plugin offers through `site_pwa_notice_segments`, such as Free Form Certificate's audiences: the notice reaches "Send to" and any ticked group, with a live count of the people it reaches. The record keeps the groups' names, never who.
+- **App notice picks groups in two columns** (#174). Each plugin's groups are a transfer list (Available with a filter, Selected), as Free Form Certificate's campaigns pick audiences; a source may add `details` with a colour, a count and a parent, and a parent moves with its subgroups.
 
 ### Changed
 

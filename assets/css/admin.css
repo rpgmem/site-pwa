@@ -1001,3 +1001,115 @@ a.site-pwa-btn {
 	padding: 0 4px;
 	font-weight: 600;
 }
+
+/* The picker admin-transfer.js draws over a source's checkboxes (#174),
+   Free Form Certificate's transfer list: Available with a filter, the four
+   moves, Selected. The checkboxes stay in the form, out of sight. */
+.site-pwa-notice-segments.is-enhanced {
+	display: block;
+	max-height: none;
+	overflow: visible;
+}
+
+.site-pwa-notice-segments.is-enhanced > label {
+	display: none;
+}
+
+.site-pwa-transfer {
+	display: flex;
+	align-items: stretch;
+	max-width: 700px;
+	padding-top: 4px;
+}
+
+.site-pwa-transfer-col {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-width: 0;
+	border: 1px solid var(--site-pwa-admin-border-light);
+	border-radius: var(--site-pwa-admin-radius-lg);
+	background: var(--site-pwa-admin-card);
+}
+
+.site-pwa-transfer-head {
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--site-pwa-admin-border-light);
+	border-radius: var(--site-pwa-admin-radius-lg) var(--site-pwa-admin-radius-lg) 0 0;
+	background: var(--site-pwa-admin-bg-alt);
+	font-weight: 600;
+}
+
+.site-pwa-transfer-search {
+	width: calc(100% - 16px);
+	margin: 8px;
+}
+
+.site-pwa-transfer-items {
+	flex: 1 1 auto;
+	min-height: 180px;
+	max-height: 300px;
+	margin: 0;
+	padding: 4px 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.site-pwa-transfer-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 4px 12px 4px calc(12px + var(--site-pwa-transfer-depth, 0) * 16px);
+	cursor: pointer;
+	user-select: none;
+}
+
+.site-pwa-transfer-item:hover {
+	background: var(--site-pwa-admin-primary-light);
+}
+
+.site-pwa-transfer-item:focus-visible {
+	outline: 2px solid var(--site-pwa-admin-primary);
+	outline-offset: -2px;
+}
+
+.site-pwa-transfer-item[aria-selected="true"] {
+	background: var(--site-pwa-admin-primary);
+	color: var(--site-pwa-admin-card);
+}
+
+.site-pwa-transfer-dot {
+	flex: 0 0 auto;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--site-pwa-transfer-color, var(--site-pwa-admin-border));
+}
+
+.site-pwa-transfer-item[aria-selected="true"] .site-pwa-transfer-dot {
+	box-shadow: 0 0 0 1px var(--site-pwa-admin-card);
+}
+
+.site-pwa-transfer-label {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* The number of people the group holds, after its name. */
+.site-pwa-transfer-count {
+	color: var(--site-pwa-admin-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.site-pwa-transfer-item[aria-selected="true"] .site-pwa-transfer-count {
+	color: inherit;
+}
+
+.site-pwa-transfer-actions {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4px;
+	padding: 0 8px;
+}

@@ -264,7 +264,9 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 		$html = (string) ob_get_clean();
 		self::assertStringContainsString( 'Only these groups', $html );
 		self::assertStringContainsString( '<legend>Audiences</legend>', $html );
-		self::assertStringContainsString( 'name="segments[]" value="ffc_audiences:15"', $html );
+		self::assertStringContainsString( 'name="segments[]" value="ffc_audiences:15" data-key="15" data-name="Principals" data-parent="" data-depth="0">', $html );
+		self::assertStringContainsString( 'data-site-pwa-transfer-template', $html );
+		self::assertStringContainsString( 'data-transfer-remove-all aria-label="Remove all"', $html );
 		self::assertStringContainsString( 'Teachers › Primary', $html );
 		self::assertStringContainsString( 'data-url="' . esc_url( rest_url( 'site-pwa/v1/notices/count' ) ) . '"', $html );
 
@@ -281,5 +283,104 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 		set_current_screen( 'tools_page_' . NoticesPage::SLUG );
 		NoticesPage::enqueue( 'tools_page_' . NoticesPage::SLUG );
 		self::assertTrue( wp_script_is( NoticesPage::SCRIPT, 'enqueued' ) );
+		self::assertTrue( wp_script_is( NoticesPage::SCRIPT . '-transfer', 'enqueued' ) );
+	}
+
+	/**
+	 * The details that draw the picker (#174): a colour, a count and a
+	 * parent, each validated on its own; a source without them works as
+	 * before, and a parent chain that loops stands alone.
+	 */
+	public function test_details_are_validated_one_by_one(): void {
+		$this->offer();
+		self::assertSame(
+			array(
+				'color'  => '',
+				'count'  => null,
+				'parent' => '',
+				'depth'  => 0,
+			),
+			Notices::sources()['ffc_audiences']['details']['12'],
+			'a source without details still works'
+		);
+
+		add_filter(
+			Notices::SEGMENTS,
+			static function ( $sources ) {
+				$sources['groups'] = array(
+					'label'   => 'Groups',
+					'options' => array(
+						1 => 'Root',
+						2 => 'Child',
+						3 => 'Grandchild',
+						4 => 'Loop A',
+						5 => 'Loop B',
+						6 => 'Orphan',
+						7 => 'Self',
+					),
+					'users'   => '__return_empty_array',
+					'details' => array(
+						1   => array(
+							'color' => '#D97706',
+							'count' => 23,
+						),
+						2   => array(
+							'color'  => 'red',
+							'count'  => -1,
+							'parent' => 1,
+						),
+						3   => array(
+							'color'  => '#abc',
+							'count'  => '6',
+							'parent' => '2',
+						),
+						4   => array( 'parent' => '5' ),
+						5   => array( 'parent' => '4' ),
+						6   => array( 'parent' => '404' ),
+						7   => array( 'parent' => '7' ),
+						404 => array( 'color' => '#000000' ),
+					),
+				);
+				$sources['bad']    = array(
+					'label'   => 'Bad',
+					'options' => array( 1 => 'One' ),
+					'users'   => '__return_empty_array',
+					'details' => 'nonsense',
+				);
+				return $sources;
+			}
+		);
+		$details = Notices::sources()['groups']['details'];
+		self::assertSame( array( '1', '2', '3', '4', '5', '6', '7' ), array_map( 'strval', array_keys( $details ) ), 'one per option, nothing else' );
+		self::assertSame(
+			array(
+				'color'  => '#d97706',
+				'count'  => 23,
+				'parent' => '',
+				'depth'  => 0,
+			),
+			$details[1]
+		);
+		self::assertSame(
+			array(
+				'color'  => '',
+				'count'  => null,
+				'parent' => '1',
+				'depth'  => 1,
+			),
+			$details[2]
+		);
+		self::assertSame( array( '', null, '2', 2 ), array_values( $details[3] ), 'a short colour and a string count are refused' );
+		self::assertSame( array( '', 0 ), array( $details[4]['parent'], $details[4]['depth'] ), 'a loop stands alone' );
+		self::assertSame( array( '', 0 ), array( $details[5]['parent'], $details[5]['depth'] ) );
+		self::assertSame( '', $details[6]['parent'], 'a parent that is not an option is dropped' );
+		self::assertSame( '', $details[7]['parent'], 'a group is not its own parent' );
+		self::assertSame( '', Notices::sources()['bad']['details'][1]['parent'] );
+
+		ob_start();
+		NoticesPage::render();
+		$html = (string) ob_get_clean();
+		self::assertStringContainsString( 'value="groups:3" data-key="3" data-name="Grandchild" data-parent="2" data-depth="2">', $html );
+		self::assertStringContainsString( 'value="groups:1" data-key="1" data-name="Root" data-parent="" data-depth="0" data-color="#d97706" data-count="23">', $html );
 	}
 }
