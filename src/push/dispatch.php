@@ -31,7 +31,7 @@ use SitePwa\Settings;
  * on push services; each account receives it only while the app is there for
  * it (Access::allows()) and while it wants that kind (Types::wants()).
  *
- * @phpstan-type Message array{title: string, body: string, url: string, tag: string, badge?: int}
+ * @phpstan-type Message array{title: string, body: string, url: string, tag: string, image?: string, badge?: int}
  */
 final class Dispatch {
 
@@ -144,8 +144,25 @@ final class Dispatch {
 			return;
 		}
 		foreach ( (array) $users as $user ) {
+			// Kept for the account's list first (#145), so a notice reaches
+			// it even where no device has notifications on.
+			if ( self::recipient( (int) $user, (string) $type ) ) {
+				Inbox::add( (int) $user, $sent, (string) $type );
+			}
 			self::deliver( (int) $user, $sent, (string) $type );
 		}
+	}
+
+	/**
+	 * Whether an account receives a message of this kind: the app is there
+	 * for it and it wants the kind.
+	 *
+	 * @param int    $user The account.
+	 * @param string $type The kind, or ''.
+	 */
+	private static function recipient( int $user, string $type ): bool {
+		$account = get_userdata( $user );
+		return $account instanceof \WP_User && Access::allows( $account ) && Types::wants( $user, $type );
 	}
 
 	/**
@@ -158,21 +175,10 @@ final class Dispatch {
 	 * @return int How many devices accepted it.
 	 */
 	public static function deliver( int $user, array $message, string $type = '' ): int {
-		$account = get_userdata( $user );
-		if ( ! $account instanceof \WP_User || ! Access::allows( $account ) || ! Types::wants( $user, $type ) ) {
+		if ( ! self::recipient( $user, $type ) ) {
 			return 0;
 		}
-		$data = array(
-			'title' => $message['title'],
-			'body'  => $message['body'],
-			'url'   => $message['url'],
-			'tag'   => $message['tag'],
-			'icon'  => Manifest::touchIcon(),
-		);
-		if ( isset( $message['badge'] ) ) {
-			$data['badge'] = $message['badge'];
-		}
-		$payload  = (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$payload  = self::payload( $message );
 		$accepted = 0;
 		foreach ( Subscriptions::all( $user ) as $subscription ) {
 			$result = Sender::send( $subscription, $payload, 'normal' );
@@ -183,6 +189,29 @@ final class Dispatch {
 			}
 		}
 		return $accepted;
+	}
+
+	/**
+	 * What a device receives: the message as JSON, with the app's icon.
+	 *
+	 * @param array<string, int|string> $message A message from message().
+	 * @phpstan-param Message $message
+	 */
+	public static function payload( array $message ): string {
+		$data = array(
+			'title' => $message['title'],
+			'body'  => $message['body'],
+			'url'   => $message['url'],
+			'tag'   => $message['tag'],
+			'icon'  => Manifest::touchIcon(),
+		);
+		if ( isset( $message['image'] ) ) {
+			$data['image'] = $message['image'];
+		}
+		if ( isset( $message['badge'] ) ) {
+			$data['badge'] = $message['badge'];
+		}
+		return (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 	}
 
 	/**

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 12:24+0000\n"
+"POT-Creation-Date: 2026-12-02 12:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -182,7 +182,8 @@ msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:696
 #: src/admin/settings-page.php:699 src/admin/settings-page.php:855
-#: templates/screen-preferences.php:61
+#: src/app/frame.php:605 templates/screen-more.php:44
+#: templates/screen-notifications.php:19 templates/screen-preferences.php:61
 msgid "Notifications"
 msgstr ""
 
@@ -303,7 +304,7 @@ msgstr ""
 msgid "Expires"
 msgstr ""
 
-#: src/admin/invites-panel.php:159
+#: src/admin/invites-panel.php:159 src/push/inbox.php:181
 msgid "Link"
 msgstr ""
 
@@ -668,9 +669,9 @@ msgstr ""
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr ""
 
-#: src/admin/settings-page.php:544 src/app/frame.php:599
+#: src/admin/settings-page.php:544 src/app/frame.php:603
 #: src/app/manifest.php:99 src/push/new-posts.php:62
-#: templates/screen-home.php:106 templates/screen-more.php:43
+#: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
 msgid "News"
 msgstr ""
@@ -1019,24 +1020,24 @@ msgstr ""
 msgid "Type what identifies your account."
 msgstr ""
 
-#: src/app/frame.php:593 templates/screen-account.php:16
+#: src/app/frame.php:597 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:595 src/app/navigation.php:60 templates/screen-more.php:55
+#: src/app/frame.php:599 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:597 templates/screen-more.php:36
+#: src/app/frame.php:601 templates/screen-more.php:36
 #: templates/screen-preferences.php:24 templates/screen-preferences.php:26
 msgid "Preferences"
 msgstr ""
 
-#: src/app/frame.php:602 src/app/frame.php:605
+#: src/app/frame.php:608 src/app/frame.php:611
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:607 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:613 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr ""
@@ -1143,8 +1144,24 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
-#: src/push/dispatch.php:196
+#: src/push/dispatch.php:225
 msgid "Notifications work on this device."
+msgstr ""
+
+#: src/push/inbox.php:132 src/push/inbox.php:146 src/push/inbox.php:165
+msgid "App notifications received"
+msgstr ""
+
+#: src/push/inbox.php:169
+msgid "Sent"
+msgstr ""
+
+#: src/push/inbox.php:173
+msgid "Title"
+msgstr ""
+
+#: src/push/inbox.php:177
+msgid "Text"
 msgstr ""
 
 #: src/push/new-posts.php:63
@@ -1289,6 +1306,10 @@ msgid "The home screen invites each person to turn them on: in the installed app
 msgstr ""
 
 #: templates/docs/notifications.php:19
+msgid "More → Notifications lists the last 30 notices sent to each person, newest first, with the ones that arrived since the last visit marked new and their count on More. A notice is kept when it is sent, even to someone without notifications on any device, so nothing cleared from a phone is lost. The test notice is not kept."
+msgstr ""
+
+#: templates/docs/notifications.php:20
 msgid "New posts: a post in a ticked category sends a notification the first time it is published, with its title and its featured image, and opens inside the app. Updating a post sends nothing again, and a post with a password is never announced. In the app it is the News kind, which each person can turn off."
 msgstr ""
 
@@ -1305,7 +1326,7 @@ msgid "Forced sign-out: some security plugins sign everyone out a fixed time aft
 msgstr ""
 
 #: templates/docs/privacy.php:14
-msgid "Site PWA stores, per account: the testers list, the date of the last opening of the installed app with the kind of device, and, for notifications, each device's push address and the kinds chosen. Nothing typed into the app is sent to anyone else."
+msgid "Site PWA stores, per account: the testers list, the date of the last opening of the installed app with the kind of device, and, for notifications, each device's push address, the kinds chosen and the last 30 notices sent, with when the list was last opened. Nothing typed into the app is sent to anyone else."
 msgstr ""
 
 #: templates/docs/privacy.php:15
@@ -1565,7 +1586,7 @@ msgstr ""
 msgid "Edit profile"
 msgstr ""
 
-#: templates/screen-account.php:27 templates/screen-more.php:97
+#: templates/screen-account.php:27 templates/screen-more.php:106
 #: templates/screen-screen.php:23
 msgid "Sign out"
 msgstr ""
@@ -1658,19 +1679,23 @@ msgstr ""
 msgid "Appearance and screen lock"
 msgstr ""
 
-#: templates/screen-more.php:51
+#: templates/screen-more.php:47
+msgid "What the app sent you"
+msgstr ""
+
+#: templates/screen-more.php:60
 msgid "Services"
 msgstr ""
 
-#: templates/screen-more.php:52
+#: templates/screen-more.php:61
 msgid "Operator"
 msgstr ""
 
-#: templates/screen-more.php:57
+#: templates/screen-more.php:66
 msgid "Your account"
 msgstr ""
 
-#: templates/screen-more.php:65
+#: templates/screen-more.php:74
 msgid "My details"
 msgstr ""
 
@@ -1694,6 +1719,14 @@ msgstr ""
 
 #: templates/screen-news.php:68
 msgid "Older news"
+msgstr ""
+
+#: templates/screen-notifications.php:21
+msgid "No notifications yet."
+msgstr ""
+
+#: templates/screen-notifications.php:31
+msgid "New:"
 msgstr ""
 
 #: templates/screen-post.php:35

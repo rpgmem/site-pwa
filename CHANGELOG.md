@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **A new-post notification shows the featured image** (#153). Android draws it large under the title. A push message may carry `image`, a picture on this site; another host is dropped by the site and by the service worker.
 - **A site or custom icon can be marked maskable** (#154). Settings → Site PWA → Design → Safe margin, off by default: the manifest also lists the 512 px icon as `maskable`, so Android fills the launcher's shape instead of a white circle. A circle preview shows what a launcher keeps.
 - **The home screen invites people to turn notifications on** (#143). In the installed app only, from the third opening and while the browser has not been asked: Turn on asks for the permission and subscribes as Preferences does, Not now quiets it for 30 days. What it counts stays on the phone.
+- **More → Notifications keeps what the app sent** (#145). The last 30 notices to the account, newest first, with what arrived since the last visit marked new and counted on More. Kept at delivery even without a device, they join the privacy export and erasure. A new post's image now reaches the phone (#153).
 
 ### Changed
 

@@ -987,6 +987,19 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	color: var(--site-pwa-warning-text);
 }
 
+/* More → Notifications (#145): a new notice is bold, with its icon in the info tone. */
+.site-pwa-inbox .site-pwa-pending-icon:not(.site-pwa-tone-info) {
+	color: var(--site-pwa-muted);
+}
+
+.site-pwa-inbox-unread .site-pwa-pending-text strong {
+	font-weight: 700;
+}
+
+.site-pwa-inbox .site-pwa-inbox-time {
+	font-size: 12px;
+}
+
 .site-pwa-pending a > .site-pwa-icon:last-child {
 	flex: 0 0 auto;
 	width: 18px;

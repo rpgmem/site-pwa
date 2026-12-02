@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 12:24+0000\n"
+"POT-Creation-Date: 2026-12-02 12:30+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -181,7 +181,8 @@ msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:696
 #: src/admin/settings-page.php:699 src/admin/settings-page.php:855
-#: templates/screen-preferences.php:61
+#: src/app/frame.php:605 templates/screen-more.php:44
+#: templates/screen-notifications.php:19 templates/screen-preferences.php:61
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -302,7 +303,7 @@ msgstr "Entraram"
 msgid "Expires"
 msgstr "Expira"
 
-#: src/admin/invites-panel.php:159
+#: src/admin/invites-panel.php:159 src/push/inbox.php:181
 msgid "Link"
 msgstr "Link"
 
@@ -667,9 +668,9 @@ msgstr "Página de instalação"
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:544 src/app/frame.php:599
+#: src/admin/settings-page.php:544 src/app/frame.php:603
 #: src/app/manifest.php:99 src/push/new-posts.php:62
-#: templates/screen-home.php:106 templates/screen-more.php:43
+#: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
 msgid "News"
 msgstr "Notícias"
@@ -1018,24 +1019,24 @@ msgstr "Usuário ou e-mail"
 msgid "Type what identifies your account."
 msgstr "Digite o que identifica a sua conta."
 
-#: src/app/frame.php:593 templates/screen-account.php:16
+#: src/app/frame.php:597 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:595 src/app/navigation.php:60 templates/screen-more.php:55
+#: src/app/frame.php:599 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:597 templates/screen-more.php:36
+#: src/app/frame.php:601 templates/screen-more.php:36
 #: templates/screen-preferences.php:24 templates/screen-preferences.php:26
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:602 src/app/frame.php:605
+#: src/app/frame.php:608 src/app/frame.php:611
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:607 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:613 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr "Início"
@@ -1142,9 +1143,25 @@ msgstr "iPhone"
 msgid "Computer"
 msgstr "Computador"
 
-#: src/push/dispatch.php:196
+#: src/push/dispatch.php:225
 msgid "Notifications work on this device."
 msgstr "As notificações funcionam neste aparelho."
+
+#: src/push/inbox.php:132 src/push/inbox.php:146 src/push/inbox.php:165
+msgid "App notifications received"
+msgstr "Notificações recebidas no app"
+
+#: src/push/inbox.php:169
+msgid "Sent"
+msgstr "Enviada"
+
+#: src/push/inbox.php:173
+msgid "Title"
+msgstr "Título"
+
+#: src/push/inbox.php:177
+msgid "Text"
+msgstr "Texto"
 
 #: src/push/new-posts.php:63
 msgid "A new post on the site."
@@ -1288,6 +1305,10 @@ msgid "The home screen invites each person to turn them on: in the installed app
 msgstr "A tela inicial convida cada pessoa a ativá-las: só no app instalado, a partir da terceira abertura e só enquanto o navegador ainda não perguntou. Ativar faz o mesmo que Preferências; Agora não afasta o convite por 30 dias. O que ele conta fica no celular."
 
 #: templates/docs/notifications.php:19
+msgid "More → Notifications lists the last 30 notices sent to each person, newest first, with the ones that arrived since the last visit marked new and their count on More. A notice is kept when it is sent, even to someone without notifications on any device, so nothing cleared from a phone is lost. The test notice is not kept."
+msgstr "Mais → Notificações lista as últimas 30 notificações enviadas a cada pessoa, das mais novas para as mais antigas, com as que chegaram desde a última visita marcadas como novas e contadas em Mais. Uma notificação é guardada quando é enviada, mesmo para quem não ativou as notificações em nenhum aparelho, para que nada apagado do celular se perca. A notificação de teste não é guardada."
+
+#: templates/docs/notifications.php:20
 msgid "New posts: a post in a ticked category sends a notification the first time it is published, with its title and its featured image, and opens inside the app. Updating a post sends nothing again, and a post with a password is never announced. In the app it is the News kind, which each person can turn off."
 msgstr "Posts novos: um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título e a imagem destacada dele, e abre dentro do app. Atualizar um post não envia nada de novo, e um post com senha nunca é anunciado. No app, é o tipo Notícias, que cada pessoa pode desligar."
 
@@ -1304,8 +1325,8 @@ msgid "Forced sign-out: some security plugins sign everyone out a fixed time aft
 msgstr "Logout forçado: alguns plugins de segurança desconectam todos um tempo fixo depois do último login, o que encerraria o login longo do app. Com Manter o app conectado ligado, uma sessão aberta no app fica fora dessa regra e passa a exigir o bloqueio do app, enquanto as sessões no computador mantêm a regra. Tratado hoje: All-In-One Security (AIOS). Uma sessão aberta antes de ligar a opção precisa de mais um login no app."
 
 #: templates/docs/privacy.php:14
-msgid "Site PWA stores, per account: the testers list, the date of the last opening of the installed app with the kind of device, and, for notifications, each device's push address and the kinds chosen. Nothing typed into the app is sent to anyone else."
-msgstr "O Site PWA guarda, por conta: a lista de testadores, a data do último acesso pelo app instalado com o tipo de aparelho e, para as notificações, o endereço de push de cada aparelho e os tipos escolhidos. Nada do que é digitado no app é enviado a terceiros."
+msgid "Site PWA stores, per account: the testers list, the date of the last opening of the installed app with the kind of device, and, for notifications, each device's push address, the kinds chosen and the last 30 notices sent, with when the list was last opened. Nothing typed into the app is sent to anyone else."
+msgstr "O Site PWA guarda, por conta: a lista de testadores, a data do último acesso pelo app instalado com o tipo de aparelho e, para as notificações, o endereço de push de cada aparelho, os tipos escolhidos e as últimas 30 notificações enviadas, com a data em que a lista foi aberta pela última vez. Nada do que é digitado no app é enviado a terceiros."
 
 #: templates/docs/privacy.php:15
 msgid "These records join WordPress's personal data export and erasure, under Tools, and a paragraph for the privacy policy is suggested under Settings → Privacy. They go when the account is deleted, and deleting the plugin removes everything it stored."
@@ -1564,7 +1585,7 @@ msgstr "Conectado como"
 msgid "Edit profile"
 msgstr "Editar perfil"
 
-#: templates/screen-account.php:27 templates/screen-more.php:97
+#: templates/screen-account.php:27 templates/screen-more.php:106
 #: templates/screen-screen.php:23
 msgid "Sign out"
 msgstr "Sair"
@@ -1657,19 +1678,23 @@ msgstr "Voltar à tela inicial"
 msgid "Appearance and screen lock"
 msgstr "Aparência e bloqueio de tela"
 
-#: templates/screen-more.php:51
+#: templates/screen-more.php:47
+msgid "What the app sent you"
+msgstr "O que o app enviou para você"
+
+#: templates/screen-more.php:60
 msgid "Services"
 msgstr "Serviços"
 
-#: templates/screen-more.php:52
+#: templates/screen-more.php:61
 msgid "Operator"
 msgstr "Operador"
 
-#: templates/screen-more.php:57
+#: templates/screen-more.php:66
 msgid "Your account"
 msgstr "Sua conta"
 
-#: templates/screen-more.php:65
+#: templates/screen-more.php:74
 msgid "My details"
 msgstr "Meus dados"
 
@@ -1694,6 +1719,14 @@ msgstr "Página %1$d de %2$d"
 #: templates/screen-news.php:68
 msgid "Older news"
 msgstr "Notícias mais antigas"
+
+#: templates/screen-notifications.php:21
+msgid "No notifications yet."
+msgstr "Nenhuma notificação ainda."
+
+#: templates/screen-notifications.php:31
+msgid "New:"
+msgstr "Nova:"
 
 #: templates/screen-post.php:35
 msgid "Copy this link:"
@@ -1812,6 +1845,9 @@ msgstr "O site não está respondendo agora, provavelmente por manutenção. Agu
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "Site PWA stores, per account: the testers list, the date of the last opening of the installed app with the kind of device, and, for notifications, each device's push address and the kinds chosen. Nothing typed into the app is sent to anyone else."
+#~ msgstr "O Site PWA guarda, por conta: a lista de testadores, a data do último acesso pelo app instalado com o tipo de aparelho e, para as notificações, o endereço de push de cada aparelho e os tipos escolhidos. Nada do que é digitado no app é enviado a terceiros."
 
 #~ msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it. Only the plugin's icon is shaped for launchers that crop icons into circles or squircles."
 #~ msgstr "O ícone do site é o definido em Configurações → Geral; sem ele, o app usa o ícone do plugin. Um ícone personalizado é um PNG quadrado de pelo menos 512 px da Biblioteca de Mídia; o app gera a partir dele os tamanhos de que precisa. Só o ícone do plugin é desenhado para os lançadores que recortam ícones em círculos ou formas arredondadas."
