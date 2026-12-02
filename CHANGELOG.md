@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.2.0] (2026-12-02)
+## [1.2.0] (2026-12-02) — `c24d2d3`
 
 ### Added
 
