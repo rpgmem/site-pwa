@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 12:52+0000\n"
+"POT-Creation-Date: 2026-12-02 13:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -108,7 +108,7 @@ msgid "Sorry, you are not allowed to run the diagnostics."
 msgstr ""
 
 #: src/admin/diagnostics.php:403 src/admin/documentation.php:81
-#: src/admin/settings-page.php:865
+#: src/admin/settings-page.php:873
 msgid "Diagnostics"
 msgstr ""
 
@@ -163,31 +163,31 @@ msgid "General and access"
 msgstr ""
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:257 src/admin/settings-page.php:835
+#: src/admin/settings-page.php:257 src/admin/settings-page.php:843
 msgid "Invite links"
 msgstr ""
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:840
+#: src/admin/documentation.php:56 src/admin/settings-page.php:848
 msgid "Design"
 msgstr ""
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:845
+#: src/admin/documentation.php:61 src/admin/settings-page.php:853
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr ""
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:850
+#: src/admin/documentation.php:66 src/admin/settings-page.php:858
 msgid "News and pages"
 msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:696
-#: src/admin/settings-page.php:699 src/admin/settings-page.php:855
+#: src/admin/settings-page.php:699 src/admin/settings-page.php:863
 #: src/app/frame.php:674 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:96
 msgid "Notifications"
 msgstr ""
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:860
+#: src/admin/documentation.php:76 src/admin/settings-page.php:868
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr ""
@@ -304,7 +304,8 @@ msgstr ""
 msgid "Expires"
 msgstr ""
 
-#: src/admin/invites-panel.php:159 src/push/inbox.php:181
+#: src/admin/invites-panel.php:159 src/admin/notices-page.php:222
+#: src/push/inbox.php:181
 msgid "Link"
 msgstr ""
 
@@ -362,6 +363,151 @@ msgstr ""
 msgid "Sorry, you are not allowed to manage invites."
 msgstr ""
 
+#: src/admin/notices-page.php:61 src/admin/notices-page.php:62
+#: src/admin/notices-page.php:198
+msgid "App notice"
+msgstr ""
+
+#: src/admin/notices-page.php:148
+msgid "Sorry, you are not allowed to send notices."
+msgstr ""
+
+#: src/admin/notices-page.php:171
+msgid "Notice sent. It reaches each person's devices in a moment and stays in More → Notifications."
+msgstr ""
+
+#: src/admin/notices-page.php:172
+msgid "Notice scheduled. It can be cancelled below until it goes out."
+msgstr ""
+
+#: src/admin/notices-page.php:173
+msgid "Notice cancelled."
+msgstr ""
+
+#: src/admin/notices-page.php:174
+msgid "That notice has already gone out or was cancelled."
+msgstr ""
+
+#: src/admin/notices-page.php:175 src/admin/notices-page.php:203
+#: src/push/notices.php:214
+msgid "Notifications are switched off under Settings → Site PWA → Notifications."
+msgstr ""
+
+#: src/admin/notices-page.php:176 src/push/notices.php:218
+msgid "The notice needs a title."
+msgstr ""
+
+#: src/admin/notices-page.php:177 src/push/notices.php:223
+msgid "The link must be a page on this site."
+msgstr ""
+
+#: src/admin/notices-page.php:178 src/push/notices.php:227
+msgid "Choose who receives the notice."
+msgstr ""
+
+#: src/admin/notices-page.php:179 src/push/notices.php:231
+msgid "The date and time chosen have passed."
+msgstr ""
+
+#: src/admin/notices-page.php:180
+msgid "The date and time could not be read."
+msgstr ""
+
+#: src/admin/notices-page.php:181 src/push/notices.php:235
+msgid "The limit of notices for that day is reached. It can be changed under Settings → Site PWA → Notifications."
+msgstr ""
+
+#: src/admin/notices-page.php:207
+msgid "Send a notice"
+msgstr ""
+
+#: src/admin/notices-page.php:208
+msgid "It reaches the app on each person's phones and stays in More → Notifications. It shows on a locked screen, so keep anything private out of it. Each person can switch notices off under More → Preferences."
+msgstr ""
+
+#: src/admin/notices-page.php:214 src/admin/notices-page.php:271
+#: src/push/inbox.php:173
+msgid "Title"
+msgstr ""
+
+#: src/admin/notices-page.php:218 src/push/inbox.php:177
+msgid "Text"
+msgstr ""
+
+#: src/admin/notices-page.php:225
+msgid "Optional: a page on this site that a tap opens. Without one, a tap opens the app."
+msgstr ""
+
+#: src/admin/notices-page.php:229 src/admin/notices-page.php:272
+msgid "Send to"
+msgstr ""
+
+#: src/admin/notices-page.php:236
+msgid "Among the people who use the app: notifications on in some device, or the installed app opened."
+msgstr ""
+
+#: src/admin/notices-page.php:240 src/admin/notices-page.php:270
+msgid "When"
+msgstr ""
+
+#. translators: %s: the site's time zone
+#: src/admin/notices-page.php:244
+#, php-format
+msgid "Optional. Empty sends it now. In the site's time zone (%s)."
+msgstr ""
+
+#. translators: 1: notices still allowed today, 2: the daily limit
+#: src/admin/notices-page.php:249
+#, php-format
+msgid "Notices left today: %1$d of %2$d."
+msgstr ""
+
+#: src/admin/notices-page.php:253
+msgid "Send notice"
+msgstr ""
+
+#: src/admin/notices-page.php:260
+msgid "Last notices"
+msgstr ""
+
+#: src/admin/notices-page.php:263
+msgid "No notice was sent yet."
+msgstr ""
+
+#. translators: %d: how many notices are kept
+#: src/admin/notices-page.php:266
+#, php-format
+msgid "The last %d notices: who sent them and to how many people, never who those people are."
+msgstr ""
+
+#: src/admin/notices-page.php:273
+msgid "Sent by"
+msgstr ""
+
+#: src/admin/notices-page.php:274
+msgid "People"
+msgstr ""
+
+#: src/admin/notices-page.php:275
+msgid "Status"
+msgstr ""
+
+#: src/admin/notices-page.php:293
+msgid "Scheduled"
+msgstr ""
+
+#: src/admin/notices-page.php:296
+msgid "Cancel"
+msgstr ""
+
+#: src/admin/notices-page.php:300
+msgid "Cancelled"
+msgstr ""
+
+#: src/admin/notices-page.php:302 src/push/inbox.php:169
+msgid "Sent"
+msgstr ""
+
 #: src/admin/push-test.php:51
 msgid "Sorry, you are not allowed to send a test notification."
 msgstr ""
@@ -417,7 +563,8 @@ msgstr ""
 msgid "Off: nobody; a browser that installed the app removes its service worker on its next visit. Testers only: the app, the site banner and the install page exist only for the testers below and the site's administrators; to anyone else its addresses are not found, and no browser offers to install it. Everyone: every user of the site."
 msgstr ""
 
-#: src/admin/settings-page.php:229
+#: src/admin/settings-page.php:229 src/push/notices.php:131
+#: src/push/notices.php:146
 msgid "Testers"
 msgstr ""
 
@@ -641,7 +788,7 @@ msgstr ""
 msgid "Banner sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:521 src/settings.php:226
+#: src/admin/settings-page.php:521 src/settings.php:235
 msgid "Faster in the app."
 msgstr ""
 
@@ -653,7 +800,7 @@ msgstr ""
 msgid "Install page sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:528 src/settings.php:234
+#: src/admin/settings-page.php:528 src/settings.php:243
 msgid "Open it faster, straight from your home screen."
 msgstr ""
 
@@ -661,7 +808,7 @@ msgstr ""
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr ""
 
-#: src/admin/settings-page.php:533 src/admin/settings-page.php:784
+#: src/admin/settings-page.php:533 src/admin/settings-page.php:792
 msgid "Install page"
 msgstr ""
 
@@ -833,51 +980,65 @@ msgstr ""
 msgid "A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing."
 msgstr ""
 
-#: src/admin/settings-page.php:769
-msgid "Save"
+#: src/admin/settings-page.php:751
+msgid "Notices a day"
 msgstr ""
 
-#: src/admin/settings-page.php:770
-msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
+#. translators: %s: the menu path of the notice screen
+#: src/admin/settings-page.php:755
+#, php-format
+msgid "How many notices may go out from %s on one day, scheduled ones included. Whoever holds the site_pwa_send_notices capability sends them; administrators hold it."
 msgstr ""
 
-#: src/admin/settings-page.php:773
-msgid "Save Changes"
+#: src/admin/settings-page.php:755
+msgid "Tools → App notice"
 msgstr ""
 
 #: src/admin/settings-page.php:777
-msgid "Quick Navigation"
+msgid "Save"
+msgstr ""
+
+#: src/admin/settings-page.php:778
+msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr ""
 
 #: src/admin/settings-page.php:781
+msgid "Save Changes"
+msgstr ""
+
+#: src/admin/settings-page.php:785
+msgid "Quick Navigation"
+msgstr ""
+
+#: src/admin/settings-page.php:789
 msgid "The app"
 msgstr ""
 
-#: src/admin/settings-page.php:783
+#: src/admin/settings-page.php:791
 msgid "The app is on at"
 msgstr ""
 
-#: src/admin/settings-page.php:786
+#: src/admin/settings-page.php:794
 msgid "The app is off. Choose who can use it under General."
 msgstr ""
 
-#: src/admin/settings-page.php:830
+#: src/admin/settings-page.php:838
 msgid "General"
 msgstr ""
 
-#: src/admin/settings-page.php:870
+#: src/admin/settings-page.php:878
 msgid "Documentation"
 msgstr ""
 
-#: src/admin/settings-page.php:933
+#: src/admin/settings-page.php:941
 msgid "Off"
 msgstr ""
 
-#: src/admin/settings-page.php:934
+#: src/admin/settings-page.php:942
 msgid "Testers only"
 msgstr ""
 
-#: src/admin/settings-page.php:935
+#: src/admin/settings-page.php:943
 msgid "Everyone"
 msgstr ""
 
@@ -1193,20 +1354,26 @@ msgstr ""
 msgid "App notifications received"
 msgstr ""
 
-#: src/push/inbox.php:169
-msgid "Sent"
-msgstr ""
-
-#: src/push/inbox.php:173
-msgid "Title"
-msgstr ""
-
-#: src/push/inbox.php:177
-msgid "Text"
-msgstr ""
-
 #: src/push/new-posts.php:63
 msgid "A new post on the site."
+msgstr ""
+
+#: src/push/notices.php:115
+msgid "Notices"
+msgstr ""
+
+#: src/push/notices.php:116
+msgid "A notice the site's team sends to everyone, such as a closure."
+msgstr ""
+
+#: src/push/notices.php:129
+msgid "Everyone with the app"
+msgstr ""
+
+#. translators: %s: a role's name
+#: src/push/notices.php:135
+#, php-format
+msgid "Role: %s"
 msgstr ""
 
 #: src/push/subscriptions.php:54 src/push/subscriptions.php:68
@@ -1356,6 +1523,14 @@ msgstr ""
 
 #: templates/docs/notifications.php:20
 msgid "New posts: a post in a ticked category sends a notification the first time it is published, with its title and its featured image, and opens inside the app. Updating a post sends nothing again, and a post with a password is never announced. In the app it is the News kind, which each person can turn off."
+msgstr ""
+
+#: templates/docs/notifications.php:21
+msgid "Tools → App notice sends a notice by hand, such as a closure: a title, a short text and, optionally, a page on this site that a tap opens. It goes to everyone who uses the app, to one role, or to the testers while the app is for testers only, now or at a chosen time. A scheduled notice can be cancelled until it goes out."
+msgstr ""
+
+#: templates/docs/notifications.php:22
+msgid "Administrators may send notices, and any role given the site_pwa_send_notices capability. Notices a day sets how many may go out on one day, scheduled ones included. The screen lists the last 50 notices with who sent them and to how many people, never who those people are. In the app it is the Notices kind, which each person can turn off, and every notice stays in More → Notifications."
 msgstr ""
 
 #: templates/docs/other-plugins.php:14

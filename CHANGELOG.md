@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **App usage counts notifications sent and opened** (#142). For 7, 30 and 90 days and per kind: how many people's phones took a notice and how many tapped it. Only daily totals are kept, for 90 days; a tap counts once through an address the site signs into the notice.
 - **Pull to refresh in the installed app** (#144). Pulling a screen down from the top reloads it, with a sign that follows the finger; nothing happens while a screen declares itself busy or the app is locked, nor in a browser tab, which has its own.
 - **Text size and Read aloud in the app** (#159). More → Preferences → Reading: four text sizes up to 150 %, applied before the first paint and followed by other plugins' screens, and a Read aloud button, off by default, that reads a post or page with the phone's own voice. Screens opt in with `read_aloud`.
+- **Tools → App notice sends a notice by hand** (#146). A title, a text and a same-site link, to everyone with the app, a role or the testers, now or later; cancellable while scheduled. Its own capability, a daily limit (3 by default) and a record of who sent what to how many. Each person can turn the kind off.
 
 ### Changed
 
