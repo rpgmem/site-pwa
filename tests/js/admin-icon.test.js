@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { init } = require( '../../assets/js/admin-icon.js' );
+const { init, mask } = require( '../../assets/js/admin-icon.js' );
 
 function fakeFrame( picked ) {
 	const handlers = {};
@@ -56,5 +56,41 @@ describe( 'admin-icon.js', () => {
 		const { frame } = fakeFrame( {} );
 		init( document.querySelector( '[data-site-pwa-icon]' ), frame, {} );
 		expect( frame ).not.toHaveBeenCalled();
+	} );
+
+	describe( 'the safe-margin preview (#154)', () => {
+		beforeEach( () => {
+			document.body.insertAdjacentHTML( 'beforeend', '<div data-site-pwa-icon-mask data-site="https://x.test/site.png" data-custom="" hidden><img alt=""></div>' );
+		} );
+
+		it( 'shows the chosen source\'s picture and hides itself without one', () => {
+			const box = document.querySelector( '[data-site-pwa-icon-mask]' );
+			mask( document );
+			expect( box.hidden ).toBe( false );
+			expect( box.querySelector( 'img' ).src ).toBe( 'https://x.test/site.png' );
+
+			document.querySelector( 'input[value="custom"]' ).checked = true;
+			mask( document );
+			expect( box.hidden ).toBe( true );
+		} );
+
+		it( 'follows a custom icon picked in the Media Library', () => {
+			const { frame } = fakeFrame( { id: 42, url: 'https://x.test/full.png', sizes: { medium: { url: 'https://x.test/medium.png' } } } );
+			init( document.querySelector( '[data-site-pwa-icon]' ), frame, {} );
+			document.querySelector( '[data-site-pwa-icon-choose]' ).click();
+			const box = document.querySelector( '[data-site-pwa-icon-mask]' );
+			expect( box.getAttribute( 'data-custom' ) ).toBe( 'https://x.test/medium.png' );
+			expect( box.hidden ).toBe( false );
+			expect( box.querySelector( 'img' ).src ).toBe( 'https://x.test/medium.png' );
+		} );
+
+		it( 'is hidden for the plugin\'s icon and does nothing without the box', () => {
+			document.body.insertAdjacentHTML( 'beforeend', '<input type="radio" name="site_pwa_settings[icon_source]" value="default">' );
+			document.querySelector( 'input[value="default"]' ).checked = true;
+			mask( document );
+			expect( document.querySelector( '[data-site-pwa-icon-mask]' ).hidden ).toBe( true );
+			document.querySelector( '[data-site-pwa-icon-mask]' ).remove();
+			expect( () => mask( document ) ).not.toThrow();
+		} );
 	} );
 } );

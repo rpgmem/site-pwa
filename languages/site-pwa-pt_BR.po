@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 11:48+0000\n"
+"POT-Creation-Date: 2026-12-02 11:55+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -107,7 +107,7 @@ msgid "Sorry, you are not allowed to run the diagnostics."
 msgstr "Você não tem permissão para executar o diagnóstico."
 
 #: src/admin/diagnostics.php:403 src/admin/documentation.php:81
-#: src/admin/settings-page.php:846
+#: src/admin/settings-page.php:865
 msgid "Diagnostics"
 msgstr "Diagnóstico"
 
@@ -162,30 +162,30 @@ msgid "General and access"
 msgstr "Geral e acesso"
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:257 src/admin/settings-page.php:816
+#: src/admin/settings-page.php:257 src/admin/settings-page.php:835
 msgid "Invite links"
 msgstr "Links de convite"
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:821
+#: src/admin/documentation.php:56 src/admin/settings-page.php:840
 msgid "Design"
 msgstr "Design"
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:826
+#: src/admin/documentation.php:61 src/admin/settings-page.php:845
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr "Instalar"
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:831
+#: src/admin/documentation.php:66 src/admin/settings-page.php:850
 msgid "News and pages"
 msgstr "Notícias e páginas"
 
-#: src/admin/documentation.php:71 src/admin/settings-page.php:677
-#: src/admin/settings-page.php:680 src/admin/settings-page.php:836
+#: src/admin/documentation.php:71 src/admin/settings-page.php:696
+#: src/admin/settings-page.php:699 src/admin/settings-page.php:855
 #: templates/screen-preferences.php:61
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:841
+#: src/admin/documentation.php:76 src/admin/settings-page.php:860
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr "Uso do app"
@@ -578,288 +578,304 @@ msgid "Choose image"
 msgstr "Escolher imagem"
 
 #: src/admin/settings-page.php:445
-msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it. Only the plugin's icon is shaped for launchers that crop icons into circles or squircles."
-msgstr "O ícone do site é o definido em Configurações → Geral; sem ele, o app usa o ícone do plugin. Um ícone personalizado é um PNG quadrado de pelo menos 512 px da Biblioteca de Mídia; o app gera a partir dele os tamanhos de que precisa. Só o ícone do plugin é desenhado para os lançadores que recortam ícones em círculos ou formas arredondadas."
+msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it."
+msgstr "O ícone do site é o definido em Configurações → Geral; sem ele, o app usa o ícone do plugin. Um ícone personalizado é um PNG quadrado de pelo menos 512 px da Biblioteca de Mídia; o app gera a partir dele os tamanhos de que precisa."
 
-#: src/admin/settings-page.php:451
+#: src/admin/settings-page.php:449
+msgid "Safe margin"
+msgstr "Margem de segurança"
+
+#: src/admin/settings-page.php:454
+msgid "The icon keeps a safe margin (maskable)"
+msgstr "O ícone tem margem de segurança (adaptável)"
+
+#: src/admin/settings-page.php:462
+msgid "The icon as a launcher crops it to a circle"
+msgstr "O ícone recortado em círculo, como um lançador faz"
+
+#: src/admin/settings-page.php:464
+msgid "Android draws an icon that is not maskable inside a white circle or square. Tick this when everything that matters in the drawing sits in its central 80%, over a background that fills the whole square: the circle above shows what a launcher keeps. It applies to the site icon and a custom one; the plugin's icon is always shaped for it."
+msgstr "O Android desenha um ícone que não é adaptável dentro de um círculo ou quadrado branco. Marque esta opção quando tudo o que importa no desenho fica nos 80% centrais, sobre um fundo que preenche o quadrado inteiro: o círculo acima mostra o que um lançador mantém. Vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
+
+#: src/admin/settings-page.php:470
 msgid "Bottom bar"
 msgstr "Barra inferior"
 
-#: src/admin/settings-page.php:454
+#: src/admin/settings-page.php:473
 msgid "Centre of the bar"
 msgstr "Centro da barra"
 
 #. translators: %s: a screen id
-#: src/admin/settings-page.php:463
+#: src/admin/settings-page.php:482
 #, php-format
 msgid "Unavailable screen (%s)"
 msgstr "Tela indisponível (%s)"
 
-#: src/admin/settings-page.php:472
+#: src/admin/settings-page.php:491
 msgid "The item raised in the middle of the app's bottom bar, as its main action. Automatic raises the screen a plugin offers for it, or Home when none does. A chosen screen that a person cannot open, or whose plugin is inactive, gives way to Automatic for that person."
 msgstr "O item em destaque no meio da barra inferior do app, como a sua ação principal. Automático destaca a tela que um plugin oferece para isso, ou o Início quando nenhum oferece. Uma tela escolhida que a pessoa não pode abrir, ou cujo plugin está inativo, dá lugar ao Automático para essa pessoa."
 
-#: src/admin/settings-page.php:480
+#: src/admin/settings-page.php:499
 msgid "Banner and install page"
 msgstr "Banner e página de instalação"
 
-#: src/admin/settings-page.php:483
+#: src/admin/settings-page.php:502
 msgid "Invite to the app"
 msgstr "Convite para o app"
 
-#: src/admin/settings-page.php:488
+#: src/admin/settings-page.php:507
 msgid "Show an \"Install\" banner on the site's pages"
 msgstr "Mostrar um banner \"Instalar\" nas páginas do site"
 
-#: src/admin/settings-page.php:494
+#: src/admin/settings-page.php:513
 msgid "Also show it to visitors who are not signed in"
 msgstr "Mostrar também para visitantes não conectados"
 
-#: src/admin/settings-page.php:496
+#: src/admin/settings-page.php:515
 msgid "Only on phones and tablets, and never inside the installed app. The banner leads to the install page, which needs no login; the app asks for it once installed. A visitor who closes the banner does not see it again on that device for 30 days. The app's home screen invites to install it the same way."
 msgstr "Só em celulares e tablets, e nunca dentro do app instalado. O banner leva à página de instalação, que não exige login; o app pede o login depois de instalado. Quem fecha o banner não o vê de novo naquele aparelho por 30 dias. A tela inicial do app convida a instalar do mesmo jeito."
 
-#: src/admin/settings-page.php:500
+#: src/admin/settings-page.php:519
 msgid "Banner sentence"
 msgstr "Frase do banner"
 
-#: src/admin/settings-page.php:502 src/settings.php:224
+#: src/admin/settings-page.php:521 src/settings.php:226
 msgid "Faster in the app."
 msgstr "Mais rápido no app."
 
-#: src/admin/settings-page.php:503
+#: src/admin/settings-page.php:522
 msgid "Beside the name on the site banner. Empty uses the default text."
 msgstr "Ao lado do nome, no banner do site. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:507
+#: src/admin/settings-page.php:526
 msgid "Install page sentence"
 msgstr "Frase da página de instalação"
 
-#: src/admin/settings-page.php:509 src/settings.php:232
+#: src/admin/settings-page.php:528 src/settings.php:234
 msgid "Open it faster, straight from your home screen."
 msgstr "Acesse mais rápido, direto da tela inicial do celular."
 
-#: src/admin/settings-page.php:510
+#: src/admin/settings-page.php:529
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr "Sob o nome, no alto da página de instalação. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:514 src/admin/settings-page.php:765
+#: src/admin/settings-page.php:533 src/admin/settings-page.php:784
 msgid "Install page"
 msgstr "Página de instalação"
 
-#: src/admin/settings-page.php:517
+#: src/admin/settings-page.php:536
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:525 src/app/frame.php:599
+#: src/admin/settings-page.php:544 src/app/frame.php:599
 #: src/app/manifest.php:99 src/push/new-posts.php:62
 #: templates/screen-home.php:104 templates/screen-more.php:43
 #: templates/screen-news.php:22
 msgid "News"
 msgstr "Notícias"
 
-#: src/admin/settings-page.php:528 templates/screen-news.php:24
+#: src/admin/settings-page.php:547 templates/screen-news.php:24
 msgid "News categories"
 msgstr "Categorias de notícias"
 
-#: src/admin/settings-page.php:531
+#: src/admin/settings-page.php:550
 msgid "Categories shown in the app"
 msgstr "Categorias mostradas no app"
 
 #. translators: %s: a category's name
-#: src/admin/settings-page.php:540
+#: src/admin/settings-page.php:559
 #, php-format
 msgid "Move %s up"
 msgstr "Mover %s para cima"
 
 #. translators: %s: a category's name
-#: src/admin/settings-page.php:542
+#: src/admin/settings-page.php:561
 #, php-format
 msgid "Move %s down"
 msgstr "Mover %s para baixo"
 
-#: src/admin/settings-page.php:547
+#: src/admin/settings-page.php:566
 msgid "The app shows the posts of the ticked categories. The order of the list is the order of the category buttons on the News screen. With none ticked, it shows every post, and the buttons follow the alphabet."
 msgstr "O app mostra os posts das categorias marcadas. A ordem da lista é a ordem dos botões de categoria na tela Notícias. Sem nenhuma marcada, mostra todos os posts, e os botões seguem a ordem alfabética."
 
-#: src/admin/settings-page.php:551
+#: src/admin/settings-page.php:570
 msgid "News tags"
 msgstr "Tags das notícias"
 
-#: src/admin/settings-page.php:555
+#: src/admin/settings-page.php:574
 msgid "The site has no tags."
 msgstr "O site não tem tags."
 
-#: src/admin/settings-page.php:558
+#: src/admin/settings-page.php:577
 msgid "Tags that filter the app's news"
 msgstr "Tags que filtram as notícias do app"
 
-#: src/admin/settings-page.php:571
+#: src/admin/settings-page.php:590
 msgid "Optional. With tags ticked, only posts carrying at least one of them appear, inside the categories above. Tags filter only; they do not become buttons in the app."
 msgstr "Opcional. Com tags marcadas, só aparecem os posts com pelo menos uma delas, dentro das categorias acima. As tags só filtram; não viram botões no app."
 
-#: src/admin/settings-page.php:576
+#: src/admin/settings-page.php:595
 msgid "News on Home"
 msgstr "Notícias no Início"
 
 #. translators: %d: the highest number allowed
-#: src/admin/settings-page.php:580
+#: src/admin/settings-page.php:599
 #, php-format
 msgid "From 0 to %d. At 0 the home screen shows no news."
 msgstr "De 0 a %d. Com 0, a tela inicial não mostra notícias."
 
-#: src/admin/settings-page.php:584
+#: src/admin/settings-page.php:603
 msgid "News per page"
 msgstr "Notícias por página"
 
 #. translators: 1: the lowest number allowed, 2: the highest
-#: src/admin/settings-page.php:588
+#: src/admin/settings-page.php:607
 #, php-format
 msgid "Under More → News. From %1$d to %2$d."
 msgstr "Em Mais → Notícias. De %1$d a %2$d."
 
-#: src/admin/settings-page.php:592
+#: src/admin/settings-page.php:611
 msgid "Sticky posts"
 msgstr "Posts fixados"
 
-#: src/admin/settings-page.php:597
+#: src/admin/settings-page.php:616
 msgid "Sticky posts first"
 msgstr "Posts fixados primeiro"
 
-#: src/admin/settings-page.php:599
+#: src/admin/settings-page.php:618
 msgid "A post made sticky in WordPress opens the home screen and the News list. The other posts follow, newest first."
 msgstr "Um post fixado no WordPress abre a tela inicial e a lista de Notícias. Os demais vêm em seguida, do mais recente para o mais antigo."
 
-#: src/admin/settings-page.php:603
+#: src/admin/settings-page.php:622
 msgid "Under each title"
 msgstr "Abaixo de cada título"
 
-#: src/admin/settings-page.php:608
+#: src/admin/settings-page.php:627
 msgid "Show the date"
 msgstr "Mostrar a data"
 
-#: src/admin/settings-page.php:614
+#: src/admin/settings-page.php:633
 msgid "Show the category"
 msgstr "Mostrar a categoria"
 
-#: src/admin/settings-page.php:616
+#: src/admin/settings-page.php:635
 msgid "In the news on the home screen and under More → News."
 msgstr "Nas notícias da tela inicial e em Mais → Notícias."
 
-#: src/admin/settings-page.php:622 src/admin/settings-page.php:625
+#: src/admin/settings-page.php:641 src/admin/settings-page.php:644
 #: templates/screen-home.php:123
 msgid "Pages"
 msgstr "Páginas"
 
-#: src/admin/settings-page.php:630
+#: src/admin/settings-page.php:649
 msgid "The site has no published pages."
 msgstr "O site não tem páginas publicadas."
 
-#: src/admin/settings-page.php:635
+#: src/admin/settings-page.php:654
 msgid "In the app"
 msgstr "No app"
 
-#: src/admin/settings-page.php:636 templates/screen-post.php:46
+#: src/admin/settings-page.php:655 templates/screen-post.php:46
 msgid "Open on the site"
 msgstr "Abrir no site"
 
-#: src/admin/settings-page.php:644
+#: src/admin/settings-page.php:663
 msgid "(no title)"
 msgstr "(sem título)"
 
 #. translators: %s: a page title
-#: src/admin/settings-page.php:659
+#: src/admin/settings-page.php:678
 #, php-format
 msgid "Open %s on the site"
 msgstr "Abrir %s no site"
 
-#: src/admin/settings-page.php:669
+#: src/admin/settings-page.php:688
 msgid "The ticked pages appear under More and on the home screen. A page opens inside the app, unless it is marked to open on the site, as a page built with a page builder should be."
 msgstr "As páginas marcadas aparecem em Mais e na tela inicial. Uma página abre dentro do app, a menos que esteja marcada para abrir no site, como deve ser uma página feita com um construtor de páginas."
 
-#: src/admin/settings-page.php:686
+#: src/admin/settings-page.php:705
 msgid "Send notifications to the installed app"
 msgstr "Enviar notificações ao app instalado"
 
-#: src/admin/settings-page.php:688
+#: src/admin/settings-page.php:707
 msgid "Each person turns them on under More → Preferences, on each device, and chooses which kinds to receive. Plugins send them through the site_pwa_push action; a notification shows on a locked screen, so it says only where to look. Emails keep being sent. On an iPhone, notifications need the app installed on the home screen."
 msgstr "Cada pessoa as ativa em Mais → Preferências, em cada aparelho, e escolhe quais tipos quer receber. Os plugins as enviam pela ação site_pwa_push; uma notificação aparece com a tela bloqueada, então diz só onde olhar. Os e-mails continuam sendo enviados. No iPhone, as notificações exigem o app instalado na tela de início."
 
-#: src/admin/settings-page.php:694
+#: src/admin/settings-page.php:713
 msgid "No device received the test. Turn notifications on under More → Preferences in the app first."
 msgstr "Nenhum aparelho recebeu o teste. Ative as notificações antes, em Mais → Preferências no app."
 
-#: src/admin/settings-page.php:696
+#: src/admin/settings-page.php:715
 msgid "The test went to one device."
 msgstr "O teste foi para um aparelho."
 
 #. translators: %d: a number of devices, two or more
-#: src/admin/settings-page.php:699
+#: src/admin/settings-page.php:718
 #, php-format
 msgid "The test went to %d devices."
 msgstr "O teste foi para %d aparelhos."
 
-#: src/admin/settings-page.php:708
+#: src/admin/settings-page.php:727
 msgid "Send me a test"
 msgstr "Enviar um teste para mim"
 
-#: src/admin/settings-page.php:715
+#: src/admin/settings-page.php:734
 msgid "New posts"
 msgstr "Posts novos"
 
-#: src/admin/settings-page.php:720
+#: src/admin/settings-page.php:739
 msgid "Categories whose new posts send a notification"
 msgstr "Categorias cujos posts novos enviam uma notificação"
 
-#: src/admin/settings-page.php:728
+#: src/admin/settings-page.php:747
 msgid "A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing."
 msgstr "Um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título dele, e abre no app. Atualizá-lo não envia nada, e um post com senha nunca é anunciado. Cada pessoa pode desligar Notícias em Mais → Preferências. Sem nenhuma marcada, os posts não enviam nada."
 
-#: src/admin/settings-page.php:750
+#: src/admin/settings-page.php:769
 msgid "Save"
 msgstr "Salvar"
 
-#: src/admin/settings-page.php:751
+#: src/admin/settings-page.php:770
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr "Salva todas as abas do formulário de uma vez; trocar de aba mantém o que você digitou."
 
-#: src/admin/settings-page.php:754
+#: src/admin/settings-page.php:773
 msgid "Save Changes"
 msgstr "Salvar alterações"
 
-#: src/admin/settings-page.php:758
+#: src/admin/settings-page.php:777
 msgid "Quick Navigation"
 msgstr "Navegação Rápida"
 
-#: src/admin/settings-page.php:762
+#: src/admin/settings-page.php:781
 msgid "The app"
 msgstr "O app"
 
-#: src/admin/settings-page.php:764
+#: src/admin/settings-page.php:783
 msgid "The app is on at"
 msgstr "O app está ligado em"
 
-#: src/admin/settings-page.php:767
+#: src/admin/settings-page.php:786
 msgid "The app is off. Choose who can use it under General."
 msgstr "O app está desligado. Escolha quem pode usá-lo em Geral."
 
-#: src/admin/settings-page.php:811
+#: src/admin/settings-page.php:830
 msgid "General"
 msgstr "Geral"
 
-#: src/admin/settings-page.php:851
+#: src/admin/settings-page.php:870
 msgid "Documentation"
 msgstr "Documentação"
 
-#: src/admin/settings-page.php:914
+#: src/admin/settings-page.php:933
 msgid "Off"
 msgstr "Desligado"
 
-#: src/admin/settings-page.php:915
+#: src/admin/settings-page.php:934
 msgid "Testers only"
 msgstr "Somente testadores"
 
-#: src/admin/settings-page.php:916
+#: src/admin/settings-page.php:935
 msgid "Everyone"
 msgstr "Aberto a todos"
 
@@ -962,22 +978,22 @@ msgstr "Você não tem permissão para exportar o uso do app."
 msgid "Email"
 msgstr "E-mail"
 
-#: src/app/app-icon.php:76
+#: src/app/app-icon.php:112
 msgid "Choose an image from the Media Library for the custom icon."
 msgstr "Escolha uma imagem da Biblioteca de Mídia para o ícone personalizado."
 
-#: src/app/app-icon.php:79
+#: src/app/app-icon.php:115
 msgid "The custom icon must be a PNG image."
 msgstr "O ícone personalizado precisa ser uma imagem PNG."
 
 #. translators: 1: width in px, 2: height in px
-#: src/app/app-icon.php:86
+#: src/app/app-icon.php:122
 #, php-format
 msgid "The custom icon must be square; this image is %1$d × %2$d px."
 msgstr "O ícone personalizado precisa ser quadrado; esta imagem tem %1$d × %2$d px."
 
 #. translators: 1: the image's side in px, 2: the smallest side allowed in px
-#: src/app/app-icon.php:90
+#: src/app/app-icon.php:126
 #, php-format
 msgid "The custom icon must be at least %2$d px wide; this image is %1$d px."
 msgstr "O ícone personalizado precisa ter pelo menos %2$d px de lado; esta imagem tem %1$d px."
@@ -1166,6 +1182,10 @@ msgstr "Centro da barra escolhe o item em destaque no meio da barra inferior do 
 #: templates/docs/design.php:17
 msgid "The icon is the site icon from Settings → General, the plugin's own, or a square PNG of at least 512 px. An installed app picks up a new name, colour or icon when the browser next refreshes it, which can take a few days."
 msgstr "O ícone é o ícone do site, de Configurações → Geral, o do próprio plugin ou um PNG quadrado de pelo menos 512 px. Um app já instalado recebe o novo nome, a nova cor ou o novo ícone quando o navegador o atualiza, o que pode levar alguns dias."
+
+#: templates/docs/design.php:18
+msgid "Safe margin: Android crops an icon to its launcher's shape, and draws one that is not marked maskable inside a white circle or square. Tick \"The icon keeps a safe margin (maskable)\" when the drawing keeps what matters inside its central 80%, over a background that fills the square; the circle under it shows what a launcher keeps. It is off by default and applies to the site icon and a custom one; the plugin's icon is always shaped for it."
+msgstr "Margem de segurança: o Android recorta o ícone no formato do lançador e desenha um ícone que não está marcado como adaptável dentro de um círculo ou quadrado branco. Marque \"O ícone tem margem de segurança (adaptável)\" quando o desenho mantém o que importa nos 80% centrais, sobre um fundo que preenche o quadrado; o círculo abaixo mostra o que um lançador mantém. Vem desligado e vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
 
 #: templates/docs/developers.php:14
 msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
@@ -1775,6 +1795,9 @@ msgstr "O site não está respondendo agora, provavelmente por manutenção. Agu
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it. Only the plugin's icon is shaped for launchers that crop icons into circles or squircles."
+#~ msgstr "O ícone do site é o definido em Configurações → Geral; sem ele, o app usa o ícone do plugin. Um ícone personalizado é um PNG quadrado de pelo menos 512 px da Biblioteca de Mídia; o app gera a partir dele os tamanhos de que precisa. Só o ícone do plugin é desenhado para os lançadores que recortam ícones em círculos ou formas arredondadas."
 
 #~ msgid "The app is for signed-in users. It has its own sign-in screen, which signs in through WordPress, so security plugins keep working; a site whose login carries a captcha or a second factor keeps WordPress's login instead. Without a connection it shows an offline page; the screens themselves are never kept on the device, because they may carry personal data."
 #~ msgstr "O app é para usuários conectados. Ele tem a própria tela de entrada, que entra pelo WordPress, então os plugins de segurança continuam funcionando; um site cujo login tem captcha ou segundo fator mantém o login do WordPress. Sem conexão, ele mostra uma página offline; as telas em si nunca ficam guardadas no aparelho, porque podem conter dados pessoais."
