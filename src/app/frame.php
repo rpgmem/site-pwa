@@ -622,6 +622,7 @@ final class Frame {
 		printf( '<link rel="manifest" href="%s">' . "\n", esc_url( Routes::url( 'manifest' ) ) );
 		echo self::themeColorTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside themeColorTags().
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( Manifest::touchIcon() ) );
+		echo IconGround::startupTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside startupTags().
 		// The dark theme chosen on More, on this device only (#23), applied
 		// before the first paint, with the root classes other plugins name so
 		// the screens they draw inside the frame turn dark with it (#48).

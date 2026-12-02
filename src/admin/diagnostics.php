@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace SitePwa\Admin;
 
 use SitePwa\App\Conflicts;
+use SitePwa\App\IconGround;
 use SitePwa\App\Icons;
 use SitePwa\App\Routes;
 use SitePwa\App\Sessions;
@@ -73,6 +74,7 @@ final class Diagnostics {
 			self::https(),
 			self::permalinks(),
 			self::conflicts(),
+			self::images(),
 			self::manifest( $reach['manifest'] ?? null ),
 			self::worker( $reach['worker'] ?? null ),
 			self::openssl(),
@@ -194,6 +196,22 @@ final class Diagnostics {
 			return self::line( 'worker', $label, self::FAIL, __( 'The worker answered, but not as the app\'s JavaScript allowed at the site root. A cache or optimisation plugin may be rewriting it; exclude it from that plugin.', 'site-pwa' ) );
 		}
 		return self::line( 'worker', $label, self::FAIL, self::unreached( $result ) );
+	}
+
+	/**
+	 * Whether PHP can draw the icon's background and the iOS startup images (#164).
+	 *
+	 * @param bool|null $available Whether GD is there; asked when null.
+	 * @return array{id: string, label: string, status: string, detail: string}
+	 */
+	public static function images( ?bool $available = null ): array {
+		$ok = $available ?? IconGround::available();
+		return self::line(
+			'images',
+			__( 'The server can draw the app\'s icon pictures', 'site-pwa' ),
+			$ok ? self::PASS : self::WARNING,
+			$ok ? '' : __( 'PHP\'s GD image library is missing, so the site draws no icon background and no iPhone startup image: the app still installs with the icon as it is. Ask the host to enable it.', 'site-pwa' )
+		);
 	}
 
 	/**

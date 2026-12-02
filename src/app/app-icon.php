@@ -68,7 +68,8 @@ final class AppIcon {
 	}
 
 	/**
-	 * The icons, plus the largest one again as maskable when the
+	 * The icons, plus a maskable one: drawn by the site on the chosen ground
+	 * when there is one (#164), otherwise the largest one again when the
 	 * administrator says it has the safe margin.
 	 *
 	 * @param list<array{src: string, sizes: string, type: string, purpose: string}> $icons The icons, smallest first.
@@ -76,6 +77,28 @@ final class AppIcon {
 	 * @return list<IconEntry>
 	 */
 	private static function maskable( array $icons, bool $safe ): array {
+		$ground = IconGround::maskable();
+		if ( null !== $ground ) {
+			$icons[] = array(
+				'src'     => $ground,
+				'sizes'   => IconGround::MASKABLE . 'x' . IconGround::MASKABLE,
+				'type'    => 'image/png',
+				'purpose' => 'maskable',
+			);
+			return $icons;
+		}
+		return self::margin( $icons, $safe );
+	}
+
+	/**
+	 * The icons, plus the largest one again as maskable when the
+	 * administrator says it has the safe margin.
+	 *
+	 * @param list<array{src: string, sizes: string, type: string, purpose: string}> $icons The icons, smallest first.
+	 * @param bool                                                                   $safe  Whether the drawing keeps a safe margin.
+	 * @return list<IconEntry>
+	 */
+	private static function margin( array $icons, bool $safe ): array {
 		$largest = end( $icons );
 		if ( $safe && false !== $largest ) {
 			$largest['purpose'] = 'maskable';
