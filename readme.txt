@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -51,7 +51,7 @@ Some security plugins sign every user out a fixed time after the last login, whi
 
 == Privacy ==
 
-The plugin stores no personal data. It keeps its settings, the revision of its URL rules and one cache of the latest GitHub release, all deleted with the plugin. In the browser, the app's service worker caches only the offline page, the site-down page and the app's stylesheet: never a page, so nothing a signed-in user sees stays on the device.
+The plugin keeps its settings, the revision of its URL rules and one cache of the latest GitHub release. Per account, and only once the feature is used, it also keeps when and on which kind of device (Android, iOS or desktop) the installed app was last opened, the push subscriptions of each device with the kinds of notice the person wants, and the last notices sent to them. Those join WordPress's personal data export and erasure and go with the account; everything is deleted with the plugin. In the browser, the app's service worker caches only the offline page, the site-down page and the app's stylesheet: never a page, so nothing a signed-in user sees stays on the device.
 
 The app lock keeps nothing on the server either: the phone keeps the credential it unlocks with (a passkey for the site, in the phone's password manager), and the app keeps in the browser only that credential's id and when it was last seen.
 
@@ -61,5 +61,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.1.0 =
-Testers-only mode and invite links let you try the app in production before distributing it. Asking for a password reset stays inside the app, and the news can be chosen by category, tag, count and order. Details in CHANGELOG.md.
+= 1.2.0 =
+Push notifications (off until turned on), App usage, a Documentation and a Diagnostics tab, App notice to send a notice by hand, and Reading options (text size, read aloud, high contrast) in the app. Details in CHANGELOG.md.

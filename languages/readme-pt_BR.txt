@@ -43,7 +43,7 @@ Alguns plugins de segurança desconectam todos os usuários um tempo fixo depois
 
 == Privacidade ==
 
-O plugin não guarda dados pessoais. Ele mantém as próprias configurações, a revisão das suas regras de URL e um cache do release mais recente no GitHub, tudo apagado junto com o plugin. No navegador, o service worker do app guarda em cache só a página offline, a página de site fora do ar e a folha de estilo do app: nunca uma página, então nada do que um usuário conectado vê fica no aparelho.
+O plugin mantém as próprias configurações, a revisão das suas regras de URL e um cache do release mais recente no GitHub. Por conta, e só depois que o recurso é usado, guarda também quando e em que tipo de aparelho (Android, iOS ou computador) o app instalado foi aberto pela última vez, as inscrições de notificação de cada aparelho com os tipos de aviso que a pessoa quer e os últimos avisos enviados a ela. Esses dados entram na exportação e na exclusão de dados pessoais do WordPress e saem junto com a conta; tudo é apagado junto com o plugin. No navegador, o service worker do app guarda em cache só a página offline, a página de site fora do ar e a folha de estilo do app: nunca uma página, então nada do que um usuário conectado vê fica no aparelho.
 
 A trava do app também não guarda nada no servidor: o celular guarda a credencial com que destrava (uma chave de acesso do site, no gerenciador de senhas do celular), e o app guarda no navegador apenas o id dessa credencial e quando foi visto por último.
 
