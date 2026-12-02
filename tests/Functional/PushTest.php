@@ -331,6 +331,24 @@ final class PushTest extends WP_UnitTestCase {
 		self::assertStringNotContainsString( 'data-site-pwa-push', Frame::render( 'preferences' ) );
 	}
 
+	public function test_the_home_screen_prints_the_invite_hidden_only_with_push_on(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		set_query_var( Routes::QUERY_VAR, 'home' );
+
+		$html = Frame::render( 'home' );
+		self::assertMatchesRegularExpression( '/<section class="site-pwa-card site-pwa-push-invite" data-site-pwa-push-invite [^>]*hidden>/', $html );
+		self::assertStringContainsString( 'data-key="' . Keys::publicKey() . '"', $html );
+		self::assertStringContainsString( 'Receive notices on this phone?', $html );
+		Frame::enqueue();
+		self::assertTrue( wp_script_is( 'site-pwa-push', 'enqueued' ) );
+
+		$this->settings( false );
+		wp_dequeue_script( 'site-pwa-push' );
+		self::assertStringNotContainsString( 'data-site-pwa-push-invite', Frame::render( 'home' ) );
+		Frame::enqueue();
+		self::assertFalse( wp_script_is( 'site-pwa-push', 'enqueued' ) );
+	}
+
 	public function test_the_worker_carries_the_fallback_title_and_icon(): void {
 		$config = ServiceWorker::config();
 		self::assertSame( 'Viva', $config['name'] );

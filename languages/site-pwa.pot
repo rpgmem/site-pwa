@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 11:57+0000\n"
+"POT-Creation-Date: 2026-12-02 12:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -670,7 +670,7 @@ msgstr ""
 
 #: src/admin/settings-page.php:544 src/app/frame.php:599
 #: src/app/manifest.php:99 src/push/new-posts.php:62
-#: templates/screen-home.php:104 templates/screen-more.php:43
+#: templates/screen-home.php:106 templates/screen-more.php:43
 #: templates/screen-news.php:22
 msgid "News"
 msgstr ""
@@ -764,7 +764,7 @@ msgid "In the news on the home screen and under More → News."
 msgstr ""
 
 #: src/admin/settings-page.php:641 src/admin/settings-page.php:644
-#: templates/screen-home.php:123
+#: templates/screen-home.php:125
 msgid "Pages"
 msgstr ""
 
@@ -1037,7 +1037,7 @@ msgid "Not available"
 msgstr ""
 
 #: src/app/frame.php:607 src/app/navigation.php:36 src/app/screens.php:279
-#: templates/screen-home.php:18
+#: templates/screen-home.php:20
 msgid "Home"
 msgstr ""
 
@@ -1285,6 +1285,10 @@ msgid "In the app, More → Preferences shows one Notifications section: On this
 msgstr ""
 
 #: templates/docs/notifications.php:18
+msgid "The home screen invites each person to turn them on: in the installed app only, from its third opening, and only while the browser has not been asked yet. Turn on does what Preferences does; Not now keeps the invite away for 30 days. What it counts stays on the phone."
+msgstr ""
+
+#: templates/docs/notifications.php:19
 msgid "New posts: a post in a ticked category sends a notification the first time it is published, with its title and its featured image, and opens inside the app. Updating a post sends nothing again, and a post with a password is never announced. In the app it is the News kind, which each person can turn off."
 msgstr ""
 
@@ -1380,7 +1384,7 @@ msgstr ""
 msgid "Checking this browser…"
 msgstr ""
 
-#: templates/install.php:62 templates/screen-home.php:145
+#: templates/install.php:62 templates/screen-home.php:147
 msgid "Install the app"
 msgstr ""
 
@@ -1396,7 +1400,7 @@ msgstr ""
 msgid "Tap Share in Safari’s toolbar, at the bottom."
 msgstr ""
 
-#: templates/install.php:77 templates/screen-home.php:164
+#: templates/install.php:77 templates/screen-home.php:166
 msgid "Choose Add to Home Screen."
 msgstr ""
 
@@ -1543,7 +1547,8 @@ msgstr ""
 msgid "Turn the lock on"
 msgstr ""
 
-#: templates/partial-lock.php:36 templates/screen-home.php:142
+#: templates/partial-lock.php:36 templates/screen-home.php:144
+#: templates/screen-home.php:174 templates/screen-home.php:184
 #: templates/site-banner.php:24
 msgid "Not now"
 msgstr ""
@@ -1565,60 +1570,76 @@ msgstr ""
 msgid "Sign out"
 msgstr ""
 
-#: templates/screen-home.php:23
+#: templates/screen-home.php:25
 msgid "Lock the app with your phone's screen lock, so nobody else opens it on this phone."
 msgstr ""
 
-#: templates/screen-home.php:24
+#: templates/screen-home.php:26
 msgid "This phone has no screen lock. That is highly unsafe: anyone holding the phone opens the app and everything in it. Turn the screen lock on in the phone's settings."
 msgstr ""
 
-#: templates/screen-home.php:25
+#: templates/screen-home.php:27
 msgid "Turn it on"
 msgstr ""
 
-#: templates/screen-home.php:27 templates/screen-home.php:44
+#: templates/screen-home.php:29 templates/screen-home.php:46
 msgid "Dismiss"
 msgstr ""
 
-#: templates/screen-home.php:52
+#: templates/screen-home.php:54
 msgid "Next commitment"
 msgstr ""
 
-#: templates/screen-home.php:75
+#: templates/screen-home.php:77
 msgid "Pending"
 msgstr ""
 
-#: templates/screen-home.php:79
+#: templates/screen-home.php:81
 msgid "Nothing pending."
 msgstr ""
 
-#: templates/screen-home.php:106
+#: templates/screen-home.php:108
 msgid "See all"
 msgstr ""
 
-#: templates/screen-home.php:111 templates/screen-news.php:32
+#: templates/screen-home.php:113 templates/screen-news.php:32
 msgid "No news yet."
 msgstr ""
 
-#: templates/screen-home.php:125
+#: templates/screen-home.php:127
 msgid "No pages yet. The pages chosen in the app's settings appear here."
 msgstr ""
 
-#: templates/screen-home.php:147
+#: templates/screen-home.php:149
 msgid "Open it from your home screen, full screen, like any other app."
 msgstr ""
 
-#: templates/screen-home.php:151
+#: templates/screen-home.php:153
 msgid "Install app"
 msgstr ""
 
-#: templates/screen-home.php:156
+#: templates/screen-home.php:158
 msgid "Add it to your home screen to open it like any other app:"
 msgstr ""
 
-#: templates/screen-home.php:160
+#: templates/screen-home.php:162
 msgid "Tap Share in Safari’s toolbar."
+msgstr ""
+
+#: templates/screen-home.php:173 templates/screen-preferences.php:67
+msgid "That did not work. Check the connection and try again."
+msgstr ""
+
+#: templates/screen-home.php:177
+msgid "Receive notices on this phone?"
+msgstr ""
+
+#: templates/screen-home.php:178
+msgid "Get a notice when something needs you, even with the app closed. Emails keep arriving either way."
+msgstr ""
+
+#: templates/screen-home.php:182
+msgid "Turn on"
 msgstr ""
 
 #: templates/screen-missing.php:16
@@ -1730,10 +1751,6 @@ msgstr ""
 
 #: templates/screen-preferences.php:67
 msgid "Test sent. It should appear in a moment."
-msgstr ""
-
-#: templates/screen-preferences.php:67
-msgid "That did not work. Check the connection and try again."
 msgstr ""
 
 #. translators: %d: a number of devices, two or more
