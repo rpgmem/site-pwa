@@ -84,17 +84,7 @@ final class NoticesPage {
 		Theme::enqueue();
 		$css = Plugin::asset( 'assets/css/admin.css' );
 		wp_enqueue_style( 'site-pwa-admin', Plugin::url() . $css, array(), Plugin::assetVersion( $css ) );
-		$transfer = Plugin::asset( 'assets/js/admin-transfer.js' );
-		wp_enqueue_script(
-			self::SCRIPT . '-transfer',
-			Plugin::url() . $transfer,
-			array(),
-			Plugin::assetVersion( $transfer ),
-			array(
-				'in_footer' => true,
-				'strategy'  => 'defer',
-			)
-		);
+		TransferList::enqueue();
 		$js = Plugin::asset( 'assets/js/admin-notice.js' );
 		wp_enqueue_script(
 			self::SCRIPT,
@@ -286,33 +276,7 @@ final class NoticesPage {
 											<?php endforeach; ?>
 										</fieldset>
 									<?php endforeach; ?>
-									<template data-site-pwa-transfer-template>
-										<div class="site-pwa-transfer">
-											<div class="site-pwa-transfer-col" data-transfer-available>
-												<div class="site-pwa-transfer-head"><?php esc_html_e( 'Available', 'site-pwa' ); ?></div>
-												<input type="search" class="site-pwa-transfer-search" placeholder="<?php esc_attr_e( 'Filter…', 'site-pwa' ); ?>" aria-label="<?php esc_attr_e( 'Filter the groups', 'site-pwa' ); ?>">
-												<ul class="site-pwa-transfer-items" role="listbox" aria-multiselectable="true" aria-label="<?php esc_attr_e( 'Available', 'site-pwa' ); ?>"></ul>
-											</div>
-											<div class="site-pwa-transfer-actions">
-												<?php
-												foreach (
-													array(
-														'add'        => array( 'chevron-right', __( 'Add selected', 'site-pwa' ) ),
-														'add-all'    => array( 'chevrons-right', __( 'Add all', 'site-pwa' ) ),
-														'remove'     => array( 'chevron-left', __( 'Remove selected', 'site-pwa' ) ),
-														'remove-all' => array( 'chevrons-left', __( 'Remove all', 'site-pwa' ) ),
-													) as $site_pwa_action => $site_pwa_button
-												) :
-													?>
-													<button type="button" class="site-pwa-btn site-pwa-btn-icon" data-transfer-<?php echo esc_attr( $site_pwa_action ); ?> aria-label="<?php echo esc_attr( $site_pwa_button[1] ); ?>" title="<?php echo esc_attr( $site_pwa_button[1] ); ?>"><?php echo Icons::svg( $site_pwa_button[0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></button>
-												<?php endforeach; ?>
-											</div>
-											<div class="site-pwa-transfer-col" data-transfer-selected>
-												<div class="site-pwa-transfer-head"><?php esc_html_e( 'Selected', 'site-pwa' ); ?></div>
-												<ul class="site-pwa-transfer-items" role="listbox" aria-multiselectable="true" aria-label="<?php esc_attr_e( 'Selected', 'site-pwa' ); ?>"></ul>
-											</div>
-										</div>
-									</template>
+									<?php TransferList::template(); ?>
 									<p class="description"><?php esc_html_e( 'Optional. With groups chosen, the notice reaches only the people in "Send to" who are also in at least one of them. Other plugins offer these groups.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>

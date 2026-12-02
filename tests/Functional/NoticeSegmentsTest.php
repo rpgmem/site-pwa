@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SitePwa\Tests\Functional;
 
 use SitePwa\Admin\NoticesPage;
+use SitePwa\Admin\TransferList;
 use SitePwa\Push\Dispatch;
 use SitePwa\Push\Ec;
 use SitePwa\Push\Keys;
@@ -283,7 +284,7 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 		set_current_screen( 'tools_page_' . NoticesPage::SLUG );
 		NoticesPage::enqueue( 'tools_page_' . NoticesPage::SLUG );
 		self::assertTrue( wp_script_is( NoticesPage::SCRIPT, 'enqueued' ) );
-		self::assertTrue( wp_script_is( NoticesPage::SCRIPT . '-transfer', 'enqueued' ) );
+		self::assertTrue( wp_script_is( TransferList::HANDLE, 'enqueued' ) );
 	}
 
 	/**
