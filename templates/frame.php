@@ -4,7 +4,7 @@
  *
  * @package SitePwa
  *
- * @var array{name: string, icon: string, home: string, route: string, greeting: string, user_name: string, pending: int, testing: bool, back: string, navigation: list<array{id: string, label: string, url: string, icon: string, raised: bool, badge: string, current: bool}>, content: string, lock: array{logout: string}} $site_pwa Values built by Frame::render().
+ * @var array{name: string, icon: string, home: string, route: string, greeting: string, user_name: string, pending: int, testing: bool, back: string, read_aloud: bool, language: string, navigation: list<array{id: string, label: string, url: string, icon: string, raised: bool, badge: string, current: bool}>, content: string, lock: array{logout: string}} $site_pwa Values built by Frame::render().
  */
 
 use SitePwa\App\Icons;
@@ -52,12 +52,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php endif; ?>
 	</a>
 </header>
-<?php elseif ( '' !== $site_pwa['back'] ) : ?>
+<?php elseif ( '' !== $site_pwa['back'] || $site_pwa['read_aloud'] ) : ?>
 <header class="site-pwa-header">
+	<?php if ( '' !== $site_pwa['back'] ) : ?>
 	<a class="site-pwa-back" href="<?php echo esc_url( $site_pwa['back'] ); ?>">
 		<?php echo Icons::svg( 'back' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
 		<span><?php esc_html_e( 'Back', 'site-pwa' ); ?></span>
 	</a>
+	<?php endif; ?>
+	<?php if ( $site_pwa['read_aloud'] ) : ?>
+		<?php // Read aloud (#159): read-aloud.js shows it once this device turned it on and has a voice. ?>
+	<button type="button" class="site-pwa-listen" data-site-pwa-listen data-lang="<?php echo esc_attr( $site_pwa['language'] ); ?>" aria-pressed="false" hidden>
+		<?php echo Icons::svg( 'megaphone' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+		<span><?php esc_html_e( 'Read aloud', 'site-pwa' ); ?></span>
+	</button>
+	<?php endif; ?>
 </header>
 <?php endif; ?>
 <?php if ( $site_pwa['testing'] ) : ?>
@@ -73,6 +82,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 <main id="site-pwa-main" class="site-pwa-main" tabindex="-1">
 	<?php echo $site_pwa['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a screen template, built escaped. ?>
 </main>
+<?php if ( $site_pwa['read_aloud'] ) : ?>
+	<?php /* translators: 1: the paragraph being read, 2: how many there are */ ?>
+<div class="site-pwa-reader" data-site-pwa-reader data-progress="<?php echo esc_attr( __( 'Reading %1$d of %2$d', 'site-pwa' ) ); ?>" data-pause="<?php esc_attr_e( 'Pause', 'site-pwa' ); ?>" data-resume="<?php esc_attr_e( 'Continue', 'site-pwa' ); ?>" hidden>
+	<button type="button" class="site-pwa-button" data-reader-pause><?php esc_html_e( 'Pause', 'site-pwa' ); ?></button>
+	<span class="site-pwa-reader-progress" role="status" aria-live="polite" data-reader-progress></span>
+	<button type="button" class="site-pwa-button site-pwa-button-neutral" data-reader-stop><?php esc_html_e( 'Stop', 'site-pwa' ); ?></button>
+</div>
+<?php endif; ?>
 <?php if ( array() !== $site_pwa['navigation'] ) : ?>
 <nav class="site-pwa-nav" aria-label="<?php esc_attr_e( 'App', 'site-pwa' ); ?>">
 	<ul>

@@ -1,7 +1,8 @@
 <?php
 /**
  * Preferences, reached from More: the appearance on this device and the
- * screen lock, kept on the device by more.js and lock.js; then one
+ * screen lock, kept on the device by more.js and lock.js; then Reading, the
+ * text size and the Read aloud switch, kept on the device by more.js; then one
  * Notifications section, the push panel first and the blocks plugins add
  * to it after; then the sections other plugins add through
  * `site_pwa_preference_sections`, each with the blocks that name it (#131).
@@ -53,6 +54,40 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<input type="checkbox" role="switch" data-site-pwa-lock-switch>
 			</label>
 			<p class="site-pwa-lock-status" role="status" aria-live="polite" data-site-pwa-lock="status"></p>
+		</div>
+	</section>
+
+	<?php // Reading (#159): kept on this device by more.js, like the appearance. ?>
+	<section class="site-pwa-section" aria-labelledby="site-pwa-pref-reading">
+		<div class="site-pwa-section-head"><h2 id="site-pwa-pref-reading"><?php esc_html_e( 'Reading', 'site-pwa' ); ?></h2></div>
+		<div class="site-pwa-panel site-pwa-preferences">
+			<fieldset class="site-pwa-theme" data-site-pwa-text-size>
+				<legend>
+					<strong><?php esc_html_e( 'Text size', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. It also applies to the screens other plugins add.', 'site-pwa' ); ?></span>
+				</legend>
+				<div class="site-pwa-segmented site-pwa-text-steps">
+					<?php
+					foreach (
+						array(
+							'100' => __( 'Normal', 'site-pwa' ),
+							'115' => __( 'Large', 'site-pwa' ),
+							'130' => __( 'Larger', 'site-pwa' ),
+							'150' => __( 'Largest', 'site-pwa' ),
+						) as $site_pwa_value => $site_pwa_label
+					) :
+						?>
+						<label><input type="radio" name="site-pwa-text-size" value="<?php echo esc_attr( (string) $site_pwa_value ); ?>" aria-label="<?php echo esc_attr( $site_pwa_label ); ?>"><span class="site-pwa-text-step-<?php echo esc_attr( (string) $site_pwa_value ); ?>" aria-hidden="true">A</span></label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+			<label class="site-pwa-switch">
+				<span>
+					<strong><?php esc_html_e( 'Read aloud button', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. Shows a button that reads posts and pages aloud with the phone\'s own voice, when it has one in the site\'s language.', 'site-pwa' ); ?></span>
+				</span>
+				<input type="checkbox" role="switch" data-site-pwa-read-aloud-switch>
+			</label>
 		</div>
 	</section>
 

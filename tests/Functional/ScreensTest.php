@@ -550,4 +550,46 @@ final class ScreensTest extends WP_UnitTestCase {
 		self::assertSame( Routes::url( 'account' ), \SitePwa\App\Frame::detailsUrl( $user ), 'not an id' );
 		remove_all_filters( 'site_pwa_details_screen' );
 	}
+
+	public function test_a_screen_offers_read_aloud_only_when_it_asks_and_is_drawn_by_the_app(): void {
+		$this->signIn();
+		$results = $this->register(
+			array(
+				'notice' => array(
+					'label'      => 'Notice',
+					'render'     => static fn(): string => '<p>Classes resume on Monday.</p>',
+					'read_aloud' => true,
+				),
+				'plain'  => array(
+					'label'  => 'Plain',
+					'render' => static fn(): string => '<p>Nothing to read.</p>',
+				),
+				'away'   => array(
+					'label'      => 'Away',
+					'url'        => '/away/',
+					'read_aloud' => true,
+				),
+				'loose'  => array(
+					'label'      => 'Loose',
+					'render'     => static fn(): string => '<p>x</p>',
+					'read_aloud' => 'yes',
+				),
+			)
+		);
+		self::assertSame( array( 'notice' => true, 'plain' => true, 'away' => true, 'loose' => true ), $results, 'the key is additive: nothing is refused for it' );
+		self::assertTrue( Screens::find( 'notice' )['read_aloud'] );
+		self::assertFalse( Screens::find( 'plain' )['read_aloud'], 'off by default' );
+		self::assertFalse( Screens::find( 'away' )['read_aloud'], 'a url screen has no page to read' );
+		self::assertFalse( Screens::find( 'loose' )['read_aloud'], 'only a real true counts' );
+
+		$notice = $this->open( 'notice' )['body'];
+		self::assertStringContainsString( '<button type="button" class="site-pwa-listen" data-site-pwa-listen data-lang="' . esc_attr( str_replace( '_', '-', get_bloginfo( 'language' ) ) ) . '" aria-pressed="false" hidden>', $notice, 'printed hidden: the script shows it' );
+		self::assertStringContainsString( 'data-site-pwa-reader', $notice );
+		self::assertTrue( Frame::readsAloud( 'screen', Screens::find( 'notice' ) ) );
+
+		$plain = $this->open( 'plain' )['body'];
+		self::assertStringNotContainsString( 'data-site-pwa-listen', $plain );
+		self::assertStringNotContainsString( 'data-site-pwa-reader', $plain );
+		self::assertStringNotContainsString( '<header class="site-pwa-header">', $plain, 'no empty header on a screen without the button' );
+	}
 }

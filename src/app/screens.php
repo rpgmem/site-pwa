@@ -39,7 +39,7 @@ use SitePwa\Settings;
  * was going. Any plugin can classify a screen this way; the app knows only
  * the answer.
  *
- * @phpstan-type Screen array{id: string, label: string, icon: string, place: string, slot: string, section: string, subtitle: string, badge: callable|string, capability: string, render: callable|null, url: string, position: int, required: callable|null}
+ * @phpstan-type Screen array{id: string, label: string, icon: string, place: string, slot: string, section: string, subtitle: string, badge: callable|string, capability: string, render: callable|null, url: string, position: int, required: callable|null, read_aloud: bool}
  */
 final class Screens {
 
@@ -487,6 +487,7 @@ final class Screens {
 			'url'        => $link,
 			'position'   => is_numeric( $args['position'] ?? null ) ? (int) $args['position'] : 10,
 			'required'   => $required,
+			'read_aloud' => null !== $render && true === ( $args['read_aloud'] ?? false ),
 		);
 	}
 

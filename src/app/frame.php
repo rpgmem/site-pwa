@@ -65,6 +65,28 @@ final class Frame {
 	public const SCHEME_KEY = 'site-pwa-scheme';
 
 	/**
+	 * Where this device keeps its text size chosen under More → Preferences
+	 * (#159): `115`, `130` or `150` (per cent). Absent or anything else, 100.
+	 */
+	public const TEXT_KEY = 'site-pwa-text-size';
+
+	/**
+	 * The text sizes offered, per cent of the browser's own, in order.
+	 */
+	public const TEXT_SIZES = array( '100', '115', '130', '150' );
+
+	/**
+	 * Where this device keeps the Read aloud switch (#159): `1` shows the
+	 * button. Absent, it is off.
+	 */
+	public const READ_ALOUD_KEY = 'site-pwa-read-aloud';
+
+	/**
+	 * The script that reads a screen aloud.
+	 */
+	public const READ_ALOUD_HANDLE = 'site-pwa-read-aloud';
+
+	/**
 	 * A class name the dark root list accepts: what a stylesheet can select.
 	 */
 	public const ROOT_CLASS_PATTERN = '/^-?[A-Za-z_][A-Za-z0-9_-]*$/';
@@ -119,6 +141,33 @@ final class Frame {
 			self::DARK_BAR,
 			Identity::current()['accent']
 		);
+	}
+
+	/**
+	 * Applies the text size chosen on this device before the first paint
+	 * (#159): `site-pwa-text-<size>` on the root, which app.css turns into
+	 * the root's `font-size`. Every size in app.css is `max(px, rem)`, the
+	 * shape Free Form Certificate's tokens use, so its screens grow with it.
+	 */
+	public static function textScript(): string {
+		$sizes = array_values( array_diff( self::TEXT_SIZES, array( '100' ) ) );
+		return sprintf(
+			"try{var t=localStorage.getItem('%1\$s');if(%2\$s.indexOf(t)!==-1){document.documentElement.classList.add('site-pwa-text-'+t);}}catch(e){}",
+			self::TEXT_KEY,
+			(string) wp_json_encode( $sizes )
+		);
+	}
+
+	/**
+	 * Whether a screen offers the Read aloud button (#159): a post or page
+	 * drawn in the app, or a registered screen that asked for it.
+	 *
+	 * @param string     $route  The route drawn.
+	 * @param array|null $screen The registered screen drawn, if any.
+	 * @phpstan-param array{read_aloud: bool}|null $screen
+	 */
+	public static function readsAloud( string $route, ?array $screen ): bool {
+		return 'post' === $route || ( 'screen' === $route && null !== $screen && $screen['read_aloud'] );
 	}
 
 	/**
@@ -216,6 +265,8 @@ final class Frame {
 				'user_name'  => $name,
 				'pending'    => null === $home ? 0 : count( $home['pending'] ),
 				'back'       => self::back( $route ),
+				'read_aloud' => self::readsAloud( $route, $gated ? null : $screen ),
+				'language'   => str_replace( '_', '-', get_bloginfo( 'language' ) ),
 				'navigation' => $gated ? array() : Navigation::items( Navigation::key( $route, Routes::screen() ) ),
 				'content'    => $content,
 				'lock'       => Lock::config( $user ),
@@ -468,6 +519,22 @@ final class Frame {
 				)
 			);
 		}
+		// Read aloud (#159): only where the frame prints its button; the script
+		// shows it once the device turned it on and has a voice.
+		$screen = 'screen' === Routes::current() ? Screens::page( Routes::screen() ) : null;
+		if ( self::readsAloud( Routes::current(), $screen ) ) {
+			$read = Plugin::asset( 'assets/js/read-aloud.js' );
+			wp_enqueue_script(
+				self::READ_ALOUD_HANDLE,
+				Plugin::url() . $read,
+				array(),
+				Plugin::assetVersion( $read ),
+				array(
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				)
+			);
+		}
 		$current = 'post' === Routes::current() ? Content::current() : null;
 		if ( null !== $current && self::postActions( $current ) ) {
 			$share = Plugin::asset( 'assets/js/share.js' );
@@ -505,6 +572,8 @@ final class Frame {
 		// before the first paint, with the root classes other plugins name so
 		// the screens they draw inside the frame turn dark with it (#48).
 		wp_print_inline_script_tag( self::darkScript() );
+		// The text size chosen on this device (#159), for the same reason.
+		wp_print_inline_script_tag( self::textScript() );
 		// The app lock (#38), also before the first paint: a locked app
 		// shows nothing until the phone is unlocked.
 		wp_print_inline_script_tag( Lock::headScript( wp_get_current_user() ) );

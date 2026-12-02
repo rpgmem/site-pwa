@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 12:44+0000\n"
+"POT-Creation-Date: 2026-12-02 12:52+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -181,8 +181,8 @@ msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:696
 #: src/admin/settings-page.php:699 src/admin/settings-page.php:855
-#: src/app/frame.php:605 templates/screen-more.php:44
-#: templates/screen-notifications.php:19 templates/screen-preferences.php:61
+#: src/app/frame.php:674 templates/screen-more.php:44
+#: templates/screen-notifications.php:19 templates/screen-preferences.php:96
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -668,7 +668,7 @@ msgstr "Página de instalação"
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:544 src/app/frame.php:603
+#: src/admin/settings-page.php:544 src/app/frame.php:672
 #: src/app/manifest.php:99 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
@@ -1060,24 +1060,24 @@ msgstr "Usuário ou e-mail"
 msgid "Type what identifies your account."
 msgstr "Digite o que identifica a sua conta."
 
-#: src/app/frame.php:597 templates/screen-account.php:16
+#: src/app/frame.php:666 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:599 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:668 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:601 templates/screen-more.php:36
-#: templates/screen-preferences.php:24 templates/screen-preferences.php:26
+#: src/app/frame.php:670 templates/screen-more.php:36
+#: templates/screen-preferences.php:25 templates/screen-preferences.php:27
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:608 src/app/frame.php:611
+#: src/app/frame.php:677 src/app/frame.php:680
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:613 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:682 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr "Início"
@@ -1126,7 +1126,7 @@ msgstr "Este celular não tem bloqueio de tela. Isso é altamente inseguro: qual
 msgid "The app no longer locks on this phone."
 msgstr "O app não trava mais neste celular."
 
-#: src/app/lock.php:118 templates/screen-preferences.php:51
+#: src/app/lock.php:118 templates/screen-preferences.php:52
 msgid "Required for your account: it cannot be turned off."
 msgstr "Obrigatória para a sua conta: não pode ser desativada."
 
@@ -1156,7 +1156,7 @@ msgstr "Sempre claro"
 msgid "Always dark"
 msgstr "Sempre escuro"
 
-#: src/app/screens.php:277 templates/screen-preferences.php:37
+#: src/app/screens.php:277 templates/screen-preferences.php:38
 msgid "Automatic"
 msgstr "Automático"
 
@@ -1294,6 +1294,10 @@ msgid "A new version reaches an installed app without a reinstall: when the app 
 msgstr "Uma nova versão chega ao app instalado sem reinstalar: quando o app volta depois de meia hora fora, ele consulta o site e recarrega uma vez se algo mudou."
 
 #: templates/docs/how-it-works.php:18
+msgid "Under More → Preferences → Reading, each person chooses the text size on their own phone, in four steps up to 150 %, and the screens other plugins add grow with it. The same section has a Read aloud button switch, off by default: once on, a button in the header of a post or page reads its title and text with the phone's own voice, one paragraph at a time, marking the one being read, with Pause and Stop above the bottom bar. Nothing is sent to the site or anywhere else, and the button only appears when the phone has a voice in the site's language. Both choices stay on the phone."
+msgstr "Em Mais → Preferências → Leitura, cada pessoa escolhe o tamanho do texto no próprio celular, em quatro passos até 150 %, e as telas que outros plugins acrescentam crescem junto. A mesma seção tem a chave do botão Ouvir, desligada por padrão: ligada, um botão no cabeçalho de um post ou página lê o título e o texto com a voz do próprio celular, um parágrafo por vez, marcando o que está sendo lido, com Pausar e Parar acima da barra inferior. Nada é enviado ao site nem a lugar algum, e o botão só aparece quando o celular tem uma voz no idioma do site. As duas escolhas ficam no celular."
+
+#: templates/docs/how-it-works.php:19
 msgid "On a phone that supports it, a long press on the installed app's icon offers shortcuts to the screens in the bottom bar that anyone signed in may open, then News; and the icon can show a count of what is waiting, which other plugins provide."
 msgstr "Num celular compatível, um toque longo no ícone do app instalado oferece atalhos para as telas da barra inferior que qualquer pessoa conectada pode abrir, e depois Notícias; e o ícone pode mostrar uma contagem do que está pendente, fornecida por outros plugins."
 
@@ -1399,27 +1403,49 @@ msgstr "Notificações: nada pendente"
 msgid "Notifications, pending items: %d"
 msgstr "Notificações, itens pendentes: %d"
 
-#: templates/frame.php:59
+#: templates/frame.php:60
 msgid "Back"
 msgstr "Voltar"
 
-#: templates/frame.php:66
+#: templates/frame.php:67
+msgid "Read aloud"
+msgstr "Ouvir"
+
+#: templates/frame.php:75
 msgid "Only testers see the app."
 msgstr "Só testadores veem o app."
 
-#: templates/frame.php:66
+#: templates/frame.php:75
 msgid "Test mode."
 msgstr "Modo de teste."
 
-#: templates/frame.php:71
+#: templates/frame.php:80
 msgid "What this screen shows may be out of date."
 msgstr "O que esta tela mostra pode estar desatualizado."
 
-#: templates/frame.php:71
+#: templates/frame.php:80
 msgid "You are offline."
 msgstr "Você está sem conexão."
 
-#: templates/frame.php:77 templates/site-banner.php:17
+#: templates/frame.php:87
+msgid "Continue"
+msgstr "Continuar"
+
+#: templates/frame.php:87 templates/frame.php:88
+msgid "Pause"
+msgstr "Pausar"
+
+#. translators: 1: the paragraph being read, 2: how many there are
+#: templates/frame.php:87
+#, php-format
+msgid "Reading %1$d of %2$d"
+msgstr "Lendo %1$d de %2$d"
+
+#: templates/frame.php:90
+msgid "Stop"
+msgstr "Parar"
+
+#: templates/frame.php:94 templates/site-banner.php:17
 msgid "App"
 msgstr "App"
 
@@ -1691,7 +1717,7 @@ msgstr "Adicione à tela de início para abrir como qualquer outro app:"
 msgid "Tap Share in Safari’s toolbar."
 msgstr "Toque em Compartilhar, na barra do Safari."
 
-#: templates/screen-home.php:173 templates/screen-preferences.php:67
+#: templates/screen-home.php:173 templates/screen-preferences.php:102
 msgid "That did not work. Check the connection and try again."
 msgstr "Não deu certo. Verifique a conexão e tente de novo."
 
@@ -1789,89 +1815,125 @@ msgstr "Compartilhar"
 msgid "Copy link"
 msgstr "Copiar link"
 
-#: templates/screen-preferences.php:30
+#: templates/screen-preferences.php:31
 msgid "Appearance"
 msgstr "Aparência"
 
-#: templates/screen-preferences.php:31
+#: templates/screen-preferences.php:32
 msgid "On this device only. Automatic follows the phone."
 msgstr "Só neste aparelho. Automático segue o celular."
 
-#: templates/screen-preferences.php:38
+#: templates/screen-preferences.php:39
 msgid "Dark"
 msgstr "Escuro"
 
-#: templates/screen-preferences.php:39
+#: templates/screen-preferences.php:40
 msgid "Light"
 msgstr "Claro"
 
-#: templates/screen-preferences.php:49
+#: templates/screen-preferences.php:50
 msgid "Lock with the phone's screen lock"
 msgstr "Travar com o bloqueio do celular"
 
-#: templates/screen-preferences.php:50
+#: templates/screen-preferences.php:51
 msgid "Fingerprint, face or the phone's PIN when the app opens, and when it comes back after a few seconds away."
 msgstr "Digital, rosto ou PIN do celular quando o app abre e quando volta após alguns segundos fora."
 
-#: templates/screen-preferences.php:65
+#: templates/screen-preferences.php:62
+msgid "Reading"
+msgstr "Leitura"
+
+#: templates/screen-preferences.php:66
+msgid "Text size"
+msgstr "Tamanho do texto"
+
+#: templates/screen-preferences.php:67
+msgid "On this device only. It also applies to the screens other plugins add."
+msgstr "Só neste aparelho. Vale também para as telas de outros plugins."
+
+#: templates/screen-preferences.php:73
+msgid "Normal"
+msgstr "Normal"
+
+#: templates/screen-preferences.php:74
+msgid "Large"
+msgstr "Grande"
+
+#: templates/screen-preferences.php:75
+msgid "Larger"
+msgstr "Maior"
+
+#: templates/screen-preferences.php:76
+msgid "Largest"
+msgstr "Máximo"
+
+#: templates/screen-preferences.php:86
+msgid "Read aloud button"
+msgstr "Botão Ouvir"
+
+#: templates/screen-preferences.php:87
+msgid "On this device only. Shows a button that reads posts and pages aloud with the phone's own voice, when it has one in the site's language."
+msgstr "Só neste aparelho. Mostra um botão que lê posts e páginas em voz alta com a voz do próprio celular, quando ele tem uma no idioma do site."
+
+#: templates/screen-preferences.php:100
 msgid "On this device"
 msgstr "Neste aparelho"
 
-#: templates/screen-preferences.php:67
+#: templates/screen-preferences.php:102
 msgid "Saved."
 msgstr "Salvo."
 
-#: templates/screen-preferences.php:67
+#: templates/screen-preferences.php:102
 #, php-format
 msgid "Test sent to %d devices."
 msgstr "Teste enviado para %d aparelhos."
 
-#: templates/screen-preferences.php:67
+#: templates/screen-preferences.php:102
 msgid "Test sent. It should appear in a moment."
 msgstr "Teste enviado. Deve aparecer em instantes."
 
 #. translators: %d: a number of devices, two or more
-#: templates/screen-preferences.php:67
+#: templates/screen-preferences.php:102
 msgid "The test reached no device. Turn notifications off and on again."
 msgstr "O teste não chegou a nenhum aparelho. Desative e ative as notificações de novo."
 
-#: templates/screen-preferences.php:68
+#: templates/screen-preferences.php:103
 msgid "Checking this device…"
 msgstr "Verificando este aparelho…"
 
-#: templates/screen-preferences.php:69
+#: templates/screen-preferences.php:104
 msgid "This browser cannot receive notifications from the app."
 msgstr "Este navegador não recebe notificações do app."
 
-#: templates/screen-preferences.php:70
+#: templates/screen-preferences.php:105
 msgid "On an iPhone, notifications need the app on the home screen. Install it, open it from there, then turn them on here."
 msgstr "No iPhone, as notificações exigem o app na tela de início. Instale, abra por lá e ative aqui."
 
-#: templates/screen-preferences.php:71
+#: templates/screen-preferences.php:106
 msgid "Notifications are blocked for this site in the browser's settings. Allow them there, then come back."
 msgstr "As notificações deste site estão bloqueadas nas configurações do navegador. Permita por lá e volte aqui."
 
-#: templates/screen-preferences.php:73
+#: templates/screen-preferences.php:108
 msgid "Get a notice on this device when something needs you. Emails keep arriving either way."
 msgstr "Receba um aviso neste aparelho quando algo precisar de você. Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:76
+#: templates/screen-preferences.php:111
 msgid "Turn on notifications"
 msgstr "Ativar notificações"
 
-#: templates/screen-preferences.php:80
+#: templates/screen-preferences.php:115
 msgid "Emails keep arriving either way."
 msgstr "Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:80
+#: templates/screen-preferences.php:115
 msgid "On for this device."
 msgstr "Ativas neste aparelho."
 
-#: templates/screen-preferences.php:82
+#: templates/screen-preferences.php:117
 msgid "Send a test"
 msgstr "Enviar um teste"
 
-#: templates/screen-preferences.php:83
+#: templates/screen-preferences.php:118
 msgid "Turn off"
 msgstr "Desativar"
 

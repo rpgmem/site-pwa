@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { init, read } = require( '../../assets/js/more.js' );
+const { init, read, size, applySize, initSize, initReadAloud } = require( '../../assets/js/more.js' );
 
 function memory( initial = {} ) {
 	const data = new Map( Object.entries( initial ) );
@@ -84,5 +84,83 @@ describe( 'more.js', () => {
 		choose( group, 'sepia' );
 		expect( storage.data.size ).toBe( 0 );
 		expect( reload ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'Reading (#159)', () => {
+	const STEPS = '<fieldset data-site-pwa-text-size>' + [ '100', '115', '130', '150' ].map( ( v ) => `<label><input type="radio" name="s" value="${ v }"></label>` ).join( '' ) + '</fieldset>';
+
+	beforeEach( () => {
+		document.documentElement.className = '';
+		document.body.innerHTML = STEPS + '<input type="checkbox" role="switch" data-site-pwa-read-aloud-switch>';
+	} );
+
+	it( 'reads a kept size, 100 for none or anything else', () => {
+		expect( size( memory( { 'site-pwa-text-size': '130' } ) ) ).toBe( '130' );
+		expect( size( memory( { 'site-pwa-text-size': '999' } ) ) ).toBe( '100' );
+		expect( size( memory() ) ).toBe( '100' );
+		expect( size( null ) ).toBe( '100' );
+		expect( size( { getItem: () => {
+			throw new Error( 'blocked' );
+		} } ) ).toBe( '100' );
+	} );
+
+	it( 'puts one size class on the root, none for 100', () => {
+		const root = document.documentElement;
+		applySize( root, '130' );
+		expect( root.className ).toBe( 'site-pwa-text-130' );
+		applySize( root, '150' );
+		expect( root.className ).toBe( 'site-pwa-text-150' );
+		applySize( root, '100' );
+		expect( root.className ).toBe( '' );
+		applySize( root, 'x' );
+		expect( root.className ).toBe( '' );
+	} );
+
+	it( 'shows the kept size and applies a new one at once, keeping it', () => {
+		const storage = memory( { 'site-pwa-text-size': '115' } );
+		const group = document.querySelector( '[data-site-pwa-text-size]' );
+		initSize( group, storage, document.documentElement );
+		expect( checked( group ) ).toBe( '115' );
+		choose( group, '150' );
+		expect( document.documentElement.classList.contains( 'site-pwa-text-150' ) ).toBe( true );
+		expect( storage.getItem( 'site-pwa-text-size' ) ).toBe( '150' );
+		choose( group, '100' );
+		expect( document.documentElement.className ).toBe( '' );
+		expect( storage.getItem( 'site-pwa-text-size' ) ).toBe( null );
+	} );
+
+	it( 'still applies a size when storage refuses it', () => {
+		const group = document.querySelector( '[data-site-pwa-text-size]' );
+		initSize( group, null, document.documentElement );
+		expect( checked( group ) ).toBe( '100' );
+		choose( group, '130' );
+		expect( document.documentElement.className ).toBe( 'site-pwa-text-130' );
+	} );
+
+	it( 'keeps the Read aloud switch off by default, and on once turned on', () => {
+		const storage = memory();
+		const input = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
+		initReadAloud( input, storage );
+		expect( input.checked ).toBe( false );
+		input.checked = true;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( storage.getItem( 'site-pwa-read-aloud' ) ).toBe( '1' );
+		input.checked = false;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( storage.getItem( 'site-pwa-read-aloud' ) ).toBe( null );
+
+		const again = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
+		const kept = memory( { 'site-pwa-read-aloud': '1' } );
+		initReadAloud( again, kept );
+		expect( again.checked ).toBe( true );
+	} );
+
+	it( 'turns the switch back off when storage refuses it', () => {
+		const input = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
+		initReadAloud( input, null );
+		input.checked = true;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( input.checked ).toBe( false );
 	} );
 } );

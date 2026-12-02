@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **More → Notifications keeps what the app sent** (#145). The last 30 notices to the account, newest first, with what arrived since the last visit marked new and counted on More. Kept at delivery even without a device, they join the privacy export and erasure. A new post's image now reaches the phone (#153).
 - **App usage counts notifications sent and opened** (#142). For 7, 30 and 90 days and per kind: how many people's phones took a notice and how many tapped it. Only daily totals are kept, for 90 days; a tap counts once through an address the site signs into the notice.
 - **Pull to refresh in the installed app** (#144). Pulling a screen down from the top reloads it, with a sign that follows the finger; nothing happens while a screen declares itself busy or the app is locked, nor in a browser tab, which has its own.
+- **Text size and Read aloud in the app** (#159). More → Preferences → Reading: four text sizes up to 150 %, applied before the first paint and followed by other plugins' screens, and a Read aloud button, off by default, that reads a post or page with the phone's own voice. Screens opt in with `read_aloud`.
 
 ### Changed
 
