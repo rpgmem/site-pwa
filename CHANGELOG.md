@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **The installed app's icon offers shortcuts and shows a count** (#141). A long press lists the bottom bar's screens anyone may open, then News; plugins put a count on the icon through `site_pwa_badge`, asked on each return, and a push can carry the new one while the app is closed.
 - **The app shows when the next screen is loading and when it is offline** (#149, #150). A thin bar at the top follows a tap or a submit to another app screen, after 150 ms so a fast screen never flashes it; a notice stays at the top while the device is offline.
 - **A site-down page replaces the host's error page** (#150). When the site answers an app page with 502, 503 or 504, the service worker shows its own precached page in the app's look, with no personal data; any other answer reaches the page unchanged.
+- **A Diagnostics tab says why the app would not install or notify** (#152). Settings → Site PWA → Diagnostics checks HTTPS, the address rules, a competing service worker, OpenSSL and WP-Cron, and on request fetches the manifest and the worker from the site itself; nothing is stored.
 
 ### Changed
 

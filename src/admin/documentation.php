@@ -77,6 +77,11 @@ final class Documentation {
 				'icon'  => 'user',
 				'tab'   => SettingsPage::TAB_USAGE,
 			),
+			'diagnostics'   => array(
+				'title' => __( 'Diagnostics', 'site-pwa' ),
+				'icon'  => 'gauge',
+				'tab'   => Diagnostics::TAB,
+			),
 			'other-plugins' => array(
 				'title' => __( 'Other plugins', 'site-pwa' ),
 				'icon'  => 'grid',
