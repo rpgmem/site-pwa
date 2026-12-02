@@ -711,6 +711,23 @@ final class SettingsPage {
 									<?php endif; ?>
 								</td>
 							</tr>
+							<tr id="site-pwa-push-news">
+								<th scope="row"><?php esc_html_e( 'New posts', 'site-pwa' ); ?></th>
+								<td>
+									<?php $site_pwa_push_categories = get_categories( array( 'hide_empty' => false ) ); ?>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'push_news_categories' ) ); ?>[]" value="">
+									<fieldset>
+										<legend class="screen-reader-text"><?php esc_html_e( 'Categories whose new posts send a notification', 'site-pwa' ); ?></legend>
+										<?php foreach ( $site_pwa_push_categories as $site_pwa_category ) : ?>
+											<label>
+												<input type="checkbox" name="<?php echo esc_attr( $field( 'push_news_categories' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_category->term_id ); ?>" <?php checked( in_array( $site_pwa_category->term_id, $settings['push_news_categories'], true ) ); ?>>
+												<?php echo esc_html( $site_pwa_category->name ); ?>
+											</label><br>
+										<?php endforeach; ?>
+									</fieldset>
+									<p class="description"><?php esc_html_e( 'A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
 							</table>
 						</div>
 					</div>

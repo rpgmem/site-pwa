@@ -244,6 +244,8 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 
 An administrator turns push notifications on under Settings → Site PWA, and each person turns them on per device under More → Preferences. A consumer sends through an action, so it needs no check that the app is installed or that push is on: without either, the action does nothing.
 
+The app sends one kind itself, `site_pwa_news`: a new post in the categories chosen under Notifications (#140). A consumer should not announce the site's posts again.
+
 ```php
 do_action(
 	'site_pwa_push',

@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **The administrator chooses what the bottom bar raises in its centre** (#135). Settings → Site PWA → Design → Centre of the bar: Automatic (the first screen a plugin offers, or Home when none does), None, Home or any `nav` screen. A chosen screen a person cannot open gives way to Automatic.
 - **Several plugins can offer the home screen's next commitment** (#134). Each appends its card to `next` with a `starts_at`, and the app shows the earliest still ahead; a single card, the earlier shape, still counts as one candidate.
 - **The app can stay signed in past a security plugin's forced sign-out** (#138). Settings → Site PWA → General → Other plugins → Forced sign-out: a session opened in the app skips All-In-One Security's forced logout and must use the app lock; computer sessions keep the rule. `docs/compatibility.md` lists every plugin collision the app handles.
+- **A new post can send a push notification** (#140). Settings → Site PWA → Notifications → New posts: the first publish of a post in a ticked category notifies every account with notifications on, with its title, opening in the app. It is the News kind, which each person can turn off.
 
 ### Changed
 
