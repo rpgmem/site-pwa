@@ -2,6 +2,14 @@
 
 Another plugin adds screens to the app through one action. It needs no check that Site PWA is installed: without it, the action never fires and nothing runs.
 
+**How every extension point is shaped.** The app owns the structure (the sections, the groups, the slots), and a plugin only says where its piece goes and in what order, never how the screen is arranged. Three rules follow, and a new extension point keeps them:
+
+- **A named place, not a hook per place.** An entry names the place it joins (`place`, `section`, `parent`) and its order (`position`). A place is never encoded in a hook's name, so a new place needs no new hook and no consumer learns a new name.
+- **A place that is not there loses nothing.** An entry that names a missing place falls back to somewhere visible, as a `parent` that is not there leaves a block a section of its own. A place only one entry can hold says what happens when two ask for it, so no consumer silently overwrites another.
+- **New keys are additive.** An older app ignores a key it does not know and draws what it can, so `$api` rises only for a change that breaks a consumer of the previous one.
+
+The sign that a point lacks this shape is a heading drawn twice, or two plugins after the one place.
+
 ```php
 add_action( 'site_pwa_register_screens', static function ( $screens, int $api ): void {
 	$screens->add( 'presence', array(
