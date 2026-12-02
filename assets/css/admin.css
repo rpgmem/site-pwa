@@ -983,3 +983,21 @@ a.site-pwa-btn {
 	gap: 8px;
 	align-items: center;
 }
+
+/* Tools → App notice (#172): the groups other plugins offer, one box per
+   source, scrolling when a source offers many. */
+.site-pwa-notice-segments {
+	display: grid;
+	gap: 4px;
+	max-height: 16em;
+	overflow-y: auto;
+	margin: 0 0 8px;
+	padding: 8px 12px;
+	border: 1px solid var(--site-pwa-admin-border-light);
+	border-radius: 8px;
+}
+
+.site-pwa-notice-segments legend {
+	padding: 0 4px;
+	font-weight: 600;
+}

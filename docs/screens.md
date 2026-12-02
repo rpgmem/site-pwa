@@ -318,6 +318,33 @@ add_filter( 'site_pwa_push_types', static function ( array $types ): array {
 - **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
 - **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.
 
+## Segments for App notice
+
+Tools → App notice sends a notice by hand to everyone with the app, a role or the testers. A plugin that keeps its own groups of people (Free Form Certificate's audiences, for one) can offer them there, and the notice then reaches the people in "Send to" **and** in any group ticked (#172). The app never reads your data: you answer with user ids.
+
+```php
+add_filter( 'site_pwa_notice_segments', static function ( array $sources ): array {
+	$sources['my_groups'] = array(                       // [a-z0-9_], at most 64.
+		'label'   => __( 'My plugin: groups', 'my-plugin' ),
+		'options' => array(                              // id => label, in the order to show.
+			'12' => __( 'Teachers', 'my-plugin' ),
+			'18' => __( 'Teachers › Primary', 'my-plugin' ),
+		),
+		'users'   => static function ( array $ids ): array {
+			return My_Groups::members_of_any( $ids );    // User ids in ANY of them.
+		},
+	);
+	return $sources;
+} );
+```
+
+- **Ticked groups add up; "Send to" narrows them.** A person in two ticked groups is counted once, and only people who use the app are counted.
+- **Resolve a parent group yourself.** If choosing a group should include its subgroups, return their members too: the app only sees the ids you list.
+- **Asked only when needed:** while the screen draws, while it counts and when a notice goes out. A scheduled notice resolves its groups when it is sent, not when it was written.
+- **A source that is missing or fails adds nobody,** so a notice never reaches more people than were chosen. A malformed source is left out.
+- **The record keeps the group names as they were**, with the count, and never who received the notice.
+- **Additive:** a new optional key may join a source later; `$api` does not change for this filter.
+
 ## What the app does and does not do
 
 - **It checks the capability.** A user without it sees the screen nowhere. Its URL answers with the same "not available" page as an unknown id, so the app never confirms the screen exists.
