@@ -335,14 +335,14 @@ add_filter( 'site_pwa_notice_segments', static function ( array $sources ): arra
 		},
 		'details' => array(                              // Optional, id => what the picker draws.
 			'12' => array( 'color' => '#d97706', 'count' => 23 ),
-			'18' => array( 'color' => '#2563eb', 'count' => 6, 'parent' => '12' ),
+			'18' => array( 'name' => __( 'Primary', 'my-plugin' ), 'color' => '#2563eb', 'count' => 6, 'parent' => '12' ),
 		),
 	);
 	return $sources;
 } );
 ```
 
-- **The screen draws each source as a two-column picker** (Available, with a filter, and Selected), as Free Form Certificate's campaigns pick audiences (#174). `details` is optional and each key in it too: `color` (`#rrggbb`) draws a dot, `count` (people in the group, a whole number) follows the name, and `parent` (another option id of the same source) indents the group under it and moves it with its parent. A malformed detail is dropped on its own, and a parent chain that loops stands alone. Without JavaScript the groups are checkboxes.
+- **The screen draws each source as a two-column picker** (Available, with a filter, and Selected), as Free Form Certificate's campaigns pick audiences (#174). `details` is optional and each key in it too: `name` is the shorter name the picker draws under the parent (the option's label stays the one the record keeps), `color` (`#rrggbb`) draws a dot, `count` (people in the group, a whole number) follows the name, and `parent` (another option id of the same source) indents the group under it and moves it with its parent. A malformed detail is dropped on its own, and a parent chain that loops stands alone. Without JavaScript the groups are checkboxes.
 - **Chosen groups add up; "Send to" narrows them.** A person in two chosen groups is counted once, and only people who use the app are counted.
 - **Resolve a parent group yourself.** If choosing a group should include its subgroups, return their members too: the app only sees the ids you list.
 - **Asked only when needed:** while the screen draws, while it counts and when a notice goes out. A scheduled notice resolves its groups when it is sent, not when it was written.

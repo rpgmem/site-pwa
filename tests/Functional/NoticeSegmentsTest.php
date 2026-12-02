@@ -295,6 +295,7 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 		$this->offer();
 		self::assertSame(
 			array(
+				'name'   => 'Teachers',
 				'color'  => '',
 				'count'  => null,
 				'parent' => '',
@@ -325,11 +326,13 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 							'count' => 23,
 						),
 						2   => array(
+							'name'   => '  Kid  ',
 							'color'  => 'red',
 							'count'  => -1,
 							'parent' => 1,
 						),
 						3   => array(
+							'name'   => 42,
 							'color'  => '#abc',
 							'count'  => '6',
 							'parent' => '2',
@@ -354,6 +357,7 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 		self::assertSame( array( '1', '2', '3', '4', '5', '6', '7' ), array_map( 'strval', array_keys( $details ) ), 'one per option, nothing else' );
 		self::assertSame(
 			array(
+				'name'   => 'Root',
 				'color'  => '#d97706',
 				'count'  => 23,
 				'parent' => '',
@@ -363,6 +367,7 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 		);
 		self::assertSame(
 			array(
+				'name'   => 'Kid',
 				'color'  => '',
 				'count'  => null,
 				'parent' => '1',
@@ -370,7 +375,7 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 			),
 			$details[2]
 		);
-		self::assertSame( array( '', null, '2', 2 ), array_values( $details[3] ), 'a short colour and a string count are refused' );
+		self::assertSame( array( 'Grandchild', '', null, '2', 2 ), array_values( $details[3] ), 'a name that is not a string, a short colour and a string count are refused' );
 		self::assertSame( array( '', 0 ), array( $details[4]['parent'], $details[4]['depth'] ), 'a loop stands alone' );
 		self::assertSame( array( '', 0 ), array( $details[5]['parent'], $details[5]['depth'] ) );
 		self::assertSame( '', $details[6]['parent'], 'a parent that is not an option is dropped' );

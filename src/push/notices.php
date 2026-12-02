@@ -77,8 +77,8 @@ final class Notices {
 	 * The filter through which a plugin offers segments: source id =>
 	 * `label`, `options` (id => label, in the order shown) and `users`, a
 	 * callable that takes the chosen ids and returns the user ids in any of
-	 * them; optionally `details` (id => `color`, `count`, `parent`), which
-	 * draw the picker (#174). See docs/screens.md "Segments for App notice".
+	 * them; optionally `details` (id => `name`, `color`, `count`, `parent`),
+	 * which draw the picker (#174). See docs/screens.md "Segments for App notice".
 	 */
 	public const SEGMENTS = 'site_pwa_notice_segments';
 
@@ -219,12 +219,12 @@ final class Notices {
 
 	/**
 	 * The segment sources other plugins offer, anything malformed left out.
-	 * Each option's details (#174) carry what the picker draws: a colour, the
-	 * number of people the group holds, and its parent among the same
-	 * source's options with the depth that gives, a malformed detail left
-	 * out on its own.
+	 * Each option's details (#174) carry what the picker draws: a short name
+	 * under its parent, a colour, the number of people the group holds, and
+	 * its parent among the same source's options with the depth that gives,
+	 * a malformed detail left out on its own.
 	 *
-	 * @return array<string, array{label: string, options: array<string, string>, users: callable, details: array<string, array{color: string, count: ?int, parent: string, depth: int}>}>
+	 * @return array<string, array{label: string, options: array<string, string>, users: callable, details: array<string, array{name: string, color: string, count: ?int, parent: string, depth: int}>}>
 	 */
 	public static function sources(): array {
 		$offered = apply_filters( 'site_pwa_notice_segments', array() );
@@ -257,7 +257,9 @@ final class Notices {
 	}
 
 	/**
-	 * The details of a source's options (#174), one per option: a `#rrggbb`
+	 * The details of a source's options (#174), one per option: the name the
+	 * picker draws (the option's label unless the source gives a shorter
+	 * one, which the indentation under a parent makes enough), a `#rrggbb`
 	 * colour or '', a count of people or null, and a parent that is another
 	 * option of the same source or '', with the depth it gives. A parent
 	 * chain that loops or runs deeper than MAX_DEPTH stops there, so a bad
@@ -265,20 +267,22 @@ final class Notices {
 	 *
 	 * @param array<string, string> $options The source's options.
 	 * @param array<mixed>          $offered What the source passed as `details`.
-	 * @return array<string, array{color: string, count: ?int, parent: string, depth: int}>
+	 * @return array<string, array{name: string, color: string, count: ?int, parent: string, depth: int}>
 	 */
 	private static function details( array $options, array $offered ): array {
 		$parents = array();
 		$out     = array();
-		foreach ( array_keys( $options ) as $key ) {
+		foreach ( $options as $key => $label ) {
 			$detail = $offered[ $key ] ?? null;
 			$detail = is_array( $detail ) ? $detail : array();
 			$color  = is_string( $detail['color'] ?? null ) ? sanitize_hex_color( $detail['color'] ) : '';
 			$count  = $detail['count'] ?? null;
 			$parent = is_scalar( $detail['parent'] ?? null ) ? (string) $detail['parent'] : '';
+			$name   = is_string( $detail['name'] ?? null ) ? trim( $detail['name'] ) : '';
 
 			$parents[ $key ] = '' !== $parent && $parent !== (string) $key && isset( $options[ $parent ] ) ? $parent : '';
 			$out[ $key ]     = array(
+				'name'   => '' !== $name ? $name : $label,
 				'color'  => is_string( $color ) && 7 === strlen( $color ) ? strtolower( $color ) : '',
 				'count'  => is_int( $count ) && $count >= 0 ? $count : null,
 				'parent' => $parents[ $key ],

@@ -282,7 +282,7 @@ final class NoticesPage {
 											<legend><?php echo esc_html( $site_pwa_group['label'] ); ?></legend>
 											<?php foreach ( $site_pwa_group['options'] as $site_pwa_key => $site_pwa_name ) : ?>
 												<?php $site_pwa_detail = $site_pwa_group['details'][ $site_pwa_key ]; ?>
-												<label><input type="checkbox" name="segments[]" value="<?php echo esc_attr( $site_pwa_source . ':' . $site_pwa_key ); ?>" data-key="<?php echo esc_attr( (string) $site_pwa_key ); ?>" data-name="<?php echo esc_attr( $site_pwa_name ); ?>" data-parent="<?php echo esc_attr( $site_pwa_detail['parent'] ); ?>" data-depth="<?php echo esc_attr( (string) $site_pwa_detail['depth'] ); ?>"<?php echo '' !== $site_pwa_detail['color'] ? ' data-color="' . esc_attr( $site_pwa_detail['color'] ) . '"' : ''; ?><?php echo null !== $site_pwa_detail['count'] ? ' data-count="' . esc_attr( (string) $site_pwa_detail['count'] ) . '"' : ''; ?>> <?php echo esc_html( $site_pwa_name ); ?></label>
+												<label><input type="checkbox" name="segments[]" value="<?php echo esc_attr( $site_pwa_source . ':' . $site_pwa_key ); ?>" data-key="<?php echo esc_attr( (string) $site_pwa_key ); ?>" data-name="<?php echo esc_attr( $site_pwa_detail['name'] ); ?>" data-parent="<?php echo esc_attr( $site_pwa_detail['parent'] ); ?>" data-depth="<?php echo esc_attr( (string) $site_pwa_detail['depth'] ); ?>"<?php echo '' !== $site_pwa_detail['color'] ? ' data-color="' . esc_attr( $site_pwa_detail['color'] ) . '"' : ''; ?><?php echo null !== $site_pwa_detail['count'] ? ' data-count="' . esc_attr( (string) $site_pwa_detail['count'] ) . '"' : ''; ?>> <?php echo esc_html( $site_pwa_name ); ?></label>
 											<?php endforeach; ?>
 										</fieldset>
 									<?php endforeach; ?>
