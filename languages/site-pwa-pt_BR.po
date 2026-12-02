@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 12:36+0000\n"
+"POT-Creation-Date: 2026-12-02 12:44+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1286,8 +1286,8 @@ msgid "On Android, the browser offers to install it with one tap. On an iPhone, 
 msgstr "No Android, o navegador oferece a instalação com um toque. No iPhone, ele é adicionado no Safari por Compartilhar e depois Adicionar à Tela de Início. Um computador com Chrome ou Edge instala pela barra de endereço. A página de instalação explica os passos para o navegador que a abre."
 
 #: templates/docs/how-it-works.php:16
-msgid "The app is for signed-in users. It has its own sign-in screen, which signs in through WordPress, so security plugins keep working; a site whose login carries a captcha or a second factor keeps WordPress's login instead. While the next screen loads, a thin bar runs along the top. Without a connection it says so at the top of the screen and shows an offline page; when the site itself is down for maintenance, it shows its own 'temporarily unavailable' page instead of the server's error. The screens themselves are never kept on the device, because they may carry personal data."
-msgstr "O app é para usuários conectados. Ele tem a própria tela de entrada, que entra pelo WordPress, então os plugins de segurança continuam funcionando; um site cujo login tem captcha ou segundo fator mantém o login do WordPress. Enquanto a próxima tela carrega, uma barra fina corre no topo. Sem conexão, ele avisa no topo da tela e mostra uma página offline; quando o próprio site está fora do ar para manutenção, mostra a sua página de 'temporariamente indisponível' no lugar do erro do servidor. As telas em si nunca ficam guardadas no aparelho, porque podem conter dados pessoais."
+msgid "The app is for signed-in users. It has its own sign-in screen, which signs in through WordPress, so security plugins keep working; a site whose login carries a captcha or a second factor keeps WordPress's login instead. While the next screen loads, a thin bar runs along the top. The installed app has no reload button, so pulling a screen down from the top reloads it, unless the screen is in the middle of something or the app is locked. Without a connection it says so at the top of the screen and shows an offline page; when the site itself is down for maintenance, it shows its own 'temporarily unavailable' page instead of the server's error. The screens themselves are never kept on the device, because they may carry personal data."
+msgstr "O app é para usuários conectados. Ele tem a própria tela de entrada, que entra pelo WordPress, então os plugins de segurança continuam funcionando; um site cujo login tem captcha ou segundo fator mantém o login do WordPress. Enquanto a próxima tela carrega, uma barra fina corre no topo. O app instalado não tem botão de recarregar, então puxar a tela para baixo a partir do topo a recarrega, a menos que a tela esteja no meio de algo ou o app esteja bloqueado. Sem conexão, ele avisa no topo da tela e mostra uma página offline; quando o próprio site está fora do ar para manutenção, mostra a sua página de 'temporariamente indisponível' no lugar do erro do servidor. As telas em si nunca ficam guardadas no aparelho, porque podem conter dados pessoais."
 
 #: templates/docs/how-it-works.php:17
 msgid "A new version reaches an installed app without a reinstall: when the app comes back after half an hour away, it checks the site and reloads once if anything changed."
@@ -1385,41 +1385,41 @@ msgstr "Por pessoa, o site guarda só a data do último acesso e o tipo de apare
 msgid "With notifications on, Notifications sent and opened shows, for the last 7, 30 and 90 days and then per kind over 30 days, how many people's phones received a notice and how many tapped it. Only these totals are kept, per day, for 90 days: never who received or opened what. A tap is counted once, through an address the site signs into each notice, so it cannot be inflated by hand. The test notice is not counted."
 msgstr "Com as notificações ligadas, Notificações enviadas e abertas mostra, nos últimos 7, 30 e 90 dias e depois por tipo em 30 dias, quantos celulares de pessoas receberam um aviso e quantos tocaram nele. Só esses totais são guardados, por dia, por 90 dias: nunca quem recebeu ou abriu o quê. Um toque é contado uma vez, por um endereço que o site assina em cada aviso, então não pode ser inflado à mão. A notificação de teste não é contada."
 
-#: templates/frame.php:27
+#: templates/frame.php:28
 msgid "Skip to content"
 msgstr "Pular para o conteúdo"
 
-#: templates/frame.php:43
+#: templates/frame.php:44
 msgid "Notifications: nothing pending"
 msgstr "Notificações: nada pendente"
 
 #. translators: %d: number of pending items
-#: templates/frame.php:45
+#: templates/frame.php:46
 #, php-format
 msgid "Notifications, pending items: %d"
 msgstr "Notificações, itens pendentes: %d"
 
-#: templates/frame.php:58
+#: templates/frame.php:59
 msgid "Back"
 msgstr "Voltar"
 
-#: templates/frame.php:65
+#: templates/frame.php:66
 msgid "Only testers see the app."
 msgstr "Só testadores veem o app."
 
-#: templates/frame.php:65
+#: templates/frame.php:66
 msgid "Test mode."
 msgstr "Modo de teste."
 
-#: templates/frame.php:70
+#: templates/frame.php:71
 msgid "What this screen shows may be out of date."
 msgstr "O que esta tela mostra pode estar desatualizado."
 
-#: templates/frame.php:70
+#: templates/frame.php:71
 msgid "You are offline."
 msgstr "Você está sem conexão."
 
-#: templates/frame.php:76 templates/site-banner.php:17
+#: templates/frame.php:77 templates/site-banner.php:17
 msgid "App"
 msgstr "App"
 
@@ -1890,6 +1890,9 @@ msgstr "O site não está respondendo agora, provavelmente por manutenção. Agu
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "The app is for signed-in users. It has its own sign-in screen, which signs in through WordPress, so security plugins keep working; a site whose login carries a captcha or a second factor keeps WordPress's login instead. While the next screen loads, a thin bar runs along the top. Without a connection it says so at the top of the screen and shows an offline page; when the site itself is down for maintenance, it shows its own 'temporarily unavailable' page instead of the server's error. The screens themselves are never kept on the device, because they may carry personal data."
+#~ msgstr "O app é para usuários conectados. Ele tem a própria tela de entrada, que entra pelo WordPress, então os plugins de segurança continuam funcionando; um site cujo login tem captcha ou segundo fator mantém o login do WordPress. Enquanto a próxima tela carrega, uma barra fina corre no topo. Sem conexão, ele avisa no topo da tela e mostra uma página offline; quando o próprio site está fora do ar para manutenção, mostra a sua página de 'temporariamente indisponível' no lugar do erro do servidor. As telas em si nunca ficam guardadas no aparelho, porque podem conter dados pessoais."
 
 #~ msgid "Site PWA stores, per account: the testers list, the date of the last opening of the installed app with the kind of device, and, for notifications, each device's push address and the kinds chosen. Nothing typed into the app is sent to anyone else."
 #~ msgstr "O Site PWA guarda, por conta: a lista de testadores, a data do último acesso pelo app instalado com o tipo de aparelho e, para as notificações, o endereço de push de cada aparelho e os tipos escolhidos. Nada do que é digitado no app é enviado a terceiros."

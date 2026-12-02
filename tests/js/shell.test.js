@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { follows, clicked, submitted, boot, DELAY, GIVE_UP } = require( '../../assets/js/shell.js' );
+const { follows, clicked, submitted, boot, installed, distance, blocked, atTop, pull, DELAY, GIVE_UP, THRESHOLD, MAX_PULL } = require( '../../assets/js/shell.js' );
 
 const here = new URL( 'https://example.org/app/news/?pg=2' );
 
@@ -153,5 +153,133 @@ describe( 'boot()', () => {
 		document.body.innerHTML = '';
 		expect( boot( document, win ) ).toBeNull();
 		expect( listeners ).toEqual( {} );
+	} );
+} );
+
+describe( 'pull to refresh (#144)', () => {
+	function fakeWin( over ) {
+		const listeners = {};
+		return Object.assign( {
+			navigator: { standalone: true },
+			matchMedia: () => ( { matches: false } ),
+			scrollY: 0,
+			location: { reload: vi.fn() },
+			addEventListener: ( type, fn ) => {
+				( listeners[ type ] = listeners[ type ] || [] ).push( fn );
+			},
+			fire: ( type, event ) => ( listeners[ type ] || [] ).forEach( ( fn ) => fn( event ) ),
+			listeners,
+		}, over );
+	}
+	const touch = ( y, target = document.body, count = 1 ) => ( { touches: Array.from( { length: count }, () => ( { clientY: y } ) ), target } );
+
+	beforeEach( () => {
+		document.documentElement.className = '';
+		document.body.innerHTML = '<div class="site-pwa-pull" aria-hidden="true" hidden><svg></svg></div><main><div data-t></div></main>';
+	} );
+
+	it( 'knows the installed app on iOS and elsewhere, and a browser tab', () => {
+		expect( installed( { navigator: { standalone: true } } ) ).toBe( true );
+		expect( installed( { navigator: {}, matchMedia: ( q ) => ( { matches: q === '(display-mode: standalone)' } ) } ) ).toBe( true );
+		expect( installed( { navigator: {}, matchMedia: () => ( { matches: false } ) } ) ).toBe( false );
+		expect( installed( { navigator: {} } ) ).toBe( false );
+	} );
+
+	it( 'moves the sign half the finger\'s travel, never up, never past the most', () => {
+		expect( distance( -30 ) ).toBe( 0 );
+		expect( distance( 0 ) ).toBe( 0 );
+		expect( distance( 100 ) ).toBe( 50 );
+		expect( distance( 1000 ) ).toBe( MAX_PULL );
+		expect( THRESHOLD ).toBeLessThan( MAX_PULL );
+	} );
+
+	it( 'waits while a screen is busy or the app is locked', () => {
+		expect( blocked( document, {} ) ).toBe( false );
+		expect( blocked( document, { SitePwa: { isBusy: () => true } } ) ).toBe( true );
+		expect( blocked( document, { SitePwa: { isBusy: () => false } } ) ).toBe( false );
+		document.documentElement.classList.add( 'site-pwa-locked' );
+		expect( blocked( document, {} ) ).toBe( true );
+	} );
+
+	it( 'starts only at the top of the page and of anything scrolled under the finger', () => {
+		const inner = document.querySelector( '[data-t]' );
+		expect( atTop( inner, { scrollY: 0 } ) ).toBe( true );
+		expect( atTop( inner, { scrollY: 5 } ) ).toBe( false );
+		Object.defineProperty( inner.parentElement, 'scrollTop', { value: 20, configurable: true } );
+		expect( atTop( inner, { scrollY: 0 } ) ).toBe( false );
+	} );
+
+	it( 'is not wired in a browser tab or without the sign', () => {
+		expect( pull( document, fakeWin( { navigator: {} } ) ) ).toBe( false );
+		document.body.innerHTML = '';
+		expect( pull( document, fakeWin() ) ).toBe( false );
+	} );
+
+	it( 'reloads after a pull past the threshold, showing the sign as it goes', () => {
+		const win = fakeWin();
+		const sign = document.querySelector( '.site-pwa-pull' );
+		expect( pull( document, win ) ).toBe( true );
+		win.fire( 'touchstart', touch( 10 ) );
+		win.fire( 'touchmove', touch( 60 ) );
+		expect( sign.hidden ).toBe( false );
+		expect( sign.classList.contains( 'is-ready' ) ).toBe( false );
+		expect( sign.style.getPropertyValue( '--site-pwa-pull' ) ).toBe( '25px' );
+		win.fire( 'touchmove', touch( 10 + THRESHOLD * 2 ) );
+		expect( sign.classList.contains( 'is-ready' ) ).toBe( true );
+		win.fire( 'touchend', {} );
+		expect( win.location.reload ).toHaveBeenCalledTimes( 1 );
+		expect( sign.classList.contains( 'is-loading' ) ).toBe( true );
+		win.fire( 'pageshow', {} );
+		expect( sign.hidden ).toBe( true );
+		expect( sign.classList.contains( 'is-loading' ) ).toBe( false );
+	} );
+
+	it( 'does nothing for a short pull, a pull up or a cancelled touch', () => {
+		const win = fakeWin();
+		const sign = document.querySelector( '.site-pwa-pull' );
+		pull( document, win );
+		win.fire( 'touchstart', touch( 10 ) );
+		win.fire( 'touchmove', touch( 40 ) );
+		win.fire( 'touchend', {} );
+		win.fire( 'touchstart', touch( 200 ) );
+		win.fire( 'touchmove', touch( 100 ) );
+		expect( sign.hidden ).toBe( true );
+		win.fire( 'touchend', {} );
+		win.fire( 'touchstart', touch( 10 ) );
+		win.fire( 'touchmove', touch( 400 ) );
+		win.fire( 'touchcancel', {} );
+		win.fire( 'touchend', {} );
+		expect( win.location.reload ).not.toHaveBeenCalled();
+		expect( sign.hidden ).toBe( true );
+	} );
+
+	it( 'ignores a pull that starts scrolled down, with two fingers, or while busy', () => {
+		const win = fakeWin( { scrollY: 30 } );
+		pull( document, win );
+		win.fire( 'touchstart', touch( 10 ) );
+		win.fire( 'touchmove', touch( 400 ) );
+		win.fire( 'touchend', {} );
+		win.scrollY = 0;
+		win.fire( 'touchstart', touch( 10, document.body, 2 ) );
+		win.fire( 'touchmove', touch( 400 ) );
+		win.fire( 'touchend', {} );
+		win.fire( 'touchstart', touch( 10 ) );
+		win.fire( 'touchmove', touch( 400, document.body, 2 ) );
+		win.fire( 'touchend', {} );
+		win.SitePwa = { isBusy: () => true };
+		win.fire( 'touchstart', touch( 10 ) );
+		win.fire( 'touchmove', touch( 400 ) );
+		win.fire( 'touchend', {} );
+		expect( win.location.reload ).not.toHaveBeenCalled();
+	} );
+
+	it( 'does not reload when a screen turns busy during the pull, or the app locks', () => {
+		const win = fakeWin();
+		pull( document, win );
+		win.fire( 'touchstart', touch( 10 ) );
+		win.fire( 'touchmove', touch( 400 ) );
+		document.documentElement.classList.add( 'site-pwa-locked' );
+		win.fire( 'touchend', {} );
+		expect( win.location.reload ).not.toHaveBeenCalled();
 	} );
 } );
