@@ -37,8 +37,18 @@ final class Conflicts {
 	 * @return array<string, string>
 	 */
 	public static function active(): array {
-		$known = (array) apply_filters( 'site_pwa_known_sw_plugins', self::KNOWN );
-		$on    = array_merge(
+		return self::activeAmong( (array) apply_filters( 'site_pwa_known_sw_plugins', self::KNOWN ) );
+	}
+
+	/**
+	 * The active plugins among a list, main file => name. Shared with the
+	 * other lists of plugins the app handles ({@see Sessions::active()}).
+	 *
+	 * @param array<mixed> $known Main file => name.
+	 * @return array<string, string>
+	 */
+	public static function activeAmong( array $known ): array {
+		$on = array_merge(
 			(array) get_option( 'active_plugins', array() ),
 			array_keys( is_multisite() ? (array) get_site_option( 'active_sitewide_plugins', array() ) : array() )
 		);

@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool}
  */
 final class Settings {
 
@@ -91,6 +91,7 @@ final class Settings {
 			'push'               => false,
 			'app_pages'          => array(),
 			'nav_center'         => App\Screens::CENTER_AUTO,
+			'keep_app_sessions'  => false,
 		);
 	}
 
@@ -174,6 +175,9 @@ final class Settings {
 			// A screen that is gone is kept: Screens::split() falls back at
 			// draw time, so a plugin switched off and on keeps its place (#135).
 			'nav_center'         => self::center( $input['nav_center'] ?? null ),
+			// Off until an administrator turns it on (#138): it skips another
+			// plugin's security rule for app sessions.
+			'keep_app_sessions'  => array_key_exists( 'keep_app_sessions', $input ) ? ! empty( $input['keep_app_sessions'] ) : $defaults['keep_app_sessions'],
 		);
 	}
 

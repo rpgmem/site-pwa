@@ -37,6 +37,10 @@ O navegador mantém um service worker por raiz de site, então o do app e o de o
 * **Outro plugin registra um:** Configurações → Site PWA o nomeia e o app fica desligado. Desative esse plugin ou confirme a substituição, que interrompe o worker dele. A tela também lista os workers que o seu próprio navegador já tem para o site.
 * **Um serviço de push que precisa continuar funcionando:** ele pode dividir a raiz. O script dele, neste site, é carregado primeiro pelo worker do app quando devolvido pelo filtro `site_pwa_sw_imports`; um serviço de push também pode carregar o worker do app dentro do seu com `importScripts( '/site-pwa-sw.js' )`.
 
+== Logout forçado ==
+
+Alguns plugins de segurança desconectam todos os usuários um tempo fixo depois do último login, o que encerraria o login longo do app. Com Configurações → Site PWA → Geral → Outros plugins → Logout forçado ligado, uma sessão aberta no app fica fora dessa regra e passa a exigir o bloqueio do app; as sessões no computador continuam seguindo a regra do plugin. Tratado hoje: All-In-One Security (AIOS), pelo filtro `aios_get_last_login_time`. Uma sessão aberta antes de ligar a opção precisa de mais um login no app.
+
 == Privacidade ==
 
 O plugin não guarda dados pessoais. Ele mantém as próprias configurações, a revisão das suas regras de URL e um cache do release mais recente no GitHub, tudo apagado junto com o plugin. No navegador, o service worker do app guarda em cache só a página offline e a folha de estilo do app: nunca uma página, então nada do que um usuário conectado vê fica no aparelho.

@@ -62,6 +62,7 @@ final class Plugin {
 		App\Login::register();
 		App\Usage::register();
 		App\Mute::register();
+		App\Sessions::register();
 		// Push runs from cron and the REST API, so outside is_admin() (#117).
 		Push\Dispatch::register();
 		Push\Rest::register();
