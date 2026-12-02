@@ -69,6 +69,26 @@
 	}
 
 	/**
+	 * A notification's picture (#153), only from this site: the server
+	 * checks it too, and the worker refuses whatever else arrives.
+	 *
+	 * @param {*}      url    The message's `image`.
+	 * @param {Object} config `origin`.
+	 * @return {string} The address, or '' for none.
+	 */
+	function picture( url, config ) {
+		if ( typeof url !== 'string' || ! url ) {
+			return '';
+		}
+		try {
+			var parsed = new URL( url, config.origin + '/' );
+			return parsed.origin === config.origin ? parsed.href : '';
+		} catch {
+			return '';
+		}
+	}
+
+	/**
 	 * A push message (#117) as showNotification() takes it. A message that is
 	 * not the site's JSON still shows, with the app's name, because a push the
 	 * worker does not show counts against the site on some browsers.
@@ -92,6 +112,10 @@
 		};
 		if ( typeof data.tag === 'string' && data.tag ) {
 			options.tag = data.tag;
+		}
+		var image = picture( data.image, config );
+		if ( image ) {
+			options.image = image;
 		}
 		return {
 			title: typeof data.title === 'string' && data.title ? data.title : config.name,
@@ -129,7 +153,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route, notification: notification, target: target, badge: badge, down: down };
+		module.exports = { route: route, notification: notification, target: target, picture: picture, badge: badge, down: down };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;

@@ -83,13 +83,17 @@ final class Dispatch {
 		if ( '' === $title ) {
 			return null;
 		}
-		$url  = Screens::sameSite( $message['url'] ?? '' );
-		$sent = array(
+		$url   = Screens::sameSite( $message['url'] ?? '' );
+		$sent  = array(
 			'title' => $title,
 			'body'  => mb_substr( sanitize_text_field( (string) ( $message['body'] ?? '' ) ), 0, self::BODY_MAX ),
 			'url'   => '' === $url ? Routes::url( 'home' ) : $url,
 			'tag'   => sanitize_key( (string) ( $message['tag'] ?? '' ) ),
 		);
+		$image = Screens::sameSite( $message['image'] ?? '' );
+		if ( '' !== $image ) {
+			$sent['image'] = $image;
+		}
 		if ( is_int( $message['badge'] ?? null ) && $message['badge'] >= 0 ) {
 			$sent['badge'] = min( $message['badge'], Badge::MAX );
 		}
