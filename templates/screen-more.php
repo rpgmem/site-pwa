@@ -1,12 +1,12 @@
 <?php
 /**
  * More: the person, then what they use (Preferences right after the
- * screens other plugins add, then News), what they do as an operator, and
+ * screens other plugins add, then Notifications and News), what they do as an operator, and
  * the way out. The site's pages are on Home, so they are not repeated here.
  *
  * @package SitePwa
  *
- * @var array{more: list<array{id: string, label: string, icon: string, section: string, subtitle: string, badge: callable|string, render: callable|null, url: string}>, profile: array{initials: string, name: string, line: string}, account_url: string, preferences_url: string, logout_url: string, news_url: string} $site_pwa Values built by Frame::render().
+ * @var array{more: list<array{id: string, label: string, icon: string, section: string, subtitle: string, badge: callable|string, render: callable|null, url: string}>, profile: array{initials: string, name: string, line: string}, account_url: string, preferences_url: string, logout_url: string, news_url: string, inbox_link: bool, inbox_unread: int, inbox_url: string} $site_pwa Values built by Frame::render().
  */
 
 use SitePwa\App\Icons;
@@ -39,6 +39,15 @@ $site_pwa_services[] = array(
 	'subtitle' => __( 'Appearance and screen lock', 'site-pwa' ),
 	'badge'    => '',
 );
+if ( $site_pwa['inbox_link'] ) {
+	$site_pwa_services[] = array(
+		'label'    => __( 'Notifications', 'site-pwa' ),
+		'icon'     => 'bell',
+		'url'      => $site_pwa['inbox_url'],
+		'subtitle' => __( 'What the app sent you', 'site-pwa' ),
+		'badge'    => $site_pwa['inbox_unread'] > 0 ? (string) $site_pwa['inbox_unread'] : '',
+	);
+}
 $site_pwa_services[] = array(
 	'label'    => __( 'News', 'site-pwa' ),
 	'icon'     => 'news',

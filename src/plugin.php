@@ -69,6 +69,7 @@ final class Plugin {
 		Push\NewPosts::register();
 		Push\Rest::register();
 		Push\Subscriptions::register();
+		Push\Inbox::register();
 
 		if ( is_admin() ) {
 			Admin\SettingsPage::register();

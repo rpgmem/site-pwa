@@ -37,7 +37,7 @@ final class UninstallTest extends TestCase {
 
 	public function test_the_app_usage_meta_is_deleted_from_every_account(): void {
 		$uninstall = (string) file_get_contents( __DIR__ . '/../../uninstall.php' );
-		foreach ( array( \SitePwa\App\Usage::META_AT, \SitePwa\App\Usage::META_PLATFORM, \SitePwa\Push\Subscriptions::META, \SitePwa\Push\Types::META ) as $key ) {
+		foreach ( array( \SitePwa\App\Usage::META_AT, \SitePwa\App\Usage::META_PLATFORM, \SitePwa\Push\Subscriptions::META, \SitePwa\Push\Types::META, \SitePwa\Push\Inbox::META, \SitePwa\Push\Inbox::SEEN ) as $key ) {
 			self::assertStringContainsString( "delete_metadata( 'user', 0, '{$key}', '', true )", $uninstall );
 		}
 	}

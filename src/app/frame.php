@@ -181,6 +181,10 @@ final class Frame {
 				'profile'         => 'more' === $route ? self::profile( $user ) : null,
 				'account_url'     => self::detailsUrl( $user ),
 				'preferences_url' => Routes::url( 'preferences' ),
+				'inbox'           => 'notifications' === $route ? \SitePwa\Push\Inbox::open( (int) $user->ID ) : array(),
+				'inbox_link'      => 'more' === $route && \SitePwa\Push\Dispatch::enabled(),
+				'inbox_unread'    => 'more' === $route ? \SitePwa\Push\Inbox::unread( (int) $user->ID ) : 0,
+				'inbox_url'       => Routes::url( 'notifications' ),
 				'pref_sections'   => 'preferences' === $route ? self::preferenceTree( self::preferenceSections( $user ) ) : array(
 					'notifications' => array(),
 					'sections'      => array(),
@@ -305,7 +309,7 @@ final class Frame {
 	 * @param string $route The route being drawn.
 	 */
 	public static function back( string $route ): string {
-		if ( ! in_array( $route, array( 'post', 'account', 'preferences', 'news' ), true ) ) {
+		if ( ! in_array( $route, array( 'post', 'account', 'preferences', 'news', 'notifications' ), true ) ) {
 			return '';
 		}
 		$previous = self::previous();
@@ -597,6 +601,8 @@ final class Frame {
 				return __( 'Preferences', 'site-pwa' );
 			case 'news':
 				return __( 'News', 'site-pwa' );
+			case 'notifications':
+				return __( 'Notifications', 'site-pwa' );
 			case 'post':
 				$post = Content::current();
 				return null === $post ? __( 'Not available', 'site-pwa' ) : wp_strip_all_tags( get_the_title( $post ) );
