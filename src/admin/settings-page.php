@@ -16,6 +16,7 @@ use SitePwa\App\Icons;
 use SitePwa\App\Identity;
 use SitePwa\App\Mute;
 use SitePwa\App\Scheme;
+use SitePwa\App\Screens;
 use SitePwa\App\Routes;
 use SitePwa\Plugin;
 use SitePwa\Settings;
@@ -418,6 +419,33 @@ final class SettingsPage {
 										<button type="button" class="button" data-site-pwa-icon-choose><?php esc_html_e( 'Choose image', 'site-pwa' ); ?></button>
 									</div>
 									<p class="description"><?php esc_html_e( 'The site icon is the one set in Settings → General; without one, the app uses the plugin\'s icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it. Only the plugin\'s icon is shaped for launchers that crop icons into circles or squircles.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							</table>
+						</div>
+						<div class="card" id="site-pwa-card-bar">
+							<h2><?php echo Icons::svg( 'layout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Bottom bar', 'site-pwa' ); ?></span></h2>
+							<table class="form-table" role="presentation">
+							<tr>
+								<th scope="row"><label for="site-pwa-nav-center"><?php esc_html_e( 'Centre of the bar', 'site-pwa' ); ?></label></th>
+								<td>
+									<select id="site-pwa-nav-center" name="<?php echo esc_attr( $field( 'nav_center' ) ); ?>">
+										<?php
+										$site_pwa_centers = Screens::centerChoices();
+										if ( ! isset( $site_pwa_centers[ $settings['nav_center'] ] ) ) {
+											// A screen whose plugin is inactive keeps its place until another choice is saved.
+											$site_pwa_centers[ $settings['nav_center'] ] = sprintf(
+												/* translators: %s: a screen id */
+												__( 'Unavailable screen (%s)', 'site-pwa' ),
+												substr( $settings['nav_center'], strlen( Screens::CENTER_SCREEN ) )
+											);
+										}
+										?>
+										<?php foreach ( $site_pwa_centers as $site_pwa_id => $site_pwa_label ) : ?>
+											<option value="<?php echo esc_attr( $site_pwa_id ); ?>" <?php selected( $settings['nav_center'], $site_pwa_id ); ?>><?php echo esc_html( $site_pwa_label ); ?></option>
+										<?php endforeach; ?>
+									</select>
+									<p class="description"><?php esc_html_e( 'The item raised in the middle of the app\'s bottom bar, as its main action. Automatic raises the screen a plugin offers for it, or Home when none does. A chosen screen that a person cannot open, or whose plugin is inactive, gives way to Automatic for that person.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							</table>

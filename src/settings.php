@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string}
  */
 final class Settings {
 
@@ -90,6 +90,7 @@ final class Settings {
 			'muted_plugins'      => array(),
 			'push'               => false,
 			'app_pages'          => array(),
+			'nav_center'         => App\Screens::CENTER_AUTO,
 		);
 	}
 
@@ -170,7 +171,27 @@ final class Settings {
 			// Off until an administrator turns it on (#117).
 			'push'               => array_key_exists( 'push', $input ) ? ! empty( $input['push'] ) : $defaults['push'],
 			'app_pages'          => self::pages( $input['app_pages'] ?? array() ),
+			// A screen that is gone is kept: Screens::split() falls back at
+			// draw time, so a plugin switched off and on keeps its place (#135).
+			'nav_center'         => self::center( $input['nav_center'] ?? null ),
 		);
+	}
+
+	/**
+	 * The bar's centre (#135): one of the fixed choices, or `screen:` and a
+	 * well-formed screen id; anything else is Automatic.
+	 *
+	 * @param mixed $value Raw value.
+	 */
+	private static function center( $value ): string {
+		if ( ! is_string( $value ) ) {
+			return App\Screens::CENTER_AUTO;
+		}
+		if ( in_array( $value, array( App\Screens::CENTER_AUTO, App\Screens::CENTER_NONE, App\Screens::CENTER_HOME ), true ) ) {
+			return $value;
+		}
+		$id = substr( $value, strlen( App\Screens::CENTER_SCREEN ) );
+		return str_starts_with( $value, App\Screens::CENTER_SCREEN ) && 1 === preg_match( App\Screens::ID_PATTERN, $id ) ? $value : App\Screens::CENTER_AUTO;
 	}
 
 	/**
