@@ -10,6 +10,7 @@ use SitePwa\Push\Ec;
 use SitePwa\Push\Keys;
 use SitePwa\Push\NewPosts;
 use SitePwa\Push\Subscriptions;
+use SitePwa\Plugin;
 use SitePwa\Push\Types;
 use SitePwa\Settings;
 use WP_UnitTestCase;
@@ -107,6 +108,20 @@ final class NewPostsTest extends WP_UnitTestCase {
 		self::assertSame( 'Reunião pedagógica.', $queued[0][1]['body'] );
 		self::assertSame( Content::url( $post ), $queued[0][1]['url'], 'it opens in the app' );
 		self::assertSame( NewPosts::TYPE, $queued[0][2] );
+		self::assertArrayNotHasKey( 'image', $queued[0][1], 'a post without a featured image sends none' );
+	}
+
+	public function test_the_featured_image_travels_with_the_notification(): void {
+		$this->subscriber();
+		$post = self::factory()->post->create( array( 'post_status' => 'draft', 'post_category' => array( $this->news ), 'post_title' => 'Feira' ) );
+		$file = self::factory()->attachment->create_upload_object( Plugin::dir() . 'assets/img/brand/icon-512.png', $post );
+		set_post_thumbnail( $post, $file );
+		wp_publish_post( $post );
+
+		$queued = $this->queued();
+		self::assertCount( 1, $queued );
+		self::assertSame( get_the_post_thumbnail_url( $post, 'medium_large' ), $queued[0][1]['image'] ?? null );
+		self::assertStringStartsWith( home_url( '/' ), $queued[0][1]['image'] );
 	}
 
 	public function test_an_update_a_republish_or_another_category_sends_nothing(): void {

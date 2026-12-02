@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 10:46+0000\n"
+"POT-Creation-Date: 2026-12-02 11:52+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -989,7 +989,7 @@ msgstr "iPhone"
 msgid "Computer"
 msgstr "Computador"
 
-#: src/push/dispatch.php:192
+#: src/push/dispatch.php:196
 msgid "Notifications work on this device."
 msgstr "As notificações funcionam neste aparelho."
 
@@ -1115,8 +1115,8 @@ msgid "In the app, More → Preferences shows one Notifications section: On this
 msgstr "No aplicativo, Mais → Preferências mostra uma única seção Notificações: primeiro Neste aparelho, onde cada pessoa ativa as notificações, envia um teste e escolhe os tipos, e depois os blocos que outros plugins acrescentam a ela, como as opções de e-mail."
 
 #: templates/docs/notifications.php:18
-msgid "New posts: a post in a ticked category sends a notification the first time it is published, with its title, and opens inside the app. Updating a post sends nothing again, and a post with a password is never announced. In the app it is the News kind, which each person can turn off."
-msgstr "Posts novos: um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título dele, e abre dentro do app. Atualizar um post não envia nada de novo, e um post com senha nunca é anunciado. No app, é o tipo Notícias, que cada pessoa pode desligar."
+msgid "New posts: a post in a ticked category sends a notification the first time it is published, with its title and its featured image, and opens inside the app. Updating a post sends nothing again, and a post with a password is never announced. In the app it is the News kind, which each person can turn off."
+msgstr "Posts novos: um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título e a imagem destacada dele, e abre dentro do app. Atualizar um post não envia nada de novo, e um post com senha nunca é anunciado. No app, é o tipo Notícias, que cada pessoa pode desligar."
 
 #: templates/docs/other-plugins.php:14
 msgid "A browser keeps one service worker per site. If another plugin registers one at the site root, the app stays off until you confirm the replacement under General; that plugin's worker then stops working. A push service that should keep working can load its script into the app's worker through the site_pwa_sw_imports filter instead."

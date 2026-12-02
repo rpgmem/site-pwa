@@ -118,7 +118,13 @@ final class NewPosts {
 			'url'   => Content::url( $post->ID ),
 			'tag'   => 'site-pwa-news-' . $post->ID,
 		);
-		$queued   = 0;
+		// Android widens a notification's picture to the screen, so the
+		// 768 px size, not the 300 px one, keeps it sharp.
+		$image = get_the_post_thumbnail_url( $post, 'medium_large' );
+		if ( is_string( $image ) && '' !== $image ) {
+			$message['image'] = $image;
+		}
+		$queued = 0;
 		foreach ( array_chunk( $accounts, self::BATCH ) as $batch ) {
 			if ( Dispatch::queue( $batch, $message, self::TYPE ) ) {
 				$queued += count( $batch );
