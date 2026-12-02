@@ -117,6 +117,11 @@
 		if ( image ) {
 			options.image = image;
 		}
+		// Where a tap is counted (#142), only on this site, like the picture.
+		var open = picture( data.open, config );
+		if ( open ) {
+			options.data.open = open;
+		}
 		return {
 			title: typeof data.title === 'string' && data.title ? data.title : config.name,
 			options: options,
@@ -140,6 +145,20 @@
 	}
 
 	/**
+	 * Report a tap to the site (#142): a POST to the signed address the
+	 * message carried, with no cookie, whose failure changes nothing.
+	 *
+	 * @param {*} open The address, or nothing for a message not counted.
+	 * @return {Promise} Settled when done.
+	 */
+	function counted( open ) {
+		if ( typeof open !== 'string' || ! open || typeof fetch !== 'function' ) {
+			return Promise.resolve();
+		}
+		return fetch( open, { method: 'POST', credentials: 'omit', keepalive: true } ).then( function () {}, function () {} );
+	}
+
+	/**
 	 * Whether the site's answer to an app page means it is down for now (a
 	 * gateway or maintenance error), so the worker shows its own page (#150).
 	 * Any other status, a 404 or a 500 from a screen included, reaches the
@@ -153,7 +172,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route, notification: notification, target: target, picture: picture, badge: badge, down: down };
+		module.exports = { route: route, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -206,9 +225,11 @@
 	// A tap focuses the app's window when one is open, on the message's
 	// screen, or opens one there.
 	scope.addEventListener( 'notificationclick', function ( event ) {
-		var url = target( event.notification.data && event.notification.data.url, config );
+		var data = event.notification.data || {};
+		var url = target( data.url, config );
 		event.notification.close();
-		event.waitUntil(
+		event.waitUntil( Promise.all( [
+			counted( data.open ),
 			scope.clients.matchAll( { type: 'window', includeUncontrolled: true } ).then( function ( windows ) {
 				for ( var i = 0; i < windows.length; i++ ) {
 					if ( 0 === windows[ i ].url.indexOf( config.origin + config.appPath ) && 'function' === typeof windows[ i ].navigate ) {
@@ -218,8 +239,8 @@
 					}
 				}
 				return scope.clients.openWindow( url );
-			} )
-		);
+			} ),
+		] ) );
 	} );
 
 	scope.addEventListener( 'fetch', function ( event ) {

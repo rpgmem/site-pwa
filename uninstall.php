@@ -17,6 +17,8 @@ delete_option( 'site_pwa_settings' );
 delete_option( 'site_pwa_rewrite_revision' );
 delete_option( 'site_pwa_invites' );
 delete_option( 'site_pwa_vapid' );
+// The sent and opened counts (#142).
+delete_option( 'site_pwa_push_stats' );
 // Who opened the installed app (#112): two user meta keys on every account.
 delete_metadata( 'user', 0, 'site_pwa_seen_at', '', true );
 delete_metadata( 'user', 0, 'site_pwa_seen_platform', '', true );

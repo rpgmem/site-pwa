@@ -149,7 +149,7 @@ final class Dispatch {
 			if ( self::recipient( (int) $user, (string) $type ) ) {
 				Inbox::add( (int) $user, $sent, (string) $type );
 			}
-			self::deliver( (int) $user, $sent, (string) $type );
+			self::deliver( (int) $user, $sent, (string) $type, true );
 		}
 	}
 
@@ -171,14 +171,15 @@ final class Dispatch {
 	 * @param int                       $user    The account.
 	 * @param array<string, int|string> $message A message from message().
 	 * @param string                    $type    Its kind, or ''.
+	 * @param bool                      $count   Whether it counts toward the App usage figures (#142); the test message does not.
 	 * @phpstan-param Message $message
 	 * @return int How many devices accepted it.
 	 */
-	public static function deliver( int $user, array $message, string $type = '' ): int {
+	public static function deliver( int $user, array $message, string $type = '', bool $count = false ): int {
 		if ( ! self::recipient( $user, $type ) ) {
 			return 0;
 		}
-		$payload  = self::payload( $message );
+		$payload  = self::payload( $message, $count ? Stats::openUrl( $type ) : '' );
 		$accepted = 0;
 		foreach ( Subscriptions::all( $user ) as $subscription ) {
 			$result = Sender::send( $subscription, $payload, 'normal' );
@@ -188,16 +189,21 @@ final class Dispatch {
 				++$accepted;
 			}
 		}
+		if ( $count && $accepted > 0 ) {
+			Stats::sent( $type );
+		}
 		return $accepted;
 	}
 
 	/**
-	 * What a device receives: the message as JSON, with the app's icon.
+	 * What a device receives: the message as JSON, with the app's icon and,
+	 * for a counted message, the address a tap reports to (#142).
 	 *
 	 * @param array<string, int|string> $message A message from message().
+	 * @param string                    $open    Stats::openUrl(), or ''.
 	 * @phpstan-param Message $message
 	 */
-	public static function payload( array $message ): string {
+	public static function payload( array $message, string $open = '' ): string {
 		$data = array(
 			'title' => $message['title'],
 			'body'  => $message['body'],
@@ -210,6 +216,9 @@ final class Dispatch {
 		}
 		if ( isset( $message['badge'] ) ) {
 			$data['badge'] = $message['badge'];
+		}
+		if ( '' !== $open ) {
+			$data['open'] = $open;
 		}
 		return (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 	}

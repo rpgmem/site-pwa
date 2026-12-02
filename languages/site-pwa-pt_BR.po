@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 12:30+0000\n"
+"POT-Creation-Date: 2026-12-02 12:36+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -489,7 +489,7 @@ msgid "Some security plugins sign everyone out a fixed time after the last login
 msgstr "Alguns plugins de segurança desconectam todos um tempo fixo depois do último login. Com esta opção ligada, uma sessão aberta no app fica fora dessa regra e, em troca, passa a exigir o bloqueio do app. As sessões no computador continuam seguindo a regra do plugin. Uma sessão aberta antes de ligar a opção precisa de mais um login no app."
 
 #: src/admin/settings-page.php:332 src/admin/settings-page.php:335
-#: src/admin/usage-panel.php:252 templates/screen-account.php:20
+#: src/admin/usage-panel.php:332 templates/screen-account.php:20
 msgid "Name"
 msgstr "Nome"
 
@@ -880,102 +880,143 @@ msgstr "Somente testadores"
 msgid "Everyone"
 msgstr "Aberto a todos"
 
+#: src/admin/usage-panel.php:50
+msgid "Notifications sent and opened"
+msgstr "Notificações enviadas e abertas"
+
+#: src/admin/usage-panel.php:51
+msgid "Sent counts each person whose phone received a notice; opened counts a tap on it. Only these totals are kept, for 90 days."
+msgstr "Enviadas conta cada pessoa cujo celular recebeu um aviso; abertas conta um toque nele. Só esses totais são guardados, por 90 dias."
+
+#: src/admin/usage-panel.php:55 src/admin/usage-panel.php:196
+msgid "Period"
+msgstr "Período"
+
+#: src/admin/usage-panel.php:56 src/admin/usage-panel.php:83
+msgctxt "notifications sent, a column"
+msgid "Sent"
+msgstr "Enviadas"
+
+#: src/admin/usage-panel.php:57 src/admin/usage-panel.php:84
+msgid "Opened"
+msgstr "Abertas"
+
 #. translators: %d: a number of days
+#: src/admin/usage-panel.php:67
+#, php-format
+msgid "Last %d days"
+msgstr "Últimos %d dias"
+
+#: src/admin/usage-panel.php:78
+msgid "By kind, last 30 days"
+msgstr "Por tipo, últimos 30 dias"
+
 #: src/admin/usage-panel.php:82
+msgid "Kind"
+msgstr "Tipo"
+
+#: src/admin/usage-panel.php:90
+msgid "Without a kind"
+msgstr "Sem tipo"
+
+#. translators: 1: a number of notifications opened, 2: the share of those sent, as a percentage
+#: src/admin/usage-panel.php:113
+#, php-format
+msgid "%1$s (%2$d%%)"
+msgstr "%1$s (%2$d%%)"
+
+#. translators: %d: a number of days
+#: src/admin/usage-panel.php:158
 #, php-format
 msgid "Opened in the last %d days"
 msgstr "Abriram nos últimos %d dias"
 
-#: src/admin/usage-panel.php:90
+#: src/admin/usage-panel.php:166
 msgid "With notifications on"
 msgstr "Com notificações ativas"
 
-#: src/admin/usage-panel.php:97
+#: src/admin/usage-panel.php:173
 msgid "By kind of device, last 30 days"
 msgstr "Por tipo de aparelho, últimos 30 dias"
 
-#: src/admin/usage-panel.php:111
+#: src/admin/usage-panel.php:191
 msgid "Who uses the app"
 msgstr "Quem usa o app"
 
-#: src/admin/usage-panel.php:116
-msgid "Period"
-msgstr "Período"
-
-#: src/admin/usage-panel.php:124
+#: src/admin/usage-panel.php:204
 msgid "Search"
 msgstr "Buscar"
 
-#: src/admin/usage-panel.php:125
+#: src/admin/usage-panel.php:205
 msgid "Name, username or email"
 msgstr "Nome, usuário ou e-mail"
 
-#: src/admin/usage-panel.php:130
+#: src/admin/usage-panel.php:210
 msgid "Filter"
 msgstr "Filtrar"
 
-#: src/admin/usage-panel.php:141
+#: src/admin/usage-panel.php:221
 msgid "Export CSV"
 msgstr "Exportar CSV"
 
-#: src/admin/usage-panel.php:146
+#: src/admin/usage-panel.php:226
 msgid "Nobody in this period."
 msgstr "Ninguém neste período."
 
-#: src/admin/usage-panel.php:151
+#: src/admin/usage-panel.php:231
 msgid "User"
 msgstr "Usuário"
 
-#: src/admin/usage-panel.php:152 src/admin/usage-panel.php:252
+#: src/admin/usage-panel.php:232 src/admin/usage-panel.php:332
 msgid "Last opened the app"
 msgstr "Último acesso pelo app"
 
-#: src/admin/usage-panel.php:153 src/admin/usage-panel.php:252
+#: src/admin/usage-panel.php:233 src/admin/usage-panel.php:332
 #: src/app/usage.php:333
 msgid "Kind of device"
 msgstr "Tipo de aparelho"
 
-#: src/admin/usage-panel.php:187
+#: src/admin/usage-panel.php:267
 msgid "This counts who opened the installed app in the period, not who still has it installed: a phone does not tell the site when the app is removed."
 msgstr "Conta quem abriu o app instalado no período, não quem ainda o tem instalado: o celular não avisa o site quando o app é removido."
 
-#: src/admin/usage-panel.php:188
+#: src/admin/usage-panel.php:268
 msgid "Per person, the site keeps only the date of the last opening of the installed app and the kind of device: no IP address, model or device identifier. The record is part of WordPress's personal data export and erasure, goes when the account is deleted, and is removed when the plugin is uninstalled."
 msgstr "Por pessoa, o site guarda só a data do último acesso pelo app instalado e o tipo de aparelho: nada de endereço IP, modelo ou identificador do aparelho. O registro entra na exportação e na exclusão de dados pessoais do WordPress, sai quando a conta é excluída e é apagado ao desinstalar o plugin."
 
-#: src/admin/usage-panel.php:202
+#: src/admin/usage-panel.php:282
 msgid "Last 7 days"
 msgstr "Últimos 7 dias"
 
-#: src/admin/usage-panel.php:203
+#: src/admin/usage-panel.php:283
 msgid "Last 30 days"
 msgstr "Últimos 30 dias"
 
-#: src/admin/usage-panel.php:204
+#: src/admin/usage-panel.php:284
 msgid "Last 90 days"
 msgstr "Últimos 90 dias"
 
-#: src/admin/usage-panel.php:205
+#: src/admin/usage-panel.php:285
 msgid "Not seen for more than 90 days"
 msgstr "Sem uso há mais de 90 dias"
 
 #. translators: %s: a date
-#: src/admin/usage-panel.php:221
+#: src/admin/usage-panel.php:301
 #, php-format
 msgid "Today (%s)"
 msgstr "Hoje (%s)"
 
 #. translators: 1: how long ago, as "3 days", 2: a date
-#: src/admin/usage-panel.php:224
+#: src/admin/usage-panel.php:304
 #, php-format
 msgid "%1$s ago (%2$s)"
 msgstr "Há %1$s (%2$s)"
 
-#: src/admin/usage-panel.php:244
+#: src/admin/usage-panel.php:324
 msgid "Sorry, you are not allowed to export app usage."
 msgstr "Você não tem permissão para exportar o uso do app."
 
-#: src/admin/usage-panel.php:252 templates/screen-account.php:22
+#: src/admin/usage-panel.php:332 templates/screen-account.php:22
 msgid "Email"
 msgstr "E-mail"
 
@@ -1143,7 +1184,7 @@ msgstr "iPhone"
 msgid "Computer"
 msgstr "Computador"
 
-#: src/push/dispatch.php:225
+#: src/push/dispatch.php:234
 msgid "Notifications work on this device."
 msgstr "As notificações funcionam neste aparelho."
 
@@ -1339,6 +1380,10 @@ msgstr "Uso do app conta quem abriu o app instalado nos últimos 7, 30 e 90 dias
 #: templates/docs/usage.php:15
 msgid "Per person, the site keeps only the date of the last opening and the kind of device. The figure for notifications counts the accounts that turned them on in at least one browser."
 msgstr "Por pessoa, o site guarda só a data do último acesso e o tipo de aparelho. O número de notificações conta as contas que as ativaram em pelo menos um navegador."
+
+#: templates/docs/usage.php:16
+msgid "With notifications on, Notifications sent and opened shows, for the last 7, 30 and 90 days and then per kind over 30 days, how many people's phones received a notice and how many tapped it. Only these totals are kept, per day, for 90 days: never who received or opened what. A tap is counted once, through an address the site signs into each notice, so it cannot be inflated by hand. The test notice is not counted."
+msgstr "Com as notificações ligadas, Notificações enviadas e abertas mostra, nos últimos 7, 30 e 90 dias e depois por tipo em 30 dias, quantos celulares de pessoas receberam um aviso e quantos tocaram nele. Só esses totais são guardados, por dia, por 90 dias: nunca quem recebeu ou abriu o quê. Um toque é contado uma vez, por um endereço que o site assina em cada aviso, então não pode ser inflado à mão. A notificação de teste não é contada."
 
 #: templates/frame.php:27
 msgid "Skip to content"
