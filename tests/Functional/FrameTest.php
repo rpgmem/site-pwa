@@ -203,6 +203,79 @@ final class FrameTest extends WP_UnitTestCase {
 		remove_all_filters( 'site_pwa_preference_sections' );
 	}
 
+	/**
+	 * One Notifications section (#131): a block names the section it belongs
+	 * in with `parent`, the app's own or another plugin's, ordered by
+	 * `position`; a parent that is not there leaves it a section, and the
+	 * old `notifications` id with no parent joins the app's section.
+	 */
+	public function test_a_block_joins_the_section_it_names(): void {
+		$block = static fn( string $text ): callable => static fn(): string => '<p>' . $text . '</p>';
+		add_filter(
+			'site_pwa_preference_sections',
+			static function ( array $sections ) use ( $block ): array {
+				$sections['by-email']     = array(
+					'label'    => 'By e-mail',
+					'parent'   => 'notifications',
+					'position' => 20,
+					'render'   => $block( 'email-block' ),
+				);
+				$sections['by-sms']       = array(
+					'label'    => 'By SMS',
+					'parent'   => 'notifications',
+					'position' => 5,
+					'render'   => $block( 'sms-block' ),
+				);
+				$sections['device-check'] = array(
+					'label'  => 'Device test',
+					'render' => $block( 'device-section' ),
+				);
+				$sections['camera']       = array(
+					'label'  => 'Camera',
+					'parent' => 'device-check',
+					'render' => $block( 'camera-block' ),
+				);
+				$sections['orphan']       = array(
+					'label'  => 'Orphan',
+					'parent' => 'nowhere',
+					'render' => $block( 'orphan-section' ),
+				);
+				return $sections;
+			}
+		);
+
+		$tree = Frame::preferenceTree( Frame::preferenceSections( wp_get_current_user() ) );
+		self::assertSame( array( 'by-sms', 'by-email' ), array_column( $tree['notifications'], 'id' ), 'ordered by position' );
+		self::assertSame( array( 'device-check', 'orphan' ), array_map( static fn( array $entry ): string => $entry['section']['id'], $tree['sections'] ), 'an unknown parent keeps its own section' );
+		self::assertSame( array( 'camera' ), array_column( $tree['sections'][0]['children'], 'id' ) );
+
+		$html = $this->screen( 'preferences' );
+		self::assertSame( 1, substr_count( $html, '<h2 id="site-pwa-pref-notifications">Notifications</h2>' ), 'one Notifications section' );
+		self::assertStringContainsString( '<h3 class="site-pwa-pref-block" id="site-pwa-pref-by-email">By e-mail</h3>', $html );
+		self::assertLessThan( strpos( $html, 'email-block' ), strpos( $html, 'sms-block' ) );
+		self::assertLessThan( strpos( $html, 'device-section' ), strpos( $html, 'email-block' ), 'the blocks sit inside Notifications, before the next section' );
+		self::assertLessThan( strpos( $html, 'camera-block' ), strpos( $html, 'device-section' ) );
+		self::assertStringNotContainsString( '<h2 id="site-pwa-pref-by-email"', $html );
+		remove_all_filters( 'site_pwa_preference_sections' );
+
+		// A consumer written before `parent`: its `notifications` section joins as a block.
+		add_filter(
+			'site_pwa_preference_sections',
+			static function ( array $sections ) use ( $block ): array {
+				$sections['notifications'] = array(
+					'label'  => 'Notifications',
+					'render' => $block( 'legacy-block' ),
+				);
+				return $sections;
+			}
+		);
+		$html = $this->screen( 'preferences' );
+		self::assertSame( 1, substr_count( $html, '<h2 id="site-pwa-pref-notifications">' ) );
+		self::assertStringContainsString( 'legacy-block', $html );
+		self::assertStringContainsString( '<h3 class="site-pwa-pref-block" id="site-pwa-pref-notifications">Notifications</h3>', $html );
+		remove_all_filters( 'site_pwa_preference_sections' );
+	}
+
 	public function test_the_account_screen_shows_the_users_own_details_and_the_way_out(): void {
 		$html = $this->screen( 'account' );
 

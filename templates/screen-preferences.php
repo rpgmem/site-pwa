@@ -1,12 +1,14 @@
 <?php
 /**
  * Preferences, reached from More: the appearance on this device and the
- * screen lock, kept on the device by more.js and lock.js, then the sections
- * other plugins add through `site_pwa_preference_sections`.
+ * screen lock, kept on the device by more.js and lock.js; then one
+ * Notifications section, the push panel first and the blocks plugins add
+ * to it after; then the sections other plugins add through
+ * `site_pwa_preference_sections`, each with the blocks that name it (#131).
  *
  * @package SitePwa
  *
- * @var array{pref_sections: list<array{id: string, label: string, html: string}>} $site_pwa Values built by Frame::render().
+ * @var array{pref_sections: array{notifications: list<array{id: string, label: string, html: string, parent: string, position: int}>, sections: list<array{section: array{id: string, label: string, html: string, parent: string, position: int}, children: list<array{id: string, label: string, html: string, parent: string, position: int}>}>}} $site_pwa Values built by Frame::render().
  */
 
 use SitePwa\App\Icons;
@@ -54,10 +56,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</section>
 
+	<?php if ( Dispatch::enabled() || array() !== $site_pwa['pref_sections']['notifications'] ) : ?>
+		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-notifications">
+			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-notifications"><?php esc_html_e( 'Notifications', 'site-pwa' ); ?></h2></div>
+	<?php endif; ?>
 	<?php if ( Dispatch::enabled() ) : ?>
 		<?php // Notifications on this device (#117): push.js shows the one state that fits the browser. ?>
-		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-push">
-			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-push"><?php esc_html_e( 'Notifications', 'site-pwa' ); ?></h2></div>
+			<h3 class="site-pwa-pref-block" id="site-pwa-pref-push"><?php esc_html_e( 'On this device', 'site-pwa' ); ?></h3>
 			<?php /* translators: %d: a number of devices, two or more */ ?>
 			<div class="site-pwa-panel site-pwa-preferences site-pwa-push" data-site-pwa-push data-key="<?php echo esc_attr( Keys::publicKey() ); ?>" data-rest="<?php echo esc_url( rest_url( 'site-pwa/v1/push/' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-sent-none="<?php esc_attr_e( 'The test reached no device. Turn notifications off and on again.', 'site-pwa' ); ?>" data-sent-one="<?php esc_attr_e( 'Test sent. It should appear in a moment.', 'site-pwa' ); ?>" data-sent-many="<?php echo esc_attr( __( 'Test sent to %d devices.', 'site-pwa' ) ); ?>" data-failed="<?php esc_attr_e( 'That did not work. Check the connection and try again.', 'site-pwa' ); ?>" data-saved="<?php esc_attr_e( 'Saved.', 'site-pwa' ); ?>">
 				<p class="site-pwa-muted" data-push-state="wait"><?php esc_html_e( 'Checking this device…', 'site-pwa' ); ?></p>
@@ -91,15 +96,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php endforeach; ?>
 				<p class="site-pwa-lock-status" role="status" aria-live="polite" data-push-status></p>
 			</div>
+	<?php endif; ?>
+	<?php if ( Dispatch::enabled() || array() !== $site_pwa['pref_sections']['notifications'] ) : ?>
+			<?php foreach ( $site_pwa['pref_sections']['notifications'] as $site_pwa_block ) : ?>
+				<h3 class="site-pwa-pref-block" id="site-pwa-pref-<?php echo esc_attr( $site_pwa_block['id'] ); ?>"><?php echo esc_html( $site_pwa_block['label'] ); ?></h3>
+				<div class="site-pwa-panel site-pwa-preferences site-pwa-pref-section">
+					<?php echo $site_pwa_block['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a registered plugin's own markup, as a screen's render. ?>
+				</div>
+			<?php endforeach; ?>
 		</section>
 	<?php endif; ?>
 
-	<?php foreach ( $site_pwa['pref_sections'] as $site_pwa_section ) : ?>
+	<?php foreach ( $site_pwa['pref_sections']['sections'] as $site_pwa_entry ) : ?>
+		<?php $site_pwa_section = $site_pwa_entry['section']; ?>
 		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-<?php echo esc_attr( $site_pwa_section['id'] ); ?>">
 			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-<?php echo esc_attr( $site_pwa_section['id'] ); ?>"><?php echo esc_html( $site_pwa_section['label'] ); ?></h2></div>
 			<div class="site-pwa-panel site-pwa-preferences site-pwa-pref-section">
 				<?php echo $site_pwa_section['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a registered plugin's own markup, as a screen's render. ?>
 			</div>
+			<?php foreach ( $site_pwa_entry['children'] as $site_pwa_block ) : ?>
+				<h3 class="site-pwa-pref-block" id="site-pwa-pref-<?php echo esc_attr( $site_pwa_block['id'] ); ?>"><?php echo esc_html( $site_pwa_block['label'] ); ?></h3>
+				<div class="site-pwa-panel site-pwa-preferences site-pwa-pref-section">
+					<?php echo $site_pwa_block['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a registered plugin's own markup, as a screen's render. ?>
+				</div>
+			<?php endforeach; ?>
 		</section>
 	<?php endforeach; ?>
 </div>

@@ -19,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **The settings screen takes Free Form Certificate's measures, icon names and documentation card** (#129). Icons and spacing measure as FFC's, a tab or topic named like one of FFC's wears its icon, and the documentation opens with what the plugin is, who made it and its licence. Tested up to WordPress 7.1.5.
-
+- **Preferences has one Notifications section, and plugins add blocks to it** (#131). The push panel is "On this device"; a plugin's entry in `site_pwa_preference_sections` can name a `parent` section and a `position`, so its e-mail options sit under the same heading instead of a second "Notifications".
 
 ## [1.1.0] (2026-12-01) — `cb1ee3d`
 
