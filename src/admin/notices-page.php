@@ -84,6 +84,17 @@ final class NoticesPage {
 		Theme::enqueue();
 		$css = Plugin::asset( 'assets/css/admin.css' );
 		wp_enqueue_style( 'site-pwa-admin', Plugin::url() . $css, array(), Plugin::assetVersion( $css ) );
+		$transfer = Plugin::asset( 'assets/js/admin-transfer.js' );
+		wp_enqueue_script(
+			self::SCRIPT . '-transfer',
+			Plugin::url() . $transfer,
+			array(),
+			Plugin::assetVersion( $transfer ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 		$js = Plugin::asset( 'assets/js/admin-notice.js' );
 		wp_enqueue_script(
 			self::SCRIPT,
@@ -261,15 +272,48 @@ final class NoticesPage {
 							<tr>
 								<th scope="row"><?php esc_html_e( 'Only these groups', 'site-pwa' ); ?></th>
 								<td>
+									<?php
+									// The checkboxes post the groups; admin-transfer.js draws each
+									// source as a two-column picker over them (#174), and without
+									// JavaScript they stay as they are.
+									?>
 									<?php foreach ( $site_pwa_sources as $site_pwa_source => $site_pwa_group ) : ?>
-										<fieldset class="site-pwa-notice-segments">
+										<fieldset class="site-pwa-notice-segments" data-site-pwa-transfer>
 											<legend><?php echo esc_html( $site_pwa_group['label'] ); ?></legend>
 											<?php foreach ( $site_pwa_group['options'] as $site_pwa_key => $site_pwa_name ) : ?>
-												<label><input type="checkbox" name="segments[]" value="<?php echo esc_attr( $site_pwa_source . ':' . $site_pwa_key ); ?>"> <?php echo esc_html( $site_pwa_name ); ?></label>
+												<?php $site_pwa_detail = $site_pwa_group['details'][ $site_pwa_key ]; ?>
+												<label><input type="checkbox" name="segments[]" value="<?php echo esc_attr( $site_pwa_source . ':' . $site_pwa_key ); ?>" data-key="<?php echo esc_attr( (string) $site_pwa_key ); ?>" data-name="<?php echo esc_attr( $site_pwa_detail['name'] ); ?>" data-parent="<?php echo esc_attr( $site_pwa_detail['parent'] ); ?>" data-depth="<?php echo esc_attr( (string) $site_pwa_detail['depth'] ); ?>"<?php echo '' !== $site_pwa_detail['color'] ? ' data-color="' . esc_attr( $site_pwa_detail['color'] ) . '"' : ''; ?><?php echo null !== $site_pwa_detail['count'] ? ' data-count="' . esc_attr( (string) $site_pwa_detail['count'] ) . '"' : ''; ?>> <?php echo esc_html( $site_pwa_name ); ?></label>
 											<?php endforeach; ?>
 										</fieldset>
 									<?php endforeach; ?>
-									<p class="description"><?php esc_html_e( 'Optional. With groups ticked, the notice reaches only the people in "Send to" who are also in at least one of them. Other plugins offer these groups.', 'site-pwa' ); ?></p>
+									<template data-site-pwa-transfer-template>
+										<div class="site-pwa-transfer">
+											<div class="site-pwa-transfer-col" data-transfer-available>
+												<div class="site-pwa-transfer-head"><?php esc_html_e( 'Available', 'site-pwa' ); ?></div>
+												<input type="search" class="site-pwa-transfer-search" placeholder="<?php esc_attr_e( 'Filter…', 'site-pwa' ); ?>" aria-label="<?php esc_attr_e( 'Filter the groups', 'site-pwa' ); ?>">
+												<ul class="site-pwa-transfer-items" role="listbox" aria-multiselectable="true" aria-label="<?php esc_attr_e( 'Available', 'site-pwa' ); ?>"></ul>
+											</div>
+											<div class="site-pwa-transfer-actions">
+												<?php
+												foreach (
+													array(
+														'add'        => array( 'chevron-right', __( 'Add selected', 'site-pwa' ) ),
+														'add-all'    => array( 'chevrons-right', __( 'Add all', 'site-pwa' ) ),
+														'remove'     => array( 'chevron-left', __( 'Remove selected', 'site-pwa' ) ),
+														'remove-all' => array( 'chevrons-left', __( 'Remove all', 'site-pwa' ) ),
+													) as $site_pwa_action => $site_pwa_button
+												) :
+													?>
+													<button type="button" class="site-pwa-btn site-pwa-btn-icon" data-transfer-<?php echo esc_attr( $site_pwa_action ); ?> aria-label="<?php echo esc_attr( $site_pwa_button[1] ); ?>" title="<?php echo esc_attr( $site_pwa_button[1] ); ?>"><?php echo Icons::svg( $site_pwa_button[0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></button>
+												<?php endforeach; ?>
+											</div>
+											<div class="site-pwa-transfer-col" data-transfer-selected>
+												<div class="site-pwa-transfer-head"><?php esc_html_e( 'Selected', 'site-pwa' ); ?></div>
+												<ul class="site-pwa-transfer-items" role="listbox" aria-multiselectable="true" aria-label="<?php esc_attr_e( 'Selected', 'site-pwa' ); ?>"></ul>
+											</div>
+										</div>
+									</template>
+									<p class="description"><?php esc_html_e( 'Optional. With groups chosen, the notice reaches only the people in "Send to" who are also in at least one of them. Other plugins offer these groups.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 						<?php endif; ?>

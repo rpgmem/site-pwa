@@ -77,7 +77,8 @@ final class Notices {
 	 * The filter through which a plugin offers segments: source id =>
 	 * `label`, `options` (id => label, in the order shown) and `users`, a
 	 * callable that takes the chosen ids and returns the user ids in any of
-	 * them. See docs/screens.md "Segments for App notice".
+	 * them; optionally `details` (id => `name`, `color`, `count`, `parent`),
+	 * which draw the picker (#174). See docs/screens.md "Segments for App notice".
 	 */
 	public const SEGMENTS = 'site_pwa_notice_segments';
 
@@ -85,6 +86,11 @@ final class Notices {
 	 * A source id: plain, so a segment's key is `source:option`.
 	 */
 	public const SOURCE_PATTERN = '/^[a-z0-9_]{1,64}$/';
+
+	/**
+	 * How deep the picker indents a group under its parents (#174).
+	 */
+	public const MAX_DEPTH = 5;
 
 	/**
 	 * Audiences: everyone with the app, the testers, or `role:` and a role.
@@ -213,8 +219,12 @@ final class Notices {
 
 	/**
 	 * The segment sources other plugins offer, anything malformed left out.
+	 * Each option's details (#174) carry what the picker draws: a short name
+	 * under its parent, a colour, the number of people the group holds, and
+	 * its parent among the same source's options with the depth that gives,
+	 * a malformed detail left out on its own.
 	 *
-	 * @return array<string, array{label: string, options: array<string, string>, users: callable}>
+	 * @return array<string, array{label: string, options: array<string, string>, users: callable, details: array<string, array{name: string, color: string, count: ?int, parent: string, depth: int}>}>
 	 */
 	public static function sources(): array {
 		$offered = apply_filters( 'site_pwa_notice_segments', array() );
@@ -239,8 +249,59 @@ final class Notices {
 					'label'   => $label,
 					'options' => $options,
 					'users'   => $users,
+					'details' => self::details( $options, is_array( $source['details'] ?? null ) ? $source['details'] : array() ),
 				);
 			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The details of a source's options (#174), one per option: the name the
+	 * picker draws (the option's label unless the source gives a shorter
+	 * one, which the indentation under a parent makes enough), a `#rrggbb`
+	 * colour or '', a count of people or null, and a parent that is another
+	 * option of the same source or '', with the depth it gives. A parent
+	 * chain that loops or runs deeper than MAX_DEPTH stops there, so a bad
+	 * source cannot hang the screen.
+	 *
+	 * @param array<string, string> $options The source's options.
+	 * @param array<mixed>          $offered What the source passed as `details`.
+	 * @return array<string, array{name: string, color: string, count: ?int, parent: string, depth: int}>
+	 */
+	private static function details( array $options, array $offered ): array {
+		$parents = array();
+		$out     = array();
+		foreach ( $options as $key => $label ) {
+			$detail = $offered[ $key ] ?? null;
+			$detail = is_array( $detail ) ? $detail : array();
+			$color  = is_string( $detail['color'] ?? null ) ? sanitize_hex_color( $detail['color'] ) : '';
+			$count  = $detail['count'] ?? null;
+			$parent = is_scalar( $detail['parent'] ?? null ) ? (string) $detail['parent'] : '';
+			$name   = is_string( $detail['name'] ?? null ) ? trim( $detail['name'] ) : '';
+
+			$parents[ $key ] = '' !== $parent && $parent !== (string) $key && isset( $options[ $parent ] ) ? $parent : '';
+			$out[ $key ]     = array(
+				'name'   => '' !== $name ? $name : $label,
+				'color'  => is_string( $color ) && 7 === strlen( $color ) ? strtolower( $color ) : '',
+				'count'  => is_int( $count ) && $count >= 0 ? $count : null,
+				'parent' => $parents[ $key ],
+				'depth'  => 0,
+			);
+		}
+		foreach ( array_keys( $out ) as $key ) {
+			$depth = 0;
+			$at    = $parents[ $key ];
+			while ( '' !== $at && $depth < self::MAX_DEPTH ) {
+				++$depth;
+				$at = $parents[ $at ];
+			}
+			if ( '' !== $at ) {
+				// A loop or a chain past the limit: the option stands alone.
+				$out[ $key ]['parent'] = '';
+				$depth                 = 0;
+			}
+			$out[ $key ]['depth'] = $depth;
 		}
 		return $out;
 	}

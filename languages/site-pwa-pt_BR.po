@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 14:37+0000\n"
+"POT-Creation-Date: 2026-12-02 17:16+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -311,7 +311,7 @@ msgstr "Entraram"
 msgid "Expires"
 msgstr "Expira"
 
-#: src/admin/invites-panel.php:159 src/admin/notices-page.php:242
+#: src/admin/invites-panel.php:159 src/admin/notices-page.php:253
 #: src/push/inbox.php:181
 msgid "Link"
 msgstr "Link"
@@ -371,164 +371,196 @@ msgid "Sorry, you are not allowed to manage invites."
 msgstr "Você não tem permissão para gerenciar convites."
 
 #: src/admin/notices-page.php:67 src/admin/notices-page.php:68
-#: src/admin/notices-page.php:218
+#: src/admin/notices-page.php:229
 msgid "App notice"
 msgstr "Aviso do app"
 
-#: src/admin/notices-page.php:167
+#: src/admin/notices-page.php:178
 msgid "Sorry, you are not allowed to send notices."
 msgstr "Você não tem permissão para enviar avisos."
 
-#: src/admin/notices-page.php:190
+#: src/admin/notices-page.php:201
 msgid "Notice sent. It reaches each person's devices in a moment and stays in More → Notifications."
 msgstr "Aviso enviado. Ele chega aos aparelhos de cada pessoa em instantes e fica em Mais → Notificações."
 
-#: src/admin/notices-page.php:191
+#: src/admin/notices-page.php:202
 msgid "Notice scheduled. It can be cancelled below until it goes out."
 msgstr "Aviso agendado. Ele pode ser cancelado abaixo até ser enviado."
 
-#: src/admin/notices-page.php:192
+#: src/admin/notices-page.php:203
 msgid "Notice cancelled."
 msgstr "Aviso cancelado."
 
-#: src/admin/notices-page.php:193
+#: src/admin/notices-page.php:204
 msgid "That notice has already gone out or was cancelled."
 msgstr "Esse aviso já foi enviado ou foi cancelado."
 
-#: src/admin/notices-page.php:194 src/admin/notices-page.php:223
-#: src/push/notices.php:374
+#: src/admin/notices-page.php:205 src/admin/notices-page.php:234
+#: src/push/notices.php:431
 msgid "Notifications are switched off under Settings → Site PWA → Notifications."
 msgstr "As notificações estão desligadas em Configurações → Site PWA → Notificações."
 
-#: src/admin/notices-page.php:195 src/push/notices.php:378
+#: src/admin/notices-page.php:206 src/push/notices.php:435
 msgid "The notice needs a title."
 msgstr "O aviso precisa de um título."
 
-#: src/admin/notices-page.php:196 src/push/notices.php:383
+#: src/admin/notices-page.php:207 src/push/notices.php:440
 msgid "The link must be a page on this site."
 msgstr "O link precisa ser uma página deste site."
 
-#: src/admin/notices-page.php:197 src/push/notices.php:152
-#: src/push/notices.php:387
+#: src/admin/notices-page.php:208 src/push/notices.php:158
+#: src/push/notices.php:444
 msgid "Choose who receives the notice."
 msgstr "Escolha quem recebe o aviso."
 
-#: src/admin/notices-page.php:198 src/push/notices.php:393
+#: src/admin/notices-page.php:209 src/push/notices.php:450
 msgid "A group chosen is no longer offered. Choose again."
 msgstr "Um grupo escolhido não é mais oferecido. Escolha de novo."
 
-#: src/admin/notices-page.php:199 src/push/notices.php:400
+#: src/admin/notices-page.php:210 src/push/notices.php:457
 msgid "The date and time chosen have passed."
 msgstr "A data e a hora escolhidas já passaram."
 
-#: src/admin/notices-page.php:200
+#: src/admin/notices-page.php:211
 msgid "The date and time could not be read."
 msgstr "Não foi possível ler a data e a hora."
 
-#: src/admin/notices-page.php:201 src/push/notices.php:404
+#: src/admin/notices-page.php:212 src/push/notices.php:461
 msgid "The limit of notices for that day is reached. It can be changed under Settings → Site PWA → Notifications."
 msgstr "O limite de avisos desse dia foi atingido. Ele pode ser alterado em Configurações → Site PWA → Notificações."
 
-#: src/admin/notices-page.php:227
+#: src/admin/notices-page.php:238
 msgid "Send a notice"
 msgstr "Enviar um aviso"
 
-#: src/admin/notices-page.php:228
+#: src/admin/notices-page.php:239
 msgid "It reaches the app on each person's phones and stays in More → Notifications. It shows on a locked screen, so keep anything private out of it. Each person can switch notices off under More → Preferences."
 msgstr "Ele chega ao app nos celulares de cada pessoa e fica em Mais → Notificações. Aparece na tela bloqueada, então não coloque nada privado nele. Cada pessoa pode desligar os avisos em Mais → Preferências."
 
-#: src/admin/notices-page.php:234 src/admin/notices-page.php:312
+#: src/admin/notices-page.php:245 src/admin/notices-page.php:356
 #: src/push/inbox.php:173
 msgid "Title"
 msgstr "Título"
 
-#: src/admin/notices-page.php:238 src/push/inbox.php:177
+#: src/admin/notices-page.php:249 src/push/inbox.php:177
 msgid "Text"
 msgstr "Texto"
 
-#: src/admin/notices-page.php:245
+#: src/admin/notices-page.php:256
 msgid "Optional: a page on this site that a tap opens. Without one, a tap opens the app."
 msgstr "Opcional: uma página deste site que abre com um toque. Sem ela, o toque abre o app."
 
-#: src/admin/notices-page.php:249 src/admin/notices-page.php:313
+#: src/admin/notices-page.php:260 src/admin/notices-page.php:357
 msgid "Send to"
 msgstr "Enviar para"
 
-#: src/admin/notices-page.php:256
+#: src/admin/notices-page.php:267
 msgid "Among the people who use the app: notifications on in some device, or the installed app opened."
 msgstr "Entre as pessoas que usam o app: com notificações ativas em algum aparelho, ou que abriram o app instalado."
 
-#: src/admin/notices-page.php:262
+#: src/admin/notices-page.php:273
 msgid "Only these groups"
 msgstr "Só estes grupos"
 
-#: src/admin/notices-page.php:272
-msgid "Optional. With groups ticked, the notice reaches only the people in \"Send to\" who are also in at least one of them. Other plugins offer these groups."
-msgstr "Opcional. Com grupos marcados, o aviso chega só às pessoas de \"Enviar para\" que também estão em pelo menos um deles. Outros plugins oferecem esses grupos."
+#: src/admin/notices-page.php:292 src/admin/notices-page.php:294
+msgid "Available"
+msgstr "Disponível"
 
-#: src/admin/notices-page.php:277 src/admin/notices-page.php:311
+#: src/admin/notices-page.php:293
+msgid "Filter the groups"
+msgstr "Filtrar os grupos"
+
+#: src/admin/notices-page.php:293
+msgid "Filter…"
+msgstr "Filtrar…"
+
+#: src/admin/notices-page.php:300
+msgid "Add selected"
+msgstr "Adicionar marcados"
+
+#: src/admin/notices-page.php:301
+msgid "Add all"
+msgstr "Adicionar todos"
+
+#: src/admin/notices-page.php:302
+msgid "Remove selected"
+msgstr "Remover marcados"
+
+#: src/admin/notices-page.php:303
+msgid "Remove all"
+msgstr "Remover todos"
+
+#: src/admin/notices-page.php:311 src/admin/notices-page.php:312
+msgid "Selected"
+msgstr "Selecionado"
+
+#: src/admin/notices-page.php:316
+msgid "Optional. With groups chosen, the notice reaches only the people in \"Send to\" who are also in at least one of them. Other plugins offer these groups."
+msgstr "Opcional. Com grupos escolhidos, o aviso chega só às pessoas de \"Enviar para\" que também estão em pelo menos um deles. Outros plugins oferecem esses grupos."
+
+#: src/admin/notices-page.php:321 src/admin/notices-page.php:355
 msgid "When"
 msgstr "Quando"
 
 #. translators: %s: the site's time zone
-#: src/admin/notices-page.php:281
+#: src/admin/notices-page.php:325
 #, php-format
 msgid "Optional. Empty sends it now. In the site's time zone (%s)."
 msgstr "Opcional. Vazio envia agora. No fuso horário do site (%s)."
 
-#: src/admin/notices-page.php:286
+#: src/admin/notices-page.php:330
 msgid "People it reaches now:"
 msgstr "Pessoas que ele alcança agora:"
 
 #. translators: 1: notices still allowed today, 2: the daily limit
-#: src/admin/notices-page.php:290
+#: src/admin/notices-page.php:334
 #, php-format
 msgid "Notices left today: %1$d of %2$d."
 msgstr "Avisos restantes hoje: %1$d de %2$d."
 
-#: src/admin/notices-page.php:294
+#: src/admin/notices-page.php:338
 msgid "Send notice"
 msgstr "Enviar aviso"
 
-#: src/admin/notices-page.php:301
+#: src/admin/notices-page.php:345
 msgid "Last notices"
 msgstr "Últimos avisos"
 
-#: src/admin/notices-page.php:304
+#: src/admin/notices-page.php:348
 msgid "No notice was sent yet."
 msgstr "Nenhum aviso foi enviado ainda."
 
 #. translators: %d: how many notices are kept
-#: src/admin/notices-page.php:307
+#: src/admin/notices-page.php:351
 #, php-format
 msgid "The last %d notices: who sent them and to how many people, never who those people are."
 msgstr "Os últimos %d avisos: quem os enviou e para quantas pessoas, nunca quem são essas pessoas."
 
-#: src/admin/notices-page.php:314
+#: src/admin/notices-page.php:358
 msgid "Sent by"
 msgstr "Enviado por"
 
-#: src/admin/notices-page.php:315
+#: src/admin/notices-page.php:359
 msgid "People"
 msgstr "Pessoas"
 
-#: src/admin/notices-page.php:316
+#: src/admin/notices-page.php:360
 msgid "Status"
 msgstr "Situação"
 
-#: src/admin/notices-page.php:339
+#: src/admin/notices-page.php:383
 msgid "Scheduled"
 msgstr "Agendado"
 
-#: src/admin/notices-page.php:342
+#: src/admin/notices-page.php:386
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/admin/notices-page.php:346
+#: src/admin/notices-page.php:390
 msgid "Cancelled"
 msgstr "Cancelado"
 
-#: src/admin/notices-page.php:348 src/push/inbox.php:169
+#: src/admin/notices-page.php:392 src/push/inbox.php:169
 msgid "Sent"
 msgstr "Enviada"
 
@@ -587,8 +619,8 @@ msgstr "Quem pode usar o app"
 msgid "Off: nobody; a browser that installed the app removes its service worker on its next visit. Testers only: the app, the site banner and the install page exist only for the testers below and the site's administrators; to anyone else its addresses are not found, and no browser offers to install it. Everyone: every user of the site."
 msgstr "Desligado: ninguém; um navegador que instalou o app remove o service worker na próxima visita. Somente testadores: o app, o banner do site e a página de instalação existem só para os testadores abaixo e os administradores do site; para os demais, os endereços não são encontrados, e nenhum navegador oferece instalar. Aberto a todos: todos os usuários do site."
 
-#: src/admin/settings-page.php:233 src/push/notices.php:196
-#: src/push/notices.php:211
+#: src/admin/settings-page.php:233 src/push/notices.php:202
+#: src/push/notices.php:217
 msgid "Testers"
 msgstr "Testadores"
 
@@ -1403,20 +1435,20 @@ msgstr "Notificações recebidas no app"
 msgid "A new post on the site."
 msgstr "Um post novo no site."
 
-#: src/push/notices.php:180
+#: src/push/notices.php:186
 msgid "Notices"
 msgstr "Avisos"
 
-#: src/push/notices.php:181
+#: src/push/notices.php:187
 msgid "A notice the site's team sends to everyone, such as a closure."
 msgstr "Um aviso que a equipe do site envia a todos, como um fechamento."
 
-#: src/push/notices.php:194
+#: src/push/notices.php:200
 msgid "Everyone with the app"
 msgstr "Todos com o app"
 
 #. translators: %s: a role's name
-#: src/push/notices.php:200
+#: src/push/notices.php:206
 #, php-format
 msgid "Role: %s"
 msgstr "Perfil: %s"
@@ -1587,10 +1619,14 @@ msgid "Tools → App notice sends a notice by hand, such as a closure: a title, 
 msgstr "Ferramentas → Aviso do app envia um aviso manualmente, como um fechamento: um título, um texto curto e, opcionalmente, uma página deste site que abre com um toque. Ele vai para todos que usam o app, para um perfil ou para os testadores enquanto o app é só para testadores, na hora ou em um momento escolhido. Um aviso agendado pode ser cancelado até ser enviado."
 
 #: templates/docs/notifications.php:22
-msgid "When another plugin offers groups of its own, such as Free Form Certificate's audiences, the form also lists them under \"Only these groups\": with groups ticked, the notice reaches only the people in \"Send to\" who are also in at least one of them. \"People it reaches now\" counts them as the choices change, before each person's own choice of notices. The record keeps the groups' names and the count, never who received it."
-msgstr "Quando outro plugin oferece grupos próprios, como os públicos-alvo do Free Form Certificate, o formulário também os lista em \"Só estes grupos\": com grupos marcados, o aviso chega só às pessoas de \"Enviar para\" que também estão em pelo menos um deles. \"Pessoas que ele alcança agora\" as conta conforme as escolhas mudam, antes da escolha de avisos de cada pessoa. O registro guarda os nomes dos grupos e a contagem, nunca quem recebeu."
+msgid "When another plugin offers groups of its own, such as Free Form Certificate's audiences, the form also lists them under \"Only these groups\": with groups chosen, the notice reaches only the people in \"Send to\" who are also in at least one of them. \"People it reaches now\" counts them as the choices change, before each person's own choice of notices. The record keeps the groups' names and the count, never who received it."
+msgstr "Quando outro plugin oferece grupos próprios, como os públicos-alvo do Free Form Certificate, o formulário também os mostra em \"Só estes grupos\": com grupos escolhidos, o aviso chega só às pessoas de \"Enviar para\" que também estão em pelo menos um deles. \"Pessoas que ele alcança agora\" conta essas pessoas conforme as escolhas mudam, antes da escolha de avisos de cada pessoa. O registro guarda os nomes dos grupos e a contagem, nunca quem recebeu."
 
 #: templates/docs/notifications.php:23
+msgid "Each plugin's groups are a picker of two columns: Available, with a filter, and Selected. Click groups to mark them and move them with the arrows, or double-click one. A group under another moves with it, and the plugin may show each group's colour and how many people it holds."
+msgstr "Os grupos de cada plugin aparecem num seletor de duas colunas: Disponível, com um filtro, e Selecionado. Clique nos grupos para marcá-los e mova-os com as setas, ou dê um duplo clique em um deles. Um grupo dentro de outro vai junto com ele, e o plugin pode mostrar a cor de cada grupo e quantas pessoas ele reúne."
+
+#: templates/docs/notifications.php:24
 msgid "Administrators may send notices, and any role given the site_pwa_send_notices capability. Notices a day sets how many may go out on one day, scheduled ones included. The screen lists the last 50 notices with who sent them and to how many people, never who those people are. In the app it is the Notices kind, which each person can turn off, and every notice stays in More → Notifications."
 msgstr "Administradores podem enviar avisos, assim como qualquer perfil que receba a capacidade site_pwa_send_notices. Avisos por dia define quantos podem sair em um dia, incluindo os agendados. A tela lista os últimos 50 avisos com quem os enviou e para quantas pessoas, nunca quem são essas pessoas. No app é o tipo Avisos, que cada pessoa pode desligar, e todo aviso fica em Mais → Notificações."
 
@@ -2201,6 +2237,12 @@ msgstr "O site não está respondendo agora, provavelmente por manutenção. Agu
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "Optional. With groups ticked, the notice reaches only the people in \"Send to\" who are also in at least one of them. Other plugins offer these groups."
+#~ msgstr "Opcional. Com grupos marcados, o aviso chega só às pessoas de \"Enviar para\" que também estão em pelo menos um deles. Outros plugins oferecem esses grupos."
+
+#~ msgid "When another plugin offers groups of its own, such as Free Form Certificate's audiences, the form also lists them under \"Only these groups\": with groups ticked, the notice reaches only the people in \"Send to\" who are also in at least one of them. \"People it reaches now\" counts them as the choices change, before each person's own choice of notices. The record keeps the groups' names and the count, never who received it."
+#~ msgstr "Quando outro plugin oferece grupos próprios, como os públicos-alvo do Free Form Certificate, o formulário também os lista em \"Só estes grupos\": com grupos marcados, o aviso chega só às pessoas de \"Enviar para\" que também estão em pelo menos um deles. \"Pessoas que ele alcança agora\" as conta conforme as escolhas mudam, antes da escolha de avisos de cada pessoa. O registro guarda os nomes dos grupos e a contagem, nunca quem recebeu."
 
 #~ msgid "Shown while the app opens."
 #~ msgstr "Aparece enquanto o app abre."
