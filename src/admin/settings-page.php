@@ -18,6 +18,7 @@ use SitePwa\App\Mute;
 use SitePwa\App\Scheme;
 use SitePwa\App\Screens;
 use SitePwa\App\Routes;
+use SitePwa\App\Sessions;
 use SitePwa\Plugin;
 use SitePwa\Settings;
 
@@ -298,6 +299,29 @@ final class SettingsPage {
 										</fieldset>
 									<?php endif; ?>
 									<p class="description"><?php esc_html_e( 'Inside the app only, a hidden plugin loses its styles and scripts and what it adds to the page\'s head and footer and to a post\'s content, such as a share bar or a chat widget. The site itself does not change. Plugins that add screens to the app are not listed, so the app keeps them.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Forced sign-out', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'keep_app_sessions' ) ); ?>" value="0">
+									<label class="site-pwa-toggle">
+										<input type="checkbox" role="switch" id="site-pwa-keep-app-sessions" name="<?php echo esc_attr( $field( 'keep_app_sessions' ) ); ?>" value="1" <?php checked( $settings['keep_app_sessions'] ); ?>>
+										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
+										<span><?php esc_html_e( 'Keep the app signed in', 'site-pwa' ); ?></span>
+									</label>
+									<?php $site_pwa_forced = Sessions::active(); ?>
+									<?php if ( array() === $site_pwa_forced ) : ?>
+										<p class="description"><?php esc_html_e( 'No active plugin known to force a sign-out was found.', 'site-pwa' ); ?></p>
+									<?php else : ?>
+										<p class="description">
+											<?php
+											/* translators: %s: the names of the active plugins that force a sign-out. */
+											echo esc_html( sprintf( __( 'Active: %s.', 'site-pwa' ), implode( ', ', $site_pwa_forced ) ) );
+											?>
+										</p>
+									<?php endif; ?>
+									<p class="description"><?php esc_html_e( 'Some security plugins sign everyone out a fixed time after the last login. With this on, a session opened in the app skips that rule, and the app lock becomes mandatory for it instead. Sessions on a computer still follow the plugin\'s rule. A session opened before this was turned on needs one more sign-in in the app.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							</table>

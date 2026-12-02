@@ -223,6 +223,8 @@ The app locks with the phone's own screen lock (fingerprint, face or the phone's
 add_filter( 'site_pwa_lock_required', static fn( bool $required, WP_User $user ): bool => $required || user_can( $user, 'my_operator_capability' ), 10, 2 );
 ```
 
+The value arrives `true` for a session opened in the app when the administrator keeps app sessions past another plugin's forced sign-out (Settings → Site PWA → General → Other plugins, #138), because the lock is then what protects the phone; see [compatibility.md](compatibility.md). A consumer should keep a `true` it receives.
+
 Only a real `true` counts. The lock lives on the phone, through a platform credential (a passkey) the phone keeps for the site; nothing about it is stored on the server, and unlocking works offline. It protects against someone holding an unlocked phone, not against someone who changes the app's code on the phone.
 
 ## Keeping a screen from reloading

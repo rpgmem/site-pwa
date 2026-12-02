@@ -45,6 +45,10 @@ A browser keeps one service worker per site root, so the app's and another plugi
 * **Another plugin registers one:** Settings → Site PWA names it and the app stays off. Deactivate that plugin, or confirm the replacement, which stops that plugin's worker. The screen also lists the workers your own browser already holds for the site.
 * **A push service that must keep working:** it can share the root instead. Its script, on this site, is loaded first by the app's worker when it is returned by the `site_pwa_sw_imports` filter; a push service can also load the app's worker into its own with `importScripts( '/site-pwa-sw.js' )`.
 
+== Forced sign-out ==
+
+Some security plugins sign every user out a fixed time after the last login, which would end the app's long sign-in. With Settings → Site PWA → General → Other plugins → Forced sign-out on, a session opened in the app skips that rule and must use the app lock instead; sessions on a computer keep the plugin's rule. Handled today: All-In-One Security (AIOS), through its `aios_get_last_login_time` filter. A session opened before the setting was turned on needs one more sign-in in the app.
+
 == Privacy ==
 
 The plugin stores no personal data. It keeps its settings, the revision of its URL rules and one cache of the latest GitHub release, all deleted with the plugin. In the browser, the app's service worker caches only the offline page and the app's stylesheet: never a page, so nothing a signed-in user sees stays on the device.

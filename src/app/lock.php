@@ -25,6 +25,8 @@ use SitePwa\Settings;
  *
  * A consumer makes it mandatory for an account through the
  * `site_pwa_lock_required` filter; everyone else is invited to turn it on.
+ * It is mandatory by default for an app session kept past another plugin's
+ * forced sign-out, which is what protects the phone instead (#138).
  */
 final class Lock {
 
@@ -63,10 +65,12 @@ final class Lock {
 		 * Whether the app lock is mandatory for an account: the app shows
 		 * nothing until it is turned on.
 		 *
-		 * @param bool     $required False by default.
+		 * @param bool     $required False by default; true for an app session
+		 *                           kept past another plugin's forced sign-out
+		 *                           (Sessions::kept(), #138).
 		 * @param \WP_User $user     The signed-in user.
 		 */
-		return true === apply_filters( 'site_pwa_lock_required', false, $user );
+		return true === apply_filters( 'site_pwa_lock_required', Sessions::kept(), $user );
 	}
 
 	/**
