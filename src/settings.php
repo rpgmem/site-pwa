@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int}
  */
 final class Settings {
 
@@ -38,6 +38,13 @@ final class Settings {
 	public const NEWS_PER_PAGE     = 10;
 	public const NEWS_PER_PAGE_MIN = 5;
 	public const NEWS_PER_PAGE_MAX = 30;
+
+	/**
+	 * Notices sent by hand per day (#146): the default and the range.
+	 */
+	public const NOTICES_PER_DAY     = 3;
+	public const NOTICES_PER_DAY_MIN = 1;
+	public const NOTICES_PER_DAY_MAX = 20;
 
 	/**
 	 * The longest short name the manifest carries; home screens truncate
@@ -94,6 +101,7 @@ final class Settings {
 			'nav_center'           => App\Screens::CENTER_AUTO,
 			'keep_app_sessions'    => false,
 			'push_news_categories' => array(),
+			'notices_per_day'      => self::NOTICES_PER_DAY,
 		);
 	}
 
@@ -183,6 +191,7 @@ final class Settings {
 			'keep_app_sessions'    => array_key_exists( 'keep_app_sessions', $input ) ? ! empty( $input['keep_app_sessions'] ) : $defaults['keep_app_sessions'],
 			// Empty sends nothing (#140).
 			'push_news_categories' => self::ids( $input['push_news_categories'] ?? array() ),
+			'notices_per_day'      => self::count( $input['notices_per_day'] ?? null, $defaults['notices_per_day'], self::NOTICES_PER_DAY_MIN, self::NOTICES_PER_DAY_MAX ),
 		);
 	}
 

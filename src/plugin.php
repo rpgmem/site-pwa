@@ -70,6 +70,7 @@ final class Plugin {
 		Push\Rest::register();
 		Push\Subscriptions::register();
 		Push\Inbox::register();
+		Push\Notices::register();
 
 		if ( is_admin() ) {
 			Admin\SettingsPage::register();
@@ -77,6 +78,7 @@ final class Plugin {
 			Admin\UsagePanel::register();
 			Admin\PushTest::register();
 			Admin\Diagnostics::register();
+			Admin\NoticesPage::register();
 		}
 
 		// Not behind is_admin(): WordPress also scans for updates from cron.

@@ -747,6 +747,14 @@ final class SettingsPage {
 									<p class="description"><?php esc_html_e( 'A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
+							<tr>
+								<th scope="row"><label for="site-pwa-notices-per-day"><?php esc_html_e( 'Notices a day', 'site-pwa' ); ?></label></th>
+								<td>
+									<input type="number" class="small-text" id="site-pwa-notices-per-day" name="<?php echo esc_attr( $field( 'notices_per_day' ) ); ?>" value="<?php echo esc_attr( (string) $settings['notices_per_day'] ); ?>" min="<?php echo esc_attr( (string) Settings::NOTICES_PER_DAY_MIN ); ?>" max="<?php echo esc_attr( (string) Settings::NOTICES_PER_DAY_MAX ); ?>" required>
+									<?php /* translators: %s: the menu path of the notice screen */ ?>
+									<p class="description"><?php echo esc_html( sprintf( __( 'How many notices may go out from %s on one day, scheduled ones included. Whoever holds the site_pwa_send_notices capability sends them; administrators hold it.', 'site-pwa' ), __( 'Tools → App notice', 'site-pwa' ) ) ); ?></p>
+								</td>
+							</tr>
 							</table>
 						</div>
 					</div>

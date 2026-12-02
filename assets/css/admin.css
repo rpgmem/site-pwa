@@ -975,3 +975,11 @@ a.site-pwa-btn {
 	color: var(--site-pwa-admin-muted);
 	cursor: not-allowed;
 }
+
+/* Tools → App notice (#146): a scheduled notice's status beside its Cancel. */
+.site-pwa-notice-cancel {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
