@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <link rel="manifest" href="<?php echo esc_url( $site_pwa['manifest'] ); ?>">
 <?php endif; ?>
 <link rel="apple-touch-icon" href="<?php echo esc_url( $site_pwa['touch_icon'] ); ?>">
+<?php echo \SitePwa\App\IconGround::startupTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside startupTags(). ?>
 <link rel="stylesheet" href="<?php echo esc_url( $site_pwa['stylesheet'] ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- the app page is its own document, printed without wp_head(). ?>">
 <style><?php echo esc_html( $site_pwa['identity'] ); ?></style>
 <?php if ( '' !== $site_pwa['register'] ) : ?>

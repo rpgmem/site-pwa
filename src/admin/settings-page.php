@@ -12,6 +12,7 @@ namespace SitePwa\Admin;
 use SitePwa\App\Access;
 use SitePwa\App\AppIcon;
 use SitePwa\App\Conflicts;
+use SitePwa\App\IconGround;
 use SitePwa\App\Icons;
 use SitePwa\App\Identity;
 use SitePwa\App\Mute;
@@ -156,6 +157,9 @@ final class SettingsPage {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+		// A set of icon pictures a plugin update or a moved upload left
+		// missing is drawn here, where a wait is expected (#164).
+		IconGround::refresh();
 		$settings  = Settings::get();
 		$conflicts = Conflicts::active();
 		$field     = static fn( string $key ): string => Settings::OPTION . '[' . $key . ']';
@@ -409,7 +413,7 @@ final class SettingsPage {
 								<th scope="row"><label for="site-pwa-background-color"><?php esc_html_e( 'Background colour', 'site-pwa' ); ?></label></th>
 								<td>
 									<input type="color" id="site-pwa-background-color" name="<?php echo esc_attr( $field( 'background_color' ) ); ?>" value="<?php echo esc_attr( $settings['background_color'] ); ?>">
-									<p class="description"><?php esc_html_e( 'Shown while the app opens.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Shown while the app opens. On an iPhone or iPad, the site also draws the startup images from the icon on this colour.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							</table>
@@ -456,12 +460,28 @@ final class SettingsPage {
 									<?php
 									$site_pwa_mask_site   = AppIcon::previewUrl( AppIcon::SITE, 0 );
 									$site_pwa_mask_custom = AppIcon::previewUrl( AppIcon::CUSTOM, $settings['icon_id'] );
-									$site_pwa_mask_url    = AppIcon::previewUrl( $settings['icon_source'], $settings['icon_id'] );
+									$site_pwa_mask_url    = IconGround::maskable() ?? AppIcon::previewUrl( $settings['icon_source'], $settings['icon_id'] );
 									?>
 									<div class="site-pwa-icon-mask" data-site-pwa-icon-mask data-site="<?php echo esc_url( $site_pwa_mask_site ); ?>" data-custom="<?php echo esc_url( $site_pwa_mask_custom ); ?>"<?php echo '' === $site_pwa_mask_url ? ' hidden' : ''; ?>>
 										<img src="<?php echo esc_url( $site_pwa_mask_url ); ?>" alt="<?php esc_attr_e( 'The icon as a launcher crops it to a circle', 'site-pwa' ); ?>" width="120" height="120">
 									</div>
 									<p class="description"><?php esc_html_e( 'Android draws an icon that is not maskable inside a white circle or square. Tick this when everything that matters in the drawing sits in its central 80%, over a background that fills the whole square: the circle above shows what a launcher keeps. It applies to the site icon and a custom one; the plugin\'s icon is always shaped for it.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Icon background', 'site-pwa' ); ?></th>
+								<td>
+									<?php $site_pwa_gd = IconGround::available(); ?>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'icon_ground_on' ) ); ?>" value="0">
+									<label>
+										<input type="checkbox" name="<?php echo esc_attr( $field( 'icon_ground_on' ) ); ?>" value="1" <?php checked( '' !== $settings['icon_ground'] ); ?><?php disabled( ! $site_pwa_gd ); ?>>
+										<?php esc_html_e( 'Draw the icon on a background colour', 'site-pwa' ); ?>
+									</label>
+									<input type="color" id="site-pwa-icon-ground" aria-label="<?php esc_attr_e( 'Icon background colour', 'site-pwa' ); ?>" name="<?php echo esc_attr( $field( 'icon_ground' ) ); ?>" value="<?php echo esc_attr( '' !== $settings['icon_ground'] ? $settings['icon_ground'] : '#ffffff' ); ?>"<?php disabled( ! $site_pwa_gd ); ?>>
+									<p class="description"><?php esc_html_e( 'For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, so Android draws no white circle around it and an iPhone no black corners, and the circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above.', 'site-pwa' ); ?></p>
+									<?php if ( ! $site_pwa_gd ) : ?>
+										<p class="description"><?php esc_html_e( 'This server\'s PHP has no GD image library, so the site cannot draw the icon. Ask the host to enable it.', 'site-pwa' ); ?></p>
+									<?php endif; ?>
 								</td>
 							</tr>
 							</table>

@@ -38,3 +38,15 @@ delete_metadata( 'user', 0, 'site_pwa_inbox_seen', '', true );
 // The mark of a post already announced (#140).
 delete_post_meta_by_key( '_site_pwa_announced' );
 delete_site_transient( 'site_pwa_github_update' );
+// The icon pictures the site drew (#164): the background and the startup images.
+wp_unschedule_hook( 'site_pwa_icon_build' );
+$site_pwa_uploads = wp_upload_dir( null, false );
+$site_pwa_folder  = trailingslashit( (string) $site_pwa_uploads['basedir'] ) . 'site-pwa';
+if ( is_dir( $site_pwa_folder ) ) {
+	foreach ( (array) glob( $site_pwa_folder . '/*' ) as $site_pwa_file ) {
+		if ( is_string( $site_pwa_file ) ) {
+			wp_delete_file( $site_pwa_file );
+		}
+	}
+	rmdir( $site_pwa_folder ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- the plugin's own uploads folder, emptied just above; WP_Filesystem may need credentials at uninstall.
+}

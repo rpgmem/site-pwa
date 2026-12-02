@@ -125,9 +125,11 @@ final class Manifest {
 	}
 
 	/**
-	 * The icon a home screen on iOS reads (`apple-touch-icon`).
+	 * The icon a home screen on iOS reads (`apple-touch-icon`): the one the
+	 * site drew on the chosen ground when there is one (#164), so iOS fills
+	 * no transparent corner with black.
 	 */
 	public static function touchIcon(): string {
-		return self::icons()[0]['src'];
+		return IconGround::touch() ?? self::icons()[0]['src'];
 	}
 }
