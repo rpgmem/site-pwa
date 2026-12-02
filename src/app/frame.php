@@ -82,6 +82,18 @@ final class Frame {
 	public const READ_ALOUD_KEY = 'site-pwa-read-aloud';
 
 	/**
+	 * Where this device keeps its contrast chosen under More → Preferences
+	 * (#160): `high` or `normal`. Absent or anything else, Automatic, which
+	 * follows the phone's own setting (`prefers-contrast: more`).
+	 */
+	public const CONTRAST_KEY = 'site-pwa-contrast';
+
+	/**
+	 * The root class of the high-contrast palette, which app.css reads.
+	 */
+	public const CONTRAST_CLASS = 'site-pwa-contrast-high';
+
+	/**
 	 * The script that reads a screen aloud.
 	 */
 	public const READ_ALOUD_HANDLE = 'site-pwa-read-aloud';
@@ -106,7 +118,35 @@ final class Frame {
 		 *
 		 * @param list<string> $classes Class names.
 		 */
-		$classes = apply_filters( 'site_pwa_dark_root_classes', array() );
+		return self::rootClasses( apply_filters( 'site_pwa_dark_root_classes', array() ) );
+	}
+
+	/**
+	 * The classes the app adds to `<html>` while the high-contrast palette is
+	 * on (#160): its own, then those other plugins name, so screens with a
+	 * high-contrast palette of their own follow it. The same shape as
+	 * {@see darkRootClasses()}.
+	 *
+	 * @return list<string>
+	 */
+	public static function contrastRootClasses(): array {
+		/**
+		 * The root classes that turn another plugin's screens to high contrast inside the app.
+		 *
+		 * @param list<string> $classes Class names.
+		 */
+		$classes = self::rootClasses( apply_filters( 'site_pwa_contrast_root_classes', array() ) );
+		return array_values( array_unique( array_merge( array( self::CONTRAST_CLASS ), $classes ) ) );
+	}
+
+	/**
+	 * A filtered list of root classes, anything that is not a plain class
+	 * name dropped.
+	 *
+	 * @param mixed $classes What a filter returned.
+	 * @return list<string>
+	 */
+	private static function rootClasses( $classes ): array {
 		if ( ! is_array( $classes ) ) {
 			return array();
 		}
@@ -155,6 +195,20 @@ final class Frame {
 			"try{var t=localStorage.getItem('%1\$s');if(%2\$s.indexOf(t)!==-1){document.documentElement.classList.add('site-pwa-text-'+t);}}catch(e){}",
 			self::TEXT_KEY,
 			(string) wp_json_encode( $sizes )
+		);
+	}
+
+	/**
+	 * Applies the contrast chosen on this device before the first paint
+	 * (#160): `high` or `normal` wins; without one, the phone's own setting
+	 * decides, and keeps deciding while the app is open. High puts
+	 * {@see contrastRootClasses()} on the root.
+	 */
+	public static function contrastScript(): string {
+		return sprintf(
+			"try{var r=document.documentElement,v=null;try{v=localStorage.getItem('%1\$s');}catch(e){}var c=%2\$s,s=function(h){c.forEach(function(n){r.classList.toggle(n,h);});};if(v==='high'||v==='normal'){s(v==='high');}else if(window.matchMedia){var q=window.matchMedia('(prefers-contrast: more)');s(q.matches);if(q.addEventListener){q.addEventListener('change',function(e){s(e.matches);});}}}catch(e){}",
+			self::CONTRAST_KEY,
+			(string) wp_json_encode( self::contrastRootClasses() )
 		);
 	}
 
@@ -574,6 +628,8 @@ final class Frame {
 		wp_print_inline_script_tag( self::darkScript() );
 		// The text size chosen on this device (#159), for the same reason.
 		wp_print_inline_script_tag( self::textScript() );
+		// The contrast chosen on this device (#160), for the same reason.
+		wp_print_inline_script_tag( self::contrastScript() );
 		// The app lock (#38), also before the first paint: a locked app
 		// shows nothing until the phone is unlocked.
 		wp_print_inline_script_tag( Lock::headScript( wp_get_current_user() ) );

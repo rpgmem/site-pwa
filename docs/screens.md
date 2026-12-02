@@ -251,6 +251,18 @@ It reads the headings, paragraphs, list items and quotes of `<main>`, one at a t
 
 Each person chooses a text size on their own phone, from 100 % to 150 %, which the app applies as the `font-size` of `<html>`. A screen grows with it when its sizes are written in `rem`, or as `max(px, rem)`, which never shrinks below the pixels on a site whose root is smaller.
 
+## High contrast
+
+Each person chooses a contrast on their own phone (#160): Automatic, which follows the phone's own setting (`prefers-contrast: more`), High or Normal. High redefines the app's colour tokens over the scheme the person already has, black on white in light and white on black in dark, every pair at 7:1 at least, with 2 px borders and a 3 px focus ring. A screen that draws with the app's `--site-pwa-*` tokens follows with nothing to do.
+
+A plugin whose screens have their own high-contrast palette names the class that switches it on, and the app adds it to `<html>` before the first paint whenever High is on, beside its own `site-pwa-contrast-high`, the same shape as the dark root classes. Only plain class names pass:
+
+```php
+add_filter( 'site_pwa_contrast_root_classes', static fn( array $classes ): array => array_merge( $classes, array( 'my-plugin-high-contrast' ) ) );
+```
+
+The filter is new and additive: a consumer written for `$api` 1 keeps working without it.
+
 ## The app's icon: shortcuts and a count
 
 **Shortcuts** (#141). A long press on the installed app's icon offers the registered `nav` screens anyone signed in may open, by `position`, then News, four at most. One manifest serves every visitor and the browser fetches it without the person's cookies, so a screen whose `capability` is not `read`, or one a person must complete first, is never a shortcut; Home is not one either, because the icon opens it. There is nothing to register: a `nav` screen is a shortcut when it fits.

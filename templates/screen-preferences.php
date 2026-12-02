@@ -2,8 +2,9 @@
 /**
  * Preferences, reached from More: the appearance on this device and the
  * screen lock, kept on the device by more.js and lock.js; then Reading, the
- * text size and the Read aloud switch, kept on the device by more.js; then one
- * Notifications section, the push panel first and the blocks plugins add
+ * text size, the contrast (#160) and the Read aloud switch, kept on the
+ * device by more.js; then one Notifications section, the push panel first
+ * and the blocks plugins add
  * to it after; then the sections other plugins add through
  * `site_pwa_preference_sections`, each with the blocks that name it (#131).
  *
@@ -12,6 +13,7 @@
  * @var array{pref_sections: array{notifications: list<array{id: string, label: string, html: string, parent: string, position: int}>, sections: list<array{section: array{id: string, label: string, html: string, parent: string, position: int}, children: list<array{id: string, label: string, html: string, parent: string, position: int}>}>}} $site_pwa Values built by Frame::render().
  */
 
+use SitePwa\App\Frame;
 use SitePwa\App\Icons;
 use SitePwa\App\Scheme;
 use SitePwa\Push\Dispatch;
@@ -78,6 +80,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 					) :
 						?>
 						<label><input type="radio" name="site-pwa-text-size" value="<?php echo esc_attr( (string) $site_pwa_value ); ?>" aria-label="<?php echo esc_attr( $site_pwa_label ); ?>"><span class="site-pwa-text-step-<?php echo esc_attr( (string) $site_pwa_value ); ?>" aria-hidden="true">A</span></label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+			<fieldset class="site-pwa-theme" data-site-pwa-contrast="<?php echo esc_attr( (string) wp_json_encode( Frame::contrastRootClasses() ) ); ?>">
+				<legend>
+					<strong><?php esc_html_e( 'Contrast', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. High draws black on white, or white on black in the dark theme, with thicker borders. Automatic follows the phone\'s own setting.', 'site-pwa' ); ?></span>
+				</legend>
+				<div class="site-pwa-segmented">
+					<?php
+					foreach (
+						array(
+							'auto'   => __( 'Automatic', 'site-pwa' ),
+							'high'   => __( 'High', 'site-pwa' ),
+							'normal' => __( 'Normal', 'site-pwa' ),
+						) as $site_pwa_value => $site_pwa_label
+					) :
+						?>
+						<label><input type="radio" name="site-pwa-contrast" value="<?php echo esc_attr( $site_pwa_value ); ?>"><span><?php echo esc_html( $site_pwa_label ); ?></span></label>
 					<?php endforeach; ?>
 				</div>
 			</fieldset>

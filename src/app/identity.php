@@ -123,6 +123,11 @@ final class Identity {
 	public const TEXT_CONTRAST = 4.5;
 
 	/**
+	 * The contrast the high-contrast palette needs (WCAG AAA, #160).
+	 */
+	public const HIGH_CONTRAST = 7.0;
+
+	/**
 	 * The custom properties that carry the look, for the app's stylesheet.
 	 * Every value is validated in current(), which is what makes them safe
 	 * to print.
@@ -130,13 +135,14 @@ final class Identity {
 	public static function css(): string {
 		$look = self::current();
 		return sprintf(
-			':root{--site-pwa-radius:%1$dpx;--site-pwa-control-radius:%2$dpx;--site-pwa-accent:%3$s;--site-pwa-on-accent:%4$s;--site-pwa-accent-text:%5$s;--site-pwa-info-bg:%6$s}',
+			':root{--site-pwa-radius:%1$dpx;--site-pwa-control-radius:%2$dpx;--site-pwa-accent:%3$s;--site-pwa-on-accent:%4$s;--site-pwa-accent-text:%5$s;--site-pwa-info-bg:%6$s;--site-pwa-accent-high:%7$s}',
 			$look['radius'],
 			$look['control_radius'],
 			$look['accent'],
 			self::onAccent( $look['accent'] ),
 			self::accentText( $look['accent'] ),
-			self::tint( $look['accent'] )
+			self::tint( $look['accent'] ),
+			self::accentHigh( $look['accent'] )
 		);
 	}
 
@@ -149,10 +155,33 @@ final class Identity {
 	 * @param string $hex `#rrggbb`.
 	 */
 	public static function accentText( string $hex ): string {
-		$grounds = array( '#ffffff', self::PAGE_BACKGROUND, self::tint( $hex ) );
+		return self::shade( $hex, array( '#ffffff', self::PAGE_BACKGROUND, self::tint( $hex ) ), self::TEXT_CONTRAST );
+	}
+
+	/**
+	 * The accent in the light high-contrast palette (#160), where it is text,
+	 * an icon and a background alike: the first shade of the same hue that
+	 * reaches 7:1 on white, so white text on it reaches 7:1 too.
+	 *
+	 * @param string $hex `#rrggbb`.
+	 */
+	public static function accentHigh( string $hex ): string {
+		return self::shade( $hex, array( '#ffffff' ), self::HIGH_CONTRAST );
+	}
+
+	/**
+	 * The accent itself when it reaches a ratio on every ground, otherwise
+	 * the first darker shade of the same hue that does; black at worst.
+	 *
+	 * @param string   $hex     `#rrggbb`.
+	 * @param string[] $grounds The grounds it sits on.
+	 * @param float    $ratio   The contrast it needs.
+	 * @phpstan-param non-empty-list<string> $grounds
+	 */
+	private static function shade( string $hex, array $grounds, float $ratio ): string {
 		for ( $step = 0; $step <= 50; $step++ ) {
 			$shade = self::scale( $hex, 1 - $step / 50 );
-			if ( min( array_map( static fn( string $ground ): float => self::contrast( $shade, $ground ), $grounds ) ) >= self::TEXT_CONTRAST ) {
+			if ( min( array_map( static fn( string $ground ): float => self::contrast( $shade, $ground ), $grounds ) ) >= $ratio ) {
 				return $shade;
 			}
 		}
