@@ -47,6 +47,7 @@ add_action( 'site_pwa_register_screens', static function ( $screens, int $api ):
 | `capability` | no | `read` | Who sees the screen. The app checks it everywhere the screen appears: navigation, home, More and its own URL. |
 | `position` | no | `10` | Order, lowest first; screens with the same position sort by label. |
 | `required` | no | | A callable taking the `WP_User` and returning `true` while that person must complete the screen before using the app. `render` screens only, and never listed in the navigation or More. See "Requiring a screen". |
+| `read_aloud` | no | `false` | `true` offers the Read aloud button in the screen's header, for a screen whose content is text to read, such as a notice. `render` screens only. The button shows only on a device whose person turned it on under More → Preferences → Reading, and only where the device has a voice in the site's language. See "Read aloud". |
 
 The id is part of the URL: lowercase letters, digits and hyphens. `home`, `account`, `more`, `news`, `post`, `offline`, `manifest`, `sw` and `s` belong to the app.
 
@@ -239,6 +240,16 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 ```
 
 `SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
+
+## Read aloud
+
+A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.
+
+It reads the headings, paragraphs, list items and quotes of `<main>`, one at a time, marking the one being read with `site-pwa-reading`. It skips navigation, buttons, forms, labels, captions and anything `hidden` or `aria-hidden="true"`, so mark what should not be read that way. The key is new and additive: a consumer written for `$api` 1 keeps working without it.
+
+## Text size
+
+Each person chooses a text size on their own phone, from 100 % to 150 %, which the app applies as the `font-size` of `<html>`. A screen grows with it when its sizes are written in `rem`, or as `max(px, rem)`, which never shrinks below the pixels on a site whose root is smaller.
 
 ## The app's icon: shortcuts and a count
 

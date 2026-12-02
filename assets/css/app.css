@@ -89,7 +89,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark,
 	min-height: 100vh;
 	background: var(--site-pwa-bg);
 	color: var(--site-pwa-text);
-	font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font: max(16px, 1rem)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Offline page: one centred card. */
@@ -199,13 +199,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-hello span {
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 	opacity: 0.9;
 }
 
 .site-pwa-hello strong {
 	overflow: hidden;
-	font-size: 18px;
+	font-size: max(18px, 1.125rem);
 	font-weight: 600;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -247,7 +247,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-title {
 	margin: 0 0 16px;
-	font-size: 28px;
+	font-size: max(28px, 1.75rem);
 	line-height: 1.25;
 	text-wrap: balance;
 }
@@ -264,7 +264,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-card h1,
 .site-pwa-card h2 {
 	margin: 0 0 8px;
-	font-size: 18px;
+	font-size: max(18px, 1.125rem);
 }
 
 .site-pwa-card p {
@@ -290,7 +290,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-bottom: 1px solid var(--site-pwa-border);
 	background: var(--site-pwa-warning-bg);
 	color: var(--site-pwa-warning-text);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-testing .site-pwa-icon {
@@ -313,7 +313,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-bottom: 1px solid var(--site-pwa-border);
 	background: var(--site-pwa-warning-bg);
 	color: var(--site-pwa-warning-text);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-offline[hidden] {
@@ -359,6 +359,119 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	to {
 		transform: translateX(250%);
 	}
+}
+
+/* Text size chosen on this device (#159): every size in this sheet is
+   max(px, rem), so the root's size scales the app and the screens other
+   plugins draw in the same shape, and never shrinks below the px. */
+:root.site-pwa-text-115 {
+	font-size: 115%;
+}
+
+:root.site-pwa-text-130 {
+	font-size: 130%;
+}
+
+:root.site-pwa-text-150 {
+	font-size: 150%;
+}
+
+/* The text size steps: the same "A", larger at each step, in fixed pixels so
+   the control keeps its shape whatever size is chosen. */
+.site-pwa-text-steps span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 28px;
+	line-height: 1;
+}
+
+.site-pwa-segmented .site-pwa-text-step-100 {
+	font-size: 14px;
+}
+
+.site-pwa-segmented .site-pwa-text-step-115 {
+	font-size: 17px;
+}
+
+.site-pwa-segmented .site-pwa-text-step-130 {
+	font-size: 20px;
+}
+
+.site-pwa-segmented .site-pwa-text-step-150 {
+	font-size: 24px;
+}
+
+/* Read aloud (#159): the button at the end of the header, the bar above the
+   bottom navigation while it reads, and the block being read. */
+.site-pwa-listen {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	margin-left: auto;
+	padding: 0 12px;
+	border: 1px solid var(--site-pwa-border);
+	border-radius: var(--site-pwa-control-radius);
+	background: var(--site-pwa-surface);
+	color: var(--site-pwa-accent-text);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.site-pwa-listen[hidden] {
+	display: none;
+}
+
+.site-pwa-listen[aria-pressed="true"] {
+	background: var(--site-pwa-accent);
+	border-color: var(--site-pwa-accent);
+	color: var(--site-pwa-on-accent);
+}
+
+.site-pwa-listen svg {
+	width: 20px;
+	height: 20px;
+}
+
+.site-pwa-listen:focus-visible {
+	outline: 2px solid var(--site-pwa-accent-text);
+	outline-offset: 2px;
+}
+
+.site-pwa-reader {
+	position: fixed;
+	right: 0;
+	bottom: calc(var(--site-pwa-nav-height) + env(safe-area-inset-bottom));
+	left: 0;
+	z-index: 11;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+	background: var(--site-pwa-surface);
+	border-top: 1px solid var(--site-pwa-border);
+	box-shadow: var(--site-pwa-shadow);
+}
+
+.site-pwa-reader[hidden] {
+	display: none;
+}
+
+.site-pwa-reader-progress {
+	flex: 1 1 auto;
+	min-width: 0;
+	color: var(--site-pwa-muted);
+	font-size: max(14px, 0.875rem);
+	text-align: center;
+}
+
+.site-pwa-reading {
+	border-radius: 4px;
+	background: var(--site-pwa-info-bg);
+	outline: 2px solid var(--site-pwa-accent-text);
+	outline-offset: 2px;
 }
 
 /* Pull to refresh (#144): a round sign that follows the finger down from
@@ -643,7 +756,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-news-text .site-pwa-muted {
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-news-excerpt {
@@ -731,7 +844,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	height: 24px;
 	border-radius: 50%;
 	background: var(--site-pwa-neutral-bg);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 	font-weight: 600;
 }
 
@@ -770,7 +883,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	gap: 2px;
 	min-height: var(--site-pwa-nav-height);
 	color: var(--site-pwa-muted);
-	font-size: 12px;
+	font-size: max(12px, 0.75rem);
 	text-decoration: none;
 }
 
@@ -797,7 +910,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-radius: 9px;
 	background: #ffb020;
 	color: #1d2433;
-	font-size: 11px;
+	font-size: max(11px, 0.6875rem);
 	font-weight: 700;
 	line-height: 18px;
 	text-align: center;
@@ -842,7 +955,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	gap: 10px;
 	padding: 10px 6px 10px 14px;
 	border-radius: var(--site-pwa-radius);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-banner[hidden] {
@@ -915,7 +1028,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-next h2 {
 	margin: 0;
 	color: var(--site-pwa-muted);
-	font-size: 12px;
+	font-size: max(12px, 0.75rem);
 	font-weight: 600;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -927,13 +1040,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	margin: 4px 0 -4px;
 	padding: 0 4px;
 	color: var(--site-pwa-text);
-	font-size: 15px;
+	font-size: max(15px, 0.9375rem);
 	font-weight: 600;
 }
 
 .site-pwa-section-head a {
 	color: var(--site-pwa-accent-text);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 	font-weight: 500;
 }
 
@@ -951,20 +1064,20 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-next-title {
 	margin: 0;
-	font-size: 17px;
+	font-size: max(17px, 1.0625rem);
 	font-weight: 600;
 }
 
 .site-pwa-next-meta {
 	margin: 4px 0 0;
 	color: var(--site-pwa-muted);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-next .site-pwa-actions .site-pwa-button {
 	min-height: 44px;
 	border-radius: 10px;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-next .site-pwa-actions .site-pwa-button:not(.site-pwa-button-neutral) {
@@ -1019,13 +1132,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-pending-text strong {
-	font-size: 15px;
+	font-size: max(15px, 0.9375rem);
 	font-weight: 500;
 }
 
 .site-pwa-pending-text span {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-pending .site-pwa-tone-warning + .site-pwa-pending-text span {
@@ -1042,7 +1155,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-inbox .site-pwa-inbox-time {
-	font-size: 12px;
+	font-size: max(12px, 0.75rem);
 }
 
 .site-pwa-pending a > .site-pwa-icon:last-child {
@@ -1102,7 +1215,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-radius: 999px;
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-text);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	text-decoration: none;
 }
 
@@ -1149,22 +1262,22 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-story-meta {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-story strong {
-	font-size: 16px;
+	font-size: max(16px, 1rem);
 	font-weight: 600;
 	line-height: 1.35;
 }
 
 .site-pwa-story-featured strong {
-	font-size: 18px;
+	font-size: max(18px, 1.125rem);
 }
 
 .site-pwa-story .site-pwa-news-excerpt {
 	color: var(--site-pwa-muted);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 /* More: the person, the sections, the preferences and the way out. */
@@ -1194,7 +1307,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-radius: 50%;
 	background: var(--site-pwa-accent);
 	color: var(--site-pwa-on-accent);
-	font-size: 17px;
+	font-size: max(17px, 1.0625rem);
 	font-weight: 600;
 }
 
@@ -1208,7 +1321,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-profile-text strong {
 	overflow: hidden;
-	font-size: 16px;
+	font-size: max(16px, 1rem);
 	font-weight: 600;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -1216,13 +1329,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-profile-text span {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-profile-link {
 	flex: 0 0 auto;
 	color: var(--site-pwa-accent-text);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	font-weight: 600;
 	text-decoration: none;
 }
@@ -1233,7 +1346,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	border-radius: 999px;
 	background: var(--site-pwa-warning-bg);
 	color: var(--site-pwa-warning-text);
-	font-size: 12px;
+	font-size: max(12px, 0.75rem);
 	font-weight: 600;
 }
 
@@ -1257,13 +1370,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-switch strong {
-	font-size: 15px;
+	font-size: max(15px, 0.9375rem);
 	font-weight: 500;
 }
 
 .site-pwa-switch span span {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-switch input {
@@ -1323,13 +1436,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-theme legend strong {
-	font-size: 15px;
+	font-size: max(15px, 0.9375rem);
 	font-weight: 500;
 }
 
 .site-pwa-theme legend span {
 	color: var(--site-pwa-muted);
-	font-size: 13px;
+	font-size: max(13px, 0.8125rem);
 }
 
 .site-pwa-segmented {
@@ -1361,7 +1474,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	padding: 8px 4px;
 	border-radius: calc(var(--site-pwa-control-radius) - 2px);
 	color: var(--site-pwa-muted);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	text-align: center;
 }
 
@@ -1463,7 +1576,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-lock-card h1 {
 	margin: 0;
-	font-size: 22px;
+	font-size: max(22px, 1.375rem);
 	line-height: 1.25;
 	text-wrap: balance;
 }
@@ -1479,7 +1592,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-lock-signout,
 .site-pwa-lock .site-pwa-link-button {
 	color: var(--site-pwa-accent-text);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 /* Each part shows in its mode only. */
@@ -1524,7 +1637,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 .site-pwa-preferences .site-pwa-lock-status {
 	margin: 0;
 	padding: 0 14px 12px;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 /* The public install page, /app/install/ (#34): its own document, in the
    app's look. The accent band carries the icon, the name and the sentence;
@@ -1534,7 +1647,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	min-height: 100vh;
 	background: var(--site-pwa-bg);
 	color: var(--site-pwa-text);
-	font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font: max(16px, 1rem)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 .site-pwa-install-page {
@@ -1563,7 +1676,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-install-hero h1 {
 	margin: 0;
-	font-size: 28px;
+	font-size: max(28px, 1.75rem);
 	line-height: 1.2;
 }
 
@@ -1591,7 +1704,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	width: 100%;
 	min-height: 52px;
 	box-sizing: border-box;
-	font-size: 17px;
+	font-size: max(17px, 1.0625rem);
 	text-decoration: none;
 }
 
@@ -1622,7 +1735,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	background: var(--site-pwa-bg);
 	color: var(--site-pwa-text);
 	font: inherit;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-install-continue {
@@ -1664,7 +1777,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 }
 
 .site-pwa-login-field label {
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	font-weight: 500;
 }
 
@@ -1677,7 +1790,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	background: var(--site-pwa-surface);
 	color: var(--site-pwa-text);
 	font: inherit;
-	font-size: 16px;
+	font-size: max(16px, 1rem);
 }
 
 .site-pwa-login-field input:focus-visible {
@@ -1690,7 +1803,7 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	align-items: center;
 	gap: 8px;
 	min-height: 32px;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-login-remember input {
@@ -1704,25 +1817,25 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
    title and a line saying what happens next. */
 .site-pwa-login-title {
 	margin: 0;
-	font-size: 18px;
+	font-size: max(18px, 1.125rem);
 	font-weight: 600;
 }
 
 .site-pwa-login-hint {
 	color: var(--site-pwa-muted);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-login-error {
 	color: var(--site-pwa-danger-text);
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 	font-weight: 600;
 }
 
 .site-pwa-login-lost,
 .site-pwa-login-site {
 	text-align: center;
-	font-size: 14px;
+	font-size: max(14px, 0.875rem);
 }
 
 .site-pwa-login-lost a,

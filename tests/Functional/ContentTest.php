@@ -142,6 +142,17 @@ final class ContentTest extends WP_UnitTestCase {
 		self::assertFalse( Frame::adminBar( true ) );
 	}
 
+	public function test_a_post_offers_read_aloud_in_its_header_with_the_reader_bar(): void {
+		$this->signIn();
+		$body = $this->open( $this->post() )['body'];
+
+		self::assertMatchesRegularExpression( '#<header class="site-pwa-header">.*class="site-pwa-back".*<button type="button" class="site-pwa-listen" data-site-pwa-listen data-lang="[^"]+" aria-pressed="false" hidden>.*</header>#s', $body, 'after Back, hidden until the script shows it' );
+		self::assertStringContainsString( '<div class="site-pwa-reader" data-site-pwa-reader data-progress="Reading %1$d of %2$d" data-pause="Pause" data-resume="Continue" hidden>', $body );
+		self::assertLessThan( strpos( $body, '<nav class="site-pwa-nav"' ), strpos( $body, 'data-site-pwa-reader' ), 'the bar sits above the navigation' );
+		Frame::enqueue();
+		self::assertTrue( wp_script_is( Frame::READ_ALOUD_HANDLE, 'enqueued' ) );
+	}
+
 	public function test_a_filter_turns_the_post_actions_off_for_one_post(): void {
 		$this->signIn();
 		$hidden = $this->post();

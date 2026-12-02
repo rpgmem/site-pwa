@@ -526,4 +526,43 @@ final class FrameTest extends WP_UnitTestCase {
 		$login = self::factory()->user->create( array( 'user_login' => 'jlima', 'display_name' => '' ) );
 		self::assertSame( 'jlima', Frame::profile( new \WP_User( $login ) )['name'], 'a user with no display name shows their login' );
 	}
+
+	public function test_the_text_size_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {
+		$html = $this->screen( 'home' );
+		$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );
+		self::assertStringContainsString( Frame::textScript(), $head );
+		self::assertStringContainsString( "'" . Frame::TEXT_KEY . "'", Frame::textScript(), 'the head script reads the key Preferences writes' );
+		self::assertStringContainsString( '["115","130","150"]', Frame::textScript(), 'only the offered sizes, 100 being no class at all' );
+		$more = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "'" . Frame::TEXT_KEY . "'", $more );
+		self::assertStringContainsString( "'" . Frame::READ_ALOUD_KEY . "'", $more );
+		self::assertStringContainsString( "'" . Frame::READ_ALOUD_KEY . "'", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/read-aloud.js' ) );
+
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/css/app.css' );
+		foreach ( array_diff( Frame::TEXT_SIZES, array( '100' ) ) as $size ) {
+			self::assertStringContainsString( ":root.site-pwa-text-{$size} {\n\tfont-size: {$size}%;", $css );
+		}
+		self::assertSame( 0, preg_match_all( '/font-size:\s*\d+px;/', preg_replace( '/\.site-pwa-segmented \.site-pwa-text-step-\d+ \{[^}]*\}/', '', $css ) ), 'every other size is max(px, rem), so it grows with the root' );
+	}
+
+	public function test_preferences_offers_the_text_size_and_the_read_aloud_switch_off(): void {
+		$html = $this->screen( 'preferences' );
+		self::assertStringContainsString( '<h2 id="site-pwa-pref-reading">Reading</h2>', $html );
+		self::assertStringContainsString( 'data-site-pwa-text-size', $html );
+		foreach ( Frame::TEXT_SIZES as $size ) {
+			self::assertStringContainsString( '<input type="radio" name="site-pwa-text-size" value="' . $size . '"', $html );
+		}
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-read-aloud-switch>', $html, 'unchecked in the markup: more.js ticks it only from this device' );
+		self::assertLessThan( strpos( $html, 'site-pwa-pref-reading' ), strpos( $html, 'data-site-pwa-theme' ), 'Reading comes after Appearance' );
+		self::assertTrue( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ) );
+	}
+
+	public function test_only_a_post_offers_read_aloud_among_the_apps_own_screens(): void {
+		foreach ( array( 'home', 'more', 'preferences', 'news', 'notifications', 'account' ) as $route ) {
+			self::assertFalse( Frame::readsAloud( $route, null ), $route );
+			self::assertStringNotContainsString( 'data-site-pwa-listen', $this->screen( $route ), $route );
+		}
+		self::assertFalse( wp_script_is( Frame::READ_ALOUD_HANDLE, 'enqueued' ) );
+		self::assertTrue( Frame::readsAloud( 'post', null ) );
+	}
 }
