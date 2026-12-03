@@ -15,6 +15,7 @@ use SitePwa\App\Conflicts;
 use SitePwa\App\IconGround;
 use SitePwa\App\Icons;
 use SitePwa\App\Identity;
+use SitePwa\App\Lean;
 use SitePwa\App\Mute;
 use SitePwa\App\Scheme;
 use SitePwa\App\Screens;
@@ -283,10 +284,45 @@ final class SettingsPage {
 									<p class="description"><?php esc_html_e( 'Only needed when another plugin registers a worker at the site root. A push service that wants to keep working can load its script through the site_pwa_sw_imports filter instead.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
+							<?php $site_pwa_candidates = Mute::candidates(); ?>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Lean app', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'lean' ) ); ?>" value="0">
+									<label class="site-pwa-toggle">
+										<input type="checkbox" role="switch" id="site-pwa-lean" name="<?php echo esc_attr( $field( 'lean' ) ); ?>" value="1" <?php checked( $settings['lean'] ); ?>>
+										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
+										<span><?php esc_html_e( 'Load only the plugins the app needs', 'site-pwa' ); ?></span>
+									</label>
+									<p class="description"><?php esc_html_e( 'The app\'s screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app\'s sign-in still load every plugin. See Documentation → Lean app.', 'site-pwa' ); ?></p>
+									<?php if ( $settings['lean'] && 'current' !== Lean::status() ) : ?>
+										<div class="notice notice-warning inline"><p><?php esc_html_e( 'Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin. Diagnostics says what to do.', 'site-pwa' ); ?></p></div>
+									<?php endif; ?>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Also load in the app', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'app_plugins' ) ); ?>[]" value="">
+									<?php if ( array() === $site_pwa_candidates ) : ?>
+										<p class="description"><?php esc_html_e( 'No other active plugin to choose.', 'site-pwa' ); ?></p>
+									<?php else : ?>
+										<fieldset>
+											<legend class="screen-reader-text"><?php esc_html_e( 'Also load in the app', 'site-pwa' ); ?></legend>
+											<?php foreach ( $site_pwa_candidates as $site_pwa_plugin => $site_pwa_plugin_name ) : ?>
+												<label>
+													<input type="checkbox" name="<?php echo esc_attr( $field( 'app_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['app_plugins'], true ) ); ?>>
+													<?php echo esc_html( $site_pwa_plugin_name ); ?>
+												</label><br>
+											<?php endforeach; ?>
+										</fieldset>
+									<?php endif; ?>
+									<p class="description"><?php esc_html_e( 'Tick a plugin the app\'s screens need: one whose shortcode a screen uses, or a security plugin you want on every app request. The plugins that add screens to the app always load and are not listed.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
 							<tr>
 								<th scope="row"><?php esc_html_e( 'Plugins hidden in the app', 'site-pwa' ); ?></th>
 								<td>
-									<?php $site_pwa_candidates = Mute::candidates(); ?>
 									<input type="hidden" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="">
 									<?php if ( array() === $site_pwa_candidates ) : ?>
 										<p class="description"><?php esc_html_e( 'No other active plugin can be hidden.', 'site-pwa' ); ?></p>

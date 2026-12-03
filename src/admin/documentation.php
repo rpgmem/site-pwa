@@ -82,6 +82,11 @@ final class Documentation {
 				'icon'  => 'gauge',
 				'tab'   => Diagnostics::TAB,
 			),
+			'lean-app'      => array(
+				'title' => __( 'Lean app', 'site-pwa' ),
+				'icon'  => 'zap',
+				'tab'   => SettingsPage::TAB_SETTINGS,
+			),
 			'other-plugins' => array(
 				'title' => __( 'Other plugins', 'site-pwa' ),
 				'icon'  => 'grid',

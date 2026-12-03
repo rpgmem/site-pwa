@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **⚠ The app's screens load only the plugins the app needs** (#192). On by default, existing sites included: Site PWA, the plugins that add app screens and the ones ticked under Also load in the app; the sign-in, posts in the app and the site keep every plugin. Needs `wp-content/mu-plugins` writable; Diagnostics checks it.
+
 ## [1.2.1] (2026-12-03) — `fb4ece2`
 
 ### Fixed

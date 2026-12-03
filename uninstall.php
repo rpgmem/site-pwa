@@ -15,6 +15,14 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'site_pwa_settings' );
 delete_option( 'site_pwa_rewrite_revision' );
+// The lean app (#192): what its loader reads, and the loader itself when it
+// is Site PWA's (deactivation removes it already; this covers a deletion
+// without one).
+delete_option( 'site_pwa_lean' );
+$site_pwa_loader = WPMU_PLUGIN_DIR . '/site-pwa-lean.php';
+if ( is_file( $site_pwa_loader ) && str_contains( (string) file_get_contents( $site_pwa_loader ), 'site-pwa-lean-loader:' ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file in mu-plugins.
+	wp_delete_file( $site_pwa_loader );
+}
 delete_option( 'site_pwa_invites' );
 delete_option( 'site_pwa_vapid' );
 // The sent and opened counts (#142).

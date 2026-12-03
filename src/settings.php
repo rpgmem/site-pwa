@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, icon_ground: string, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, icon_ground: string, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, lean: bool, app_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int}
  */
 final class Settings {
 
@@ -97,6 +97,8 @@ final class Settings {
 			'news_show_date'       => true,
 			'news_show_category'   => true,
 			'muted_plugins'        => array(),
+			'lean'                 => true,
+			'app_plugins'          => array(),
 			'push'                 => false,
 			'app_pages'            => array(),
 			'nav_center'           => App\Screens::CENTER_AUTO,
@@ -182,6 +184,12 @@ final class Settings {
 			// Plugin directories, kept only while the plugin is active and
 			// may be muted (#114); the check is App\Mute::sanitize().
 			'muted_plugins'        => App\Mute::sanitize( $input['muted_plugins'] ?? array() ),
+			// On unless turned off (#192): app screens load only the plugins
+			// the app needs. The form posts a hidden 0 before the switch.
+			'lean'                 => array_key_exists( 'lean', $input ) ? ! empty( $input['lean'] ) : $defaults['lean'],
+			// Plugins an administrator loads in the app on top of the ones
+			// that integrate with it (#192); the same shape as muted_plugins.
+			'app_plugins'          => App\Mute::sanitize( $input['app_plugins'] ?? array() ),
 			// Off until an administrator turns it on (#117).
 			'push'                 => array_key_exists( 'push', $input ) ? ! empty( $input['push'] ) : $defaults['push'],
 			'app_pages'            => self::pages( $input['app_pages'] ?? array() ),
