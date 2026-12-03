@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A one-off 502, 503 or 504 no longer shows the site-down page** (#183). The worker asks an app screen once more, a second later, and shows the page only when the second answer is also a gateway or maintenance error; the page now names that status.
+
 ## [1.2.0] (2026-12-02) — `c24d2d3`
 
 ### Added

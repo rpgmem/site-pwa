@@ -171,8 +171,55 @@
 		return status === 502 || status === 503 || status === 504;
 	}
 
+	/**
+	 * Load an app page, asking once more after a short pause when the first
+	 * answer says the site is down (#183). A busy host or a CDN in front of it
+	 * often answers one request with a 502, 503 or 504 and the next one
+	 * normally, so the site-down page waits for a second such answer. Any
+	 * other answer, and a failure to reach the site, is final at once.
+	 *
+	 * @param {Function} fetcher Loads the request, as `fetch` does.
+	 * @param {*}        request The navigation.
+	 * @param {number}   delay   Milliseconds to wait before asking again.
+	 * @return {Promise} The answer that decides what the page shows.
+	 */
+	function retried( fetcher, request, delay ) {
+		return fetcher( request ).then( function ( response ) {
+			if ( ! down( response.status ) ) {
+				return response;
+			}
+			return new Promise( function ( resolve ) {
+				setTimeout( resolve, delay );
+			} ).then( function () {
+				return fetcher( request );
+			} );
+		} );
+	}
+
+	/**
+	 * The site-down page with the status it stands in for (#183), so whoever
+	 * reports the problem can say which one it was. The cached copy carries
+	 * an empty, hidden `data-site-pwa-status` line that this fills; the status
+	 * is a number, so nothing it writes needs escaping.
+	 *
+	 * @param {*}      page   The cached site-down page.
+	 * @param {number} status The HTTP status the site answered.
+	 * @return {Promise} The page to show.
+	 */
+	function marked( page, status ) {
+		if ( ! page || typeof page.text !== 'function' || typeof Response !== 'function' ) {
+			return Promise.resolve( page );
+		}
+		return page.text().then( function ( body ) {
+			return new Response( body.replace( 'data-site-pwa-status hidden></p>', 'data-site-pwa-status>HTTP ' + Number( status ) + '</p>' ), {
+				status: 200,
+				headers: { 'Content-Type': 'text/html; charset=UTF-8' },
+			} );
+		} );
+	}
+
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted };
+		module.exports = { route: route, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted, retried: retried, marked: marked };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -180,6 +227,7 @@
 		return;
 	}
 	config.origin = scope.location.origin;
+	config.retryDelay = 'number' === typeof config.retryDelay ? config.retryDelay : 1000;
 
 	scope.addEventListener( 'install', function ( event ) {
 		event.waitUntil(
@@ -247,12 +295,14 @@
 		var request = event.request;
 		var kind = route( new URL( request.url ), request.method, request.mode, config );
 		if ( kind === 'app' ) {
-			event.respondWith( fetch( request ).then( function ( response ) {
+			event.respondWith( retried( function ( asked ) {
+				return fetch( asked );
+			}, request, config.retryDelay ).then( function ( response ) {
 				if ( ! down( response.status ) ) {
 					return response;
 				}
 				return scope.caches.match( config.unavailableUrl ).then( function ( page ) {
-					return page || response;
+					return page ? marked( page, response.status ) : response;
 				} );
 			}, function () {
 				return scope.caches.match( config.offlineUrl );
