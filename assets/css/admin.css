@@ -1122,3 +1122,57 @@ a.site-pwa-btn {
 	gap: 4px;
 	padding: 0 8px;
 }
+
+/* Other plugins (#198): a plugin that adds screens stands pinned in Loaded
+   in the app, with a lock and a note, and every other loaded plugin carries
+   its Hide content switch on its row. */
+.site-pwa-transfer-item:has(.site-pwa-transfer-extra) {
+	flex-wrap: wrap;
+}
+
+.site-pwa-transfer-item.is-pinned {
+	background: var(--site-pwa-admin-bg-alt);
+	cursor: default;
+}
+
+.site-pwa-transfer-item .site-pwa-icon {
+	flex: 0 0 auto;
+	width: 16px;
+	height: 16px;
+}
+
+.site-pwa-transfer-note {
+	display: block;
+	color: var(--site-pwa-admin-muted);
+	font-size: 12px;
+}
+
+.site-pwa-transfer-item .site-pwa-transfer-label {
+	flex: 1 1 8em;
+}
+
+/* Up and Down show only on an ordered list; the button family's display
+   would otherwise win over the hidden attribute. */
+.site-pwa-transfer-actions [hidden] {
+	display: none;
+}
+
+.site-pwa-transfer-extra {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+	color: var(--site-pwa-admin-muted);
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.site-pwa-transfer-extra input {
+	margin: 0;
+}
+
+.site-pwa-transfer-item[aria-selected="true"] .site-pwa-transfer-extra,
+.site-pwa-transfer-item[aria-selected="true"] .site-pwa-transfer-note {
+	color: inherit;
+}

@@ -12,6 +12,15 @@
  * Selected column lists the ticked boxes in the order they stand in the
  * fieldset, which is the order the form posts them; an item added joins the
  * end, and Move up / Move down (or Alt with an arrow key) move the box itself.
+ *
+ * Three more attributes serve Other plugins (#198):
+ * - a fieldset's `data-label-available` and `data-label-selected` name its
+ *   two columns in place of Available and Selected;
+ * - a box marked `data-pinned` (ticked and disabled, so it posts nothing)
+ *   stands in Selected with a lock and its `data-note`, and never moves;
+ * - a box whose `data-extra` names another checkbox by id draws that box as
+ *   a small switch on its row while it is in Selected, labelled by the
+ *   fieldset's `data-extra-label`; moving the item back unticks it.
  */
 ( function () {
 	'use strict';
@@ -20,12 +29,13 @@
 	 * The groups a fieldset offers, read from its checkboxes.
 	 *
 	 * @param {HTMLElement} fieldset The source's fieldset.
-	 * @return {Array<Object>} `{ key, name, parent, depth, color, count, box }`.
+	 * @return {Array<Object>} `{ key, name, parent, depth, color, count, box, item, pinned, note, extra }`.
 	 */
 	function groups( fieldset ) {
 		return Array.prototype.map.call( fieldset.querySelectorAll( 'input[type="checkbox"][data-key]' ), function ( box ) {
 			var count = box.getAttribute( 'data-count' );
 			var color = box.getAttribute( 'data-color' ) || '';
+			var extra = box.getAttribute( 'data-extra' );
 			return {
 				key: box.getAttribute( 'data-key' ),
 				name: box.getAttribute( 'data-name' ) || '',
@@ -35,6 +45,9 @@
 				count: null === count || '' === count ? null : parseInt( count, 10 ),
 				box: box,
 				item: box.closest( 'label' ) || box,
+				pinned: box.hasAttribute( 'data-pinned' ),
+				note: box.getAttribute( 'data-note' ) || '',
+				extra: extra ? box.ownerDocument.getElementById( extra ) : null,
 			};
 		} );
 	}
@@ -62,16 +75,24 @@
 	 * One row of a column. Text goes through textContent, so a group's name
 	 * is never read as markup.
 	 *
-	 * @param {Object}  group The group.
-	 * @param {boolean} dots  Whether the source draws colour dots.
+	 * @param {Object}   group The group.
+	 * @param {boolean}  dots  Whether the source draws colour dots.
+	 * @param {?Object=} parts The lock and the extra switch's label, for a row in Selected.
 	 * @return {HTMLLIElement} The row.
 	 */
-	function row( group, dots ) {
+	function row( group, dots, parts ) {
 		var item = document.createElement( 'li' );
 		item.className = 'site-pwa-transfer-item';
 		item.setAttribute( 'role', 'option' );
 		item.setAttribute( 'aria-selected', 'false' );
 		item.setAttribute( 'tabindex', '0' );
+		if ( group.pinned ) {
+			item.classList.add( 'is-pinned' );
+			item.setAttribute( 'aria-disabled', 'true' );
+			if ( parts && parts.lock ) {
+				item.appendChild( parts.lock.cloneNode( true ) );
+			}
+		}
 		item.setAttribute( 'data-key', group.key );
 		item.style.setProperty( '--site-pwa-transfer-depth', String( group.depth ) );
 
@@ -96,7 +117,44 @@
 			count.textContent = '(' + group.count + ')';
 			item.appendChild( count );
 		}
+
+		if ( group.note ) {
+			var note = document.createElement( 'span' );
+			note.className = 'site-pwa-transfer-note';
+			note.textContent = group.note;
+			label.appendChild( note );
+		}
+
+		if ( parts && group.extra && ! group.pinned ) {
+			var wrap = document.createElement( 'label' );
+			wrap.className = 'site-pwa-transfer-extra';
+			var mirror = document.createElement( 'input' );
+			mirror.type = 'checkbox';
+			mirror.checked = group.extra.checked;
+			mirror.addEventListener( 'change', function ( event ) {
+				// The form hears the real box, once, not its stand-in.
+				event.stopPropagation();
+				group.extra.checked = mirror.checked;
+				group.extra.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			} );
+			wrap.appendChild( mirror );
+			if ( parts.eye ) {
+				wrap.appendChild( parts.eye.cloneNode( true ) );
+			}
+			wrap.appendChild( document.createTextNode( parts.label ) );
+			item.appendChild( wrap );
+		}
 		return item;
+	}
+
+	/**
+	 * Whether an event started on a row's own switch, which is not a row click.
+	 *
+	 * @param {Event} event The event.
+	 * @return {boolean} True for the switch.
+	 */
+	function onExtra( event ) {
+		return !! ( event.target.closest && event.target.closest( '.site-pwa-transfer-extra' ) );
 	}
 
 	/**
@@ -132,6 +190,18 @@
 		var dots = all.some( function ( group ) {
 			return '' !== group.color;
 		} );
+		var parts = {
+			lock: picker.querySelector( '[data-transfer-lock] svg' ),
+			eye: picker.querySelector( '[data-transfer-eye] svg' ),
+			label: fieldset.getAttribute( 'data-extra-label' ) || '',
+		};
+		[ [ 'available', available ], [ 'selected', selected ] ].forEach( function ( pair ) {
+			var name = fieldset.getAttribute( 'data-label-' + pair[ 0 ] );
+			if ( name ) {
+				pair[ 1 ].setAttribute( 'aria-label', name );
+				pair[ 1 ].parentNode.querySelector( '.site-pwa-transfer-head' ).textContent = name;
+			}
+		} );
 		var byKey = {};
 		all.forEach( function ( group ) {
 			byKey[ group.key ] = group;
@@ -149,7 +219,7 @@
 			( ordered ? inPageOrder( all ) : all ).forEach( function ( group ) {
 				var item;
 				if ( group.box.checked ) {
-					item = selected.appendChild( row( group, dots ) );
+					item = selected.appendChild( row( group, dots, parts ) );
 				} else if ( ! filter || group.name.toLowerCase().indexOf( filter ) !== -1 ) {
 					item = available.appendChild( row( group, dots ) );
 				}
@@ -214,7 +284,7 @@
 			keys.forEach( function ( key ) {
 				subtree( all, key ).forEach( function ( sub ) {
 					var group = byKey[ sub ];
-					if ( group && group.box.checked !== checked ) {
+					if ( group && ! group.pinned && group.box.checked !== checked ) {
 						if ( ordered && checked ) {
 							// An added group joins the end of the order.
 							var last = ticked().pop();
@@ -224,6 +294,10 @@
 						}
 						group.box.checked = checked;
 						changed = group.box;
+						if ( ! checked && group.extra && group.extra.checked ) {
+							group.extra.checked = false;
+							group.extra.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+						}
 					}
 				} );
 			} );
@@ -234,18 +308,23 @@
 		}
 
 		function chosen( list ) {
-			return Array.prototype.map.call( list.querySelectorAll( '[aria-selected="true"]' ), function ( item ) {
+			return Array.prototype.map.call( list.querySelectorAll( '[aria-selected="true"]:not(.is-pinned)' ), function ( item ) {
 				return item.getAttribute( 'data-key' );
 			} );
 		}
 
 		function keysOf( list ) {
-			return Array.prototype.map.call( list.children, function ( item ) {
+			return Array.prototype.filter.call( list.children, function ( item ) {
+				return ! item.classList.contains( 'is-pinned' );
+			} ).map( function ( item ) {
 				return item.getAttribute( 'data-key' );
 			} );
 		}
 
 		function toggle( item ) {
+			if ( item.classList.contains( 'is-pinned' ) ) {
+				return;
+			}
 			item.setAttribute( 'aria-selected', 'true' === item.getAttribute( 'aria-selected' ) ? 'false' : 'true' );
 		}
 
@@ -253,19 +332,19 @@
 			var into = list === available;
 			list.addEventListener( 'click', function ( event ) {
 				var item = event.target.closest( '.site-pwa-transfer-item' );
-				if ( item ) {
+				if ( item && ! onExtra( event ) ) {
 					toggle( item );
 				}
 			} );
 			list.addEventListener( 'dblclick', function ( event ) {
 				var item = event.target.closest( '.site-pwa-transfer-item' );
-				if ( item ) {
+				if ( item && ! onExtra( event ) && ! item.classList.contains( 'is-pinned' ) ) {
 					move( [ item.getAttribute( 'data-key' ) ], into );
 				}
 			} );
 			list.addEventListener( 'keydown', function ( event ) {
 				var item = event.target.closest( '.site-pwa-transfer-item' );
-				if ( ! item ) {
+				if ( ! item || onExtra( event ) ) {
 					return;
 				}
 				if ( ' ' === event.key ) {
@@ -280,7 +359,7 @@
 							moved.focus();
 						}
 					} );
-				} else if ( 'Enter' === event.key ) {
+				} else if ( 'Enter' === event.key && ! item.classList.contains( 'is-pinned' ) ) {
 					event.preventDefault();
 					move( [ item.getAttribute( 'data-key' ) ], into );
 				}

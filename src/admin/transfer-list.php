@@ -22,6 +22,8 @@ use SitePwa\Plugin;
  * App notice (#174) and the News tab (#176) print the one template. A
  * fieldset marked `data-site-pwa-transfer-ordered` also orders its Selected
  * column, with two more moves, and the checkboxes post in that order.
+ * Other plugins (#198) also pins items with a lock and gives each item in
+ * Selected a Hide content switch; the two drawings travel in the template.
  */
 final class TransferList {
 
@@ -76,6 +78,8 @@ final class TransferList {
 					<div class="site-pwa-transfer-head"><?php esc_html_e( 'Selected', 'site-pwa' ); ?></div>
 					<ul class="site-pwa-transfer-items" role="listbox" aria-multiselectable="true" aria-label="<?php esc_attr_e( 'Selected', 'site-pwa' ); ?>"></ul>
 				</div>
+				<span hidden data-transfer-lock><?php echo Icons::svg( 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></span>
+				<span hidden data-transfer-eye><?php echo Icons::svg( 'eye-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></span>
 			</div>
 		</template>
 		<?php

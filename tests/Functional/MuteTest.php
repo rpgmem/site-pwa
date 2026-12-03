@@ -172,12 +172,27 @@ final class MuteTest extends WP_UnitTestCase {
 		self::assertStringContainsString( 'Plugins hidden in the app', $html );
 		self::assertMatchesRegularExpression( '#value="' . preg_quote( self::BAR, '#' ) . '"\s+checked#', $html );
 		self::assertStringContainsString( 'Fixture Share Bar', $html );
-		self::assertStringNotContainsString( 'Fixture Screens', $html );
+		self::assertStringContainsString( 'data-label-selected="Loaded in the app"', $html );
+		self::assertStringNotContainsString( 'value="' . self::CONSUMER . '"', $html, 'a plugin that adds screens is never offered as a choice' );
+		self::assertMatchesRegularExpression( '#<input type="checkbox" checked disabled data-pinned data-key="' . preg_quote( self::CONSUMER, '#' ) . '" data-name="Fixture Screens"#', $html, 'it stands pinned in Loaded in the app' );
 
 		update_option( 'active_plugins', array( plugin_basename( Plugin::file() ) ) );
 		ob_start();
 		SettingsPage::render();
 		self::assertStringContainsString( 'No other active plugin can be hidden.', (string) ob_get_clean() );
+	}
+
+	public function test_a_loaded_plugin_names_its_hide_box_as_its_switch(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		ob_start();
+		SettingsPage::render();
+		$html = (string) ob_get_clean();
+
+		$id = SettingsPage::muteId( self::BAR );
+		self::assertMatchesRegularExpression( '#name="site_pwa_settings\[app_plugins\]\[\]" value="' . preg_quote( self::BAR, '#' ) . '" data-key="[^"]+" data-name="Fixture Share Bar" data-extra="' . $id . '"#', $html );
+		self::assertMatchesRegularExpression( '#id="' . $id . '" name="site_pwa_settings\[muted_plugins\]\[\]" value="' . preg_quote( self::BAR, '#' ) . '"#', $html );
+		self::assertSame( 1, substr_count( $html, 'id="' . $id . '"' ), 'one hide box per plugin' );
+		self::assertNotSame( $id, SettingsPage::muteId( self::CONSUMER ) );
 	}
 
 	/**
