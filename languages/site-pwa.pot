@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Site PWA 1.1.0\n"
+"Project-Id-Version: Site PWA 1.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-02 20:46+0000\n"
+"POT-Creation-Date: 2026-12-03 02:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1515,6 +1515,10 @@ msgstr ""
 msgid "Fetch the manifest and the worker asks this site for the two files a phone reads first, and checks that each is the app's. Nothing is sent outside the site, and nothing is stored: the results travel only in the page's address."
 msgstr ""
 
+#: templates/docs/diagnostics.php:17
+msgid "When the app shows its 'temporarily unavailable' page, the site answered a screen twice, a second apart, with a gateway or maintenance error; the page names the status at the bottom (HTTP 502, 503 or 504). A firewall or CDN in front of the site that challenges visitors causes it too: leave the app's addresses under /app/, /site-pwa-sw.js and /wp-json/ out of any challenge, because the app cannot answer one."
+msgstr ""
+
 #: templates/docs/general.php:14
 msgid "Who can use the app is a scale of three steps. Off: nobody, and a browser that installed the app removes it on its next visit. Testers only: the app, its install page and the site banner exist only for the testers and the site's administrators; for anyone else its addresses are not found, so nobody can install it by accident. Everyone: every signed-in user."
 msgstr ""
@@ -1876,7 +1880,7 @@ msgid "This page needs the internet. Check the connection and try again."
 msgstr ""
 
 #: templates/offline.php:26 templates/partial-lock.php:35
-#: templates/unavailable.php:27
+#: templates/unavailable.php:28
 msgid "Try again"
 msgstr ""
 
