@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.2.1] (2026-12-03)
+## [1.2.1] (2026-12-03) — `fb4ece2`
 
 ### Fixed
 
