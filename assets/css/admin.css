@@ -426,16 +426,26 @@ a.site-pwa-btn {
 	color: var(--site-pwa-admin-danger-text);
 }
 
-/* The safe-margin preview (#154): a launcher keeps the circle that spans
-   the central 80 % of the icon, so the picture is drawn at 125 % and
-   centred inside it. */
+/* The icon preview (#154, #200), as an Android launcher draws the icon in
+   a circle. A maskable icon is cropped to the circle across its central
+   80 %, so the picture is drawn at 125 %; one that is not maskable is
+   shrunk whole into a white circle, about 71 % across; one drawn on a
+   background colour takes its size, in percent of the square, at 125 %
+   of it too. admin-icon.js sets the mode and the two values. */
 .site-pwa-icon-mask {
+	display: grid;
+	place-items: center;
 	width: 120px;
 	height: 120px;
 	margin: 12px 0 8px;
 	overflow: hidden;
 	border: 1px solid var(--site-pwa-admin-border-light);
 	border-radius: 50%;
+	background: #fff;
+}
+
+.site-pwa-icon-mask[data-mode="ground"] {
+	background: var(--site-pwa-icon-ground, #fff);
 }
 
 .site-pwa-icon-mask[hidden] {
@@ -444,10 +454,20 @@ a.site-pwa-btn {
 
 .site-pwa-icon-mask img {
 	display: block;
+	grid-area: 1 / 1;
 	width: 125%;
 	max-width: none;
 	height: 125%;
-	margin: -12.5%;
+}
+
+.site-pwa-icon-mask[data-mode="legacy"] img {
+	width: 71%;
+	height: 71%;
+}
+
+.site-pwa-icon-mask[data-mode="ground"] img {
+	width: calc(var(--site-pwa-icon-scale, 60) * 1.25%);
+	height: calc(var(--site-pwa-icon-scale, 60) * 1.25%);
 }
 
 /* Diagnostics (#152): status, what is checked, what to do. */
