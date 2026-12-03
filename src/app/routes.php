@@ -371,6 +371,32 @@ final class Routes {
 	}
 
 	/**
+	 * Keep a `no-store` answer out of the site's page cache too (#187).
+	 *
+	 * `Cache-Control: private, no-store` reaches the browser, but a page cache
+	 * plugin decides by its own signals and can keep an app screen anyway,
+	 * then serve it after the settings changed (a muted plugin's markup, an
+	 * old look) or to the next request for it. So a `no-store` answer also
+	 * defines `DONOTCACHEPAGE`, which the common cache plugins honour, fires
+	 * LiteSpeed Cache's `litespeed_control_set_nocache`, and sends the
+	 * LiteSpeed server's own `X-LiteSpeed-Cache-Control: no-cache`. Anything
+	 * else (the manifest, the worker, the install page) is left as it is.
+	 *
+	 * @param array<string, string> $headers The answer's headers.
+	 * @return array<string, string>
+	 */
+	public static function uncached( array $headers ): array {
+		if ( ! str_contains( $headers['Cache-Control'] ?? '', 'no-store' ) ) {
+			return $headers;
+		}
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- the constant page cache plugins read; it is theirs, not ours.
+		}
+		do_action( 'litespeed_control_set_nocache', 'Site PWA: an app page is never cached' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own action, fired so it skips this page.
+		return $headers + array( 'X-LiteSpeed-Cache-Control' => 'no-cache' );
+	}
+
+	/**
 	 * Answer an app route and stop, or mark the request as not found.
 	 */
 	public static function dispatch(): void {
@@ -389,7 +415,7 @@ final class Routes {
 		}
 
 		status_header( $response['status'] );
-		foreach ( $response['headers'] as $name => $value ) {
+		foreach ( self::uncached( $response['headers'] ) as $name => $value ) {
 			header( $name . ': ' . $value );
 		}
 		echo $response['body']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the body is built escaped by Pages, or is JSON or the worker script.
