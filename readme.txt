@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -61,5 +61,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.2.0 =
-Push notifications (off until turned on), App usage, a Documentation and a Diagnostics tab, App notice to send a notice by hand, and Reading options (text size, read aloud, high contrast) in the app. Details in CHANGELOG.md.
+= 1.2.1 =
+A one-off 502, 503 or 504 is retried before the site-down page, which now names the status; app screens stay out of page caches; plugins hidden in the app lose their hooks on symlinked installs too. Details in CHANGELOG.md.

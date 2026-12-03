@@ -53,5 +53,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.1.0 =
-O modo só para testadores e os links de convite permitem testar o app em produção antes de distribuí-lo. A recuperação de senha fica dentro do app, e as notícias podem ser escolhidas por categoria, tag, quantidade e ordem. Detalhes no CHANGELOG.md.
+= 1.2.1 =
+Um 502, 503 ou 504 isolado é repetido antes da página de site fora do ar, que agora mostra o código; as telas do app ficam fora dos caches de página; os plugins ocultos no app perdem seus hooks também em instalações com link simbólico. Detalhes no CHANGELOG.md.
