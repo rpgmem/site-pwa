@@ -57,5 +57,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.2.1 =
-Um 502, 503 ou 504 isolado é repetido antes da página de site fora do ar, que agora mostra o código; as telas do app ficam fora dos caches de página; os plugins ocultos no app perdem seus hooks também em instalações com link simbólico. Detalhes no CHANGELOG.md.
+= 1.3.0 =
+⚠ As telas do app agora carregam só o Site PWA, os plugins que adicionam telas ao app e os que você marcar, num tema mínimo próprio: o tema do site não carrega ali. Precisa de wp-content/mu-plugins gravável. Detalhes no CHANGELOG.md.

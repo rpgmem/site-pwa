@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -65,5 +65,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.2.1 =
-A one-off 502, 503 or 504 is retried before the site-down page, which now names the status; app screens stay out of page caches; plugins hidden in the app lose their hooks on symlinked installs too. Details in CHANGELOG.md.
+= 1.3.0 =
+⚠ App screens now load only Site PWA, the plugins that add app screens and the ones you tick, on a minimal theme of their own: the site's theme does not load there. Needs wp-content/mu-plugins writable. Details in CHANGELOG.md.
