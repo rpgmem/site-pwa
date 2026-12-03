@@ -49,6 +49,10 @@ A browser keeps one service worker per site root, so the app's and another plugi
 
 Some security plugins sign every user out a fixed time after the last login, which would end the app's long sign-in. With Settings → Site PWA → General → Other plugins → Forced sign-out on, a session opened in the app skips that rule and must use the app lock instead; sessions on a computer keep the plugin's rule. Handled today: All-In-One Security (AIOS), through its `aios_get_last_login_time` filter. A session opened before the setting was turned on needs one more sign-in in the app.
 
+== The lean app ==
+
+The app loads only the plugins it needs, on purpose. On its screens, Site PWA loads itself, the plugins that add screens to the app and the ones ticked under Settings → Site PWA → General → Other plugins → Also load in the app; no other plugin runs there. The site's ordinary browsing, its theme and its plugins are unchanged, and the app's sign-in, a post or page opened in the app, the REST API and admin-ajax still load every plugin. App screens are never cached, because they may carry personal data, so this keeps each one fast and light on shared hosting. It needs one file, `site-pwa-lean.php`, which the plugin writes into `wp-content/mu-plugins` and removes when it is deactivated; where that folder is not writable the app loads every plugin and Diagnostics says what to ask the host. Load only the plugins the app needs turns it off.
+
 == Privacy ==
 
 The plugin keeps its settings, the revision of its URL rules and one cache of the latest GitHub release. Per account, and only once the feature is used, it also keeps when and on which kind of device (Android, iOS or desktop) the installed app was last opened, the push subscriptions of each device with the kinds of notice the person wants, and the last notices sent to them. Those join WordPress's personal data export and erasure and go with the account; everything is deleted with the plugin. In the browser, the app's service worker caches only the offline page, the site-down page and the app's stylesheet: never a page, so nothing a signed-in user sees stays on the device.

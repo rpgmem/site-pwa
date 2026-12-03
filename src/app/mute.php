@@ -239,10 +239,11 @@ final class Mute {
 	/**
 	 * The plugins that hook the app's contract: a callback on any
 	 * `site_pwa_*` hook declared in their files. This plugin is one of them.
+	 * The lean app (#192) always loads them.
 	 *
 	 * @return list<string>
 	 */
-	private static function protectedPlugins(): array {
+	public static function protectedPlugins(): array {
 		global $wp_filter;
 		$protected = array( plugin_basename( Plugin::file() ) );
 		foreach ( self::activePlugins() as $basename ) {

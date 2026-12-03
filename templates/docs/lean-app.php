@@ -1,0 +1,20 @@
+<?php
+/**
+ * Documentation topic: Lean app.
+ *
+ * Included by {@see \SitePwa\Admin\Documentation::render()}.
+ *
+ * @package SitePwa
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
+<p><?php esc_html_e( 'The app is an environment of its own, built for phones, and it is lean on purpose. WordPress normally loads every active plugin on every page, even the ones a page does not use. On the app\'s screens, Site PWA loads only itself, the plugins that add screens to the app, and the ones you tick under Also load in the app. Every other plugin is simply not loaded there.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'This is a decision about the app only. It has nothing to do with the theme or the plugins the site uses for ordinary browsing, which stay exactly as they are. The app does not use the theme\'s look either: its screens are drawn by Site PWA.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'Why: an app screen is never cached, because it may carry personal data, so each opening runs WordPress in full. Measured on a site with about twenty plugins, an app screen took about three times longer and used about twice the memory with every plugin loaded. On shared hosting that time and memory count against the account\'s limits, and running out of them is what turns into a temporarily unavailable page.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'Where every plugin still loads: the app\'s sign-in and lost-password pages, so a security plugin\'s login protections (attempt limits, captcha, second factor) keep working; a post or a page opened in the app, so its shortcodes work; and everywhere outside the app\'s address, including the REST API, admin-ajax and the dashboard.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'When to tick a plugin under Also load in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and is not listed. Plugins hidden in the app still applies to the plugins that do load: it keeps their widgets out of the app.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'How it works: the choice must be made before any plugin loads, so Site PWA writes a small file, site-pwa-lean.php, into wp-content/mu-plugins. Site PWA keeps that file up to date, and removes it when it is deactivated or when Load only the plugins the app needs is turned off. If the folder cannot be written, nothing breaks: the app loads every plugin, as before, and Diagnostics says so. To install the file by hand, ask the hosting to make wp-content/mu-plugins writable for the web server, then open this settings screen once.', 'site-pwa' ); ?></p>
+<p><?php esc_html_e( 'If something stops working inside the app only, tick the plugin it depends on under Also load in the app, or turn Load only the plugins the app needs off to compare.', 'site-pwa' ); ?></p>
