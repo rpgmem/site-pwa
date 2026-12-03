@@ -167,11 +167,32 @@ final class Mute {
 			return false;
 		}
 		foreach ( $roots as $root ) {
-			if ( $file === $root || ( str_ends_with( $root, '/' ) && 0 === strpos( $file, $root ) ) ) {
-				return true;
+			// The root as WordPress names it and as the disk resolves it: PHP
+			// reports a declaring file by its real path, while WP_PLUGIN_DIR
+			// may run through a symlink (a host whose public_html is a link),
+			// and then no callback ever matched (#185).
+			foreach ( array_unique( array( $root, self::real( $root ) ) ) as $path ) {
+				if ( $file === $path || ( str_ends_with( $path, '/' ) && 0 === strpos( $file, $path ) ) ) {
+					return true;
+				}
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * A path with its symlinks resolved, keeping a directory's final slash;
+	 * the path itself when it does not exist.
+	 *
+	 * @param string $path A directory ending in a slash, or a file.
+	 */
+	private static function real( string $path ): string {
+		$real = realpath( $path );
+		if ( false === $real ) {
+			return $path;
+		}
+		$real = wp_normalize_path( $real );
+		return str_ends_with( $path, '/' ) ? rtrim( $real, '/' ) . '/' : $real;
 	}
 
 	/**
