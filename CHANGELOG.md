@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Documentation: Hosting, caches and the server** (#192). What a server, a CDN such as Cloudflare or a cache plugin must allow for the app: HTTPS, the app's addresses, cache bypass and no challenge for `/app/` and `/site-pwa-sw.js`, OPcache, OpenSSL, GD, `mu-plugins` and shared hosting limits.
+
 ### Changed
 
 - **⚠ The app's screens load only the plugins the app needs** (#192). On by default, existing sites included: Site PWA, the plugins that add app screens and the ones ticked under Also load in the app; the sign-in, posts in the app and the site keep every plugin. Needs `wp-content/mu-plugins` writable; Diagnostics checks it.

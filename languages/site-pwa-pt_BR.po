@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-03 20:50+0000\n"
+"POT-Creation-Date: 2026-12-03 20:57+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -219,59 +219,63 @@ msgstr "Notificações"
 msgid "App usage"
 msgstr "Uso do app"
 
-#: src/admin/documentation.php:86 src/admin/settings-page.php:289
+#: src/admin/documentation.php:86
+msgid "Hosting, caches and the server"
+msgstr "Hospedagem, cache e servidor"
+
+#: src/admin/documentation.php:91 src/admin/settings-page.php:289
 msgid "Lean app"
 msgstr "App enxuto"
 
-#: src/admin/documentation.php:91 src/admin/settings-page.php:275
+#: src/admin/documentation.php:96 src/admin/settings-page.php:275
 msgid "Other plugins"
 msgstr "Outros plugins"
 
-#: src/admin/documentation.php:96
+#: src/admin/documentation.php:101
 msgid "Privacy"
 msgstr "Privacidade"
 
-#: src/admin/documentation.php:101
+#: src/admin/documentation.php:106
 msgid "For developers"
 msgstr "Para desenvolvedores"
 
-#: src/admin/documentation.php:134
+#: src/admin/documentation.php:139
 msgid "Open this tab"
 msgstr "Abrir esta aba"
 
-#: src/admin/documentation.php:159
+#: src/admin/documentation.php:164
 msgid "Complete Plugin Documentation"
 msgstr "Documentação Completa do Plugin"
 
-#: src/admin/documentation.php:160
+#: src/admin/documentation.php:165
 msgid "This plugin turns the site into an app people install on their phone or computer, with screens other plugins add and notifications sent from the site."
 msgstr "Este plugin transforma o site num app que as pessoas instalam no celular ou no computador, com telas que outros plugins adicionam e notificações enviadas pelo site."
 
 #. translators: %s: plugin author's name, linked to the author's page.
-#: src/admin/documentation.php:164
+#: src/admin/documentation.php:169
 #, php-format
 msgid "Developed by %s."
 msgstr "Desenvolvido por %s."
 
 #. translators: %s: link to the plugin's source repository.
-#: src/admin/documentation.php:170
+#: src/admin/documentation.php:175
 #, php-format
 msgid "Source code and issue tracker: %s"
 msgstr "Código-fonte e relato de problemas: %s"
 
-#: src/admin/documentation.php:174
+#: src/admin/documentation.php:179
 msgid "Free software under the GPLv3 or later, made in Brazil: free of charge forever, with no paid edition, locked feature or subscription."
 msgstr "Software livre sob a licença GPLv3 ou posterior, feito no Brasil: gratuito para sempre, sem versão paga, recurso bloqueado ou assinatura."
 
-#: src/admin/documentation.php:187
+#: src/admin/documentation.php:192
 msgid "Search documentation…"
 msgstr "Pesquisar na documentação…"
 
-#: src/admin/documentation.php:188
+#: src/admin/documentation.php:193
 msgid "Search documentation"
 msgstr "Pesquisar na documentação"
 
-#: src/admin/documentation.php:200
+#: src/admin/documentation.php:205
 msgid "No topic matches this search."
 msgstr "Nenhum tópico corresponde a esta pesquisa."
 
@@ -1577,6 +1581,38 @@ msgstr "Os testadores são escolhidos buscando a conta, ou entram por um link de
 #: templates/docs/general.php:16
 msgid "Invite links, when allowed here, let people join the test themselves; they are created and revoked on the Invite links tab."
 msgstr "Os links de convite, quando permitidos aqui, deixam as pessoas entrarem no teste por conta própria; eles são criados e revogados na aba Links de convite."
+
+#: templates/docs/hosting.php:14
+msgid "Most sites need nothing beyond turning the app on. This topic lists what a server, a CDN or a cache plugin in front of the site must allow, and why, so whoever manages them knows what to change. Diagnostics checks what can be checked from inside the site."
+msgstr "A maioria dos sites não precisa de nada além de ligar o app. Este tópico lista o que um servidor, uma CDN ou um plugin de cache na frente do site precisa permitir, e por quê, para quem os administra saber o que mudar. O Diagnóstico verifica o que dá para verificar de dentro do site."
+
+#: templates/docs/hosting.php:15
+msgid "HTTPS: browsers install an app and run its service worker only on a site served over HTTPS, with a valid certificate."
+msgstr "HTTPS: os navegadores só instalam um app e rodam o service worker dele num site servido por HTTPS, com certificado válido."
+
+#: templates/docs/hosting.php:16
+msgid "The app's addresses: /app/ and everything under it, the worker at /site-pwa-sw.js on the site's root, and the REST API under /wp-json/. All three are answered by WordPress, so the server must pass them to index.php like any permalink; the usual WordPress rules for Apache, LiteSpeed or nginx already do."
+msgstr "Os endereços do app: /app/ e tudo abaixo dele, o worker em /site-pwa-sw.js na raiz do site e a API REST em /wp-json/. Os três são respondidos pelo WordPress, então o servidor precisa repassá-los ao index.php como qualquer link permanente; as regras usuais do WordPress para Apache, LiteSpeed ou nginx já fazem isso."
+
+#: templates/docs/hosting.php:17
+msgid "Page caches: an app screen may carry personal data, so it must never be stored. Site PWA tells cache plugins so on every app screen (DONOTCACHEPAGE, and LiteSpeed Cache's own no-cache signal), which covers LiteSpeed Cache and the plugins that honour that constant. A cache that ignores those signals, such as a cache configured on the server itself (nginx FastCGI cache, Varnish) or a host's own cache layer, needs /app/ and /site-pwa-sw.js added to its exclusions by hand. Adding them to LiteSpeed Cache's Do Not Cache URIs is harmless and makes the rule visible."
+msgstr "Cache de páginas: uma tela do app pode conter dados pessoais, então nunca pode ser guardada. O Site PWA avisa isso aos plugins de cache em toda tela do app (DONOTCACHEPAGE e o sinal de não guardar do próprio LiteSpeed Cache), o que cobre o LiteSpeed Cache e os plugins que respeitam essa constante. Um cache que ignora esses sinais, como um cache configurado no próprio servidor (cache FastCGI do nginx, Varnish) ou uma camada de cache da hospedagem, precisa que /app/ e /site-pwa-sw.js sejam acrescentados às exclusões dele manualmente. Acrescentá-los em Do Not Cache URIs do LiteSpeed Cache não faz mal e deixa a regra visível."
+
+#: templates/docs/hosting.php:18
+msgid "Cloudflare and other CDNs: create a cache rule that bypasses the cache for /app/ and /site-pwa-sw.js, so the worker's updates and the screens reach phones at once. Leave /app/, /site-pwa-sw.js and /wp-json/ out of any challenge (Under Attack mode, managed challenges, bot protection, rate limiting), with a security rule that skips them where the plan allows: the app cannot show a challenge page, and a phone that receives one shows the app's 'temporarily unavailable' page instead. Turn off any script rewriting for those paths, such as Rocket Loader, because it changes the app's scripts."
+msgstr "Cloudflare e outras CDNs: crie uma regra de cache que ignore o cache para /app/ e /site-pwa-sw.js, para as atualizações do worker e as telas chegarem logo aos celulares. Deixe /app/, /site-pwa-sw.js e /wp-json/ fora de qualquer desafio (modo Under Attack, desafios gerenciados, proteção contra bots, limite de requisições), com uma regra de segurança que os ignore onde o plano permitir: o app não consegue mostrar uma página de desafio, e um celular que recebe uma mostra no lugar a página 'temporariamente indisponível' do app. Desligue qualquer reescrita de scripts nesses caminhos, como o Rocket Loader, porque ela altera os scripts do app."
+
+#: templates/docs/hosting.php:19
+msgid "PHP: OPcache should be on, as on any WordPress site, because every app screen runs PHP in full. The app also uses OpenSSL for notifications and GD to draw the icon pictures; Diagnostics says when either is missing. The Lean app needs the web server to be able to write into wp-content/mu-plugins once."
+msgstr "PHP: o OPcache deve estar ligado, como em qualquer site WordPress, porque cada tela do app executa o PHP por inteiro. O app também usa o OpenSSL para as notificações e o GD para desenhar as imagens do ícone; o Diagnóstico avisa quando falta algum deles. O App enxuto precisa que o servidor web consiga gravar em wp-content/mu-plugins uma vez."
+
+#: templates/docs/hosting.php:20
+msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only the plugins the app needs on, and if it still happens, ask the host which limit was reached and whether it can be raised."
+msgstr "Limites de hospedagem compartilhada: muitas hospedagens limitam o número de processos PHP, a memória e a CPU que uma conta pode usar ao mesmo tempo. Uma tela do app nunca vai para o cache, então uma manhã movimentada conta contra esses limites; passar deles responde 503 ou 508, que o app mostra como a página 'temporariamente indisponível'. Mantenha Carregar só os plugins de que o app precisa ligado e, se ainda acontecer, pergunte à hospedagem qual limite foi atingido e se ele pode ser aumentado."
+
+#: templates/docs/hosting.php:21
+msgid "Scheduled tasks: notifications are sent from WP-Cron. A site that sets DISABLE_WP_CRON needs a scheduled task on the server that calls wp-cron.php every few minutes."
+msgstr "Tarefas agendadas: as notificações são enviadas pelo WP-Cron. Um site que define DISABLE_WP_CRON precisa de uma tarefa agendada no servidor que chame o wp-cron.php a cada poucos minutos."
 
 #: templates/docs/how-it-works.php:14
 msgid "Site PWA turns this site into an app people install on their phone or computer. It is the site itself, opened from an icon on the home screen, in a window of its own, under the address /app/: there is no app store and nothing to update by hand."

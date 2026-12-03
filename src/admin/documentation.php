@@ -82,6 +82,11 @@ final class Documentation {
 				'icon'  => 'gauge',
 				'tab'   => Diagnostics::TAB,
 			),
+			'hosting'       => array(
+				'title' => __( 'Hosting, caches and the server', 'site-pwa' ),
+				'icon'  => 'server',
+				'tab'   => '',
+			),
 			'lean-app'      => array(
 				'title' => __( 'Lean app', 'site-pwa' ),
 				'icon'  => 'zap',
