@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **A one-off 502, 503 or 504 no longer shows the site-down page** (#183). The worker asks an app screen once more, a second later, and shows the page only when the second answer is also a gateway or maintenance error; the page now names that status.
 - **Plugins hidden in the app lose their hooks on a symlinked install** (#185). Where the plugins directory is reached through a symlink, a muted plugin's callbacks on the frame's hooks were never removed, only its styles and scripts.
+- **Page caches no longer store the app's screens** (#187). An app screen now also tells cache plugins (`DONOTCACHEPAGE`, LiteSpeed Cache) not to keep it, so a settings change shows at once and no screen sits in a page cache.
 
 ## [1.2.0] (2026-12-02) — `c24d2d3`
 
