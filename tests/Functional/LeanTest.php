@@ -282,8 +282,20 @@ final class LeanTest extends WP_UnitTestCase {
 
 		self::assertStringContainsString( 'Load only what the app needs (plugins and theme)', $html );
 		self::assertMatchesRegularExpression( '#name="site_pwa_settings\[lean\]" value="1"\s+checked#', $html );
-		self::assertStringContainsString( 'Also load in the app', $html );
+		self::assertStringContainsString( 'Plugins in the app', $html );
+		self::assertStringContainsString( '<tr data-site-pwa-shown-by="site-pwa-lean">', $html, 'on, the dual list shows' );
+		self::assertStringContainsString( '<tr data-site-pwa-hidden-by="site-pwa-lean" hidden>', $html, 'on, the hide list alone does not' );
+		self::assertMatchesRegularExpression( '#data-site-pwa-hidden-by="site-pwa-lean" hidden><p>Recommended: keep this on#', $html );
 		self::assertStringNotContainsString( 'Not in effect yet', $html );
+
+		update_option( Settings::OPTION, array( 'lean' => false ) );
+		ob_start();
+		SettingsPage::render();
+		$off = (string) ob_get_clean();
+		self::assertStringContainsString( '<tr data-site-pwa-shown-by="site-pwa-lean" hidden>', $off, 'off, the dual list hides' );
+		self::assertStringContainsString( '<tr data-site-pwa-hidden-by="site-pwa-lean">', $off, 'off, the hide list shows' );
+		self::assertMatchesRegularExpression( '#data-site-pwa-hidden-by="site-pwa-lean"><p>Recommended: keep this on#', $off, 'off, the warning shows' );
+		update_option( Settings::OPTION, array( 'lean' => true ) );
 
 		$this->removeLoader();
 		ob_start();

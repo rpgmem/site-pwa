@@ -191,7 +191,7 @@ final class Lean {
 	}
 
 	/**
-	 * The plugins an administrator added to "Also load in the app", raw.
+	 * The plugins an administrator moved to "Loaded in the app", raw.
 	 *
 	 * @param array<mixed> $settings The stored settings, raw.
 	 * @return list<string>

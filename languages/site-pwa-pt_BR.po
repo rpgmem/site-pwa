@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-03 21:09+0000\n"
+"POT-Creation-Date: 2026-12-03 21:42+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -135,7 +135,7 @@ msgid "Sorry, you are not allowed to run the diagnostics."
 msgstr "Você não tem permissão para executar o diagnóstico."
 
 #: src/admin/diagnostics.php:450 src/admin/documentation.php:81
-#: src/admin/settings-page.php:920
+#: src/admin/settings-page.php:972
 msgid "Diagnostics"
 msgstr "Diagnóstico"
 
@@ -190,31 +190,31 @@ msgid "General and access"
 msgstr "Geral e acesso"
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:261 src/admin/settings-page.php:890
+#: src/admin/settings-page.php:261 src/admin/settings-page.php:942
 msgid "Invite links"
 msgstr "Links de convite"
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:895
+#: src/admin/documentation.php:56 src/admin/settings-page.php:947
 msgid "Design"
 msgstr "Design"
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:900
+#: src/admin/documentation.php:61 src/admin/settings-page.php:952
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr "Instalar"
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:905
+#: src/admin/documentation.php:66 src/admin/settings-page.php:957
 msgid "News and pages"
 msgstr "Notícias e páginas"
 
-#: src/admin/documentation.php:71 src/admin/settings-page.php:743
-#: src/admin/settings-page.php:746 src/admin/settings-page.php:910
+#: src/admin/documentation.php:71 src/admin/settings-page.php:767
+#: src/admin/settings-page.php:770 src/admin/settings-page.php:962
 #: src/app/frame.php:731 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:117
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:915
+#: src/admin/documentation.php:76 src/admin/settings-page.php:967
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr "Uso do app"
@@ -659,510 +659,538 @@ msgid "Load only what the app needs (plugins and theme)"
 msgstr "Carregar só o que o app precisa (plugins e tema)"
 
 #: src/admin/settings-page.php:297
-msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin, on a minimal theme of Site PWA's own instead of the site's theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin and the site's theme. See Documentation → Lean app."
-msgstr "As telas do app carregam o Site PWA, os plugins que adicionam telas a ele e os marcados abaixo, e nenhum outro plugin, num tema mínimo do próprio Site PWA em vez do tema do site. Isso deixa cada tela rápida no celular e leve para o servidor. O próprio site, os posts e páginas abertos no app e o login do app continuam carregando todos os plugins e o tema do site. Veja Documentação → App enxuto."
+msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones under Loaded in the app, and no other plugin, on a minimal theme of Site PWA's own instead of the site's theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin and the site's theme. See Documentation → Lean app."
+msgstr "As telas do app carregam o Site PWA, os plugins que adicionam telas a ele e os que estão em Carregam no app, e nenhum outro plugin, num tema mínimo do próprio Site PWA no lugar do tema do site. Assim cada tela fica rápida no celular e leve para o servidor. O site em si, os posts e páginas abertos no app e o login do app continuam carregando todos os plugins e o tema do site. Veja Documentação → App enxuto."
 
-#: src/admin/settings-page.php:299
+#: src/admin/settings-page.php:298
+msgid "Recommended: keep this on. Off, every screen of the app loads every active plugin and the site's theme, which makes it slower on a phone and heavier on the server. If a screen needs a plugin, move it to Loaded in the app instead."
+msgstr "Recomendado: mantenha ligado. Desligado, cada tela do app carrega todos os plugins ativos e o tema do site, o que a deixa mais lenta no celular e mais pesada para o servidor. Se uma tela precisa de um plugin, mova-o para Carregam no app."
+
+#: src/admin/settings-page.php:300
 msgid "Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin and the site's theme. Diagnostics says what to do."
 msgstr "Ainda sem efeito: o arquivo necessário não pôde ser gravado em wp-content/mu-plugins, então o app ainda carrega todos os plugins e o tema do site. O Diagnóstico diz o que fazer."
 
-#: src/admin/settings-page.php:304 src/admin/settings-page.php:311
-msgid "Also load in the app"
-msgstr "Carregar também no app"
+#: src/admin/settings-page.php:306 src/admin/settings-page.php:320
+msgid "Plugins in the app"
+msgstr "Plugins no app"
 
-#: src/admin/settings-page.php:308
+#: src/admin/settings-page.php:310
 msgid "No other active plugin to choose."
 msgstr "Nenhum outro plugin ativo para escolher."
 
-#: src/admin/settings-page.php:320
-msgid "Tick a plugin the app's screens need: one whose shortcode a screen uses, or a security plugin you want on every app request. The plugins that add screens to the app always load and are not listed."
-msgstr "Marque um plugin de que as telas do app precisam: um cujo shortcode uma tela usa, ou um plugin de segurança que você queira em toda requisição do app. Os plugins que adicionam telas ao app sempre carregam e não aparecem na lista."
+#: src/admin/settings-page.php:319
+msgid "Hide content"
+msgstr "Ocultar conteúdo"
 
-#: src/admin/settings-page.php:324 src/admin/settings-page.php:331
+#: src/admin/settings-page.php:319
+msgid "Loaded in the app"
+msgstr "Carregam no app"
+
+#: src/admin/settings-page.php:319
+msgid "Not loaded in the app"
+msgstr "Não carregam no app"
+
+#: src/admin/settings-page.php:323
+msgid "Adds screens to the app · always loads"
+msgstr "Adiciona telas ao app · sempre carrega"
+
+#: src/admin/settings-page.php:335
+msgid "Move a plugin to Loaded in the app when a screen of the app needs it: one whose shortcode a screen uses, or a security plugin you want on every app request. The plugins that add screens to the app always load and are pinned there. Hide content keeps a loaded plugin's styles, scripts and widgets off the app's screens while its code still runs."
+msgstr "Mova um plugin para Carregam no app quando uma tela do app precisa dele: um cujo shortcode uma tela usa, ou um plugin de segurança que você quer em toda requisição do app. Os plugins que adicionam telas ao app sempre carregam e ficam fixos ali. Ocultar conteúdo tira das telas do app os estilos, scripts e widgets de um plugin carregado, enquanto o código dele continua rodando."
+
+#: src/admin/settings-page.php:339 src/admin/settings-page.php:346
 msgid "Plugins hidden in the app"
 msgstr "Plugins ocultos no app"
 
-#: src/admin/settings-page.php:328
+#: src/admin/settings-page.php:343
 msgid "No other active plugin can be hidden."
 msgstr "Nenhum outro plugin ativo pode ser ocultado."
 
-#: src/admin/settings-page.php:340
+#: src/admin/settings-page.php:355
 msgid "Inside the app only, a hidden plugin loses its styles and scripts and what it adds to the page's head and footer and to a post's content, such as a share bar or a chat widget. The site itself does not change. Plugins that add screens to the app are not listed, so the app keeps them."
 msgstr "Só dentro do app, um plugin oculto perde seus estilos e scripts e o que ele acrescenta ao cabeçalho e ao rodapé da página e ao conteúdo de um post, como uma barra de compartilhamento ou um widget de chat. O site em si não muda. Plugins que adicionam telas ao app não aparecem na lista, para o app mantê-los."
 
-#: src/admin/settings-page.php:344
+#: src/admin/settings-page.php:359
 msgid "Forced sign-out"
 msgstr "Logout forçado"
 
-#: src/admin/settings-page.php:350
+#: src/admin/settings-page.php:365
 msgid "Keep the app signed in"
 msgstr "Manter o app conectado"
 
-#: src/admin/settings-page.php:354
+#: src/admin/settings-page.php:369
 msgid "No active plugin known to force a sign-out was found."
 msgstr "Nenhum plugin ativo conhecido por forçar o logout foi encontrado."
 
 #. translators: %s: the names of the active plugins that force a sign-out.
-#: src/admin/settings-page.php:359
+#: src/admin/settings-page.php:374
 #, php-format
 msgid "Active: %s."
 msgstr "Ativo: %s."
 
-#: src/admin/settings-page.php:363
+#: src/admin/settings-page.php:378
 msgid "Some security plugins sign everyone out a fixed time after the last login. With this on, a session opened in the app skips that rule, and the app lock becomes mandatory for it instead. Sessions on a computer still follow the plugin's rule. A session opened before this was turned on needs one more sign-in in the app."
 msgstr "Alguns plugins de segurança desconectam todos um tempo fixo depois do último login. Com esta opção ligada, uma sessão aberta no app fica fora dessa regra e, em troca, passa a exigir o bloqueio do app. As sessões no computador continuam seguindo a regra do plugin. Uma sessão aberta antes de ligar a opção precisa de mais um login no app."
 
-#: src/admin/settings-page.php:371 src/admin/settings-page.php:374
+#: src/admin/settings-page.php:386 src/admin/settings-page.php:389
 #: src/admin/usage-panel.php:332 templates/screen-account.php:20
 msgid "Name"
 msgstr "Nome"
 
-#: src/admin/settings-page.php:377
+#: src/admin/settings-page.php:392
 msgid "The app's name: at the top of the install page, in the browser's install dialog and on the offline page."
 msgstr "O nome do app: no alto da página de instalação, na janela de instalação do navegador e na página sem conexão."
 
-#: src/admin/settings-page.php:381
+#: src/admin/settings-page.php:396
 msgid "Short name"
 msgstr "Nome curto"
 
-#: src/admin/settings-page.php:384
+#: src/admin/settings-page.php:399
 msgid "Shown under the icon on a home screen, and on the site banner."
 msgstr "Aparece sob o ícone na tela inicial e no banner do site."
 
-#: src/admin/settings-page.php:390
+#: src/admin/settings-page.php:405
 msgid "Colours"
 msgstr "Cores"
 
-#: src/admin/settings-page.php:393
+#: src/admin/settings-page.php:408
 msgid "Look"
 msgstr "Aparência"
 
-#: src/admin/settings-page.php:396
+#: src/admin/settings-page.php:411
 msgid "These settings"
 msgstr "Estas configurações"
 
-#: src/admin/settings-page.php:401
+#: src/admin/settings-page.php:416
 msgid "Where the app takes its accent colour and its corners from. While the chosen design is switched off, or its plugin is inactive, the app uses the theme colour below."
 msgstr "De onde o app tira a cor de destaque e os cantos. Enquanto o design escolhido estiver desligado, ou o plugin dele estiver inativo, o app usa a cor do tema abaixo."
 
 #. translators: 1: a colour such as #1d5e8c, 2: corner radius of cards in px, 3: corner radius of buttons in px
-#: src/admin/settings-page.php:408
+#: src/admin/settings-page.php:423
 #, php-format
 msgid "In use now: accent %1$s, cards %2$d px, buttons %3$d px."
 msgstr "Em uso agora: destaque %1$s, cartões %2$d px, botões %3$d px."
 
-#: src/admin/settings-page.php:414
+#: src/admin/settings-page.php:429
 msgid "A phone that already installed the app picks up a new colour, name or icon when its browser next refreshes the installed app, which can take a few days; reinstalling the app applies it at once."
 msgstr "Um celular que já instalou o app recebe uma nova cor, nome ou ícone quando o navegador atualiza o app instalado, o que pode levar alguns dias; reinstalar o app aplica na hora."
 
 #. translators: %s: a colour such as #8a6d00
-#: src/admin/settings-page.php:420
+#: src/admin/settings-page.php:435
 #, php-format
 msgid "The accent is too light to read as text, so links and icons use the darker %s."
 msgstr "A cor de destaque é clara demais para ser lida como texto, então links e ícones usam o tom mais escuro %s."
 
-#: src/admin/settings-page.php:430
+#: src/admin/settings-page.php:445
 msgid "Light or dark"
 msgstr "Claro ou escuro"
 
-#: src/admin/settings-page.php:440
+#: src/admin/settings-page.php:455
 msgid "Whether the app draws light, dark, or follows the device. Following Free Form Certificate's Dark Mode keeps the app's header and menu in the same theme as the screens it draws inside them. While the chosen plugin is inactive, the app follows the device."
 msgstr "Se o app fica claro, escuro ou segue o aparelho. Seguir o Modo Escuro do Free Form Certificate mantém o cabeçalho e o menu do app no mesmo tema das telas que ele mostra dentro deles. Enquanto o plugin escolhido estiver inativo, o app segue o aparelho."
 
-#: src/admin/settings-page.php:444
+#: src/admin/settings-page.php:459
 msgid "Theme colour"
 msgstr "Cor do tema"
 
-#: src/admin/settings-page.php:448
+#: src/admin/settings-page.php:463
 msgid "Background colour"
 msgstr "Cor de fundo"
 
-#: src/admin/settings-page.php:451
+#: src/admin/settings-page.php:466
 msgid "Shown while the app opens. On an iPhone or iPad, the site also draws the startup images from the icon on this colour."
 msgstr "Mostrada enquanto o app abre. No iPhone ou iPad, o site também desenha as telas de abertura com o ícone sobre esta cor."
 
-#: src/admin/settings-page.php:457 src/admin/settings-page.php:460
-#: src/admin/settings-page.php:471
+#: src/admin/settings-page.php:472 src/admin/settings-page.php:475
+#: src/admin/settings-page.php:486
 msgid "Icon"
 msgstr "Ícone"
 
-#: src/admin/settings-page.php:464
+#: src/admin/settings-page.php:479
 msgid "The site icon"
 msgstr "O ícone do site"
 
-#: src/admin/settings-page.php:465
+#: src/admin/settings-page.php:480
 msgid "The plugin's icon"
 msgstr "O ícone do plugin"
 
-#: src/admin/settings-page.php:466
+#: src/admin/settings-page.php:481
 msgid "A custom icon"
 msgstr "Um ícone personalizado"
 
-#: src/admin/settings-page.php:482
+#: src/admin/settings-page.php:497
 msgid "Choose image"
 msgstr "Escolher imagem"
 
-#: src/admin/settings-page.php:484
+#: src/admin/settings-page.php:499
 msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it."
 msgstr "O ícone do site é o definido em Configurações → Geral; sem ele, o app usa o ícone do plugin. Um ícone personalizado é um PNG quadrado de pelo menos 512 px da Biblioteca de Mídia; o app gera a partir dele os tamanhos de que precisa."
 
-#: src/admin/settings-page.php:488
+#: src/admin/settings-page.php:503
 msgid "Safe margin"
 msgstr "Margem de segurança"
 
-#: src/admin/settings-page.php:493
+#: src/admin/settings-page.php:508
 msgid "The icon keeps a safe margin (maskable)"
 msgstr "O ícone tem margem de segurança (adaptável)"
 
-#: src/admin/settings-page.php:501
-msgid "The icon as a launcher crops it to a circle"
-msgstr "O ícone recortado em círculo, como um lançador faz"
+#: src/admin/settings-page.php:517
+msgid "The icon as an Android launcher shows it"
+msgstr "O ícone como um lançador Android o mostra"
 
-#: src/admin/settings-page.php:503
-msgid "Android draws an icon that is not maskable inside a white circle or square. Tick this when everything that matters in the drawing sits in its central 80%, over a background that fills the whole square: the circle above shows what a launcher keeps. It applies to the site icon and a custom one; the plugin's icon is always shaped for it."
-msgstr "O Android desenha um ícone que não é adaptável dentro de um círculo ou quadrado branco. Marque esta opção quando tudo o que importa no desenho fica nos 80% centrais, sobre um fundo que preenche o quadrado inteiro: o círculo acima mostra o que um lançador mantém. Vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
+#: src/admin/settings-page.php:519
+msgid "The circle shows the icon as an Android launcher draws it, and follows the options here as you change them. Unticked, Android shrinks the whole icon into a white circle. Tick this only when the icon was made for it: everything that matters sits in its central 80%, over a background that fills the whole square, because the launcher then crops it to the circle. An icon that fills its square to the edges, or has a transparent background, looks better with Icon background below. It applies to the site icon and a custom one; the plugin's icon is always shaped for it."
+msgstr "O círculo mostra o ícone como um lançador Android o desenha e acompanha as opções daqui enquanto você as muda. Desmarcada, o Android encolhe o ícone inteiro dentro de um círculo branco. Marque só quando o ícone foi feito para isso: tudo o que importa fica nos 80% centrais, sobre um fundo que preenche o quadrado inteiro, porque o lançador então o recorta no círculo. Um ícone que preenche o quadrado até as bordas, ou tem fundo transparente, fica melhor com Fundo do ícone, abaixo. Vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
 
-#: src/admin/settings-page.php:507
+#: src/admin/settings-page.php:523
 msgid "Icon background"
 msgstr "Fundo do ícone"
 
-#: src/admin/settings-page.php:513
+#: src/admin/settings-page.php:529
 msgid "Draw the icon on a background colour"
 msgstr "Desenhar o ícone sobre uma cor de fundo"
 
-#: src/admin/settings-page.php:515
+#: src/admin/settings-page.php:531
 msgid "Icon background colour"
 msgstr "Cor de fundo do ícone"
 
-#: src/admin/settings-page.php:516
-msgid "For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, so Android draws no white circle around it and an iPhone no black corners, and the circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above."
-msgstr "Para um ícone com fundo transparente ou sem margem: o site o desenha no centro de um quadrado desta cor, para o Android não desenhar um círculo branco em volta nem o iPhone cantos pretos, e o círculo acima mostra o resultado. Vale para o ícone do site e para um personalizado, e substitui a margem de segurança acima."
+#: src/admin/settings-page.php:532
+msgid "For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, at the size below, so Android draws no white circle around it and an iPhone no black corners. The circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above."
+msgstr "Para um ícone com fundo transparente ou sem margem: o site o desenha no centro de um quadrado desta cor, no tamanho abaixo, para que o Android não desenhe um círculo branco em volta nem o iPhone cantos pretos. O círculo acima mostra o resultado. Vale para o ícone do site e para um personalizado, e substitui a margem de segurança acima."
 
-#: src/admin/settings-page.php:518
+#: src/admin/settings-page.php:534
 msgid "This server's PHP has no GD image library, so the site cannot draw the icon. Ask the host to enable it."
 msgstr "O PHP deste servidor não tem a biblioteca de imagens GD, então o site não consegue desenhar o ícone. Peça à hospedagem para ativá-la."
 
-#: src/admin/settings-page.php:525
+#: src/admin/settings-page.php:539
+msgid "Drawing size"
+msgstr "Tamanho do desenho"
+
+#: src/admin/settings-page.php:543
+msgid "The share of the square the drawing takes on the background colour. A launcher keeps the circle across the central 80%: up to 55%, a square drawing fits in it whole; above that its corners are cut, which a round drawing does not mind."
+msgstr "A parte do quadrado que o desenho ocupa sobre a cor de fundo. Um lançador mantém o círculo dos 80% centrais: até 55%, um desenho quadrado cabe inteiro nele; acima disso os cantos são cortados, o que não faz diferença para um desenho redondo."
+
+#: src/admin/settings-page.php:549
 msgid "Bottom bar"
 msgstr "Barra inferior"
 
-#: src/admin/settings-page.php:528
+#: src/admin/settings-page.php:552
 msgid "Centre of the bar"
 msgstr "Centro da barra"
 
 #. translators: %s: a screen id
-#: src/admin/settings-page.php:537
+#: src/admin/settings-page.php:561
 #, php-format
 msgid "Unavailable screen (%s)"
 msgstr "Tela indisponível (%s)"
 
-#: src/admin/settings-page.php:546
+#: src/admin/settings-page.php:570
 msgid "The item raised in the middle of the app's bottom bar, as its main action. Automatic raises the screen a plugin offers for it, or Home when none does. A chosen screen that a person cannot open, or whose plugin is inactive, gives way to Automatic for that person."
 msgstr "O item em destaque no meio da barra inferior do app, como a sua ação principal. Automático destaca a tela que um plugin oferece para isso, ou o Início quando nenhum oferece. Uma tela escolhida que a pessoa não pode abrir, ou cujo plugin está inativo, dá lugar ao Automático para essa pessoa."
 
-#: src/admin/settings-page.php:554
+#: src/admin/settings-page.php:578
 msgid "Banner and install page"
 msgstr "Banner e página de instalação"
 
-#: src/admin/settings-page.php:557
+#: src/admin/settings-page.php:581
 msgid "Invite to the app"
 msgstr "Convite para o app"
 
-#: src/admin/settings-page.php:562
+#: src/admin/settings-page.php:586
 msgid "Show an \"Install\" banner on the site's pages"
 msgstr "Mostrar um banner \"Instalar\" nas páginas do site"
 
-#: src/admin/settings-page.php:568
+#: src/admin/settings-page.php:592
 msgid "Also show it to visitors who are not signed in"
 msgstr "Mostrar também para visitantes não conectados"
 
-#: src/admin/settings-page.php:570
+#: src/admin/settings-page.php:594
 msgid "Only on phones and tablets, and never inside the installed app. The banner leads to the install page, which needs no login; the app asks for it once installed. A visitor who closes the banner does not see it again on that device for 30 days. The app's home screen invites to install it the same way."
 msgstr "Só em celulares e tablets, e nunca dentro do app instalado. O banner leva à página de instalação, que não exige login; o app pede o login depois de instalado. Quem fecha o banner não o vê de novo naquele aparelho por 30 dias. A tela inicial do app convida a instalar do mesmo jeito."
 
-#: src/admin/settings-page.php:574
+#: src/admin/settings-page.php:598
 msgid "Banner sentence"
 msgstr "Frase do banner"
 
-#: src/admin/settings-page.php:576 src/settings.php:245
+#: src/admin/settings-page.php:600 src/settings.php:247
 msgid "Faster in the app."
 msgstr "Mais rápido no app."
 
-#: src/admin/settings-page.php:577
+#: src/admin/settings-page.php:601
 msgid "Beside the name on the site banner. Empty uses the default text."
 msgstr "Ao lado do nome, no banner do site. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:581
+#: src/admin/settings-page.php:605
 msgid "Install page sentence"
 msgstr "Frase da página de instalação"
 
-#: src/admin/settings-page.php:583 src/settings.php:253
+#: src/admin/settings-page.php:607 src/settings.php:255
 msgid "Open it faster, straight from your home screen."
 msgstr "Acesse mais rápido, direto da tela inicial do celular."
 
-#: src/admin/settings-page.php:584
+#: src/admin/settings-page.php:608
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr "Sob o nome, no alto da página de instalação. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:588 src/admin/settings-page.php:839
+#: src/admin/settings-page.php:612 src/admin/settings-page.php:863
 msgid "Install page"
 msgstr "Página de instalação"
 
-#: src/admin/settings-page.php:591
+#: src/admin/settings-page.php:615
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:599 src/app/frame.php:729
+#: src/admin/settings-page.php:623 src/app/frame.php:729
 #: src/app/manifest.php:99 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
 msgid "News"
 msgstr "Notícias"
 
-#: src/admin/settings-page.php:602 templates/screen-news.php:24
+#: src/admin/settings-page.php:626 templates/screen-news.php:24
 msgid "News categories"
 msgstr "Categorias de notícias"
 
-#: src/admin/settings-page.php:605
+#: src/admin/settings-page.php:629
 msgid "Categories shown in the app"
 msgstr "Categorias mostradas no app"
 
-#: src/admin/settings-page.php:615
+#: src/admin/settings-page.php:639
 msgid "The app shows the posts of the chosen categories. Their order in Selected, set with Move up and Move down, is the order of the category buttons on the News screen. With none chosen, it shows every post, and the buttons follow the alphabet."
 msgstr "O aplicativo mostra os posts das categorias escolhidas. A ordem delas em Selecionado, definida com Mover para cima e Mover para baixo, é a ordem dos botões de categoria na tela Notícias. Sem nenhuma escolhida, mostra todos os posts, e os botões seguem a ordem alfabética."
 
-#: src/admin/settings-page.php:619
+#: src/admin/settings-page.php:643
 msgid "News tags"
 msgstr "Tags das notícias"
 
-#: src/admin/settings-page.php:623
+#: src/admin/settings-page.php:647
 msgid "The site has no tags."
 msgstr "O site não tem tags."
 
-#: src/admin/settings-page.php:626
+#: src/admin/settings-page.php:650
 msgid "Tags that filter the app's news"
 msgstr "Tags que filtram as notícias do app"
 
-#: src/admin/settings-page.php:636
+#: src/admin/settings-page.php:660
 msgid "Optional. With tags chosen, only posts carrying at least one of them appear, inside the categories above. Tags filter only; they do not become buttons in the app."
 msgstr "Opcional. Com tags escolhidas, só aparecem os posts que tenham pelo menos uma delas, dentro das categorias acima. As tags apenas filtram; não viram botões no aplicativo."
 
-#: src/admin/settings-page.php:641
+#: src/admin/settings-page.php:665
 msgid "News on Home"
 msgstr "Notícias no Início"
 
 #. translators: %d: the highest number allowed
-#: src/admin/settings-page.php:645
+#: src/admin/settings-page.php:669
 #, php-format
 msgid "From 0 to %d. At 0 the home screen shows no news."
 msgstr "De 0 a %d. Com 0, a tela inicial não mostra notícias."
 
-#: src/admin/settings-page.php:649
+#: src/admin/settings-page.php:673
 msgid "News per page"
 msgstr "Notícias por página"
 
 #. translators: 1: the lowest number allowed, 2: the highest
-#: src/admin/settings-page.php:653
+#: src/admin/settings-page.php:677
 #, php-format
 msgid "Under More → News. From %1$d to %2$d."
 msgstr "Em Mais → Notícias. De %1$d a %2$d."
 
-#: src/admin/settings-page.php:657
+#: src/admin/settings-page.php:681
 msgid "Sticky posts"
 msgstr "Posts fixados"
 
-#: src/admin/settings-page.php:662
+#: src/admin/settings-page.php:686
 msgid "Sticky posts first"
 msgstr "Posts fixados primeiro"
 
-#: src/admin/settings-page.php:664
+#: src/admin/settings-page.php:688
 msgid "A post made sticky in WordPress opens the home screen and the News list. The other posts follow, newest first."
 msgstr "Um post fixado no WordPress abre a tela inicial e a lista de Notícias. Os demais vêm em seguida, do mais recente para o mais antigo."
 
-#: src/admin/settings-page.php:668
+#: src/admin/settings-page.php:692
 msgid "Under each title"
 msgstr "Abaixo de cada título"
 
-#: src/admin/settings-page.php:673
+#: src/admin/settings-page.php:697
 msgid "Show the date"
 msgstr "Mostrar a data"
 
-#: src/admin/settings-page.php:679
+#: src/admin/settings-page.php:703
 msgid "Show the category"
 msgstr "Mostrar a categoria"
 
-#: src/admin/settings-page.php:681
+#: src/admin/settings-page.php:705
 msgid "In the news on the home screen and under More → News."
 msgstr "Nas notícias da tela inicial e em Mais → Notícias."
 
-#: src/admin/settings-page.php:688 src/admin/settings-page.php:691
+#: src/admin/settings-page.php:712 src/admin/settings-page.php:715
 #: templates/screen-home.php:125
 msgid "Pages"
 msgstr "Páginas"
 
-#: src/admin/settings-page.php:696
+#: src/admin/settings-page.php:720
 msgid "The site has no published pages."
 msgstr "O site não tem páginas publicadas."
 
-#: src/admin/settings-page.php:701
+#: src/admin/settings-page.php:725
 msgid "In the app"
 msgstr "No app"
 
-#: src/admin/settings-page.php:702 templates/screen-post.php:46
+#: src/admin/settings-page.php:726 templates/screen-post.php:46
 msgid "Open on the site"
 msgstr "Abrir no site"
 
-#: src/admin/settings-page.php:710
+#: src/admin/settings-page.php:734
 msgid "(no title)"
 msgstr "(sem título)"
 
 #. translators: %s: a page title
-#: src/admin/settings-page.php:725
+#: src/admin/settings-page.php:749
 #, php-format
 msgid "Open %s on the site"
 msgstr "Abrir %s no site"
 
-#: src/admin/settings-page.php:735
+#: src/admin/settings-page.php:759
 msgid "The ticked pages appear under More and on the home screen. A page opens inside the app, unless it is marked to open on the site, as a page built with a page builder should be."
 msgstr "As páginas marcadas aparecem em Mais e na tela inicial. Uma página abre dentro do app, a menos que esteja marcada para abrir no site, como deve ser uma página feita com um construtor de páginas."
 
-#: src/admin/settings-page.php:752
+#: src/admin/settings-page.php:776
 msgid "Send notifications to the installed app"
 msgstr "Enviar notificações ao app instalado"
 
-#: src/admin/settings-page.php:754
+#: src/admin/settings-page.php:778
 msgid "Each person turns them on under More → Preferences, on each device, and chooses which kinds to receive. Plugins send them through the site_pwa_push action; a notification shows on a locked screen, so it says only where to look. Emails keep being sent. On an iPhone, notifications need the app installed on the home screen."
 msgstr "Cada pessoa as ativa em Mais → Preferências, em cada aparelho, e escolhe quais tipos quer receber. Os plugins as enviam pela ação site_pwa_push; uma notificação aparece com a tela bloqueada, então diz só onde olhar. Os e-mails continuam sendo enviados. No iPhone, as notificações exigem o app instalado na tela de início."
 
-#: src/admin/settings-page.php:760
+#: src/admin/settings-page.php:784
 msgid "No device received the test. Turn notifications on under More → Preferences in the app first."
 msgstr "Nenhum aparelho recebeu o teste. Ative as notificações antes, em Mais → Preferências no app."
 
-#: src/admin/settings-page.php:762
+#: src/admin/settings-page.php:786
 msgid "The test went to one device."
 msgstr "O teste foi para um aparelho."
 
 #. translators: %d: a number of devices, two or more
-#: src/admin/settings-page.php:765
+#: src/admin/settings-page.php:789
 #, php-format
 msgid "The test went to %d devices."
 msgstr "O teste foi para %d aparelhos."
 
-#: src/admin/settings-page.php:774
+#: src/admin/settings-page.php:798
 msgid "Send me a test"
 msgstr "Enviar um teste para mim"
 
-#: src/admin/settings-page.php:781
+#: src/admin/settings-page.php:805
 msgid "New posts"
 msgstr "Posts novos"
 
-#: src/admin/settings-page.php:786
+#: src/admin/settings-page.php:810
 msgid "Categories whose new posts send a notification"
 msgstr "Categorias cujos posts novos enviam uma notificação"
 
-#: src/admin/settings-page.php:794
+#: src/admin/settings-page.php:818
 msgid "A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing."
 msgstr "Um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título dele, e abre no app. Atualizá-lo não envia nada, e um post com senha nunca é anunciado. Cada pessoa pode desligar Notícias em Mais → Preferências. Sem nenhuma marcada, os posts não enviam nada."
 
-#: src/admin/settings-page.php:798
+#: src/admin/settings-page.php:822
 msgid "Notices a day"
 msgstr "Avisos por dia"
 
 #. translators: %s: the menu path of the notice screen
-#: src/admin/settings-page.php:802
+#: src/admin/settings-page.php:826
 #, php-format
 msgid "How many notices may go out from %s on one day, scheduled ones included. Whoever holds the site_pwa_send_notices capability sends them; administrators hold it."
 msgstr "Quantos avisos podem sair de %s em um dia, incluindo os agendados. Quem tem a capacidade site_pwa_send_notices os envia; os administradores a têm."
 
-#: src/admin/settings-page.php:802
+#: src/admin/settings-page.php:826
 msgid "Tools → App notice"
 msgstr "Ferramentas → Aviso do app"
 
-#: src/admin/settings-page.php:824
+#: src/admin/settings-page.php:848
 msgid "Save"
 msgstr "Salvar"
 
-#: src/admin/settings-page.php:825
+#: src/admin/settings-page.php:849
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr "Salva todas as abas do formulário de uma vez; trocar de aba mantém o que você digitou."
 
-#: src/admin/settings-page.php:828
+#: src/admin/settings-page.php:852
 msgid "Save Changes"
 msgstr "Salvar alterações"
 
-#: src/admin/settings-page.php:832
+#: src/admin/settings-page.php:856
 msgid "Quick Navigation"
 msgstr "Navegação Rápida"
 
-#: src/admin/settings-page.php:836
+#: src/admin/settings-page.php:860
 msgid "The app"
 msgstr "O app"
 
-#: src/admin/settings-page.php:838
+#: src/admin/settings-page.php:862
 msgid "The app is on at"
 msgstr "O app está ligado em"
 
-#: src/admin/settings-page.php:841
+#: src/admin/settings-page.php:865
 msgid "The app is off. Choose who can use it under General."
 msgstr "O app está desligado. Escolha quem pode usá-lo em Geral."
 
-#: src/admin/settings-page.php:885
+#: src/admin/settings-page.php:937
 msgid "General"
 msgstr "Geral"
 
-#: src/admin/settings-page.php:925
+#: src/admin/settings-page.php:977
 msgid "Documentation"
 msgstr "Documentação"
 
-#: src/admin/settings-page.php:988
+#: src/admin/settings-page.php:1040
 msgid "Off"
 msgstr "Desligado"
 
-#: src/admin/settings-page.php:989
+#: src/admin/settings-page.php:1041
 msgid "Testers only"
 msgstr "Somente testadores"
 
-#: src/admin/settings-page.php:990
+#: src/admin/settings-page.php:1042
 msgid "Everyone"
 msgstr "Aberto a todos"
 
-#: src/admin/transfer-list.php:55
+#: src/admin/transfer-list.php:57
 msgid "Add selected"
 msgstr "Adicionar marcados"
 
-#: src/admin/transfer-list.php:56
+#: src/admin/transfer-list.php:58
 msgid "Add all"
 msgstr "Adicionar todos"
 
-#: src/admin/transfer-list.php:57
+#: src/admin/transfer-list.php:59
 msgid "Remove selected"
 msgstr "Remover marcados"
 
-#: src/admin/transfer-list.php:58
+#: src/admin/transfer-list.php:60
 msgid "Remove all"
 msgstr "Remover todos"
 
-#: src/admin/transfer-list.php:59
+#: src/admin/transfer-list.php:61
 msgid "Move up"
 msgstr "Mover para cima"
 
-#: src/admin/transfer-list.php:60
+#: src/admin/transfer-list.php:62
 msgid "Move down"
 msgstr "Mover para baixo"
 
-#: src/admin/transfer-list.php:66 src/admin/transfer-list.php:68
+#: src/admin/transfer-list.php:68 src/admin/transfer-list.php:70
 msgid "Available"
 msgstr "Disponível"
 
-#: src/admin/transfer-list.php:67
+#: src/admin/transfer-list.php:69
 msgid "Filter the list"
 msgstr "Filtrar a lista"
 
-#: src/admin/transfer-list.php:67
+#: src/admin/transfer-list.php:69
 msgid "Filter…"
 msgstr "Filtrar…"
 
-#: src/admin/transfer-list.php:76 src/admin/transfer-list.php:77
+#: src/admin/transfer-list.php:78 src/admin/transfer-list.php:79
 msgid "Selected"
 msgstr "Selecionado"
 
@@ -1535,12 +1563,12 @@ msgid "The icon is the site icon from Settings → General, the plugin's own, or
 msgstr "O ícone é o ícone do site, de Configurações → Geral, o do próprio plugin ou um PNG quadrado de pelo menos 512 px. Um app já instalado recebe o novo nome, a nova cor ou o novo ícone quando o navegador o atualiza, o que pode levar alguns dias."
 
 #: templates/docs/design.php:18
-msgid "Safe margin: Android crops an icon to its launcher's shape, and draws one that is not marked maskable inside a white circle or square. Tick \"The icon keeps a safe margin (maskable)\" when the drawing keeps what matters inside its central 80%, over a background that fills the square; the circle under it shows what a launcher keeps. It is off by default and applies to the site icon and a custom one; the plugin's icon is always shaped for it."
-msgstr "Margem de segurança: o Android recorta o ícone no formato do lançador e desenha um ícone que não está marcado como adaptável dentro de um círculo ou quadrado branco. Marque \"O ícone tem margem de segurança (adaptável)\" quando o desenho mantém o que importa nos 80% centrais, sobre um fundo que preenche o quadrado; o círculo abaixo mostra o que um lançador mantém. Vem desligado e vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
+msgid "Safe margin: Android crops a maskable icon to its launcher's shape, and shrinks one that is not maskable whole into a white circle. The circle under the option shows which, and follows the options as you change them, before you save. Tick \"The icon keeps a safe margin (maskable)\" only when the drawing keeps what matters inside its central 80%, over a background that fills the square. It is off by default and applies to the site icon and a custom one; the plugin's icon is always shaped for it."
+msgstr "Margem de segurança: o Android recorta um ícone adaptável no formato do lançador e encolhe um que não é adaptável, inteiro, dentro de um círculo branco. O círculo abaixo da opção mostra qual dos dois e acompanha as opções enquanto você as muda, antes de salvar. Marque \"O ícone tem margem de segurança (adaptável)\" só quando o desenho mantém o que importa nos 80% centrais, sobre um fundo que preenche o quadrado. Vem desligada e vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
 
 #: templates/docs/design.php:19
-msgid "Icon background: for an icon with a transparent background or no margin, tick \"Draw the icon on a background colour\" and pick the colour. The site draws the icon at the centre of a square of that colour, inside the zone a launcher keeps, and uses it as the maskable icon and as the iPhone's home screen icon, so Android draws no white circle and an iPhone no black corners. It replaces the safe margin and needs PHP's GD library, which Diagnostics checks."
-msgstr "Fundo do ícone: para um ícone com fundo transparente ou sem margem, marque \"Desenhar o ícone sobre uma cor de fundo\" e escolha a cor. O site desenha o ícone no centro de um quadrado dessa cor, dentro da área que o lançador preserva, e o usa como ícone adaptável e como ícone da tela inicial do iPhone, para o Android não desenhar um círculo branco nem o iPhone cantos pretos. Ele substitui a margem de segurança e precisa da biblioteca GD do PHP, que o Diagnóstico verifica."
+msgid "Icon background: for an icon with a transparent background or no margin, tick \"Draw the icon on a background colour\" and pick the colour. The site draws the icon at the centre of a square of that colour, taking the share of it set under Drawing size (60% by default, from 50% to 80%; up to 55% a square drawing fits whole inside the circle a launcher keeps), and uses it as the maskable icon and as the iPhone's home screen icon, so Android draws no white circle and an iPhone no black corners. It replaces the safe margin and needs PHP's GD library, which Diagnostics checks."
+msgstr "Fundo do ícone: para um ícone com fundo transparente ou sem margem, marque \"Desenhar o ícone sobre uma cor de fundo\" e escolha a cor. O site desenha o ícone no centro de um quadrado dessa cor, ocupando a parte definida em Tamanho do desenho (60% por padrão, de 50% a 80%; até 55% um desenho quadrado cabe inteiro no círculo que o lançador mantém), e o usa como ícone adaptável e como ícone da tela inicial do iPhone, para que o Android não desenhe um círculo branco nem o iPhone cantos pretos. Ele substitui a margem de segurança e precisa da biblioteca GD do PHP, que o Diagnóstico verifica."
 
 #: templates/docs/design.php:20
 msgid "Startup images: an iPhone or iPad shows a picture while the installed app opens, and only one made for its exact screen. The site draws one per common model from the icon on the Background colour, and draws them again when the icon or a colour changes."
@@ -1663,8 +1691,8 @@ msgid "Invite links work only while the app is for testers only, and only while 
 msgstr "Os links de convite só funcionam enquanto o app é só para testadores, e só enquanto estão permitidos em Geral."
 
 #: templates/docs/lean-app.php:14
-msgid "The app is an environment of its own, built for phones, and it is lean on purpose. WordPress normally loads every active plugin on every page, even the ones a page does not use. On the app's screens, Site PWA loads only itself, the plugins that add screens to the app, and the ones you tick under Also load in the app. Every other plugin is simply not loaded there."
-msgstr "O app é um ambiente próprio, feito para celulares, e é enxuto de propósito. O WordPress normalmente carrega todos os plugins ativos em todas as páginas, mesmo os que a página não usa. Nas telas do app, o Site PWA carrega só a si mesmo, os plugins que adicionam telas ao app e os que você marcar em Carregar também no app. Nenhum outro plugin é carregado ali."
+msgid "The app is an environment of its own, built for phones, and it is lean on purpose. WordPress normally loads every active plugin on every page, even the ones a page does not use. On the app's screens, Site PWA loads only itself, the plugins that add screens to the app, and the ones you move to Loaded in the app. Every other plugin is simply not loaded there."
+msgstr "O app é um ambiente próprio, feito para celulares, e é enxuto de propósito. O WordPress normalmente carrega todos os plugins ativos em todas as páginas, mesmo os que uma página não usa. Nas telas do app, o Site PWA carrega só a si mesmo, os plugins que adicionam telas ao app e os que você move para Carregam no app. Nenhum outro plugin é carregado ali."
 
 #: templates/docs/lean-app.php:15
 msgid "The site's theme does not load there either. The app draws its own screens, so a theme only added its code to every screen; instead, the app's screens run on a minimal theme that comes with Site PWA. This holds for any theme the site uses, today's or a future one, so the app's speed never depends on it. It is a decision about the app only: the theme and the plugins the site uses for ordinary browsing stay exactly as they are."
@@ -1679,16 +1707,16 @@ msgid "Where every plugin and the site's theme still load: the app's sign-in and
 msgstr "Onde todos os plugins e o tema do site continuam carregando: nas páginas de login e de senha perdida do app, para que as proteções de login de um plugin de segurança (limite de tentativas, captcha, segundo fator) continuem funcionando; num post ou numa página aberta no app, para que os shortcodes funcionem; e em tudo fora do endereço do app, incluindo a API REST, o admin-ajax e o painel."
 
 #: templates/docs/lean-app.php:18
-msgid "When to tick a plugin under Also load in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and is not listed. Plugins hidden in the app still applies to the plugins that do load: it keeps their widgets out of the app."
-msgstr "Quando marcar um plugin em Carregar também no app: quando uma tela do app usa um shortcode dele, ou quando você quer um plugin de segurança ativo em toda requisição do app. Um plugin que adiciona telas ao app sempre carrega e não aparece na lista. Plugins ocultos no app continua valendo para os plugins que carregam: mantém os widgets deles fora do app."
+msgid "When to move a plugin to Loaded in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and stands pinned there, with a lock. Hide content, on each loaded plugin, keeps its styles, scripts and widgets out of the app while its code still runs."
+msgstr "Quando mover um plugin para Carregam no app: quando uma tela do app usa um dos shortcodes dele, ou quando você quer um plugin de segurança ativo em toda requisição do app. Um plugin que adiciona telas ao app sempre carrega e fica fixo ali, com um cadeado. Ocultar conteúdo, em cada plugin carregado, tira do app os estilos, scripts e widgets dele, enquanto o código continua rodando."
 
 #: templates/docs/lean-app.php:19
 msgid "How it works: the choice must be made before any plugin loads, so Site PWA writes a small file, site-pwa-lean.php, into wp-content/mu-plugins. Site PWA keeps that file up to date, and removes it when it is deactivated or when Load only what the app needs (plugins and theme) is turned off. If the folder cannot be written, nothing breaks: the app loads every plugin, as before, and Diagnostics says so. To install the file by hand, ask the hosting to make wp-content/mu-plugins writable for the web server, then open this settings screen once."
 msgstr "Como funciona: a escolha precisa ser feita antes de qualquer plugin carregar, então o Site PWA grava um arquivo pequeno, site-pwa-lean.php, em wp-content/mu-plugins. O Site PWA mantém esse arquivo atualizado e o remove quando é desativado ou quando Carregar só o que o app precisa (plugins e tema) é desligado. Se a pasta não puder ser gravada, nada quebra: o app carrega todos os plugins, como antes, e o Diagnóstico avisa. Para instalar o arquivo, peça à hospedagem que permita ao servidor web gravar em wp-content/mu-plugins e abra esta tela de configurações uma vez."
 
 #: templates/docs/lean-app.php:20
-msgid "Anything the app needs lives in a plugin, never in a theme: a plugin that adds screens to the app always loads there, and any other one can be ticked under Also load in the app. There is no way for a theme to add something to the app, because a theme's code does not run there. If something stops working inside the app only, tick the plugin it depends on under Also load in the app, or turn Load only what the app needs (plugins and theme) off to compare."
-msgstr "O que o app precisar mora num plugin, nunca num tema: um plugin que adiciona telas ao app sempre carrega ali, e qualquer outro pode ser marcado em Carregar também no app. Não há como um tema acrescentar algo ao app, porque o código do tema não roda ali. Se algo parar de funcionar só dentro do app, marque o plugin de que ele depende em Carregar também no app, ou desligue Carregar só o que o app precisa (plugins e tema) para comparar."
+msgid "Anything the app needs lives in a plugin, never in a theme: a plugin that adds screens to the app always loads there, and any other one can be moved to Loaded in the app. There is no way for a theme to add something to the app, because a theme's code does not run there. If something stops working inside the app only, move the plugin it depends on to Loaded in the app. Turning Load only what the app needs (plugins and theme) off is not recommended: do it only for a moment, to compare."
+msgstr "O que o app precisa mora num plugin, nunca num tema: um plugin que adiciona telas ao app sempre carrega ali, e qualquer outro pode ser movido para Carregam no app. Um tema não tem como adicionar algo ao app, porque o código do tema não roda ali. Se algo para de funcionar só dentro do app, mova o plugin de que ele depende para Carregam no app. Desligar Carregar só o que o app precisa (plugins e tema) não é recomendado: faça isso só por um momento, para comparar."
 
 #: templates/docs/news.php:14
 msgid "The app's home screen shows the latest posts, and More → News lists them all. Choose which categories feed the app and in which order they show as filters, narrow them with tags, decide how many posts the home screen and each page show, and whether sticky posts come first."
@@ -1751,8 +1779,8 @@ msgid "A browser keeps one service worker per site. If another plugin registers 
 msgstr "Um navegador mantém um service worker por site. Se outro plugin registra um na raiz do site, o app fica desligado até você confirmar a substituição em Geral; o worker daquele plugin então para de funcionar. Um serviço de push que precise continuar funcionando pode carregar o script dele no worker do app pelo filtro site_pwa_sw_imports."
 
 #: templates/docs/other-plugins.php:15
-msgid "Plugins hidden in the app keep a plugin's styles, scripts and what it adds to the page or to a post, such as a share bar or a chat widget, out of the app, while the site stays as it is. Plugins that add screens to the app are never listed. Most plugins do not load in the app at all: see Lean app."
-msgstr "Plugins ocultos no app deixam fora do app os estilos, os scripts e o que um plugin acrescenta à página ou a um post, como uma barra de compartilhamento ou um widget de chat, enquanto o site continua como está. Plugins que adicionam telas ao app nunca aparecem na lista. A maioria dos plugins nem chega a carregar no app: veja App enxuto."
+msgid "Plugins in the app is a list in two columns: Not loaded in the app on the left and Loaded in the app on the right. Move a plugin with the arrows or a double click. The plugins that add screens to the app stand pinned on the right, with a lock, and cannot be moved or hidden. Hide content, on each plugin on the right, keeps that plugin's styles, scripts and what it adds to the page or to a post, such as a share bar or a chat widget, out of the app, while the site stays as it is. With Load only what the app needs (plugins and theme) off, every plugin loads in the app and the list Plugins hidden in the app shows instead. See Lean app."
+msgstr "Plugins no app é uma lista em duas colunas: Não carregam no app à esquerda e Carregam no app à direita. Mova um plugin com as setas ou com um duplo clique. Os plugins que adicionam telas ao app ficam fixos à direita, com um cadeado, e não podem ser movidos nem ocultados. Ocultar conteúdo, em cada plugin à direita, tira do app os estilos, os scripts e o que esse plugin adiciona à página ou a um post, como uma barra de compartilhamento ou um widget de chat, enquanto o site continua como está. Com Carregar só o que o app precisa (plugins e tema) desligado, todos os plugins carregam no app e aparece no lugar a lista Plugins ocultos no app. Veja App enxuto."
 
 #: templates/docs/other-plugins.php:16
 msgid "Forced sign-out: some security plugins sign everyone out a fixed time after the last login, which would end the app's long sign-in. With Keep the app signed in on, a session opened in the app skips that rule and must use the app lock instead, while sessions on a computer keep the rule. Handled today: All-In-One Security (AIOS). A session opened before the setting was turned on needs one more sign-in in the app."
@@ -2361,6 +2389,42 @@ msgstr "Ir para o site"
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "The icon as a launcher crops it to a circle"
+#~ msgstr "O ícone recortado em círculo, como um lançador faz"
+
+#~ msgid "Android draws an icon that is not maskable inside a white circle or square. Tick this when everything that matters in the drawing sits in its central 80%, over a background that fills the whole square: the circle above shows what a launcher keeps. It applies to the site icon and a custom one; the plugin's icon is always shaped for it."
+#~ msgstr "O Android desenha um ícone que não é adaptável dentro de um círculo ou quadrado branco. Marque esta opção quando tudo o que importa no desenho fica nos 80% centrais, sobre um fundo que preenche o quadrado inteiro: o círculo acima mostra o que um lançador mantém. Vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
+
+#~ msgid "For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, so Android draws no white circle around it and an iPhone no black corners, and the circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above."
+#~ msgstr "Para um ícone com fundo transparente ou sem margem: o site o desenha no centro de um quadrado desta cor, para o Android não desenhar um círculo branco em volta nem o iPhone cantos pretos, e o círculo acima mostra o resultado. Vale para o ícone do site e para um personalizado, e substitui a margem de segurança acima."
+
+#~ msgid "Safe margin: Android crops an icon to its launcher's shape, and draws one that is not marked maskable inside a white circle or square. Tick \"The icon keeps a safe margin (maskable)\" when the drawing keeps what matters inside its central 80%, over a background that fills the square; the circle under it shows what a launcher keeps. It is off by default and applies to the site icon and a custom one; the plugin's icon is always shaped for it."
+#~ msgstr "Margem de segurança: o Android recorta o ícone no formato do lançador e desenha um ícone que não está marcado como adaptável dentro de um círculo ou quadrado branco. Marque \"O ícone tem margem de segurança (adaptável)\" quando o desenho mantém o que importa nos 80% centrais, sobre um fundo que preenche o quadrado; o círculo abaixo mostra o que um lançador mantém. Vem desligado e vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
+
+#~ msgid "Icon background: for an icon with a transparent background or no margin, tick \"Draw the icon on a background colour\" and pick the colour. The site draws the icon at the centre of a square of that colour, inside the zone a launcher keeps, and uses it as the maskable icon and as the iPhone's home screen icon, so Android draws no white circle and an iPhone no black corners. It replaces the safe margin and needs PHP's GD library, which Diagnostics checks."
+#~ msgstr "Fundo do ícone: para um ícone com fundo transparente ou sem margem, marque \"Desenhar o ícone sobre uma cor de fundo\" e escolha a cor. O site desenha o ícone no centro de um quadrado dessa cor, dentro da área que o lançador preserva, e o usa como ícone adaptável e como ícone da tela inicial do iPhone, para o Android não desenhar um círculo branco nem o iPhone cantos pretos. Ele substitui a margem de segurança e precisa da biblioteca GD do PHP, que o Diagnóstico verifica."
+
+#~ msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin, on a minimal theme of Site PWA's own instead of the site's theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin and the site's theme. See Documentation → Lean app."
+#~ msgstr "As telas do app carregam o Site PWA, os plugins que adicionam telas a ele e os marcados abaixo, e nenhum outro plugin, num tema mínimo do próprio Site PWA em vez do tema do site. Isso deixa cada tela rápida no celular e leve para o servidor. O próprio site, os posts e páginas abertos no app e o login do app continuam carregando todos os plugins e o tema do site. Veja Documentação → App enxuto."
+
+#~ msgid "Also load in the app"
+#~ msgstr "Carregar também no app"
+
+#~ msgid "Tick a plugin the app's screens need: one whose shortcode a screen uses, or a security plugin you want on every app request. The plugins that add screens to the app always load and are not listed."
+#~ msgstr "Marque um plugin de que as telas do app precisam: um cujo shortcode uma tela usa, ou um plugin de segurança que você queira em toda requisição do app. Os plugins que adicionam telas ao app sempre carregam e não aparecem na lista."
+
+#~ msgid "The app is an environment of its own, built for phones, and it is lean on purpose. WordPress normally loads every active plugin on every page, even the ones a page does not use. On the app's screens, Site PWA loads only itself, the plugins that add screens to the app, and the ones you tick under Also load in the app. Every other plugin is simply not loaded there."
+#~ msgstr "O app é um ambiente próprio, feito para celulares, e é enxuto de propósito. O WordPress normalmente carrega todos os plugins ativos em todas as páginas, mesmo os que a página não usa. Nas telas do app, o Site PWA carrega só a si mesmo, os plugins que adicionam telas ao app e os que você marcar em Carregar também no app. Nenhum outro plugin é carregado ali."
+
+#~ msgid "When to tick a plugin under Also load in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and is not listed. Plugins hidden in the app still applies to the plugins that do load: it keeps their widgets out of the app."
+#~ msgstr "Quando marcar um plugin em Carregar também no app: quando uma tela do app usa um shortcode dele, ou quando você quer um plugin de segurança ativo em toda requisição do app. Um plugin que adiciona telas ao app sempre carrega e não aparece na lista. Plugins ocultos no app continua valendo para os plugins que carregam: mantém os widgets deles fora do app."
+
+#~ msgid "Anything the app needs lives in a plugin, never in a theme: a plugin that adds screens to the app always loads there, and any other one can be ticked under Also load in the app. There is no way for a theme to add something to the app, because a theme's code does not run there. If something stops working inside the app only, tick the plugin it depends on under Also load in the app, or turn Load only what the app needs (plugins and theme) off to compare."
+#~ msgstr "O que o app precisar mora num plugin, nunca num tema: um plugin que adiciona telas ao app sempre carrega ali, e qualquer outro pode ser marcado em Carregar também no app. Não há como um tema acrescentar algo ao app, porque o código do tema não roda ali. Se algo parar de funcionar só dentro do app, marque o plugin de que ele depende em Carregar também no app, ou desligue Carregar só o que o app precisa (plugins e tema) para comparar."
+
+#~ msgid "Plugins hidden in the app keep a plugin's styles, scripts and what it adds to the page or to a post, such as a share bar or a chat widget, out of the app, while the site stays as it is. Plugins that add screens to the app are never listed. Most plugins do not load in the app at all: see Lean app."
+#~ msgstr "Plugins ocultos no app deixam fora do app os estilos, os scripts e o que um plugin acrescenta à página ou a um post, como uma barra de compartilhamento ou um widget de chat, enquanto o site continua como está. Plugins que adicionam telas ao app nunca aparecem na lista. A maioria dos plugins nem chega a carregar no app: veja App enxuto."
 
 #~ msgid "The app loads only the plugins it needs"
 #~ msgstr "O app carrega só os plugins de que precisa"
