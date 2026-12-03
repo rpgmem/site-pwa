@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.0] (2026-12-03)
+
 ### Added
 
 - **Documentation: Hosting, caches and the server** (#192). What a server, a CDN such as Cloudflare or a cache plugin must allow for the app: HTTPS, the app's addresses, cache bypass and no challenge for `/app/` and `/site-pwa-sw.js`, OPcache, OpenSSL, GD, `mu-plugins` and shared hosting limits.
