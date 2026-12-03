@@ -93,4 +93,52 @@ describe( 'admin-icon.js', () => {
 			expect( () => mask( document ) ).not.toThrow();
 		} );
 	} );
+
+	describe( 'the preview follows the options (#200)', () => {
+		beforeEach( () => {
+			document.body.insertAdjacentHTML( 'beforeend', `
+				<div data-site-pwa-icon-mask data-mode="legacy" data-site="https://x.test/site.png" data-custom=""><img alt=""></div>
+				<input type="checkbox" id="site-pwa-icon-maskable">
+				<input type="checkbox" id="site-pwa-icon-ground-on">
+				<input type="color" id="site-pwa-icon-ground" value="#112233">
+				<input type="range" id="site-pwa-icon-scale" value="70">
+				<output data-site-pwa-icon-scale-value></output>` );
+		} );
+		const box = () => document.querySelector( '[data-site-pwa-icon-mask]' );
+
+		it( 'draws the white circle while the icon is neither maskable nor on a background', () => {
+			mask( document );
+			expect( box().getAttribute( 'data-mode' ) ).toBe( 'legacy' );
+		} );
+
+		it( 'crops a maskable icon', () => {
+			document.getElementById( 'site-pwa-icon-maskable' ).checked = true;
+			mask( document );
+			expect( box().getAttribute( 'data-mode' ) ).toBe( 'crop' );
+		} );
+
+		it( 'draws on the background colour at the size chosen, over the safe margin', () => {
+			document.getElementById( 'site-pwa-icon-maskable' ).checked = true;
+			document.getElementById( 'site-pwa-icon-ground-on' ).checked = true;
+			mask( document );
+			expect( box().getAttribute( 'data-mode' ) ).toBe( 'ground' );
+			expect( box().style.getPropertyValue( '--site-pwa-icon-ground' ) ).toBe( '#112233' );
+			expect( box().style.getPropertyValue( '--site-pwa-icon-scale' ) ).toBe( '70' );
+			expect( document.querySelector( '[data-site-pwa-icon-scale-value]' ).textContent ).toBe( '70%' );
+		} );
+
+		it( 'ignores a background the site cannot draw, and a colour that is not #rrggbb', () => {
+			const on = document.getElementById( 'site-pwa-icon-ground-on' );
+			on.checked = true;
+			on.disabled = true;
+			document.getElementById( 'site-pwa-icon-ground' ).type = 'text';
+			document.getElementById( 'site-pwa-icon-ground' ).value = 'red;x';
+			document.getElementById( 'site-pwa-icon-scale' ).type = 'text';
+			document.getElementById( 'site-pwa-icon-scale' ).value = 'nope';
+			mask( document );
+			expect( box().getAttribute( 'data-mode' ) ).toBe( 'legacy' );
+			expect( box().style.getPropertyValue( '--site-pwa-icon-ground' ) ).toBe( '' );
+			expect( box().style.getPropertyValue( '--site-pwa-icon-scale' ) ).toBe( '60' );
+		} );
+	} );
 } );

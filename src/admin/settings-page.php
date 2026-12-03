@@ -504,18 +504,19 @@ final class SettingsPage {
 								<td>
 									<input type="hidden" name="<?php echo esc_attr( $field( 'icon_maskable' ) ); ?>" value="0">
 									<label>
-										<input type="checkbox" name="<?php echo esc_attr( $field( 'icon_maskable' ) ); ?>" value="1" <?php checked( $settings['icon_maskable'] ); ?>>
+										<input type="checkbox" id="site-pwa-icon-maskable" name="<?php echo esc_attr( $field( 'icon_maskable' ) ); ?>" value="1" <?php checked( $settings['icon_maskable'] ); ?>>
 										<?php esc_html_e( 'The icon keeps a safe margin (maskable)', 'site-pwa' ); ?>
 									</label>
 									<?php
 									$site_pwa_mask_site   = AppIcon::previewUrl( AppIcon::SITE, 0 );
 									$site_pwa_mask_custom = AppIcon::previewUrl( AppIcon::CUSTOM, $settings['icon_id'] );
-									$site_pwa_mask_url    = IconGround::maskable() ?? AppIcon::previewUrl( $settings['icon_source'], $settings['icon_id'] );
+									$site_pwa_mask_url    = AppIcon::previewUrl( $settings['icon_source'], $settings['icon_id'] );
+									$site_pwa_mask_mode   = self::maskMode( $settings, IconGround::available() );
 									?>
-									<div class="site-pwa-icon-mask" data-site-pwa-icon-mask data-site="<?php echo esc_url( $site_pwa_mask_site ); ?>" data-custom="<?php echo esc_url( $site_pwa_mask_custom ); ?>"<?php echo '' === $site_pwa_mask_url ? ' hidden' : ''; ?>>
-										<img src="<?php echo esc_url( $site_pwa_mask_url ); ?>" alt="<?php esc_attr_e( 'The icon as a launcher crops it to a circle', 'site-pwa' ); ?>" width="120" height="120">
+									<div class="site-pwa-icon-mask" data-site-pwa-icon-mask data-mode="<?php echo esc_attr( $site_pwa_mask_mode ); ?>" data-site="<?php echo esc_url( $site_pwa_mask_site ); ?>" data-custom="<?php echo esc_url( $site_pwa_mask_custom ); ?>"<?php echo '' === $site_pwa_mask_url ? ' hidden' : ''; ?>>
+										<img src="<?php echo esc_url( $site_pwa_mask_url ); ?>" alt="<?php esc_attr_e( 'The icon as an Android launcher shows it', 'site-pwa' ); ?>" width="120" height="120">
 									</div>
-									<p class="description"><?php esc_html_e( 'Android draws an icon that is not maskable inside a white circle or square. Tick this when everything that matters in the drawing sits in its central 80%, over a background that fills the whole square: the circle above shows what a launcher keeps. It applies to the site icon and a custom one; the plugin\'s icon is always shaped for it.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'The circle shows the icon as an Android launcher draws it, and follows the options here as you change them. Unticked, Android shrinks the whole icon into a white circle. Tick this only when the icon was made for it: everything that matters sits in its central 80%, over a background that fills the whole square, because the launcher then crops it to the circle. An icon that fills its square to the edges, or has a transparent background, looks better with Icon background below. It applies to the site icon and a custom one; the plugin\'s icon is always shaped for it.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							<tr>
@@ -524,14 +525,22 @@ final class SettingsPage {
 									<?php $site_pwa_gd = IconGround::available(); ?>
 									<input type="hidden" name="<?php echo esc_attr( $field( 'icon_ground_on' ) ); ?>" value="0">
 									<label>
-										<input type="checkbox" name="<?php echo esc_attr( $field( 'icon_ground_on' ) ); ?>" value="1" <?php checked( '' !== $settings['icon_ground'] ); ?><?php disabled( ! $site_pwa_gd ); ?>>
+										<input type="checkbox" id="site-pwa-icon-ground-on" name="<?php echo esc_attr( $field( 'icon_ground_on' ) ); ?>" value="1" <?php checked( '' !== $settings['icon_ground'] ); ?><?php disabled( ! $site_pwa_gd ); ?>>
 										<?php esc_html_e( 'Draw the icon on a background colour', 'site-pwa' ); ?>
 									</label>
 									<input type="color" id="site-pwa-icon-ground" aria-label="<?php esc_attr_e( 'Icon background colour', 'site-pwa' ); ?>" name="<?php echo esc_attr( $field( 'icon_ground' ) ); ?>" value="<?php echo esc_attr( '' !== $settings['icon_ground'] ? $settings['icon_ground'] : '#ffffff' ); ?>"<?php disabled( ! $site_pwa_gd ); ?>>
-									<p class="description"><?php esc_html_e( 'For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, so Android draws no white circle around it and an iPhone no black corners, and the circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, at the size below, so Android draws no white circle around it and an iPhone no black corners. The circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above.', 'site-pwa' ); ?></p>
 									<?php if ( ! $site_pwa_gd ) : ?>
 										<p class="description"><?php esc_html_e( 'This server\'s PHP has no GD image library, so the site cannot draw the icon. Ask the host to enable it.', 'site-pwa' ); ?></p>
 									<?php endif; ?>
+								</td>
+							</tr>
+							<tr data-site-pwa-shown-by="site-pwa-icon-ground-on"<?php echo '' !== $settings['icon_ground'] && $site_pwa_gd ? '' : ' hidden'; ?>>
+								<th scope="row"><label for="site-pwa-icon-scale"><?php esc_html_e( 'Drawing size', 'site-pwa' ); ?></label></th>
+								<td>
+									<input type="range" id="site-pwa-icon-scale" name="<?php echo esc_attr( $field( 'icon_scale' ) ); ?>" min="<?php echo esc_attr( (string) IconGround::SCALE_MIN ); ?>" max="<?php echo esc_attr( (string) IconGround::SCALE_MAX ); ?>" step="5" value="<?php echo esc_attr( (string) $settings['icon_scale'] ); ?>"<?php disabled( ! $site_pwa_gd ); ?>>
+									<output for="site-pwa-icon-scale" data-site-pwa-icon-scale-value><?php echo esc_html( $settings['icon_scale'] . '%' ); ?></output>
+									<p class="description"><?php esc_html_e( 'The share of the square the drawing takes on the background colour. A launcher keeps the circle across the central 80%: up to 55%, a square drawing fits in it whole; above that its corners are cut, which a round drawing does not mind.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							</table>
@@ -861,6 +870,23 @@ final class SettingsPage {
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * What the icon preview draws (#200): the drawing on its background
+	 * colour, the crop of a maskable icon, or the white circle Android puts
+	 * around one that is neither. admin-icon.js keeps it in step as the
+	 * options change.
+	 *
+	 * @param array{icon_maskable: bool, icon_ground: string} $settings The settings.
+	 * @param bool                                            $gd       Whether the site can draw on a background.
+	 * @return string `ground`, `crop` or `legacy`.
+	 */
+	public static function maskMode( array $settings, bool $gd ): string {
+		if ( $gd && '' !== $settings['icon_ground'] ) {
+			return 'ground';
+		}
+		return $settings['icon_maskable'] ? 'crop' : 'legacy';
 	}
 
 	/**
