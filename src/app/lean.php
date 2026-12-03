@@ -1,6 +1,7 @@
 <?php
 /**
- * The lean app: app screens load only the plugins the app needs.
+ * The lean app: app screens load only the plugins the app needs, on a
+ * minimal theme.
  *
  * @package SitePwa
  */
@@ -19,6 +20,14 @@ namespace SitePwa\App;
  * screens load Site PWA, the plugins that integrate with it (a callback on any
  * `site_pwa_*` hook) and the ones an administrator adds to "Also load in the
  * app". This is independent of the theme and plugins of ordinary browsing.
+ *
+ * The site's theme does not load there either (#195): the app draws its own
+ * frame, so the theme only cost its functions.php on every screen, and the
+ * app's speed depended on whichever theme the site uses. A lean request runs
+ * on THEME, shipped in the plugin's theme/ directory, through the template,
+ * stylesheet and theme-root filters, for that request only. Anything the app
+ * needs therefore lives in a plugin, never in a theme, and there is no hook
+ * for themes: a theme's code does not run there.
  *
  * The choice has to be made before any plugin loads, so a small mu-plugin
  * (LOADER) calls early(). Everything early() needs is read from options, never
@@ -62,6 +71,12 @@ final class Lean {
 	private const SETTINGS_OPTION = 'site_pwa_settings';
 
 	/**
+	 * The minimal theme a lean request runs on, in the plugin's theme/
+	 * directory.
+	 */
+	public const THEME = 'site-pwa-app';
+
+	/**
 	 * App routes that load every plugin: sign-in and lost password keep the
 	 * site's login protections, and the install page signs people in too.
 	 */
@@ -93,7 +108,7 @@ final class Lean {
 
 	/**
 	 * Called by the loader, before any plugin loads: on a lean request, keep
-	 * only the plugins the app needs.
+	 * only the plugins the app needs, on the minimal theme.
 	 *
 	 * @param string $basename This plugin's basename, as the loader names it.
 	 */
@@ -105,7 +120,7 @@ final class Lean {
 		$settings = is_array( $settings ) ? $settings : array();
 		$state    = self::state( get_option( self::STATE_OPTION, null ) );
 		$uri      = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared against fixed paths, never printed or stored.
-		if ( ! self::on( $settings ) || null === $state || ! self::applies( $uri, $state ) ) {
+		if ( ! self::on( $settings ) || ! self::appOn( $settings ) || null === $state || ! self::applies( $uri, $state ) ) {
 			return;
 		}
 		$keep = array_merge( array( $basename ), $state['keep'], self::extra( $settings ) );
@@ -123,6 +138,40 @@ final class Lean {
 			static fn( $plugins ) => self::keepNetwork( $plugins, $keep ),
 			PHP_INT_MAX
 		);
+		$theme = static fn(): string => self::THEME;
+		add_filter( 'template', $theme, PHP_INT_MAX );
+		add_filter( 'stylesheet', $theme, PHP_INT_MAX );
+		add_filter( 'theme_root', array( self::class, 'themeRoot' ), PHP_INT_MAX );
+		add_filter( 'theme_root_uri', array( self::class, 'themeRootUri' ), PHP_INT_MAX );
+	}
+
+	/**
+	 * The directory that holds THEME.
+	 */
+	public static function themeRoot(): string {
+		return wp_normalize_path( dirname( __DIR__, 2 ) . '/theme' );
+	}
+
+	/**
+	 * The URL of the directory that holds THEME.
+	 */
+	public static function themeRootUri(): string {
+		return plugins_url( 'theme', dirname( __DIR__, 2 ) . '/site-pwa.php' );
+	}
+
+	/**
+	 * Whether the app is on in these settings, read raw like Settings does:
+	 * `access`, or `enabled` where a setting predates it. Nothing runs lean
+	 * while the app is off.
+	 *
+	 * @param array<mixed> $settings The stored settings, raw.
+	 */
+	public static function appOn( array $settings ): bool {
+		$access = $settings['access'] ?? null;
+		if ( is_string( $access ) && in_array( $access, array( 'off', 'testers', 'everyone' ), true ) ) {
+			return 'off' !== $access;
+		}
+		return ! empty( $settings['enabled'] );
 	}
 
 	/**
@@ -287,7 +336,7 @@ final class Lean {
 		return "<?php\n"
 			. "/**\n"
 			. " * Plugin Name: Site PWA lean app\n"
-			. " * Description: Written by Site PWA. App screens load only the plugins the app needs. Site PWA rewrites this file when needed and removes it when it is deactivated or the lean app is turned off.\n"
+			. " * Description: Written by Site PWA. App screens load only the plugins and the theme the app needs. Site PWA rewrites this file when needed and removes it when it is deactivated or the lean app is turned off.\n"
 			. " *\n"
 			. ' * ' . self::MARKER . "\n"
 			. " *\n"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-03 20:57+0000\n"
+"POT-Creation-Date: 2026-12-03 21:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -86,23 +86,23 @@ msgid "PHP's GD image library is missing, so the site draws no icon background a
 msgstr ""
 
 #: src/admin/diagnostics.php:226
-msgid "The app loads only the plugins it needs"
+msgid "The app loads only the plugins and the theme it needs"
 msgstr ""
 
 #: src/admin/diagnostics.php:228
-msgid "Load only the plugins the app needs is off, so the app loads every plugin."
+msgid "Load only what the app needs (plugins and theme) is off, so the app loads every plugin and the site's theme."
 msgstr ""
 
 #. translators: %s: the file name in wp-content/mu-plugins.
 #: src/admin/diagnostics.php:240
 #, php-format
-msgid "Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin. Rename or remove that file, then open this screen again."
+msgid "Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin and the site's theme. Rename or remove that file, then open this screen again."
 msgstr ""
 
 #. translators: %s: the file name in wp-content/mu-plugins.
 #: src/admin/diagnostics.php:242
 #, php-format
-msgid "Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again."
+msgid "Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and the site's theme and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again."
 msgstr ""
 
 #: src/admin/diagnostics.php:252
@@ -656,15 +656,15 @@ msgid "Only needed when another plugin registers a worker at the site root. A pu
 msgstr ""
 
 #: src/admin/settings-page.php:295
-msgid "Load only the plugins the app needs"
+msgid "Load only what the app needs (plugins and theme)"
 msgstr ""
 
 #: src/admin/settings-page.php:297
-msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin. See Documentation → Lean app."
+msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin, on a minimal theme of Site PWA's own instead of the site's theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin and the site's theme. See Documentation → Lean app."
 msgstr ""
 
 #: src/admin/settings-page.php:299
-msgid "Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin. Diagnostics says what to do."
+msgid "Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin and the site's theme. Diagnostics says what to do."
 msgstr ""
 
 #: src/admin/settings-page.php:304 src/admin/settings-page.php:311
@@ -1608,7 +1608,7 @@ msgid "PHP: OPcache should be on, as on any WordPress site, because every app sc
 msgstr ""
 
 #: templates/docs/hosting.php:20
-msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only the plugins the app needs on, and if it still happens, ask the host which limit was reached and whether it can be raised."
+msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only what the app needs (plugins and theme) on, and if it still happens, ask the host which limit was reached and whether it can be raised."
 msgstr ""
 
 #: templates/docs/hosting.php:21
@@ -1668,7 +1668,7 @@ msgid "The app is an environment of its own, built for phones, and it is lean on
 msgstr ""
 
 #: templates/docs/lean-app.php:15
-msgid "This is a decision about the app only. It has nothing to do with the theme or the plugins the site uses for ordinary browsing, which stay exactly as they are. The app does not use the theme's look either: its screens are drawn by Site PWA."
+msgid "The site's theme does not load there either. The app draws its own screens, so a theme only added its code to every screen; instead, the app's screens run on a minimal theme that comes with Site PWA. This holds for any theme the site uses, today's or a future one, so the app's speed never depends on it. It is a decision about the app only: the theme and the plugins the site uses for ordinary browsing stay exactly as they are."
 msgstr ""
 
 #: templates/docs/lean-app.php:16
@@ -1676,7 +1676,7 @@ msgid "Why: an app screen is never cached, because it may carry personal data, s
 msgstr ""
 
 #: templates/docs/lean-app.php:17
-msgid "Where every plugin still loads: the app's sign-in and lost-password pages, so a security plugin's login protections (attempt limits, captcha, second factor) keep working; a post or a page opened in the app, so its shortcodes work; and everywhere outside the app's address, including the REST API, admin-ajax and the dashboard."
+msgid "Where every plugin and the site's theme still load: the app's sign-in and lost-password pages, so a security plugin's login protections (attempt limits, captcha, second factor) keep working; a post or a page opened in the app, so its shortcodes work; and everywhere outside the app's address, including the REST API, admin-ajax and the dashboard."
 msgstr ""
 
 #: templates/docs/lean-app.php:18
@@ -1684,11 +1684,11 @@ msgid "When to tick a plugin under Also load in the app: when a screen of the ap
 msgstr ""
 
 #: templates/docs/lean-app.php:19
-msgid "How it works: the choice must be made before any plugin loads, so Site PWA writes a small file, site-pwa-lean.php, into wp-content/mu-plugins. Site PWA keeps that file up to date, and removes it when it is deactivated or when Load only the plugins the app needs is turned off. If the folder cannot be written, nothing breaks: the app loads every plugin, as before, and Diagnostics says so. To install the file by hand, ask the hosting to make wp-content/mu-plugins writable for the web server, then open this settings screen once."
+msgid "How it works: the choice must be made before any plugin loads, so Site PWA writes a small file, site-pwa-lean.php, into wp-content/mu-plugins. Site PWA keeps that file up to date, and removes it when it is deactivated or when Load only what the app needs (plugins and theme) is turned off. If the folder cannot be written, nothing breaks: the app loads every plugin, as before, and Diagnostics says so. To install the file by hand, ask the hosting to make wp-content/mu-plugins writable for the web server, then open this settings screen once."
 msgstr ""
 
 #: templates/docs/lean-app.php:20
-msgid "If something stops working inside the app only, tick the plugin it depends on under Also load in the app, or turn Load only the plugins the app needs off to compare."
+msgid "Anything the app needs lives in a plugin, never in a theme: a plugin that adds screens to the app always loads there, and any other one can be ticked under Also load in the app. There is no way for a theme to add something to the app, because a theme's code does not run there. If something stops working inside the app only, tick the plugin it depends on under Also load in the app, or turn Load only what the app needs (plugins and theme) off to compare."
 msgstr ""
 
 #: templates/docs/news.php:14
@@ -2349,6 +2349,14 @@ msgstr ""
 
 #: templates/unavailable.php:26
 msgid "The site is not answering right now, probably for maintenance. Wait a few minutes and try again."
+msgstr ""
+
+#: theme/site-pwa-app/index.php:26
+msgid "Page not found"
+msgstr ""
+
+#: theme/site-pwa-app/index.php:27
+msgid "Go to the site"
 msgstr ""
 
 #. Plugin header: Description

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-03 20:57+0000\n"
+"POT-Creation-Date: 2026-12-03 21:09+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -85,24 +85,24 @@ msgid "PHP's GD image library is missing, so the site draws no icon background a
 msgstr "Falta a biblioteca de imagens GD do PHP, então o site não desenha o fundo do ícone nem as telas de abertura do iPhone: o app continua sendo instalado com o ícone como está. Peça à hospedagem para ativá-la."
 
 #: src/admin/diagnostics.php:226
-msgid "The app loads only the plugins it needs"
-msgstr "O app carrega só os plugins de que precisa"
+msgid "The app loads only the plugins and the theme it needs"
+msgstr "O app carrega só os plugins e o tema de que precisa"
 
 #: src/admin/diagnostics.php:228
-msgid "Load only the plugins the app needs is off, so the app loads every plugin."
-msgstr "Carregar só os plugins de que o app precisa está desligado, então o app carrega todos os plugins."
+msgid "Load only what the app needs (plugins and theme) is off, so the app loads every plugin and the site's theme."
+msgstr "Carregar só o que o app precisa (plugins e tema) está desligado, então o app carrega todos os plugins e o tema do site."
 
 #. translators: %s: the file name in wp-content/mu-plugins.
 #: src/admin/diagnostics.php:240
 #, php-format
-msgid "Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin. Rename or remove that file, then open this screen again."
-msgstr "Já existe outro arquivo chamado %s em wp-content/mu-plugins, então o Site PWA não o substituiu e o app carrega todos os plugins. Renomeie ou remova esse arquivo e abra esta tela de novo."
+msgid "Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin and the site's theme. Rename or remove that file, then open this screen again."
+msgstr "Já existe outro arquivo chamado %s em wp-content/mu-plugins, então o Site PWA não o substituiu e o app carrega todos os plugins e o tema do site. Renomeie ou remova esse arquivo e abra esta tela de novo."
 
 #. translators: %s: the file name in wp-content/mu-plugins.
 #: src/admin/diagnostics.php:242
 #, php-format
-msgid "Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again."
-msgstr "O Site PWA não conseguiu gravar %s em wp-content/mu-plugins, então o app carrega todos os plugins e fica mais lento do que precisa. Peça à hospedagem que permita ao servidor web gravar nessa pasta e abra esta tela de novo."
+msgid "Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and the site's theme and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again."
+msgstr "O Site PWA não conseguiu gravar %s em wp-content/mu-plugins, então o app carrega todos os plugins e o tema do site e fica mais lento do que precisa. Peça à hospedagem que permita ao servidor web gravar nessa pasta e abra esta tela de novo."
 
 #: src/admin/diagnostics.php:252
 msgid "The server can encrypt notifications"
@@ -655,16 +655,16 @@ msgid "Only needed when another plugin registers a worker at the site root. A pu
 msgstr "Só é necessário quando outro plugin registra um worker na raiz do site. Um serviço de push que precise continuar funcionando pode, em vez disso, carregar o próprio script pelo filtro site_pwa_sw_imports."
 
 #: src/admin/settings-page.php:295
-msgid "Load only the plugins the app needs"
-msgstr "Carregar só os plugins de que o app precisa"
+msgid "Load only what the app needs (plugins and theme)"
+msgstr "Carregar só o que o app precisa (plugins e tema)"
 
 #: src/admin/settings-page.php:297
-msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin. See Documentation → Lean app."
-msgstr "As telas do app carregam o Site PWA, os plugins que adicionam telas a ele e os marcados abaixo, e nenhum outro plugin. Isso deixa cada tela rápida no celular e leve para o servidor. O próprio site, os posts e páginas abertos no app e o login do app continuam carregando todos os plugins. Veja Documentação → App enxuto."
+msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin, on a minimal theme of Site PWA's own instead of the site's theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin and the site's theme. See Documentation → Lean app."
+msgstr "As telas do app carregam o Site PWA, os plugins que adicionam telas a ele e os marcados abaixo, e nenhum outro plugin, num tema mínimo do próprio Site PWA em vez do tema do site. Isso deixa cada tela rápida no celular e leve para o servidor. O próprio site, os posts e páginas abertos no app e o login do app continuam carregando todos os plugins e o tema do site. Veja Documentação → App enxuto."
 
 #: src/admin/settings-page.php:299
-msgid "Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin. Diagnostics says what to do."
-msgstr "Ainda sem efeito: o arquivo necessário não pôde ser gravado em wp-content/mu-plugins, então o app ainda carrega todos os plugins. O Diagnóstico diz o que fazer."
+msgid "Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin and the site's theme. Diagnostics says what to do."
+msgstr "Ainda sem efeito: o arquivo necessário não pôde ser gravado em wp-content/mu-plugins, então o app ainda carrega todos os plugins e o tema do site. O Diagnóstico diz o que fazer."
 
 #: src/admin/settings-page.php:304 src/admin/settings-page.php:311
 msgid "Also load in the app"
@@ -1607,8 +1607,8 @@ msgid "PHP: OPcache should be on, as on any WordPress site, because every app sc
 msgstr "PHP: o OPcache deve estar ligado, como em qualquer site WordPress, porque cada tela do app executa o PHP por inteiro. O app também usa o OpenSSL para as notificações e o GD para desenhar as imagens do ícone; o Diagnóstico avisa quando falta algum deles. O App enxuto precisa que o servidor web consiga gravar em wp-content/mu-plugins uma vez."
 
 #: templates/docs/hosting.php:20
-msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only the plugins the app needs on, and if it still happens, ask the host which limit was reached and whether it can be raised."
-msgstr "Limites de hospedagem compartilhada: muitas hospedagens limitam o número de processos PHP, a memória e a CPU que uma conta pode usar ao mesmo tempo. Uma tela do app nunca vai para o cache, então uma manhã movimentada conta contra esses limites; passar deles responde 503 ou 508, que o app mostra como a página 'temporariamente indisponível'. Mantenha Carregar só os plugins de que o app precisa ligado e, se ainda acontecer, pergunte à hospedagem qual limite foi atingido e se ele pode ser aumentado."
+msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only what the app needs (plugins and theme) on, and if it still happens, ask the host which limit was reached and whether it can be raised."
+msgstr "Limites de hospedagem compartilhada: muitas hospedagens limitam o número de processos PHP, a memória e a CPU que uma conta pode usar ao mesmo tempo. Uma tela do app nunca vai para o cache, então uma manhã movimentada conta contra esses limites; passar deles responde 503 ou 508, que o app mostra como a página 'temporariamente indisponível'. Mantenha Carregar só o que o app precisa (plugins e tema) ligado e, se ainda acontecer, pergunte à hospedagem qual limite foi atingido e se ele pode ser aumentado."
 
 #: templates/docs/hosting.php:21
 msgid "Scheduled tasks: notifications are sent from WP-Cron. A site that sets DISABLE_WP_CRON needs a scheduled task on the server that calls wp-cron.php every few minutes."
@@ -1667,28 +1667,28 @@ msgid "The app is an environment of its own, built for phones, and it is lean on
 msgstr "O app é um ambiente próprio, feito para celulares, e é enxuto de propósito. O WordPress normalmente carrega todos os plugins ativos em todas as páginas, mesmo os que a página não usa. Nas telas do app, o Site PWA carrega só a si mesmo, os plugins que adicionam telas ao app e os que você marcar em Carregar também no app. Nenhum outro plugin é carregado ali."
 
 #: templates/docs/lean-app.php:15
-msgid "This is a decision about the app only. It has nothing to do with the theme or the plugins the site uses for ordinary browsing, which stay exactly as they are. The app does not use the theme's look either: its screens are drawn by Site PWA."
-msgstr "É uma decisão só do app. Não tem relação com o tema nem com os plugins que o site usa na navegação comum, que continuam exatamente como estão. O app também não usa o visual do tema: as telas dele são desenhadas pelo Site PWA."
+msgid "The site's theme does not load there either. The app draws its own screens, so a theme only added its code to every screen; instead, the app's screens run on a minimal theme that comes with Site PWA. This holds for any theme the site uses, today's or a future one, so the app's speed never depends on it. It is a decision about the app only: the theme and the plugins the site uses for ordinary browsing stay exactly as they are."
+msgstr "O tema do site também não carrega ali. O app desenha as próprias telas, então um tema só acrescentava o código dele a cada tela; em vez disso, as telas do app rodam num tema mínimo que vem com o Site PWA. Isso vale para qualquer tema que o site use, o de hoje ou um futuro, então a velocidade do app nunca depende dele. É uma decisão só do app: o tema e os plugins que o site usa na navegação comum continuam exatamente como estão."
 
 #: templates/docs/lean-app.php:16
 msgid "Why: an app screen is never cached, because it may carry personal data, so each opening runs WordPress in full. Measured on a site with about twenty plugins, an app screen took about three times longer and used about twice the memory with every plugin loaded. On shared hosting that time and memory count against the account's limits, and running out of them is what turns into a temporarily unavailable page."
 msgstr "Por quê: uma tela do app nunca vai para o cache, porque pode conter dados pessoais, então cada abertura executa o WordPress por inteiro. Medido num site com cerca de vinte plugins, uma tela do app levou cerca de três vezes mais tempo e usou cerca do dobro da memória com todos os plugins carregados. Em hospedagem compartilhada esse tempo e essa memória contam nos limites da conta, e esgotá-los é o que vira uma página temporariamente indisponível."
 
 #: templates/docs/lean-app.php:17
-msgid "Where every plugin still loads: the app's sign-in and lost-password pages, so a security plugin's login protections (attempt limits, captcha, second factor) keep working; a post or a page opened in the app, so its shortcodes work; and everywhere outside the app's address, including the REST API, admin-ajax and the dashboard."
-msgstr "Onde todos os plugins continuam carregando: nas páginas de login e de senha perdida do app, para que as proteções de login de um plugin de segurança (limite de tentativas, captcha, segundo fator) continuem funcionando; num post ou numa página aberta no app, para que os shortcodes funcionem; e em tudo fora do endereço do app, incluindo a API REST, o admin-ajax e o painel."
+msgid "Where every plugin and the site's theme still load: the app's sign-in and lost-password pages, so a security plugin's login protections (attempt limits, captcha, second factor) keep working; a post or a page opened in the app, so its shortcodes work; and everywhere outside the app's address, including the REST API, admin-ajax and the dashboard."
+msgstr "Onde todos os plugins e o tema do site continuam carregando: nas páginas de login e de senha perdida do app, para que as proteções de login de um plugin de segurança (limite de tentativas, captcha, segundo fator) continuem funcionando; num post ou numa página aberta no app, para que os shortcodes funcionem; e em tudo fora do endereço do app, incluindo a API REST, o admin-ajax e o painel."
 
 #: templates/docs/lean-app.php:18
 msgid "When to tick a plugin under Also load in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and is not listed. Plugins hidden in the app still applies to the plugins that do load: it keeps their widgets out of the app."
 msgstr "Quando marcar um plugin em Carregar também no app: quando uma tela do app usa um shortcode dele, ou quando você quer um plugin de segurança ativo em toda requisição do app. Um plugin que adiciona telas ao app sempre carrega e não aparece na lista. Plugins ocultos no app continua valendo para os plugins que carregam: mantém os widgets deles fora do app."
 
 #: templates/docs/lean-app.php:19
-msgid "How it works: the choice must be made before any plugin loads, so Site PWA writes a small file, site-pwa-lean.php, into wp-content/mu-plugins. Site PWA keeps that file up to date, and removes it when it is deactivated or when Load only the plugins the app needs is turned off. If the folder cannot be written, nothing breaks: the app loads every plugin, as before, and Diagnostics says so. To install the file by hand, ask the hosting to make wp-content/mu-plugins writable for the web server, then open this settings screen once."
-msgstr "Como funciona: a escolha precisa ser feita antes de qualquer plugin carregar, então o Site PWA grava um arquivo pequeno, site-pwa-lean.php, em wp-content/mu-plugins. O Site PWA mantém esse arquivo atualizado e o remove quando é desativado ou quando Carregar só os plugins de que o app precisa é desligado. Se a pasta não puder ser gravada, nada quebra: o app carrega todos os plugins, como antes, e o Diagnóstico avisa. Para instalar o arquivo, peça à hospedagem que permita ao servidor web gravar em wp-content/mu-plugins e abra esta tela de configurações uma vez."
+msgid "How it works: the choice must be made before any plugin loads, so Site PWA writes a small file, site-pwa-lean.php, into wp-content/mu-plugins. Site PWA keeps that file up to date, and removes it when it is deactivated or when Load only what the app needs (plugins and theme) is turned off. If the folder cannot be written, nothing breaks: the app loads every plugin, as before, and Diagnostics says so. To install the file by hand, ask the hosting to make wp-content/mu-plugins writable for the web server, then open this settings screen once."
+msgstr "Como funciona: a escolha precisa ser feita antes de qualquer plugin carregar, então o Site PWA grava um arquivo pequeno, site-pwa-lean.php, em wp-content/mu-plugins. O Site PWA mantém esse arquivo atualizado e o remove quando é desativado ou quando Carregar só o que o app precisa (plugins e tema) é desligado. Se a pasta não puder ser gravada, nada quebra: o app carrega todos os plugins, como antes, e o Diagnóstico avisa. Para instalar o arquivo, peça à hospedagem que permita ao servidor web gravar em wp-content/mu-plugins e abra esta tela de configurações uma vez."
 
 #: templates/docs/lean-app.php:20
-msgid "If something stops working inside the app only, tick the plugin it depends on under Also load in the app, or turn Load only the plugins the app needs off to compare."
-msgstr "Se algo parar de funcionar só dentro do app, marque o plugin de que ele depende em Carregar também no app, ou desligue Carregar só os plugins de que o app precisa para comparar."
+msgid "Anything the app needs lives in a plugin, never in a theme: a plugin that adds screens to the app always loads there, and any other one can be ticked under Also load in the app. There is no way for a theme to add something to the app, because a theme's code does not run there. If something stops working inside the app only, tick the plugin it depends on under Also load in the app, or turn Load only what the app needs (plugins and theme) off to compare."
+msgstr "O que o app precisar mora num plugin, nunca num tema: um plugin que adiciona telas ao app sempre carrega ali, e qualquer outro pode ser marcado em Carregar também no app. Não há como um tema acrescentar algo ao app, porque o código do tema não roda ali. Se algo parar de funcionar só dentro do app, marque o plugin de que ele depende em Carregar também no app, ou desligue Carregar só o que o app precisa (plugins e tema) para comparar."
 
 #: templates/docs/news.php:14
 msgid "The app's home screen shows the latest posts, and More → News lists them all. Choose which categories feed the app and in which order they show as filters, narrow them with tags, decide how many posts the home screen and each page show, and whether sticky posts come first."
@@ -2350,9 +2350,55 @@ msgstr "Temporariamente indisponível"
 msgid "The site is not answering right now, probably for maintenance. Wait a few minutes and try again."
 msgstr "O site não está respondendo agora, provavelmente por manutenção. Aguarde alguns minutos e tente de novo."
 
+#: theme/site-pwa-app/index.php:26
+msgid "Page not found"
+msgstr "Página não encontrada"
+
+#: theme/site-pwa-app/index.php:27
+msgid "Go to the site"
+msgstr "Ir para o site"
+
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "The app loads only the plugins it needs"
+#~ msgstr "O app carrega só os plugins de que precisa"
+
+#~ msgid "Load only the plugins the app needs is off, so the app loads every plugin."
+#~ msgstr "Carregar só os plugins de que o app precisa está desligado, então o app carrega todos os plugins."
+
+#, php-format
+#~ msgid "Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin. Rename or remove that file, then open this screen again."
+#~ msgstr "Já existe outro arquivo chamado %s em wp-content/mu-plugins, então o Site PWA não o substituiu e o app carrega todos os plugins. Renomeie ou remova esse arquivo e abra esta tela de novo."
+
+#, php-format
+#~ msgid "Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again."
+#~ msgstr "O Site PWA não conseguiu gravar %s em wp-content/mu-plugins, então o app carrega todos os plugins e fica mais lento do que precisa. Peça à hospedagem que permita ao servidor web gravar nessa pasta e abra esta tela de novo."
+
+#~ msgid "Load only the plugins the app needs"
+#~ msgstr "Carregar só os plugins de que o app precisa"
+
+#~ msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin. See Documentation → Lean app."
+#~ msgstr "As telas do app carregam o Site PWA, os plugins que adicionam telas a ele e os marcados abaixo, e nenhum outro plugin. Isso deixa cada tela rápida no celular e leve para o servidor. O próprio site, os posts e páginas abertos no app e o login do app continuam carregando todos os plugins. Veja Documentação → App enxuto."
+
+#~ msgid "Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin. Diagnostics says what to do."
+#~ msgstr "Ainda sem efeito: o arquivo necessário não pôde ser gravado em wp-content/mu-plugins, então o app ainda carrega todos os plugins. O Diagnóstico diz o que fazer."
+
+#~ msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only the plugins the app needs on, and if it still happens, ask the host which limit was reached and whether it can be raised."
+#~ msgstr "Limites de hospedagem compartilhada: muitas hospedagens limitam o número de processos PHP, a memória e a CPU que uma conta pode usar ao mesmo tempo. Uma tela do app nunca vai para o cache, então uma manhã movimentada conta contra esses limites; passar deles responde 503 ou 508, que o app mostra como a página 'temporariamente indisponível'. Mantenha Carregar só os plugins de que o app precisa ligado e, se ainda acontecer, pergunte à hospedagem qual limite foi atingido e se ele pode ser aumentado."
+
+#~ msgid "This is a decision about the app only. It has nothing to do with the theme or the plugins the site uses for ordinary browsing, which stay exactly as they are. The app does not use the theme's look either: its screens are drawn by Site PWA."
+#~ msgstr "É uma decisão só do app. Não tem relação com o tema nem com os plugins que o site usa na navegação comum, que continuam exatamente como estão. O app também não usa o visual do tema: as telas dele são desenhadas pelo Site PWA."
+
+#~ msgid "Where every plugin still loads: the app's sign-in and lost-password pages, so a security plugin's login protections (attempt limits, captcha, second factor) keep working; a post or a page opened in the app, so its shortcodes work; and everywhere outside the app's address, including the REST API, admin-ajax and the dashboard."
+#~ msgstr "Onde todos os plugins continuam carregando: nas páginas de login e de senha perdida do app, para que as proteções de login de um plugin de segurança (limite de tentativas, captcha, segundo fator) continuem funcionando; num post ou numa página aberta no app, para que os shortcodes funcionem; e em tudo fora do endereço do app, incluindo a API REST, o admin-ajax e o painel."
+
+#~ msgid "How it works: the choice must be made before any plugin loads, so Site PWA writes a small file, site-pwa-lean.php, into wp-content/mu-plugins. Site PWA keeps that file up to date, and removes it when it is deactivated or when Load only the plugins the app needs is turned off. If the folder cannot be written, nothing breaks: the app loads every plugin, as before, and Diagnostics says so. To install the file by hand, ask the hosting to make wp-content/mu-plugins writable for the web server, then open this settings screen once."
+#~ msgstr "Como funciona: a escolha precisa ser feita antes de qualquer plugin carregar, então o Site PWA grava um arquivo pequeno, site-pwa-lean.php, em wp-content/mu-plugins. O Site PWA mantém esse arquivo atualizado e o remove quando é desativado ou quando Carregar só os plugins de que o app precisa é desligado. Se a pasta não puder ser gravada, nada quebra: o app carrega todos os plugins, como antes, e o Diagnóstico avisa. Para instalar o arquivo, peça à hospedagem que permita ao servidor web gravar em wp-content/mu-plugins e abra esta tela de configurações uma vez."
+
+#~ msgid "If something stops working inside the app only, tick the plugin it depends on under Also load in the app, or turn Load only the plugins the app needs off to compare."
+#~ msgstr "Se algo parar de funcionar só dentro do app, marque o plugin de que ele depende em Carregar também no app, ou desligue Carregar só os plugins de que o app precisa para comparar."
 
 #~ msgid "Plugins hidden in the app keep a plugin's styles, scripts and what it adds to the page or to a post, such as a share bar or a chat widget, out of the app, while the site stays as it is. Plugins that add screens to the app are never listed."
 #~ msgstr "Plugins ocultos no app deixam fora do app os estilos, os scripts e o que um plugin acrescenta à página ou a um post, como uma barra de compartilhamento ou um widget de chat, enquanto o site continua como está. Plugins que adicionam telas ao app nunca aparecem na lista."

@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **⚠ The app's screens load only the plugins the app needs** (#192). On by default, existing sites included: Site PWA, the plugins that add app screens and the ones ticked under Also load in the app; the sign-in, posts in the app and the site keep every plugin. Needs `wp-content/mu-plugins` writable; Diagnostics checks it.
+- **⚠ The app's screens no longer load the site's theme** (#195). They run on a minimal theme shipped in Site PWA, whatever theme the site uses; anything the app needs lives in a plugin. The switch becomes Load only what the app needs (plugins and theme), and nothing runs lean while the app is off.
 
 ## [1.2.1] (2026-12-03) — `fb4ece2`
 

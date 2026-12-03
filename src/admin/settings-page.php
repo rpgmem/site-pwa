@@ -292,11 +292,11 @@ final class SettingsPage {
 									<label class="site-pwa-toggle">
 										<input type="checkbox" role="switch" id="site-pwa-lean" name="<?php echo esc_attr( $field( 'lean' ) ); ?>" value="1" <?php checked( $settings['lean'] ); ?>>
 										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
-										<span><?php esc_html_e( 'Load only the plugins the app needs', 'site-pwa' ); ?></span>
+										<span><?php esc_html_e( 'Load only what the app needs (plugins and theme)', 'site-pwa' ); ?></span>
 									</label>
-									<p class="description"><?php esc_html_e( 'The app\'s screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app\'s sign-in still load every plugin. See Documentation → Lean app.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'The app\'s screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin, on a minimal theme of Site PWA\'s own instead of the site\'s theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app\'s sign-in still load every plugin and the site\'s theme. See Documentation → Lean app.', 'site-pwa' ); ?></p>
 									<?php if ( $settings['lean'] && 'current' !== Lean::status() ) : ?>
-										<div class="notice notice-warning inline"><p><?php esc_html_e( 'Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin. Diagnostics says what to do.', 'site-pwa' ); ?></p></div>
+										<div class="notice notice-warning inline"><p><?php esc_html_e( 'Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin and the site\'s theme. Diagnostics says what to do.', 'site-pwa' ); ?></p></div>
 									<?php endif; ?>
 								</td>
 							</tr>
