@@ -294,33 +294,48 @@ final class SettingsPage {
 										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
 										<span><?php esc_html_e( 'Load only what the app needs (plugins and theme)', 'site-pwa' ); ?></span>
 									</label>
-									<p class="description"><?php esc_html_e( 'The app\'s screens load Site PWA, the plugins that add screens to it and the ones ticked below, and no other plugin, on a minimal theme of Site PWA\'s own instead of the site\'s theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app\'s sign-in still load every plugin and the site\'s theme. See Documentation → Lean app.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'The app\'s screens load Site PWA, the plugins that add screens to it and the ones under Loaded in the app, and no other plugin, on a minimal theme of Site PWA\'s own instead of the site\'s theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app\'s sign-in still load every plugin and the site\'s theme. See Documentation → Lean app.', 'site-pwa' ); ?></p>
+									<div class="notice notice-warning inline" data-site-pwa-hidden-by="site-pwa-lean"<?php echo $settings['lean'] ? ' hidden' : ''; ?>><p><?php esc_html_e( 'Recommended: keep this on. Off, every screen of the app loads every active plugin and the site\'s theme, which makes it slower on a phone and heavier on the server. If a screen needs a plugin, move it to Loaded in the app instead.', 'site-pwa' ); ?></p></div>
 									<?php if ( $settings['lean'] && 'current' !== Lean::status() ) : ?>
 										<div class="notice notice-warning inline"><p><?php esc_html_e( 'Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin and the site\'s theme. Diagnostics says what to do.', 'site-pwa' ); ?></p></div>
 									<?php endif; ?>
 								</td>
 							</tr>
-							<tr>
-								<th scope="row"><?php esc_html_e( 'Also load in the app', 'site-pwa' ); ?></th>
+							<?php $site_pwa_screens = Mute::screens(); ?>
+							<tr data-site-pwa-shown-by="site-pwa-lean"<?php echo $settings['lean'] ? '' : ' hidden'; ?>>
+								<th scope="row"><?php esc_html_e( 'Plugins in the app', 'site-pwa' ); ?></th>
 								<td>
 									<input type="hidden" name="<?php echo esc_attr( $field( 'app_plugins' ) ); ?>[]" value="">
-									<?php if ( array() === $site_pwa_candidates ) : ?>
+									<?php if ( array() === $site_pwa_candidates && array() === $site_pwa_screens ) : ?>
 										<p class="description"><?php esc_html_e( 'No other active plugin to choose.', 'site-pwa' ); ?></p>
 									<?php else : ?>
-										<fieldset>
-											<legend class="screen-reader-text"><?php esc_html_e( 'Also load in the app', 'site-pwa' ); ?></legend>
+										<?php
+										// One box per plugin, the field as before; admin-transfer.js
+										// draws them as two columns. A plugin that adds screens is
+										// pinned (its box is disabled and posts nothing), and every
+										// other one carries its Hide content box, from the list below,
+										// as a switch on its row (#198).
+										?>
+										<fieldset class="site-pwa-transfer-field" data-site-pwa-transfer data-label-available="<?php esc_attr_e( 'Not loaded in the app', 'site-pwa' ); ?>" data-label-selected="<?php esc_attr_e( 'Loaded in the app', 'site-pwa' ); ?>" data-extra-label="<?php esc_attr_e( 'Hide content', 'site-pwa' ); ?>">
+											<legend class="screen-reader-text"><?php esc_html_e( 'Plugins in the app', 'site-pwa' ); ?></legend>
+											<?php foreach ( $site_pwa_screens as $site_pwa_plugin => $site_pwa_plugin_name ) : ?>
+												<label>
+													<input type="checkbox" checked disabled data-pinned data-key="<?php echo esc_attr( $site_pwa_plugin ); ?>" data-name="<?php echo esc_attr( $site_pwa_plugin_name ); ?>" data-note="<?php esc_attr_e( 'Adds screens to the app · always loads', 'site-pwa' ); ?>">
+													<?php echo esc_html( $site_pwa_plugin_name ); ?>
+												</label>
+											<?php endforeach; ?>
 											<?php foreach ( $site_pwa_candidates as $site_pwa_plugin => $site_pwa_plugin_name ) : ?>
 												<label>
-													<input type="checkbox" name="<?php echo esc_attr( $field( 'app_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['app_plugins'], true ) ); ?>>
+													<input type="checkbox" name="<?php echo esc_attr( $field( 'app_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" data-key="<?php echo esc_attr( $site_pwa_plugin ); ?>" data-name="<?php echo esc_attr( $site_pwa_plugin_name ); ?>" data-extra="<?php echo esc_attr( self::muteId( $site_pwa_plugin ) ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['app_plugins'], true ) ); ?>>
 													<?php echo esc_html( $site_pwa_plugin_name ); ?>
-												</label><br>
+												</label>
 											<?php endforeach; ?>
 										</fieldset>
 									<?php endif; ?>
-									<p class="description"><?php esc_html_e( 'Tick a plugin the app\'s screens need: one whose shortcode a screen uses, or a security plugin you want on every app request. The plugins that add screens to the app always load and are not listed.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Move a plugin to Loaded in the app when a screen of the app needs it: one whose shortcode a screen uses, or a security plugin you want on every app request. The plugins that add screens to the app always load and are pinned there. Hide content keeps a loaded plugin\'s styles, scripts and widgets off the app\'s screens while its code still runs.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
-							<tr>
+							<tr data-site-pwa-hidden-by="site-pwa-lean"<?php echo $settings['lean'] ? ' hidden' : ''; ?>>
 								<th scope="row"><?php esc_html_e( 'Plugins hidden in the app', 'site-pwa' ); ?></th>
 								<td>
 									<input type="hidden" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="">
@@ -331,7 +346,7 @@ final class SettingsPage {
 											<legend class="screen-reader-text"><?php esc_html_e( 'Plugins hidden in the app', 'site-pwa' ); ?></legend>
 											<?php foreach ( $site_pwa_candidates as $site_pwa_plugin => $site_pwa_plugin_name ) : ?>
 												<label>
-													<input type="checkbox" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['muted_plugins'], true ) ); ?>>
+													<input type="checkbox" id="<?php echo esc_attr( self::muteId( $site_pwa_plugin ) ); ?>" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['muted_plugins'], true ) ); ?>>
 													<?php echo esc_html( $site_pwa_plugin_name ); ?>
 												</label><br>
 											<?php endforeach; ?>
@@ -846,6 +861,17 @@ final class SettingsPage {
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * The id of a plugin's Hide content box, which its row in Plugins in the
+	 * app names as its switch (#198).
+	 *
+	 * @param string $basename The plugin's basename.
+	 * @return string The id.
+	 */
+	public static function muteId( string $basename ): string {
+		return 'site-pwa-mute-' . substr( md5( $basename ), 0, 12 );
 	}
 
 	/**

@@ -4,6 +4,10 @@
  * another panel: an edit in one tab survives a visit to another, and "Save
  * Changes" saves them all. The address and the form's return address follow
  * the tab, so a save comes back to it. Without this script every panel shows.
+ *
+ * A row marked `data-site-pwa-shown-by="<id>"` shows while the checkbox with
+ * that id is ticked, and one marked `data-site-pwa-hidden-by` while it is not
+ * (#198). The server prints the right `hidden` already; this follows a flip.
  */
 ( function () {
 	'use strict';
@@ -125,6 +129,8 @@
 			} );
 		}
 
+		follow( root );
+
 		root.classList.add( 'is-ready' );
 		var current = root.querySelector( '[data-site-pwa-tab].is-active' ) || tabs[ 0 ];
 		if ( current ) {
@@ -133,8 +139,30 @@
 		return { show: show };
 	}
 
+	/**
+	 * Show and hide the rows that follow a checkbox.
+	 *
+	 * @param {Element} root Where the rows are.
+	 */
+	function follow( root ) {
+		var doc = root.ownerDocument;
+		[ [ 'shown', true ], [ 'hidden', false ] ].forEach( function ( pair ) {
+			root.querySelectorAll( '[data-site-pwa-' + pair[ 0 ] + '-by]' ).forEach( function ( row ) {
+				var box = doc.getElementById( row.getAttribute( 'data-site-pwa-' + pair[ 0 ] + '-by' ) );
+				if ( ! box ) {
+					return;
+				}
+				var sync = function () {
+					row.hidden = box.checked !== pair[ 1 ];
+				};
+				box.addEventListener( 'change', sync );
+				sync();
+			} );
+		} );
+	}
+
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { init: init };
+		module.exports = { init: init, follow: follow };
 		return;
 	}
 

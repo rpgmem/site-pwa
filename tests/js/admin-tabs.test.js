@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { init } = require( '../../assets/js/admin-tabs.js' );
+const { init, follow } = require( '../../assets/js/admin-tabs.js' );
 
 function page( active = 'general' ) {
 	document.body.innerHTML = `
@@ -118,5 +118,22 @@ describe( 'admin-tabs.js', () => {
 		search.dispatchEvent( new Event( 'input' ) );
 		expect( [ rows[ 0 ].hidden, rows[ 1 ].hidden ] ).toEqual( [ false, false ] );
 		expect( empty.hidden ).toBe( true );
+	} );
+
+	it( 'shows and hides the rows that follow a checkbox (#198)', () => {
+		document.body.innerHTML = `
+			<div id="r">
+				<input type="checkbox" id="lean" checked>
+				<p data-site-pwa-shown-by="lean" hidden>dual</p>
+				<p data-site-pwa-hidden-by="lean">single</p>
+				<p data-site-pwa-hidden-by="gone">kept</p>
+			</div>`;
+		follow( document.getElementById( 'r' ) );
+		const [ dual, single, kept ] = document.querySelectorAll( 'p' );
+		expect( [ dual.hidden, single.hidden, kept.hidden ] ).toEqual( [ false, true, false ] );
+		const lean = document.getElementById( 'lean' );
+		lean.checked = false;
+		lean.dispatchEvent( new Event( 'change' ) );
+		expect( [ dual.hidden, single.hidden ] ).toEqual( [ true, false ] );
 	} );
 } );
