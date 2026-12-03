@@ -24,6 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <main class="site-pwa-card">
 	<h1><?php esc_html_e( 'Temporarily unavailable', 'site-pwa' ); ?></h1>
 	<p><?php esc_html_e( 'The site is not answering right now, probably for maintenance. Wait a few minutes and try again.', 'site-pwa' ); ?></p>
+	<p class="site-pwa-muted" data-site-pwa-status hidden></p>
 	<p><a class="site-pwa-button" href="<?php echo esc_url( $site_pwa['home'] ); ?>"><?php esc_html_e( 'Try again', 'site-pwa' ); ?></a></p>
 </main>
 </body>

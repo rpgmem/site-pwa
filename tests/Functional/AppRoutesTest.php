@@ -275,4 +275,23 @@ final class AppRoutesTest extends WP_UnitTestCase {
 		self::assertSame( 'http://example.org/blog/site-pwa-sw.js', Routes::url( 'sw' ) );
 		update_option( 'home', WP_TESTS_DOMAIN ? 'http://' . WP_TESTS_DOMAIN : '' );
 	}
+
+	public function test_a_no_store_answer_is_kept_out_of_page_caches(): void {
+		$fired   = did_action( 'litespeed_control_set_nocache' );
+		$headers = Routes::uncached( array( 'Cache-Control' => 'private, no-store' ) );
+
+		self::assertSame( 'no-cache', $headers['X-LiteSpeed-Cache-Control'] ?? null );
+		self::assertSame( 'private, no-store', $headers['Cache-Control'] );
+		self::assertTrue( defined( 'DONOTCACHEPAGE' ) && DONOTCACHEPAGE );
+		self::assertSame( $fired + 1, did_action( 'litespeed_control_set_nocache' ) );
+	}
+
+	public function test_a_revalidated_answer_is_left_to_the_caches(): void {
+		$fired   = did_action( 'litespeed_control_set_nocache' );
+		$headers = array( 'Cache-Control' => 'no-cache' );
+
+		self::assertSame( $headers, Routes::uncached( $headers ) );
+		self::assertSame( array(), Routes::uncached( array() ) );
+		self::assertSame( $fired, did_action( 'litespeed_control_set_nocache' ) );
+	}
 }

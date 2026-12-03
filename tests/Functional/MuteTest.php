@@ -150,6 +150,19 @@ final class MuteTest extends WP_UnitTestCase {
 		self::assertFalse( Mute::owned( 'strlen', array( '/' ) ) );
 	}
 
+	public function test_a_root_reached_through_a_symlink_still_owns_its_callbacks(): void {
+		$here = wp_normalize_path( __FILE__ );
+		$link = wp_normalize_path( get_temp_dir() ) . 'site-pwa-mute-link-' . wp_generate_password( 8, false );
+		self::assertTrue( symlink( dirname( $here ), $link ), 'the test needs a symlink' );
+		try {
+			self::assertTrue( Mute::owned( static function (): void {}, array( $link . '/' ) ), 'a directory through a link' );
+			self::assertTrue( Mute::owned( static function (): void {}, array( $link . '/' . basename( $here ) ) ), 'a single-file plugin through a link' );
+			self::assertFalse( Mute::owned( static function (): void {}, array( $link ) ), 'still no prefix without the slash' );
+		} finally {
+			unlink( $link ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- removes the test's own link, never a file.
+		}
+	}
+
 	public function test_the_screen_lists_the_plugins_that_can_be_hidden(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		ob_start();
