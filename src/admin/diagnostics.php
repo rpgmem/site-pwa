@@ -223,9 +223,9 @@ final class Diagnostics {
 	 * @return array{id: string, label: string, status: string, detail: string}
 	 */
 	public static function lean( ?string $status = null ): array {
-		$label = __( 'The app loads only the plugins it needs', 'site-pwa' );
+		$label = __( 'The app loads only the plugins and the theme it needs', 'site-pwa' );
 		if ( ! Settings::get()['lean'] ) {
-			return self::line( 'lean', $label, self::SKIP, __( 'Load only the plugins the app needs is off, so the app loads every plugin.', 'site-pwa' ) );
+			return self::line( 'lean', $label, self::SKIP, __( 'Load only what the app needs (plugins and theme) is off, so the app loads every plugin and the site\'s theme.', 'site-pwa' ) );
 		}
 		$status = $status ?? Lean::status();
 		if ( 'current' === $status ) {
@@ -237,9 +237,9 @@ final class Diagnostics {
 			self::WARNING,
 			'foreign' === $status
 				/* translators: %s: the file name in wp-content/mu-plugins. */
-				? sprintf( __( 'Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin. Rename or remove that file, then open this screen again.', 'site-pwa' ), Lean::LOADER )
+				? sprintf( __( 'Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin and the site\'s theme. Rename or remove that file, then open this screen again.', 'site-pwa' ), Lean::LOADER )
 				/* translators: %s: the file name in wp-content/mu-plugins. */
-				: sprintf( __( 'Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again.', 'site-pwa' ), Lean::LOADER )
+				: sprintf( __( 'Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and the site\'s theme and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again.', 'site-pwa' ), Lean::LOADER )
 		);
 	}
 

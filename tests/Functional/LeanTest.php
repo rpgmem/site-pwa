@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SitePwa\Tests\Functional;
 
 use SitePwa\Admin\SettingsPage;
+use SitePwa\App\Access;
 use SitePwa\App\Lean;
 use SitePwa\Plugin;
 use SitePwa\Settings;
@@ -117,7 +118,7 @@ final class LeanTest extends WP_UnitTestCase {
 
 	public function test_a_lean_request_keeps_only_the_app_plugins(): void {
 		update_option( 'active_plugins', array( 'security/security.php', $this->self, 'consumer/consumer.php', 'slider/slider.php' ) );
-		update_option( Settings::OPTION, array( 'app_plugins' => array( 'security/security.php' ) ) );
+		update_option( Settings::OPTION, array( 'access' => 'everyone', 'app_plugins' => array( 'security/security.php' ) ) );
 		update_option( Lean::STATE_OPTION, self::STATE );
 		$_SERVER['REQUEST_URI'] = '/app/more/';
 
@@ -127,18 +128,63 @@ final class LeanTest extends WP_UnitTestCase {
 		self::assertSame( array( 'security/security.php', $this->self, 'consumer/consumer.php' ), get_option( 'active_plugins' ) );
 	}
 
+	public function test_a_lean_request_runs_on_the_minimal_theme(): void {
+		$site_theme = get_option( 'template' );
+		update_option( 'active_plugins', array( $this->self ) );
+		update_option( Settings::OPTION, array( 'access' => 'everyone' ) );
+		update_option( Lean::STATE_OPTION, self::STATE );
+		$_SERVER['REQUEST_URI'] = '/app/more/';
+
+		Lean::early( $this->self );
+
+		self::assertSame( Lean::THEME, get_template() );
+		self::assertSame( Lean::THEME, get_stylesheet() );
+		self::assertSame( Lean::themeRoot() . '/' . Lean::THEME, wp_normalize_path( get_template_directory() ) );
+		self::assertSame( get_template_directory(), get_stylesheet_directory() );
+		self::assertStringStartsWith( plugins_url( 'theme', Plugin::file() ), get_template_directory_uri() );
+		self::assertFileDoesNotExist( get_template_directory() . '/functions.php', 'the minimal theme adds no code' );
+		self::assertSame( $site_theme, get_option( 'template' ), 'the site\'s theme is never changed' );
+	}
+
+	public function test_the_minimal_theme_ships_with_a_plain_not_found_page(): void {
+		$dir = Lean::themeRoot() . '/' . Lean::THEME;
+		self::assertSame( 'Site PWA App', get_file_data( $dir . '/style.css', array( 'name' => 'Theme Name' ) )['name'] );
+		$distignore = (string) file_get_contents( Plugin::dir() . '.distignore' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads the repository's own file.
+		self::assertDoesNotMatchRegularExpression( '#^/theme#m', $distignore, 'the theme goes in the zip' );
+
+		ob_start();
+		require $dir . '/index.php';
+		$html = (string) ob_get_clean();
+		self::assertStringContainsString( 'Page not found', $html );
+		self::assertStringContainsString( 'noindex', $html );
+		self::assertStringNotContainsString( 'manifest', $html, 'nothing tells a visitor that an app is there' );
+		self::assertStringNotContainsString( 'site-pwa', $html );
+	}
+
+	public function test_the_app_is_on_as_the_settings_read_it(): void {
+		self::assertSame( array( 'off', 'testers', 'everyone' ), Access::MODES, 'Lean::appOn() reads the same modes' );
+		self::assertFalse( Lean::appOn( array() ) );
+		self::assertFalse( Lean::appOn( array( 'access' => 'off', 'enabled' => true ) ) );
+		self::assertTrue( Lean::appOn( array( 'access' => 'testers' ) ) );
+		self::assertTrue( Lean::appOn( array( 'access' => 'everyone' ) ) );
+		self::assertTrue( Lean::appOn( array( 'enabled' => true ) ), 'a setting saved before access existed' );
+		self::assertFalse( Lean::appOn( array( 'access' => 'nonsense' ) ) );
+	}
+
 	/**
 	 * @return array<string, array{array<string, mixed>, array<string, mixed>|null, string, bool}>
 	 */
 	public static function fullLoads(): array {
+		$on = array( 'access' => 'everyone' );
 		return array(
-			'switched off'        => array( array( 'lean' => false ), self::STATE, '/app/more/', true ),
-			'nothing stored yet'  => array( array(), null, '/app/more/', true ),
-			'a broken state'      => array( array(), array( 'prefix' => '' ) + self::STATE, '/app/more/', true ),
-			'the app sign-in'     => array( array(), self::STATE, '/app/login/', true ),
-			'a post in the app'   => array( array(), self::STATE, '/app/?p=4', true ),
-			'outside the app'     => array( array(), self::STATE, '/sample-page/', true ),
-			'Site PWA not active' => array( array(), self::STATE, '/app/more/', false ),
+			'switched off'        => array( array( 'lean' => false ) + $on, self::STATE, '/app/more/', true ),
+			'the app is off'      => array( array( 'access' => 'off' ), self::STATE, '/app/more/', true ),
+			'nothing stored yet'  => array( $on, null, '/app/more/', true ),
+			'a broken state'      => array( $on, array( 'prefix' => '' ) + self::STATE, '/app/more/', true ),
+			'the app sign-in'     => array( $on, self::STATE, '/app/login/', true ),
+			'a post in the app'   => array( $on, self::STATE, '/app/?p=4', true ),
+			'outside the app'     => array( $on, self::STATE, '/sample-page/', true ),
+			'Site PWA not active' => array( $on, self::STATE, '/app/more/', false ),
 		);
 	}
 
@@ -151,11 +197,13 @@ final class LeanTest extends WP_UnitTestCase {
 	 * @param bool                      $active   Whether Site PWA is in the active list.
 	 */
 	public function test_every_plugin_loads_when_the_request_cannot_run_lean( array $settings, ?array $state, string $uri, bool $active ): void {
-		$plugins = $active ? array( $this->self, 'slider/slider.php' ) : array( 'slider/slider.php' );
-		if ( array() !== $settings ) {
-			update_option( Settings::OPTION, $settings );
-		}
-		if ( null !== $state ) {
+		$plugins    = $active ? array( $this->self, 'slider/slider.php' ) : array( 'slider/slider.php' );
+		$site_theme = get_template();
+		update_option( Settings::OPTION, $settings );
+		// Saving the settings stores a state (refresh()), so the stored one is set after.
+		if ( null === $state ) {
+			delete_option( Lean::STATE_OPTION );
+		} else {
 			update_option( Lean::STATE_OPTION, $state );
 		}
 		update_option( 'active_plugins', $plugins );
@@ -164,6 +212,7 @@ final class LeanTest extends WP_UnitTestCase {
 		Lean::early( $this->self );
 
 		self::assertSame( $plugins, get_option( 'active_plugins' ) );
+		self::assertSame( $site_theme, get_template(), 'the site\'s theme loads' );
 	}
 
 	public function test_the_switch_is_on_unless_turned_off(): void {
@@ -231,7 +280,7 @@ final class LeanTest extends WP_UnitTestCase {
 		SettingsPage::render();
 		$html = (string) ob_get_clean();
 
-		self::assertStringContainsString( 'Load only the plugins the app needs', $html );
+		self::assertStringContainsString( 'Load only what the app needs (plugins and theme)', $html );
 		self::assertMatchesRegularExpression( '#name="site_pwa_settings\[lean\]" value="1"\s+checked#', $html );
 		self::assertStringContainsString( 'Also load in the app', $html );
 		self::assertStringNotContainsString( 'Not in effect yet', $html );
