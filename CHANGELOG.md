@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.1] (2026-12-04)
+
 ### Changed
 
 - **The README and "View details" show the plugin as it ships** (#204). Nineteen screenshots of the app and its admin screens, taken from a site of invented people by `.github/scripts/screenshots/seed.php` and `capture.mjs`, with captions in both readmes.
