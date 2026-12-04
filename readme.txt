@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -71,5 +71,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.3.0 =
-⚠ App screens now load only Site PWA, the plugins that add app screens and the ones you tick, on a minimal theme of their own: the site's theme does not load there. Needs wp-content/mu-plugins writable. Details in CHANGELOG.md.
+= 1.3.1 =
+A tap no longer shows the site-down page behind Cloudflare Speed Brain, admin screens stop rebuilding the app's state on every request, and a news excerpt shows up to five lines. Details in CHANGELOG.md.

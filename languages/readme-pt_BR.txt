@@ -63,5 +63,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.3.0 =
-⚠ As telas do app agora carregam só o Site PWA, os plugins que adicionam telas ao app e os que você marcar, num tema mínimo próprio: o tema do site não carrega ali. Precisa de wp-content/mu-plugins gravável. Detalhes no CHANGELOG.md.
+= 1.3.1 =
+Um toque não mostra mais a página de site fora do ar atrás do Cloudflare Speed Brain, as telas do admin deixam de reconstruir o estado do app a cada requisição e o resumo de uma notícia mostra até cinco linhas. Detalhes no CHANGELOG.md.
