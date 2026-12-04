@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Site PWA 1.2.1\n"
+"Project-Id-Version: Site PWA 1.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-03 21:42+0000\n"
+"POT-Creation-Date: 2026-12-04 11:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1543,7 +1543,7 @@ msgstr ""
 msgid "Push service"
 msgstr ""
 
-#: src/update/github-updater.php:340
+#: src/update/github-updater.php:346
 msgid "Update package integrity check (SHA-256) failed. Installation aborted."
 msgstr ""
 
@@ -1632,14 +1632,18 @@ msgid "Cloudflare and other CDNs: create a cache rule that bypasses the cache fo
 msgstr ""
 
 #: templates/docs/hosting.php:19
-msgid "PHP: OPcache should be on, as on any WordPress site, because every app screen runs PHP in full. The app also uses OpenSSL for notifications and GD to draw the icon pictures; Diagnostics says when either is missing. The Lean app needs the web server to be able to write into wp-content/mu-plugins once."
+msgid "Cloudflare Speed Brain, and any other feature that prefetches links: the browser loads a page before it is tapped, and Speed Brain answers a prefetch only from Cloudflare's cache, with HTTP 503 for anything else. An app screen is never cached, so every prefetch of one is refused. The app leaves prefetches to the browser, which discards a refused one and loads the screen when it is tapped, so nothing breaks; before that, every tap showed the 'temporarily unavailable' page with HTTP 503 until a pull to refresh. Turning Speed Brain off (Speed, Optimization, Content Optimization) saves those wasted requests, since signed-in pages are never cached anyway."
 msgstr ""
 
 #: templates/docs/hosting.php:20
-msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only what the app needs (plugins and theme) on, and if it still happens, ask the host which limit was reached and whether it can be raised."
+msgid "PHP: OPcache should be on, as on any WordPress site, because every app screen runs PHP in full. The app also uses OpenSSL for notifications and GD to draw the icon pictures; Diagnostics says when either is missing. The Lean app needs the web server to be able to write into wp-content/mu-plugins once."
 msgstr ""
 
 #: templates/docs/hosting.php:21
+msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only what the app needs (plugins and theme) on, and if it still happens, ask the host which limit was reached and whether it can be raised."
+msgstr ""
+
+#: templates/docs/hosting.php:22
 msgid "Scheduled tasks: notifications are sent from WP-Cron. A site that sets DISABLE_WP_CRON needs a scheduled task on the server that calls wp-cron.php every few minutes."
 msgstr ""
 

@@ -97,13 +97,19 @@ final class SettingsPage {
 	 * Add Settings → Site PWA.
 	 */
 	public static function addMenu(): void {
-		add_options_page(
+		$hook = add_options_page(
 			__( 'Site PWA', 'site-pwa' ),
 			__( 'Site PWA', 'site-pwa' ),
 			'manage_options',
 			self::SLUG,
 			array( self::class, 'render' )
 		);
+		// Opening this screen rebuilds the lean state and rewrites a missing
+		// loader, as Diagnostics and the documentation promise; every other
+		// admin request refreshes only a stale state (#208).
+		if ( is_string( $hook ) && '' !== $hook ) {
+			add_action( 'load-' . $hook, array( Lean::class, 'refresh' ) );
+		}
 	}
 
 	/**
