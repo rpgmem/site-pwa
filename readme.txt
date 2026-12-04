@@ -24,18 +24,24 @@ Settings → Site PWA turns the app on; it is off until then. It can be on for t
 == Screenshots ==
 
 1. The app's home screen: a greeting, what is pending, the latest news and the chosen pages.
-2. The account screen, reached from More: who is signed in, edit profile, sign out.
-3. The WordPress login inside the installed app.
-4. The account screen in the dark theme.
+2. A screen another plugin registered, drawn inside the app with its place in the bottom navigation.
+3. More: the person, the services that do not fit the bottom navigation, Preferences, Notifications and News.
+4. News, from the categories the administrator chose.
 5. A post opened inside the app, with Copy link and Open on the site.
-6. The account screen taking its accent and corners from Free Form Certificate's Public Design.
-7. More: the person, the services that do not fit the bottom navigation, and sign out.
-8. A screen another plugin registered, drawn inside the app.
-9. The invite to install on Android: the browser's own install button.
-10. The invite to install on iPhone: the two steps in Safari.
-11. The "Install" banner on the site's pages, on a phone.
-12. The home screen with the latest news and the chosen pages.
-13. The news screen, ten posts to a page.
+6. Notifications: what the site sent this person, kept even when no device took it.
+7. Preferences: appearance, the screen lock, text size, contrast and Read aloud, on this device only.
+8. The home screen in the dark theme.
+9. The app's own sign-in, which signs in through WordPress.
+10. The "Install" banner on the site's pages, on a phone.
+11. The invite to install on Android: the browser's own install button.
+12. The install page on iPhone: the three steps in Safari.
+13. Settings → Site PWA → General: who can use the app, and the testers.
+14. Design: the app's name, colours and look.
+15. Invite links: links that let people join the testers, with their use and expiry.
+16. App usage: who opened the installed app, by device, and the notifications sent and opened.
+17. Tools → App notice: a notice sent by hand to the people who use the app.
+18. Diagnostics: what the app needs from the site and the server.
+19. Documentation: every setting explained inside the admin.
 
 == Other service workers ==
 

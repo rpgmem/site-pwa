@@ -16,18 +16,24 @@ Configurações → Site PWA liga o app; até lá ele fica desligado. Ele pode s
 == Screenshots ==
 
 1. A tela inicial do app: a saudação, o que está pendente, as últimas notícias e as páginas escolhidas.
-2. A tela da conta, aberta por Mais: quem está conectado, editar perfil, sair.
-3. O login do WordPress dentro do app instalado.
-4. A tela da conta no tema escuro.
+2. Uma tela registrada por outro plugin, desenhada dentro do app com seu lugar na navegação inferior.
+3. Mais: a pessoa, os serviços que não cabem na navegação inferior, Preferências, Notificações e Notícias.
+4. Notícias, das categorias escolhidas pelo administrador.
 5. Um post aberto dentro do app, com Copiar link e Abrir no site.
-6. A tela da conta com a cor de destaque e os cantos do Design Público do Free Form Certificate.
-7. Mais: a pessoa, os serviços que não cabem na navegação inferior e a saída.
-8. Uma tela registrada por outro plugin, desenhada dentro do app.
-9. O convite para instalar no Android: o botão de instalação do próprio navegador.
-10. O convite para instalar no iPhone: os dois passos no Safari.
-11. A faixa "Instalar" nas páginas do site, no celular.
-12. A tela inicial com as últimas notícias e as páginas escolhidas.
-13. A tela de notícias, dez posts por página.
+6. Notificações: o que o site enviou a esta pessoa, guardado mesmo quando nenhum aparelho recebeu.
+7. Preferências: aparência, bloqueio de tela, tamanho do texto, contraste e Ler em voz alta, só neste aparelho.
+8. A tela inicial no tema escuro.
+9. O login do próprio app, que entra pelo WordPress.
+10. A faixa "Instalar" nas páginas do site, no celular.
+11. O convite para instalar no Android: o botão de instalação do próprio navegador.
+12. A página de instalação no iPhone: os três passos no Safari.
+13. Configurações → Site PWA → Geral: quem pode usar o app e os testadores.
+14. Design: o nome, as cores e o visual do app.
+15. Links de convite: links que permitem entrar como testador, com uso e validade.
+16. Uso do app: quem abriu o app instalado, por aparelho, e as notificações enviadas e abertas.
+17. Ferramentas → Aviso do app: um aviso enviado à mão para quem usa o app.
+18. Diagnóstico: o que o app precisa do site e do servidor.
+19. Documentação: cada configuração explicada dentro do painel.
 
 == Outros service workers ==
 
