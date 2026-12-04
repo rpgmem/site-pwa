@@ -75,12 +75,6 @@ for ( const [ name, id ] of [
 	[ '19-documentation', 'documentation' ],
 ] ) {
 	await open( admin, tab( id ) );
-	if ( 'documentation' === id ) {
-		// Open on the first topic: the card above it credits the plugin's author.
-		await admin.locator( 'h2:has-text("Complete Plugin Documentation")' ).evaluate( ( el ) => {
-			el.closest( '.card' ).hidden = true;
-		} );
-	}
 	await shot( admin, name );
 }
 await open( admin, `${ base }/wp-admin/tools.php?page=site-pwa-notice` );
