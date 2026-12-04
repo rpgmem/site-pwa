@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace SitePwa\App;
 
+use SitePwa\Plugin;
+
 /**
  * A lean environment for the app's screens (#192).
  *
@@ -100,8 +102,16 @@ final class Lean {
 	 */
 	public static function register(): void {
 		// admin_init: every plugin has loaded and hooked, so the integrating
-		// ones can be told; it is also where a plugin was just activated.
-		add_action( 'admin_init', array( self::class, 'refresh' ) );
+		// ones can be told; it is also where a plugin was just activated. It
+		// fires on every admin request, admin-ajax and Heartbeat included, so
+		// it refreshes only a stale state (#208).
+		add_action( 'admin_init', array( self::class, 'maybeRefresh' ) );
+		// A change to the plugins changes who integrates, but those hooks fire
+		// before the changed plugin has hooked: mark the state for the next
+		// admin_init, with one write, and keep running on it until then.
+		add_action( 'update_option_active_plugins', array( self::class, 'invalidate' ) );
+		add_action( 'update_site_option_active_sitewide_plugins', array( self::class, 'invalidate' ) );
+		add_action( 'upgrader_process_complete', array( self::class, 'invalidate' ) );
 		add_action( 'add_option_' . self::SETTINGS_OPTION, array( self::class, 'refresh' ) );
 		add_action( 'update_option_' . self::SETTINGS_OPTION, array( self::class, 'refresh' ) );
 	}
@@ -299,15 +309,53 @@ final class Lean {
 	}
 
 	/**
+	 * Refresh the state when it is stale: missing, written by another version
+	 * of this plugin, marked by invalidate(), or naming another prefix or home
+	 * path. Otherwise one autoloaded read, so an admin request with nothing
+	 * to do neither walks the plugins nor reads the loader file (#208).
+	 */
+	public static function maybeRefresh(): void {
+		$stored = get_option( self::STATE_OPTION );
+		if ( is_array( $stored )
+			&& ( $stored['version'] ?? null ) === Plugin::VERSION
+			&& ( $stored['prefix'] ?? null ) === Routes::prefix()
+			&& ( $stored['home'] ?? null ) === self::homePath() ) {
+			return;
+		}
+		self::refresh();
+	}
+
+	/**
+	 * Mark the stored state stale, keeping it in use until the next
+	 * admin_init refreshes it.
+	 */
+	public static function invalidate(): void {
+		$stored = get_option( self::STATE_OPTION );
+		if ( is_array( $stored ) && '' !== ( $stored['version'] ?? '' ) ) {
+			$stored['version'] = '';
+			update_option( self::STATE_OPTION, $stored, true );
+		}
+	}
+
+	/**
+	 * The path of the site's home, as the state stores it.
+	 */
+	private static function homePath(): string {
+		return (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+	}
+
+	/**
 	 * Store what early() needs and keep the loader in step with the switch.
-	 * Runs with every plugin loaded (admin_init, a settings save).
+	 * Runs with every plugin loaded (a stale state on admin_init, a settings
+	 * save).
 	 */
 	public static function refresh(): void {
 		$state = array(
-			'prefix' => Routes::prefix(),
-			'home'   => (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ),
-			'sw'     => Routes::SW_FILE,
-			'keep'   => Mute::protectedPlugins(),
+			'prefix'  => Routes::prefix(),
+			'home'    => self::homePath(),
+			'sw'      => Routes::SW_FILE,
+			'keep'    => Mute::protectedPlugins(),
+			'version' => Plugin::VERSION,
 		);
 		if ( get_option( self::STATE_OPTION ) !== $state ) {
 			update_option( self::STATE_OPTION, $state, true );
