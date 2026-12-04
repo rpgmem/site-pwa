@@ -163,7 +163,7 @@ npm run build   # after editing assets/css or assets/js
 
 - **The asset.** It picks the `site-pwa-*.zip` asset.
 - **The checksum.** It verifies the asset's SHA-256 digest before WordPress installs it.
-- **"View details".** The tabs come from the offered release's `readme.txt` (or `languages/readme-pt_BR.txt` for a pt_BR administrator), with the banner and icon under `assets/img/brand/`. `GithubUpdater::SCREENSHOTS` is empty until a screen ships; a screenshot joins `docs/screenshots/`, that list and a caption in both readmes together (`PluginDetailsAssetsTest`).
+- **"View details".** The tabs come from the offered release's `readme.txt` (or `languages/readme-pt_BR.txt` for a pt_BR administrator), with the banner and icon under `assets/img/brand/`. A screenshot joins `docs/screenshots/`, `GithubUpdater::SCREENSHOTS` and a caption in both readmes together (`PluginDetailsAssetsTest`), and is taken by `.github/scripts/screenshots/capture.mjs` from a site `seed.php` fills with invented people, never from a real one.
 - **The release's own metadata.** `Requires at least`, `Tested up to`, `Requires PHP` and the Upgrade Notice come from the offered release's own `readme.txt`.
 - **Caching.** It caches for 12 hours in the `site_pwa_github_update` site transient, with ETag requests. `uninstall.php` deletes it.
 - **Registration.** It is registered outside `is_admin()`, because WordPress also scans from cron.
