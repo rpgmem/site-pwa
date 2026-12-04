@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { route, down, retried, marked } = require( '../../assets/js/sw.js' );
+const { route, down, retried, marked, speculative } = require( '../../assets/js/sw.js' );
 
 const config = {
 	origin: 'https://example.org',
@@ -186,7 +186,7 @@ describe( 'the worker', () => {
 		globalThis.fetch = vi.fn( () => Promise.reject( new Error( 'offline' ) ) );
 		let answer;
 		listeners.fetch( {
-			request: { url: 'https://example.org/app/', method: 'GET', mode: 'navigate' },
+			request: { url: 'https://example.org/app/', method: 'GET', mode: 'navigate', headers: new Headers() },
 			respondWith: ( p ) => ( answer = p ),
 		} );
 		expect( await answer ).toBe( 'offline page' );
@@ -199,7 +199,7 @@ describe( 'the worker', () => {
 		scope.caches.match = vi.fn( () => Promise.resolve( 'site-down page' ) );
 		let answer;
 		listeners.fetch( {
-			request: { url: 'https://example.org/app/news/', method: 'GET', mode: 'navigate' },
+			request: { url: 'https://example.org/app/news/', method: 'GET', mode: 'navigate', headers: new Headers() },
 			respondWith: ( p ) => ( answer = p ),
 		} );
 		expect( await answer ).toBe( 'site-down page' );
@@ -213,7 +213,7 @@ describe( 'the worker', () => {
 			.mockResolvedValueOnce( page );
 		let answer;
 		listeners.fetch( {
-			request: { url: 'https://example.org/app/?p=12', method: 'GET', mode: 'navigate' },
+			request: { url: 'https://example.org/app/?p=12', method: 'GET', mode: 'navigate', headers: new Headers() },
 			respondWith: ( p ) => ( answer = p ),
 		} );
 		expect( await answer ).toBe( page );
@@ -226,7 +226,7 @@ describe( 'the worker', () => {
 		scope.caches.match = vi.fn( () => Promise.resolve( new Response( '<p data-site-pwa-status hidden></p>' ) ) );
 		let answer;
 		listeners.fetch( {
-			request: { url: 'https://example.org/app/news/', method: 'GET', mode: 'navigate' },
+			request: { url: 'https://example.org/app/news/', method: 'GET', mode: 'navigate', headers: new Headers() },
 			respondWith: ( p ) => ( answer = p ),
 		} );
 		expect( await ( await answer ).text() ).toBe( '<p data-site-pwa-status>HTTP 504</p>' );
@@ -238,7 +238,7 @@ describe( 'the worker', () => {
 		scope.caches.match = vi.fn( () => Promise.resolve( undefined ) );
 		let answer;
 		listeners.fetch( {
-			request: { url: 'https://example.org/app/', method: 'GET', mode: 'navigate' },
+			request: { url: 'https://example.org/app/', method: 'GET', mode: 'navigate', headers: new Headers() },
 			respondWith: ( p ) => ( answer = p ),
 		} );
 		expect( await answer ).toBe( failed );
@@ -249,7 +249,7 @@ describe( 'the worker', () => {
 		globalThis.fetch = vi.fn( () => Promise.resolve( page ) );
 		let answer;
 		listeners.fetch( {
-			request: { url: 'https://example.org/app/s/missing/', method: 'GET', mode: 'navigate' },
+			request: { url: 'https://example.org/app/s/missing/', method: 'GET', mode: 'navigate', headers: new Headers() },
 			respondWith: ( p ) => ( answer = p ),
 		} );
 		expect( await answer ).toBe( page );
@@ -284,7 +284,26 @@ describe( 'the worker', () => {
 
 	it( 'does not answer a request it leaves to the network', () => {
 		const respondWith = vi.fn();
-		listeners.fetch( { request: { url: 'https://example.org/wp-admin/', method: 'GET', mode: 'navigate' }, respondWith } );
+		listeners.fetch( { request: { url: 'https://example.org/wp-admin/', method: 'GET', mode: 'navigate', headers: new Headers() }, respondWith } );
 		expect( respondWith ).not.toHaveBeenCalled();
+	} );
+	it( 'leaves a prefetch of an app page to the network, even one a CDN refuses (#206)', () => {
+		globalThis.fetch = vi.fn( () => Promise.resolve( { status: 503 } ) );
+		const respondWith = vi.fn();
+		for ( const headers of [ { 'Sec-Purpose': 'prefetch' }, { 'Sec-Purpose': 'prefetch;prerender' }, { Purpose: 'prefetch' } ] ) {
+			listeners.fetch( { request: { url: 'https://example.org/app/?p=42', method: 'GET', mode: 'navigate', headers: new Headers( headers ) }, respondWith } );
+		}
+		expect( respondWith ).not.toHaveBeenCalled();
+		expect( globalThis.fetch ).not.toHaveBeenCalled();
+	} );
+} );
+
+describe( 'speculative() (#206)', () => {
+	it.each( [ 'prefetch', 'prefetch;prerender', 'prefetch; anonymous-client-ip', 'Prefetch', 'prerender' ] )( 'reads %s as a speculative load', ( purpose ) => {
+		expect( speculative( purpose ) ).toBe( true );
+	} );
+
+	it.each( [ null, undefined, '', 'navigate', 'prefetcher' ] )( 'reads %s as a person opening the page', ( purpose ) => {
+		expect( speculative( purpose ) ).toBe( false );
 	} );
 } );
