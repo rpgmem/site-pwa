@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **The README and "View details" show the plugin as it ships** (#204). Nineteen screenshots of the app and its admin screens, taken from a site of invented people by `.github/scripts/screenshots/seed.php` and `capture.mjs`, with captions in both readmes.
 
+### Fixed
+
+- **A tap no longer shows the site-down page behind Cloudflare Speed Brain** (#206). Speed Brain answers a link prefetch it cannot serve from its cache with 503, and the worker showed that as the 'temporarily unavailable' page on every tap; it now leaves prefetches to the browser. The Hosting topic names it.
+
 ## [1.3.0] (2026-12-03) — `d25b6bb`
 
 ### Added

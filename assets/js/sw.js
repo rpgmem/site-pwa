@@ -10,6 +10,8 @@
  *   personal data or a nonce;
  * - one of the files it precached (the offline page, the app's stylesheet):
  *   served from the cache.
+ * A prefetch or prerender of an app page goes to the network untouched too
+ * (#206): what it receives is the browser's to keep or discard.
  */
 ( function ( scope ) {
 	'use strict';
@@ -172,6 +174,24 @@
 	}
 
 	/**
+	 * Whether a request is a speculative load (a prefetch or a prerender) rather
+	 * than the person opening a page (#206).
+	 *
+	 * A CDN can refuse a speculative load it cannot serve from its edge cache:
+	 * Cloudflare's Speed Brain answers it with 503, and an app page is never in
+	 * a cache. Answered by the worker, that 503 became the site-down page,
+	 * which the browser then showed for the tap. Left to the network, a
+	 * refused prefetch is discarded and the tap loads the page as usual.
+	 *
+	 * @param {?string} purpose The request's `Sec-Purpose` header, or the
+	 *                          older `Purpose` one.
+	 * @return {boolean} Whether the worker leaves the request alone.
+	 */
+	function speculative( purpose ) {
+		return typeof purpose === 'string' && /\b(prefetch|prerender)\b/i.test( purpose );
+	}
+
+	/**
 	 * Load an app page, asking once more after a short pause when the first
 	 * answer says the site is down (#183). A busy host or a CDN in front of it
 	 * often answers one request with a 502, 503 or 504 and the next one
@@ -219,7 +239,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted, retried: retried, marked: marked };
+		module.exports = { route: route, speculative: speculative, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted, retried: retried, marked: marked };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -294,6 +314,9 @@
 	scope.addEventListener( 'fetch', function ( event ) {
 		var request = event.request;
 		var kind = route( new URL( request.url ), request.method, request.mode, config );
+		if ( kind === 'app' && speculative( request.headers.get( 'Sec-Purpose' ) || request.headers.get( 'Purpose' ) ) ) {
+			return;
+		}
 		if ( kind === 'app' ) {
 			event.respondWith( retried( function ( asked ) {
 				return fetch( asked );

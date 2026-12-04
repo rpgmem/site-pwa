@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-03 21:42+0000\n"
+"POT-Creation-Date: 2026-12-04 11:42+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1542,7 +1542,7 @@ msgstr "Ativadas em"
 msgid "Push service"
 msgstr "Serviço de push"
 
-#: src/update/github-updater.php:340
+#: src/update/github-updater.php:346
 msgid "Update package integrity check (SHA-256) failed. Installation aborted."
 msgstr "A verificação de integridade do pacote de atualização (SHA-256) falhou. Instalação cancelada."
 
@@ -1631,14 +1631,18 @@ msgid "Cloudflare and other CDNs: create a cache rule that bypasses the cache fo
 msgstr "Cloudflare e outras CDNs: crie uma regra de cache que ignore o cache para /app/ e /site-pwa-sw.js, para as atualizações do worker e as telas chegarem logo aos celulares. Deixe /app/, /site-pwa-sw.js e /wp-json/ fora de qualquer desafio (modo Under Attack, desafios gerenciados, proteção contra bots, limite de requisições), com uma regra de segurança que os ignore onde o plano permitir: o app não consegue mostrar uma página de desafio, e um celular que recebe uma mostra no lugar a página 'temporariamente indisponível' do app. Desligue qualquer reescrita de scripts nesses caminhos, como o Rocket Loader, porque ela altera os scripts do app."
 
 #: templates/docs/hosting.php:19
+msgid "Cloudflare Speed Brain, and any other feature that prefetches links: the browser loads a page before it is tapped, and Speed Brain answers a prefetch only from Cloudflare's cache, with HTTP 503 for anything else. An app screen is never cached, so every prefetch of one is refused. The app leaves prefetches to the browser, which discards a refused one and loads the screen when it is tapped, so nothing breaks; before that, every tap showed the 'temporarily unavailable' page with HTTP 503 until a pull to refresh. Turning Speed Brain off (Speed, Optimization, Content Optimization) saves those wasted requests, since signed-in pages are never cached anyway."
+msgstr "Cloudflare Speed Brain e qualquer outro recurso que pré-carrega links: o navegador carrega a página antes do toque, e o Speed Brain só atende um pré-carregamento a partir do cache do Cloudflare, com HTTP 503 para o resto. Uma tela do app nunca fica em cache, então todo pré-carregamento dela é recusado. O app deixa os pré-carregamentos com o navegador, que descarta o recusado e carrega a tela quando ela é tocada, então nada quebra; antes disso, todo toque mostrava a página 'temporariamente indisponível' com HTTP 503 até puxar para atualizar. Desligar o Speed Brain (Speed, Optimization, Content Optimization) poupa essas requisições inúteis, já que páginas de quem está conectado nunca ficam em cache."
+
+#: templates/docs/hosting.php:20
 msgid "PHP: OPcache should be on, as on any WordPress site, because every app screen runs PHP in full. The app also uses OpenSSL for notifications and GD to draw the icon pictures; Diagnostics says when either is missing. The Lean app needs the web server to be able to write into wp-content/mu-plugins once."
 msgstr "PHP: o OPcache deve estar ligado, como em qualquer site WordPress, porque cada tela do app executa o PHP por inteiro. O app também usa o OpenSSL para as notificações e o GD para desenhar as imagens do ícone; o Diagnóstico avisa quando falta algum deles. O App enxuto precisa que o servidor web consiga gravar em wp-content/mu-plugins uma vez."
 
-#: templates/docs/hosting.php:20
+#: templates/docs/hosting.php:21
 msgid "Shared hosting limits: many hosts cap the number of PHP processes, the memory and the CPU an account may use at once. An app screen is never cached, so a busy morning counts against those limits; going over them answers 503 or 508, which the app shows as its 'temporarily unavailable' page. Keep Load only what the app needs (plugins and theme) on, and if it still happens, ask the host which limit was reached and whether it can be raised."
 msgstr "Limites de hospedagem compartilhada: muitas hospedagens limitam o número de processos PHP, a memória e a CPU que uma conta pode usar ao mesmo tempo. Uma tela do app nunca vai para o cache, então uma manhã movimentada conta contra esses limites; passar deles responde 503 ou 508, que o app mostra como a página 'temporariamente indisponível'. Mantenha Carregar só o que o app precisa (plugins e tema) ligado e, se ainda acontecer, pergunte à hospedagem qual limite foi atingido e se ele pode ser aumentado."
 
-#: templates/docs/hosting.php:21
+#: templates/docs/hosting.php:22
 msgid "Scheduled tasks: notifications are sent from WP-Cron. A site that sets DISABLE_WP_CRON needs a scheduled task on the server that calls wp-cron.php every few minutes."
 msgstr "Tarefas agendadas: as notificações são enviadas pelo WP-Cron. Um site que define DISABLE_WP_CRON precisa de uma tarefa agendada no servidor que chame o wp-cron.php a cada poucos minutos."
 
