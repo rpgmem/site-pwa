@@ -311,7 +311,9 @@ final class LeanTest extends WP_UnitTestCase {
 	public function test_a_plugin_update_marks_the_state_stale(): void {
 		Lean::refresh();
 
-		do_action( 'upgrader_process_complete', null, array( 'type' => 'plugin', 'action' => 'update' ) );
+		self::assertSame( 10, has_action( 'upgrader_process_complete', array( Lean::class, 'invalidate' ) ) );
+		// Called directly: core's own callbacks on the action need the upgrader classes.
+		Lean::invalidate();
 
 		self::assertSame( '', get_option( Lean::STATE_OPTION )['version'] );
 	}
@@ -321,7 +323,9 @@ final class LeanTest extends WP_UnitTestCase {
 
 		SettingsPage::addMenu();
 
-		self::assertSame( 10, has_action( 'load-settings_page_' . SettingsPage::SLUG, array( Lean::class, 'refresh' ) ), 'Diagnostics says to open the screen again to write the loader' );
+		// Outside wp-admin the parent's hook prefix is not set, so ask WordPress for the name.
+		$hook = get_plugin_page_hookname( SettingsPage::SLUG, 'options-general.php' );
+		self::assertSame( 10, has_action( 'load-' . $hook, array( Lean::class, 'refresh' ) ), 'Diagnostics says to open the screen again to write the loader' );
 	}
 
 	public function test_marking_writes_nothing_without_a_state(): void {
