@@ -818,12 +818,13 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	font-size: max(13px, 0.8125rem);
 }
 
+/* Five lines hold a 30-word excerpt on a phone; longer text ends in an ellipsis (#210). */
 .site-pwa-news-excerpt {
 	display: -webkit-box;
 	overflow: hidden;
 	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
-	line-clamp: 3;
+	-webkit-line-clamp: 5;
+	line-clamp: 5;
 }
 
 .site-pwa-more-link {
