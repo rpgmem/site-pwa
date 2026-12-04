@@ -52,12 +52,19 @@ final class IconGround {
 	public const REVISION = 1;
 
 	/**
-	 * The maskable icon's side, and the share of it the drawing takes:
-	 * Android's adaptive icon keeps a circle of 66 of 108 units, so a drawing
-	 * at 60% never reaches the launcher's crop.
+	 * The maskable icon's side.
 	 */
-	public const MASKABLE       = 512;
-	public const MASKABLE_SHARE = 0.6;
+	public const MASKABLE = 512;
+
+	/**
+	 * The share of the maskable icon the drawing takes, in percent, as the
+	 * administrator sets it under Drawing size (#200). A launcher keeps the
+	 * circle across the central 80%: a square drawing fits in it whole up to
+	 * about 56%, and a round one up to 80%. 60 was the fixed share before.
+	 */
+	public const SCALE_MIN     = 50;
+	public const SCALE_MAX     = 80;
+	public const SCALE_DEFAULT = 60;
 
 	/**
 	 * The touch icon's side, and the share the drawing takes: iOS only rounds
@@ -164,7 +171,7 @@ final class IconGround {
 			return null;
 		}
 		$settings = Settings::get();
-		return substr( md5( implode( '|', array( self::REVISION, $source['file'], (string) filemtime( $source['file'] ), (string) filesize( $source['file'] ), $source['ground'] ? $settings['icon_ground'] : '', $settings['background_color'] ) ) ), 0, 12 );
+		return substr( md5( implode( '|', array( self::REVISION, $source['file'], (string) filemtime( $source['file'] ), (string) filesize( $source['file'] ), $source['ground'] ? $settings['icon_ground'] . '@' . $settings['icon_scale'] : '', $settings['background_color'] ) ) ), 0, 12 );
 	}
 
 	/**
@@ -316,7 +323,7 @@ final class IconGround {
 		$settings = Settings::get();
 		$ok       = true;
 		if ( $source['ground'] ) {
-			$ok = self::draw( $icon, self::MASKABLE, self::MASKABLE, $settings['icon_ground'], self::MASKABLE * self::MASKABLE_SHARE, "{$dir}/icon-{$hash}.png" )
+			$ok = self::draw( $icon, self::MASKABLE, self::MASKABLE, $settings['icon_ground'], self::MASKABLE * $settings['icon_scale'] / 100, "{$dir}/icon-{$hash}.png" )
 				&& self::draw( $icon, self::TOUCH, self::TOUCH, $settings['icon_ground'], self::TOUCH * self::TOUCH_SHARE, "{$dir}/touch-{$hash}.png" );
 		}
 		foreach ( self::DEVICES as list( $width, $height, $ratio ) ) {

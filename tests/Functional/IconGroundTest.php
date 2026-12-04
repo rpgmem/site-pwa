@@ -124,6 +124,31 @@ final class IconGroundTest extends WP_UnitTestCase {
 		self::assertSame( array( 255, 0, 0 ), $this->rgb( $touch, 1, 1 ) );
 	}
 
+	public function test_the_drawing_size_sets_the_drawings_share_and_draws_a_new_set(): void {
+		$this->siteIcon();
+		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_ground_on' => '1', 'icon_ground' => '#ff0000' ) );
+		self::assertSame( IconGround::SCALE_DEFAULT, Settings::get()['icon_scale'] );
+		IconGround::refresh();
+		$default = (string) IconGround::maskable();
+		// The source's disc spans 78% of it, so at 60% its edge is 120 px from
+		// the centre, and at 80% 160 px: 140 px up is ground, then drawing.
+		self::assertSame( array( 255, 0, 0 ), $this->rgb( $this->picture( $default ), 256, 116 ) );
+
+		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_ground_on' => '1', 'icon_ground' => '#ff0000', 'icon_scale' => '80' ) );
+		IconGround::refresh();
+		$large = (string) IconGround::maskable();
+		self::assertNotSame( $default, $large, 'a new size is a new set' );
+		self::assertSame( array( 0, 0, 255 ), $this->rgb( $this->picture( $large ), 256, 116 ) );
+	}
+
+	public function test_the_drawing_size_is_clamped_and_defaults(): void {
+		self::assertSame( 60, Settings::sanitize( array() )['icon_scale'] );
+		self::assertSame( 60, Settings::sanitize( array( 'icon_scale' => 'big' ) )['icon_scale'] );
+		self::assertSame( 50, Settings::sanitize( array( 'icon_scale' => '10' ) )['icon_scale'] );
+		self::assertSame( 80, Settings::sanitize( array( 'icon_scale' => 200 ) )['icon_scale'] );
+		self::assertSame( 73, Settings::sanitize( array( 'icon_scale' => '72.6' ) )['icon_scale'] );
+	}
+
 	public function test_a_change_draws_a_new_set_and_deletes_the_old_one(): void {
 		$this->siteIcon();
 		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_ground_on' => '1', 'icon_ground' => '#ff0000' ) );
@@ -174,6 +199,30 @@ final class IconGroundTest extends WP_UnitTestCase {
 		self::assertSame( Diagnostics::WARNING, $missing['status'] );
 		self::assertStringContainsString( 'GD', $missing['detail'] );
 		self::assertContains( 'images', array_column( Diagnostics::checks(), 'id' ) );
+	}
+
+	public function test_the_preview_starts_in_the_state_the_settings_give(): void {
+		self::assertSame( 'legacy', \SitePwa\Admin\SettingsPage::maskMode( array( 'icon_maskable' => false, 'icon_ground' => '' ), true ) );
+		self::assertSame( 'crop', \SitePwa\Admin\SettingsPage::maskMode( array( 'icon_maskable' => true, 'icon_ground' => '' ), true ) );
+		self::assertSame( 'ground', \SitePwa\Admin\SettingsPage::maskMode( array( 'icon_maskable' => true, 'icon_ground' => '#ff0000' ), true ) );
+		self::assertSame( 'crop', \SitePwa\Admin\SettingsPage::maskMode( array( 'icon_maskable' => true, 'icon_ground' => '#ff0000' ), false ), 'without GD nothing is drawn on a ground' );
+
+		$this->siteIcon();
+		$this->settings( array( 'icon_source' => AppIcon::SITE ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		ob_start();
+		\SitePwa\Admin\SettingsPage::render();
+		$html = (string) ob_get_clean();
+		self::assertStringContainsString( 'data-site-pwa-icon-mask data-mode="legacy"', $html );
+		self::assertStringContainsString( '<tr data-site-pwa-shown-by="site-pwa-icon-ground-on" hidden>', $html, 'Drawing size waits for the background colour' );
+
+		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_ground_on' => '1', 'icon_ground' => '#ff0000', 'icon_scale' => '70' ) );
+		ob_start();
+		\SitePwa\Admin\SettingsPage::render();
+		$html = (string) ob_get_clean();
+		self::assertStringContainsString( 'data-site-pwa-icon-mask data-mode="ground"', $html );
+		self::assertStringContainsString( '<tr data-site-pwa-shown-by="site-pwa-icon-ground-on">', $html );
+		self::assertMatchesRegularExpression( '#id="site-pwa-icon-scale" name="site_pwa_settings\[icon_scale\]" min="50" max="80" step="5" value="70"#', $html );
 	}
 
 	public function test_the_settings_screen_draws_a_missing_set(): void {

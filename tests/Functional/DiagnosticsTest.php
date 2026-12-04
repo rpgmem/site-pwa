@@ -149,11 +149,21 @@ final class DiagnosticsTest extends WP_UnitTestCase {
 		ob_start();
 		Diagnostics::render();
 		$html = (string) ob_get_clean();
-		foreach ( array( 'access', 'https', 'permalinks', 'conflicts', 'manifest', 'worker', 'openssl', 'cron' ) as $id ) {
+		foreach ( array( 'access', 'https', 'permalinks', 'conflicts', 'lean', 'manifest', 'worker', 'openssl', 'cron' ) as $id ) {
 			self::assertStringContainsString( 'id="site-pwa-check-' . $id . '"', $html );
 		}
 		self::assertStringContainsString( 'action=' . Diagnostics::ACTION, $html );
 		self::assertStringContainsString( '_wpnonce=', $html );
+	}
+
+	public function test_the_lean_check_follows_the_switch_and_the_loader(): void {
+		self::assertSame( Diagnostics::PASS, Diagnostics::lean( 'current' )['status'] );
+		self::assertSame( Diagnostics::WARNING, Diagnostics::lean( 'missing' )['status'] );
+		self::assertStringContainsString( 'could not write', Diagnostics::lean( 'missing' )['detail'] );
+		self::assertStringContainsString( 'Another file', Diagnostics::lean( 'foreign' )['detail'] );
+		update_option( Settings::OPTION, array( 'lean' => false ) );
+		self::assertSame( Diagnostics::SKIP, Diagnostics::lean( 'missing' )['status'] );
+		delete_option( Settings::OPTION );
 	}
 
 	public function test_the_app_being_off_warns_and_hides_the_fetch(): void {

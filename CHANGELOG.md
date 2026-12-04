@@ -5,7 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.2.1] (2026-12-03)
+## [1.3.0] (2026-12-03)
+
+### Added
+
+- **Documentation: Hosting, caches and the server** (#192). What a server, a CDN such as Cloudflare or a cache plugin must allow for the app: HTTPS, the app's addresses, cache bypass and no challenge for `/app/` and `/site-pwa-sw.js`, OPcache, OpenSSL, GD, `mu-plugins` and shared hosting limits.
+- **Drawing size for the icon on a background colour** (#200). Settings → Site PWA → Design sets the share of the square the drawing takes, from 50% to 80% (60% by default, as before); a change redraws the icons.
+
+### Changed
+
+- **⚠ The app's screens load only the plugins the app needs** (#192, #198). On by default, existing sites included: Site PWA, the plugins that add app screens and the ones moved to Loaded in the app, in a two-column list where each loaded plugin can also hide its content; the sign-in, posts in the app and the site keep every plugin. Needs `wp-content/mu-plugins` writable.
+- **⚠ The app's screens no longer load the site's theme** (#195). They run on a minimal theme shipped in Site PWA, whatever theme the site uses; anything the app needs lives in a plugin. The switch becomes Load only what the app needs (plugins and theme), and nothing runs lean while the app is off.
+
+### Fixed
+
+- **The icon preview shows what Android does** (#200). Unticked, the safe margin no longer shows a crop that will not happen: the preview shrinks the icon into a white circle, crops it only when it is marked maskable, and draws it on the background colour at the chosen size, as the options change.
+
+## [1.2.1] (2026-12-03) — `fb4ece2`
 
 ### Fixed
 

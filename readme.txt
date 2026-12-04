@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -49,6 +49,10 @@ A browser keeps one service worker per site root, so the app's and another plugi
 
 Some security plugins sign every user out a fixed time after the last login, which would end the app's long sign-in. With Settings → Site PWA → General → Other plugins → Forced sign-out on, a session opened in the app skips that rule and must use the app lock instead; sessions on a computer keep the plugin's rule. Handled today: All-In-One Security (AIOS), through its `aios_get_last_login_time` filter. A session opened before the setting was turned on needs one more sign-in in the app.
 
+== The lean app ==
+
+The app loads only the plugins it needs, on a minimal theme of its own, on purpose. On its screens, Site PWA loads itself, the plugins that add screens to the app and the ones moved to Settings → Site PWA → General → Other plugins → Loaded in the app; no other plugin runs there, and neither does the site's theme, whichever it is. Anything the app needs therefore lives in a plugin, never in a theme. The site's ordinary browsing, its theme and its plugins are unchanged, and the app's sign-in, a post or page opened in the app, the REST API and admin-ajax still load every plugin and the site's theme. App screens are never cached, because they may carry personal data, so this keeps each one fast and light on shared hosting. It needs one file, `site-pwa-lean.php`, which the plugin writes into `wp-content/mu-plugins` and removes when it is deactivated; where that folder is not writable the app loads everything and Diagnostics says what to ask the host. Load only what the app needs (plugins and theme) turns it off.
+
 == Privacy ==
 
 The plugin keeps its settings, the revision of its URL rules and one cache of the latest GitHub release. Per account, and only once the feature is used, it also keeps when and on which kind of device (Android, iOS or desktop) the installed app was last opened, the push subscriptions of each device with the kinds of notice the person wants, and the last notices sent to them. Those join WordPress's personal data export and erasure and go with the account; everything is deleted with the plugin. In the browser, the app's service worker caches only the offline page, the site-down page and the app's stylesheet: never a page, so nothing a signed-in user sees stays on the device.
@@ -61,5 +65,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.2.1 =
-A one-off 502, 503 or 504 is retried before the site-down page, which now names the status; app screens stay out of page caches; plugins hidden in the app lose their hooks on symlinked installs too. Details in CHANGELOG.md.
+= 1.3.0 =
+⚠ App screens now load only Site PWA, the plugins that add app screens and the ones you tick, on a minimal theme of their own: the site's theme does not load there. Needs wp-content/mu-plugins writable. Details in CHANGELOG.md.

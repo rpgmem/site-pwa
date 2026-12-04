@@ -74,15 +74,38 @@ final class Mute {
 	 * @return array<string, string> Basename => name.
 	 */
 	public static function candidates(): array {
+		return self::names( false );
+	}
+
+	/**
+	 * The plugins that add screens to the app: the active ones that hook its
+	 * contract, without this plugin. They always load in the lean app and are
+	 * never muted, so Other plugins shows them pinned (#198).
+	 *
+	 * @return array<string, string> Basename => name.
+	 */
+	public static function screens(): array {
+		return self::names( true );
+	}
+
+	/**
+	 * The active plugins other than this one, protected or not, by name.
+	 *
+	 * @param bool $guarded The protected ones, or the others.
+	 * @return array<string, string> Basename => name.
+	 */
+	private static function names( bool $guarded ): array {
 		if ( ! function_exists( 'get_plugins' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
-		$protected = self::protectedPlugins();
-		$names     = array();
+		$shield = self::protectedPlugins();
+		$own    = plugin_basename( Plugin::file() );
+		$names  = array();
 		foreach ( get_plugins() as $basename => $data ) {
-			if ( in_array( $basename, self::activePlugins(), true ) && ! in_array( $basename, $protected, true ) ) {
-				$names[ $basename ] = '' === (string) $data['Name'] ? $basename : (string) $data['Name'];
+			if ( $own === $basename || ! in_array( $basename, self::activePlugins(), true ) || in_array( $basename, $shield, true ) !== $guarded ) {
+				continue;
 			}
+			$names[ $basename ] = '' === (string) $data['Name'] ? $basename : (string) $data['Name'];
 		}
 		asort( $names, SORT_NATURAL | SORT_FLAG_CASE );
 		return $names;
@@ -239,10 +262,11 @@ final class Mute {
 	/**
 	 * The plugins that hook the app's contract: a callback on any
 	 * `site_pwa_*` hook declared in their files. This plugin is one of them.
+	 * The lean app (#192) always loads them.
 	 *
 	 * @return list<string>
 	 */
-	private static function protectedPlugins(): array {
+	public static function protectedPlugins(): array {
 		global $wp_filter;
 		$protected = array( plugin_basename( Plugin::file() ) );
 		foreach ( self::activePlugins() as $basename ) {

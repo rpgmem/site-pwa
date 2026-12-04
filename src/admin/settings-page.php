@@ -15,6 +15,7 @@ use SitePwa\App\Conflicts;
 use SitePwa\App\IconGround;
 use SitePwa\App\Icons;
 use SitePwa\App\Identity;
+use SitePwa\App\Lean;
 use SitePwa\App\Mute;
 use SitePwa\App\Scheme;
 use SitePwa\App\Screens;
@@ -283,10 +284,60 @@ final class SettingsPage {
 									<p class="description"><?php esc_html_e( 'Only needed when another plugin registers a worker at the site root. A push service that wants to keep working can load its script through the site_pwa_sw_imports filter instead.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
+							<?php $site_pwa_candidates = Mute::candidates(); ?>
 							<tr>
+								<th scope="row"><?php esc_html_e( 'Lean app', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'lean' ) ); ?>" value="0">
+									<label class="site-pwa-toggle">
+										<input type="checkbox" role="switch" id="site-pwa-lean" name="<?php echo esc_attr( $field( 'lean' ) ); ?>" value="1" <?php checked( $settings['lean'] ); ?>>
+										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
+										<span><?php esc_html_e( 'Load only what the app needs (plugins and theme)', 'site-pwa' ); ?></span>
+									</label>
+									<p class="description"><?php esc_html_e( 'The app\'s screens load Site PWA, the plugins that add screens to it and the ones under Loaded in the app, and no other plugin, on a minimal theme of Site PWA\'s own instead of the site\'s theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app\'s sign-in still load every plugin and the site\'s theme. See Documentation → Lean app.', 'site-pwa' ); ?></p>
+									<div class="notice notice-warning inline" data-site-pwa-hidden-by="site-pwa-lean"<?php echo $settings['lean'] ? ' hidden' : ''; ?>><p><?php esc_html_e( 'Recommended: keep this on. Off, every screen of the app loads every active plugin and the site\'s theme, which makes it slower on a phone and heavier on the server. If a screen needs a plugin, move it to Loaded in the app instead.', 'site-pwa' ); ?></p></div>
+									<?php if ( $settings['lean'] && 'current' !== Lean::status() ) : ?>
+										<div class="notice notice-warning inline"><p><?php esc_html_e( 'Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin and the site\'s theme. Diagnostics says what to do.', 'site-pwa' ); ?></p></div>
+									<?php endif; ?>
+								</td>
+							</tr>
+							<?php $site_pwa_screens = Mute::screens(); ?>
+							<tr data-site-pwa-shown-by="site-pwa-lean"<?php echo $settings['lean'] ? '' : ' hidden'; ?>>
+								<th scope="row"><?php esc_html_e( 'Plugins in the app', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'app_plugins' ) ); ?>[]" value="">
+									<?php if ( array() === $site_pwa_candidates && array() === $site_pwa_screens ) : ?>
+										<p class="description"><?php esc_html_e( 'No other active plugin to choose.', 'site-pwa' ); ?></p>
+									<?php else : ?>
+										<?php
+										// One box per plugin, the field as before; admin-transfer.js
+										// draws them as two columns. A plugin that adds screens is
+										// pinned (its box is disabled and posts nothing), and every
+										// other one carries its Hide content box, from the list below,
+										// as a switch on its row (#198).
+										?>
+										<fieldset class="site-pwa-transfer-field" data-site-pwa-transfer data-label-available="<?php esc_attr_e( 'Not loaded in the app', 'site-pwa' ); ?>" data-label-selected="<?php esc_attr_e( 'Loaded in the app', 'site-pwa' ); ?>" data-extra-label="<?php esc_attr_e( 'Hide content', 'site-pwa' ); ?>">
+											<legend class="screen-reader-text"><?php esc_html_e( 'Plugins in the app', 'site-pwa' ); ?></legend>
+											<?php foreach ( $site_pwa_screens as $site_pwa_plugin => $site_pwa_plugin_name ) : ?>
+												<label>
+													<input type="checkbox" checked disabled data-pinned data-key="<?php echo esc_attr( $site_pwa_plugin ); ?>" data-name="<?php echo esc_attr( $site_pwa_plugin_name ); ?>" data-note="<?php esc_attr_e( 'Adds screens to the app · always loads', 'site-pwa' ); ?>">
+													<?php echo esc_html( $site_pwa_plugin_name ); ?>
+												</label>
+											<?php endforeach; ?>
+											<?php foreach ( $site_pwa_candidates as $site_pwa_plugin => $site_pwa_plugin_name ) : ?>
+												<label>
+													<input type="checkbox" name="<?php echo esc_attr( $field( 'app_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" data-key="<?php echo esc_attr( $site_pwa_plugin ); ?>" data-name="<?php echo esc_attr( $site_pwa_plugin_name ); ?>" data-extra="<?php echo esc_attr( self::muteId( $site_pwa_plugin ) ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['app_plugins'], true ) ); ?>>
+													<?php echo esc_html( $site_pwa_plugin_name ); ?>
+												</label>
+											<?php endforeach; ?>
+										</fieldset>
+									<?php endif; ?>
+									<p class="description"><?php esc_html_e( 'Move a plugin to Loaded in the app when a screen of the app needs it: one whose shortcode a screen uses, or a security plugin you want on every app request. The plugins that add screens to the app always load and are pinned there. Hide content keeps a loaded plugin\'s styles, scripts and widgets off the app\'s screens while its code still runs.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							<tr data-site-pwa-hidden-by="site-pwa-lean"<?php echo $settings['lean'] ? ' hidden' : ''; ?>>
 								<th scope="row"><?php esc_html_e( 'Plugins hidden in the app', 'site-pwa' ); ?></th>
 								<td>
-									<?php $site_pwa_candidates = Mute::candidates(); ?>
 									<input type="hidden" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="">
 									<?php if ( array() === $site_pwa_candidates ) : ?>
 										<p class="description"><?php esc_html_e( 'No other active plugin can be hidden.', 'site-pwa' ); ?></p>
@@ -295,7 +346,7 @@ final class SettingsPage {
 											<legend class="screen-reader-text"><?php esc_html_e( 'Plugins hidden in the app', 'site-pwa' ); ?></legend>
 											<?php foreach ( $site_pwa_candidates as $site_pwa_plugin => $site_pwa_plugin_name ) : ?>
 												<label>
-													<input type="checkbox" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['muted_plugins'], true ) ); ?>>
+													<input type="checkbox" id="<?php echo esc_attr( self::muteId( $site_pwa_plugin ) ); ?>" name="<?php echo esc_attr( $field( 'muted_plugins' ) ); ?>[]" value="<?php echo esc_attr( $site_pwa_plugin ); ?>" <?php checked( in_array( $site_pwa_plugin, $settings['muted_plugins'], true ) ); ?>>
 													<?php echo esc_html( $site_pwa_plugin_name ); ?>
 												</label><br>
 											<?php endforeach; ?>
@@ -453,18 +504,19 @@ final class SettingsPage {
 								<td>
 									<input type="hidden" name="<?php echo esc_attr( $field( 'icon_maskable' ) ); ?>" value="0">
 									<label>
-										<input type="checkbox" name="<?php echo esc_attr( $field( 'icon_maskable' ) ); ?>" value="1" <?php checked( $settings['icon_maskable'] ); ?>>
+										<input type="checkbox" id="site-pwa-icon-maskable" name="<?php echo esc_attr( $field( 'icon_maskable' ) ); ?>" value="1" <?php checked( $settings['icon_maskable'] ); ?>>
 										<?php esc_html_e( 'The icon keeps a safe margin (maskable)', 'site-pwa' ); ?>
 									</label>
 									<?php
 									$site_pwa_mask_site   = AppIcon::previewUrl( AppIcon::SITE, 0 );
 									$site_pwa_mask_custom = AppIcon::previewUrl( AppIcon::CUSTOM, $settings['icon_id'] );
-									$site_pwa_mask_url    = IconGround::maskable() ?? AppIcon::previewUrl( $settings['icon_source'], $settings['icon_id'] );
+									$site_pwa_mask_url    = AppIcon::previewUrl( $settings['icon_source'], $settings['icon_id'] );
+									$site_pwa_mask_mode   = self::maskMode( $settings, IconGround::available() );
 									?>
-									<div class="site-pwa-icon-mask" data-site-pwa-icon-mask data-site="<?php echo esc_url( $site_pwa_mask_site ); ?>" data-custom="<?php echo esc_url( $site_pwa_mask_custom ); ?>"<?php echo '' === $site_pwa_mask_url ? ' hidden' : ''; ?>>
-										<img src="<?php echo esc_url( $site_pwa_mask_url ); ?>" alt="<?php esc_attr_e( 'The icon as a launcher crops it to a circle', 'site-pwa' ); ?>" width="120" height="120">
+									<div class="site-pwa-icon-mask" data-site-pwa-icon-mask data-mode="<?php echo esc_attr( $site_pwa_mask_mode ); ?>" data-site="<?php echo esc_url( $site_pwa_mask_site ); ?>" data-custom="<?php echo esc_url( $site_pwa_mask_custom ); ?>"<?php echo '' === $site_pwa_mask_url ? ' hidden' : ''; ?>>
+										<img src="<?php echo esc_url( $site_pwa_mask_url ); ?>" alt="<?php esc_attr_e( 'The icon as an Android launcher shows it', 'site-pwa' ); ?>" width="120" height="120">
 									</div>
-									<p class="description"><?php esc_html_e( 'Android draws an icon that is not maskable inside a white circle or square. Tick this when everything that matters in the drawing sits in its central 80%, over a background that fills the whole square: the circle above shows what a launcher keeps. It applies to the site icon and a custom one; the plugin\'s icon is always shaped for it.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'The circle shows the icon as an Android launcher draws it, and follows the options here as you change them. Unticked, Android shrinks the whole icon into a white circle. Tick this only when the icon was made for it: everything that matters sits in its central 80%, over a background that fills the whole square, because the launcher then crops it to the circle. An icon that fills its square to the edges, or has a transparent background, looks better with Icon background below. It applies to the site icon and a custom one; the plugin\'s icon is always shaped for it.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							<tr>
@@ -473,14 +525,22 @@ final class SettingsPage {
 									<?php $site_pwa_gd = IconGround::available(); ?>
 									<input type="hidden" name="<?php echo esc_attr( $field( 'icon_ground_on' ) ); ?>" value="0">
 									<label>
-										<input type="checkbox" name="<?php echo esc_attr( $field( 'icon_ground_on' ) ); ?>" value="1" <?php checked( '' !== $settings['icon_ground'] ); ?><?php disabled( ! $site_pwa_gd ); ?>>
+										<input type="checkbox" id="site-pwa-icon-ground-on" name="<?php echo esc_attr( $field( 'icon_ground_on' ) ); ?>" value="1" <?php checked( '' !== $settings['icon_ground'] ); ?><?php disabled( ! $site_pwa_gd ); ?>>
 										<?php esc_html_e( 'Draw the icon on a background colour', 'site-pwa' ); ?>
 									</label>
 									<input type="color" id="site-pwa-icon-ground" aria-label="<?php esc_attr_e( 'Icon background colour', 'site-pwa' ); ?>" name="<?php echo esc_attr( $field( 'icon_ground' ) ); ?>" value="<?php echo esc_attr( '' !== $settings['icon_ground'] ? $settings['icon_ground'] : '#ffffff' ); ?>"<?php disabled( ! $site_pwa_gd ); ?>>
-									<p class="description"><?php esc_html_e( 'For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, so Android draws no white circle around it and an iPhone no black corners, and the circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, at the size below, so Android draws no white circle around it and an iPhone no black corners. The circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above.', 'site-pwa' ); ?></p>
 									<?php if ( ! $site_pwa_gd ) : ?>
 										<p class="description"><?php esc_html_e( 'This server\'s PHP has no GD image library, so the site cannot draw the icon. Ask the host to enable it.', 'site-pwa' ); ?></p>
 									<?php endif; ?>
+								</td>
+							</tr>
+							<tr data-site-pwa-shown-by="site-pwa-icon-ground-on"<?php echo '' !== $settings['icon_ground'] && $site_pwa_gd ? '' : ' hidden'; ?>>
+								<th scope="row"><label for="site-pwa-icon-scale"><?php esc_html_e( 'Drawing size', 'site-pwa' ); ?></label></th>
+								<td>
+									<input type="range" id="site-pwa-icon-scale" name="<?php echo esc_attr( $field( 'icon_scale' ) ); ?>" min="<?php echo esc_attr( (string) IconGround::SCALE_MIN ); ?>" max="<?php echo esc_attr( (string) IconGround::SCALE_MAX ); ?>" step="5" value="<?php echo esc_attr( (string) $settings['icon_scale'] ); ?>"<?php disabled( ! $site_pwa_gd ); ?>>
+									<output for="site-pwa-icon-scale" data-site-pwa-icon-scale-value><?php echo esc_html( $settings['icon_scale'] . '%' ); ?></output>
+									<p class="description"><?php esc_html_e( 'The share of the square the drawing takes on the background colour. A launcher keeps the circle across the central 80%: up to 55%, a square drawing fits in it whole; above that its corners are cut, which a round drawing does not mind.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							</table>
@@ -810,6 +870,34 @@ final class SettingsPage {
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * What the icon preview draws (#200): the drawing on its background
+	 * colour, the crop of a maskable icon, or the white circle Android puts
+	 * around one that is neither. admin-icon.js keeps it in step as the
+	 * options change.
+	 *
+	 * @param array{icon_maskable: bool, icon_ground: string} $settings The settings.
+	 * @param bool                                            $gd       Whether the site can draw on a background.
+	 * @return string `ground`, `crop` or `legacy`.
+	 */
+	public static function maskMode( array $settings, bool $gd ): string {
+		if ( $gd && '' !== $settings['icon_ground'] ) {
+			return 'ground';
+		}
+		return $settings['icon_maskable'] ? 'crop' : 'legacy';
+	}
+
+	/**
+	 * The id of a plugin's Hide content box, which its row in Plugins in the
+	 * app names as its switch (#198).
+	 *
+	 * @param string $basename The plugin's basename.
+	 * @return string The id.
+	 */
+	public static function muteId( string $basename ): string {
+		return 'site-pwa-mute-' . substr( md5( $basename ), 0, 12 );
 	}
 
 	/**

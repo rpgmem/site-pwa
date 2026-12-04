@@ -62,6 +62,7 @@ final class Plugin {
 		App\Login::register();
 		App\Usage::register();
 		App\Mute::register();
+		App\Lean::register();
 		App\Sessions::register();
 		App\Badge::register();
 		App\IconGround::register();
@@ -89,11 +90,15 @@ final class Plugin {
 	/**
 	 * On deactivation, drop the app's rewrite rules: the stored rules are
 	 * deleted so WordPress rebuilds them without ours on the next request,
-	 * and the revision is forgotten so a reactivation flushes again.
+	 * and the revision is forgotten so a reactivation flushes again. The
+	 * lean app's loader is removed too.
 	 */
 	public static function deactivate(): void {
 		delete_option( App\Routes::REVISION_OPTION );
 		delete_option( 'rewrite_rules' );
+		// The lean app's loader goes with the plugin (#192); admin_init writes
+		// it again after a reactivation.
+		App\Lean::remove();
 	}
 
 	/**

@@ -12,6 +12,7 @@ namespace SitePwa\Admin;
 use SitePwa\App\Conflicts;
 use SitePwa\App\IconGround;
 use SitePwa\App\Icons;
+use SitePwa\App\Lean;
 use SitePwa\App\Routes;
 use SitePwa\App\Sessions;
 use SitePwa\Push\Dispatch;
@@ -75,6 +76,7 @@ final class Diagnostics {
 			self::permalinks(),
 			self::conflicts(),
 			self::images(),
+			self::lean(),
 			self::manifest( $reach['manifest'] ?? null ),
 			self::worker( $reach['worker'] ?? null ),
 			self::openssl(),
@@ -211,6 +213,33 @@ final class Diagnostics {
 			__( 'The server can draw the app\'s icon pictures', 'site-pwa' ),
 			$ok ? self::PASS : self::WARNING,
 			$ok ? '' : __( 'PHP\'s GD image library is missing, so the site draws no icon background and no iPhone startup image: the app still installs with the icon as it is. Ask the host to enable it.', 'site-pwa' )
+		);
+	}
+
+	/**
+	 * Whether the lean app is in effect: its loader is in mu-plugins (#192).
+	 *
+	 * @param string|null $status The loader's status; read when null.
+	 * @return array{id: string, label: string, status: string, detail: string}
+	 */
+	public static function lean( ?string $status = null ): array {
+		$label = __( 'The app loads only the plugins and the theme it needs', 'site-pwa' );
+		if ( ! Settings::get()['lean'] ) {
+			return self::line( 'lean', $label, self::SKIP, __( 'Load only what the app needs (plugins and theme) is off, so the app loads every plugin and the site\'s theme.', 'site-pwa' ) );
+		}
+		$status = $status ?? Lean::status();
+		if ( 'current' === $status ) {
+			return self::line( 'lean', $label, self::PASS, '' );
+		}
+		return self::line(
+			'lean',
+			$label,
+			self::WARNING,
+			'foreign' === $status
+				/* translators: %s: the file name in wp-content/mu-plugins. */
+				? sprintf( __( 'Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin and the site\'s theme. Rename or remove that file, then open this screen again.', 'site-pwa' ), Lean::LOADER )
+				/* translators: %s: the file name in wp-content/mu-plugins. */
+				: sprintf( __( 'Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and the site\'s theme and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again.', 'site-pwa' ), Lean::LOADER )
 		);
 	}
 

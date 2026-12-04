@@ -213,4 +213,91 @@ describe( 'admin-transfer.js', () => {
 			expect( posted( form ) ).toEqual( [ '7', '9' ] );
 		} );
 	} );
+
+	describe( 'Other plugins (#198)', () => {
+		function plugins( { hidden = false } = {} ) {
+			document.body.innerHTML = `
+				<form>
+					<fieldset data-site-pwa-transfer data-label-available="Not loaded" data-label-selected="Loaded" data-extra-label="Hide content">
+						<label><input type="checkbox" checked disabled data-pinned data-key="ffc/ffc.php" data-name="Certificates" data-note="Adds screens"> Certificates</label>
+						<label><input type="checkbox" name="app[]" value="aios/aios.php" data-key="aios/aios.php" data-name="Security" data-extra="mute-a" checked> Security</label>
+						<label><input type="checkbox" name="app[]" value="el/el.php" data-key="el/el.php" data-name="Builder" data-extra="mute-b"> Builder</label>
+					</fieldset>
+					<input type="checkbox" id="mute-a" name="mute[]" value="aios/aios.php"${ hidden ? ' checked' : '' }>
+					<input type="checkbox" id="mute-b" name="mute[]" value="el/el.php">
+					<template data-site-pwa-transfer-template>
+						<div class="site-pwa-transfer">
+							<div data-transfer-available><div class="site-pwa-transfer-head">Available</div><input type="search" class="site-pwa-transfer-search"><ul class="site-pwa-transfer-items"></ul></div>
+							<div><button type="button" data-transfer-add></button><button type="button" data-transfer-add-all></button><button type="button" data-transfer-remove></button><button type="button" data-transfer-remove-all></button></div>
+							<div data-transfer-selected><div class="site-pwa-transfer-head">Selected</div><ul class="site-pwa-transfer-items"></ul></div>
+							<span hidden data-transfer-lock><svg class="lock"></svg></span>
+							<span hidden data-transfer-eye><svg class="eye"></svg></span>
+						</div>
+					</template>
+				</form>`;
+			const form = document.querySelector( 'form' );
+			const fieldset = form.querySelector( 'fieldset' );
+			const picker = enhance( fieldset, form.querySelector( 'template' ) );
+			return { form, fieldset, picker };
+		}
+		const values = ( form, name ) => Array.from( form.querySelectorAll( `input[name="${ name }[]"]:checked` ) ).map( ( box ) => box.value );
+		const sel = ( fieldset ) => fieldset.querySelector( '[data-transfer-selected] ul' );
+		const avail = ( fieldset ) => fieldset.querySelector( '[data-transfer-available] ul' );
+
+		it( 'names the columns from the fieldset', () => {
+			const { fieldset } = plugins();
+			const heads = Array.from( fieldset.querySelectorAll( '.site-pwa-transfer-head' ) ).map( ( h ) => h.textContent );
+			expect( heads ).toEqual( [ 'Not loaded', 'Loaded' ] );
+			expect( avail( fieldset ).getAttribute( 'aria-label' ) ).toBe( 'Not loaded' );
+			expect( sel( fieldset ).getAttribute( 'aria-label' ) ).toBe( 'Loaded' );
+		} );
+
+		it( 'pins a plugin that adds screens, with its lock and note, and never moves it', () => {
+			const { fieldset, picker } = plugins();
+			const pinned = sel( fieldset ).children[ 0 ];
+			expect( pinned.classList.contains( 'is-pinned' ) ).toBe( true );
+			expect( pinned.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+			expect( pinned.querySelector( 'svg.lock' ) ).not.toBe( null );
+			expect( pinned.querySelector( '.site-pwa-transfer-note' ).textContent ).toBe( 'Adds screens' );
+			expect( pinned.querySelector( '.site-pwa-transfer-extra' ) ).toBe( null );
+			pinned.click();
+			expect( pinned.getAttribute( 'aria-selected' ) ).toBe( 'false' );
+			pinned.dispatchEvent( new MouseEvent( 'dblclick', { bubbles: true } ) );
+			pinned.dispatchEvent( new KeyboardEvent( 'keydown', { key: 'Enter', bubbles: true } ) );
+			fieldset.querySelector( '[data-transfer-remove-all]' ).click();
+			picker.move( [ 'ffc/ffc.php' ], false );
+			expect( keys( sel( fieldset ) ) ).toEqual( [ 'ffc/ffc.php' ] );
+		} );
+
+		it( 'draws the hide switch on a loaded row only, and it ticks the hide box', () => {
+			const { form, fieldset } = plugins();
+			const onChange = vi.fn();
+			form.addEventListener( 'change', onChange );
+			const row = sel( fieldset ).children[ 1 ];
+			expect( avail( fieldset ).querySelector( '.site-pwa-transfer-extra' ) ).toBe( null );
+			const extra = row.querySelector( '.site-pwa-transfer-extra' );
+			expect( extra.textContent ).toBe( 'Hide content' );
+			expect( extra.querySelector( 'svg.eye' ) ).not.toBe( null );
+			const mirror = extra.querySelector( 'input' );
+			expect( mirror.name ).toBe( '' );
+			mirror.click();
+			expect( values( form, 'mute' ) ).toEqual( [ 'aios/aios.php' ] );
+			expect( onChange ).toHaveBeenCalledTimes( 1 );
+			expect( row.getAttribute( 'aria-selected' ) ).toBe( 'false' );
+			mirror.dispatchEvent( new KeyboardEvent( 'keydown', { key: ' ', bubbles: true } ) );
+			mirror.dispatchEvent( new MouseEvent( 'dblclick', { bubbles: true } ) );
+			expect( values( form, 'app' ) ).toEqual( [ 'aios/aios.php' ] );
+		} );
+
+		it( 'unticks the hide box when its plugin stops loading', () => {
+			const { form, fieldset } = plugins( { hidden: true } );
+			expect( sel( fieldset ).children[ 1 ].querySelector( '.site-pwa-transfer-extra input' ).checked ).toBe( true );
+			fieldset.querySelector( '[data-transfer-remove-all]' ).click();
+			expect( values( form, 'app' ) ).toEqual( [] );
+			expect( values( form, 'mute' ) ).toEqual( [] );
+			fieldset.querySelector( '[data-transfer-add-all]' ).click();
+			expect( values( form, 'app' ) ).toEqual( [ 'aios/aios.php', 'el/el.php' ] );
+			expect( values( form, 'mute' ) ).toEqual( [] );
+		} );
+	} );
 } );
