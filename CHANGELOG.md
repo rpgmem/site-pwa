@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **The README and "View details" show the plugin as it ships** (#204). Nineteen screenshots of the app and its admin screens, taken from a site of invented people by `.github/scripts/screenshots/seed.php` and `capture.mjs`, with captions in both readmes.
+- **The lean app's state is no longer rebuilt on every admin request** (#208). It is refreshed when Site PWA, the prefix or the home path changed, after a plugin is activated, deactivated or updated, on a settings save and when the settings screen opens; otherwise one autoloaded read.
 
 ### Fixed
 

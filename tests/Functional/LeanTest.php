@@ -237,6 +237,101 @@ final class LeanTest extends WP_UnitTestCase {
 		self::assertSame( 'current', Lean::status() );
 	}
 
+	public function test_refresh_stamps_the_state_with_this_version(): void {
+		Lean::refresh();
+
+		self::assertSame( Plugin::VERSION, get_option( Lean::STATE_OPTION )['version'] ?? null );
+	}
+
+	public function test_admin_init_refreshes_only_a_stale_state(): void {
+		self::assertSame( 10, has_action( 'admin_init', array( Lean::class, 'maybeRefresh' ) ) );
+		self::assertFalse( has_action( 'admin_init', array( Lean::class, 'refresh' ) ), 'never rebuilt on every admin request (#208)' );
+
+		Lean::refresh();
+		$current         = get_option( Lean::STATE_OPTION );
+		$current['keep'] = array( 'marker/marker.php' );
+		update_option( Lean::STATE_OPTION, $current );
+		$this->removeLoader();
+
+		Lean::maybeRefresh();
+
+		self::assertSame( array( 'marker/marker.php' ), get_option( Lean::STATE_OPTION )['keep'], 'a current state is left as it is' );
+		self::assertSame( 'missing', Lean::status(), 'and the loader file is not even read' );
+	}
+
+	/**
+	 * @return array<string, array{string, string}>
+	 */
+	public static function staleStates(): array {
+		return array(
+			'another version' => array( 'version', '0.0.1' ),
+			'marked stale'    => array( 'version', '' ),
+			'another prefix'  => array( 'prefix', 'old-app' ),
+			'another home'    => array( 'home', '/elsewhere/' ),
+		);
+	}
+
+	/**
+	 * @dataProvider staleStates
+	 */
+	public function test_a_stale_state_is_refreshed( string $key, string $value ): void {
+		Lean::refresh();
+		$stale         = get_option( Lean::STATE_OPTION );
+		$stale[ $key ] = $value;
+		$stale['keep'] = array( 'marker/marker.php' );
+		update_option( Lean::STATE_OPTION, $stale );
+
+		Lean::maybeRefresh();
+
+		$state = get_option( Lean::STATE_OPTION );
+		self::assertSame( Plugin::VERSION, $state['version'] );
+		self::assertContains( $this->self, $state['keep'] );
+	}
+
+	public function test_a_missing_state_is_refreshed(): void {
+		delete_option( Lean::STATE_OPTION );
+
+		Lean::maybeRefresh();
+
+		self::assertNotNull( Lean::state( get_option( Lean::STATE_OPTION ) ) );
+	}
+
+	public function test_a_change_to_the_plugins_marks_the_state_stale_and_keeps_it(): void {
+		Lean::refresh();
+		$before = get_option( Lean::STATE_OPTION );
+
+		update_option( 'active_plugins', array_merge( (array) get_option( 'active_plugins', array() ), array( 'new/new.php' ) ) );
+
+		$after = get_option( Lean::STATE_OPTION );
+		self::assertSame( '', $after['version'], 'the next admin request refreshes it' );
+		self::assertSame( $before['keep'], $after['keep'], 'the lean app keeps running on it until then' );
+		self::assertNotNull( Lean::state( $after ) );
+	}
+
+	public function test_a_plugin_update_marks_the_state_stale(): void {
+		Lean::refresh();
+
+		do_action( 'upgrader_process_complete', null, array( 'type' => 'plugin', 'action' => 'update' ) );
+
+		self::assertSame( '', get_option( Lean::STATE_OPTION )['version'] );
+	}
+
+	public function test_opening_the_settings_screen_rebuilds_the_state_and_the_loader(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		SettingsPage::addMenu();
+
+		self::assertSame( 10, has_action( 'load-settings_page_' . SettingsPage::SLUG, array( Lean::class, 'refresh' ) ), 'Diagnostics says to open the screen again to write the loader' );
+	}
+
+	public function test_marking_writes_nothing_without_a_state(): void {
+		delete_option( Lean::STATE_OPTION );
+
+		Lean::invalidate();
+
+		self::assertFalse( get_option( Lean::STATE_OPTION ) );
+	}
+
 	public function test_the_loader_is_valid_php_that_calls_early_for_this_plugin(): void {
 		$loader = Lean::loader();
 		self::assertStringContainsString( Lean::MARKER, $loader );
