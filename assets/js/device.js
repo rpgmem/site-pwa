@@ -962,7 +962,7 @@
 		 */
 		function position( opts ) {
 			if ( switchedOff( LOCATE_KEY ) ) {
-				throw Object.assign( refusal( ERRORS.DENIED ), { siteNotice: 'data-location-off' } );
+				throw Object.assign( refusal( ERRORS.DENIED ), { siteNotice: 'data-locate-off' } );
 			}
 			if ( locating ) {
 				throw refusal( ERRORS.FAILED );
@@ -971,7 +971,7 @@
 			return permission()
 				.then( function ( state ) {
 					if ( 'denied' === state ) {
-						throw Object.assign( refusal( ERRORS.DENIED ), { siteNotice: 'data-location-denied' } );
+						throw Object.assign( refusal( ERRORS.DENIED ), { siteNotice: 'data-locate-denied' } );
 					}
 					return 'granted' === state ? null : explain( opts.reason );
 				} )
@@ -981,7 +981,7 @@
 							resolve,
 							function ( err ) {
 								var denied = err && 1 === err.code;
-								reject( Object.assign( refusal( denied ? ERRORS.DENIED : ERRORS.FAILED ), { siteNotice: denied ? 'data-location-denied' : 'data-location-failed' } ) );
+								reject( Object.assign( refusal( denied ? ERRORS.DENIED : ERRORS.FAILED ), { siteNotice: denied ? 'data-locate-denied' : 'data-locate-failed' } ) );
 							},
 							{
 								enableHighAccuracy: 'high' === opts.accuracy,
@@ -995,7 +995,7 @@
 					locating = false;
 					var c = found && found.coords;
 					if ( ! c || ! isFinite( c.latitude ) || ! isFinite( c.longitude ) ) {
-						throw Object.assign( refusal( ERRORS.FAILED ), { siteNotice: 'data-location-failed' } );
+						throw Object.assign( refusal( ERRORS.FAILED ), { siteNotice: 'data-locate-failed' } );
 					}
 					return { latitude: c.latitude, longitude: c.longitude, accuracy: isFinite( c.accuracy ) ? c.accuracy : null, at: 'number' === typeof found.timestamp ? found.timestamp : Date.now() };
 				}, function ( err ) {

@@ -9,7 +9,7 @@ const { LOCATE_KEY, LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX, create } = require( '../
 
 /** The frame's explanation and notice, as templates/frame.php prints them. */
 function frame() {
-	document.body.innerHTML = '<p data-site-pwa-toast data-location-denied="blocked" data-location-off="off" data-location-failed="not found" hidden></p>'
+	document.body.innerHTML = '<p data-site-pwa-toast data-locate-denied="blocked" data-locate-off="off" data-locate-failed="not found" hidden></p>'
 		+ '<button id="before">screen</button>'
 		+ '<div data-site-pwa-locate data-reason="default reason" hidden>'
 		+ '<p data-locate-reason></p>'

@@ -599,7 +599,7 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( '<p id="site-pwa-locate-reason" data-locate-reason></p>', $html, 'the reason is filled as text by device.js' );
 		self::assertStringContainsString( 'data-locate-continue', $html );
 		self::assertStringContainsString( 'data-locate-cancel', $html );
-		foreach ( array( 'data-location-denied', 'data-location-off', 'data-location-failed' ) as $notice ) {
+		foreach ( array( 'data-locate-denied', 'data-locate-off', 'data-locate-failed' ) as $notice ) {
 			self::assertMatchesRegularExpression( '/data-site-pwa-toast [^>]*' . $notice . '="[^"]+"/', $html, $notice );
 		}
 	}
