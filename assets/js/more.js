@@ -30,6 +30,7 @@
 	var VIBRATE_KEY = 'site-pwa-vibrate';
 	var LOCATE_KEY = 'site-pwa-locate';
 	var MOTION_KEY = 'site-pwa-motion';
+	var AUDIO_KEY = 'site-pwa-microphone';
 	var CONTRAST_KEY = 'site-pwa-contrast';
 	var STATS_COOKIE = 'site_pwa_stats';
 	var CONTRASTS = [ 'auto', 'high', 'normal' ];
@@ -353,6 +354,7 @@
 		[ '[data-site-pwa-vibrate-switch]', 'vibrate', VIBRATE_KEY ],
 		[ '[data-site-pwa-locate-switch]', 'locate', LOCATE_KEY ],
 		[ '[data-site-pwa-motion-switch]', 'motion', MOTION_KEY ],
+		[ '[data-site-pwa-microphone-switch]', 'audioLevel', AUDIO_KEY ],
 	].forEach( function ( item ) {
 		var input = document.querySelector( item[ 0 ] );
 		if ( input ) {

@@ -364,6 +364,23 @@ button.addEventListener( 'click', async () => {
 - Each person can turn the sensors off under More → Preferences → This device → Motion sensors; the helper then answers `denied` without asking. `supports( 'motion' )` says whether the browser has motion events; a computer may have them and never send a reading.
 - An error thrown by `listener` stays inside it and does not stop the readings.
 
+## Sound level
+
+A screen that reacts to how loud it is around the phone (a noise meter for a classroom, a "speak now" hint) asks the app (#237):
+
+```js
+const result = await window.SitePwa.audioLevel( ( r ) => {
+	// r: { level: 0…1 (RMS), db: dBFS (-Infinity…0), at }.
+}, { onStop: ( reason ) => {} } );
+// Later: result.ok && result.value.stop();
+```
+
+- The app reads the level and nothing else: the microphone feeds an analyser that reaches no output, and no sound is recorded, kept or sent. Echo cancellation, noise suppression and automatic gain are off, so the level is the room's.
+- One level every `every` milliseconds (default 100, at least 50).
+- The microphone stops on `stop()`, when the app goes out of sight or the page is left, and when the browser ends the track; `onStop( reason )` receives `stopped`, `hidden` or `ended`. A screen that wants it back asks again once it is shown.
+- One screen listens at a time: a second call answers `failed` until the first stops. A refused microphone answers `denied`, a missing one `unsupported`.
+- Each person can turn it off under More → Preferences → This device → Microphone level; the helper then answers `denied` without asking. `supports( 'audioLevel' )` says beforehand whether the browser has a microphone API and Web Audio.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.

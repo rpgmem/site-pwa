@@ -63,6 +63,13 @@
 	var MOTION_EVERY = 100;
 	var MOTION_EVERY_MIN = 16;
 
+	/** Where this device keeps the Microphone level switch (#237): `0` is off, absent is on. */
+	var AUDIO_KEY = 'site-pwa-microphone';
+
+	/** The shortest gap between two sound levels handed to a screen, by default and at least, in milliseconds. */
+	var AUDIO_EVERY = 100;
+	var AUDIO_EVERY_MIN = 50;
+
 	/** The event that tells the app the person leaves it on purpose (a share sheet). */
 	var LEAVING = 'site-pwa-leaving';
 
@@ -102,6 +109,9 @@
 			},
 			locate: function () {
 				return !! nav.geolocation && 'function' === typeof nav.geolocation.getCurrentPosition;
+			},
+			audioLevel: function () {
+				return !! nav.mediaDevices && 'function' === typeof nav.mediaDevices.getUserMedia && 'function' === typeof env.AudioContext;
 			},
 			motion: function () {
 				return 'function' === typeof env.DeviceMotionEvent && !! env.window && 'function' === typeof env.window.addEventListener;
@@ -1128,6 +1138,150 @@
 			} );
 		}
 
+		var listening = false;
+
+		/**
+		 * Read the room's sound level with the microphone (#237), unless the
+		 * person turned Microphone level off on this device. The sound feeds
+		 * an analyser only: nothing reaches an output, is recorded or sent.
+		 * The microphone stops on `stop()`, when the app goes out of sight,
+		 * on `pagehide` and when the track ends.
+		 *
+		 * @param {Function} listener Receives `{ level, db, at }`: the RMS level
+		 *                            from 0 to 1, the same in dBFS.
+		 * @param {Object}   options  `every` (milliseconds between two levels)
+		 *                            and `onStop( reason )`, reason one of
+		 *                            `stopped`, `hidden`, `ended`.
+		 * @return {Promise<Object>} The contract's result, value `{ stop }`.
+		 */
+		function audioLevel( listener, options ) {
+			var opts = options || {};
+			return run( 'audioLevel', function () {
+				if ( 'function' !== typeof listener ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				if ( switchedOff( AUDIO_KEY ) ) {
+					throw refusal( ERRORS.DENIED );
+				}
+				if ( listening ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				listening = true;
+				var every = 'number' === typeof opts.every && isFinite( opts.every ) ? Math.max( AUDIO_EVERY_MIN, Math.round( opts.every ) ) : AUDIO_EVERY;
+				var later = env.timer || setTimeout;
+				var cancel = env.clearTimer || clearTimeout;
+				var clock = env.now || Date.now;
+				var doc = env.document;
+				var win = env.window;
+				return env.navigator.mediaDevices.getUserMedia( {
+					audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+					video: false,
+				} ).then( function ( stream ) {
+					var context;
+					var source;
+					var analyser;
+					try {
+						context = new env.AudioContext();
+						source = context.createMediaStreamSource( stream );
+						analyser = context.createAnalyser();
+						analyser.fftSize = 2048;
+						// The analyser only: nothing is connected to an output.
+						source.connect( analyser );
+					} catch ( err ) {
+						stream.getTracks().forEach( function ( track ) {
+							track.stop();
+						} );
+						throw err;
+					}
+					var samples = new Float32Array( analyser.fftSize );
+					var timer = null;
+					var done = false;
+					var tracks = stream.getTracks();
+
+					function end( reason ) {
+						if ( done ) {
+							return;
+						}
+						done = true;
+						listening = false;
+						cancel( timer );
+						tracks.forEach( function ( track ) {
+							track.removeEventListener( 'ended', ended );
+							track.stop();
+						} );
+						try {
+							source.disconnect();
+						} catch {
+							// Already disconnected.
+						}
+						Promise.resolve( context.close() ).catch( function () {} );
+						if ( doc ) {
+							doc.removeEventListener( 'visibilitychange', hide );
+						}
+						if ( win ) {
+							win.removeEventListener( 'pagehide', leave );
+						}
+						if ( 'function' === typeof opts.onStop ) {
+							try {
+								opts.onStop( reason );
+							} catch {
+								// A screen's error stays the screen's.
+							}
+						}
+					}
+					function hide() {
+						if ( 'hidden' === doc.visibilityState ) {
+							end( 'hidden' );
+						}
+					}
+					function leave() {
+						end( 'hidden' );
+					}
+					function ended() {
+						end( 'ended' );
+					}
+					function tick() {
+						timer = later( function () {
+							if ( done ) {
+								return;
+							}
+							analyser.getFloatTimeDomainData( samples );
+							var sum = 0;
+							for ( var i = 0; i < samples.length; i++ ) {
+								sum += samples[ i ] * samples[ i ];
+							}
+							var level = Math.min( 1, Math.sqrt( sum / samples.length ) );
+							try {
+								listener( { level: level, db: level > 0 ? 20 * Math.log10( level ) : -Infinity, at: clock() } );
+							} catch {
+								// A screen's error stays the screen's.
+							}
+							tick();
+						}, every );
+					}
+
+					tracks.forEach( function ( track ) {
+						track.addEventListener( 'ended', ended );
+					} );
+					if ( doc ) {
+						doc.addEventListener( 'visibilitychange', hide );
+					}
+					if ( win ) {
+						win.addEventListener( 'pagehide', leave );
+					}
+					tick();
+					return {
+						stop: function () {
+							end( 'stopped' );
+						},
+					};
+				} ).catch( function ( err ) {
+					listening = false;
+					throw err;
+				} );
+			} );
+		}
+
 		/** Tell the app the person leaves it on purpose. */
 		function leaving() {
 			var doc = env.document;
@@ -1160,6 +1314,7 @@
 			scan: scan,
 			locate: locate,
 			motion: motion,
+			audioLevel: audioLevel,
 			installed: function () {
 				return installed( env );
 			},
@@ -1167,7 +1322,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1184,6 +1339,7 @@
 		BarcodeDetector: window.BarcodeDetector,
 		window: window,
 		DeviceMotionEvent: window.DeviceMotionEvent,
+		AudioContext: window.AudioContext || window.webkitAudioContext,
 		DeviceOrientationEvent: window.DeviceOrientationEvent,
 		matchMedia: 'function' === typeof window.matchMedia ? window.matchMedia.bind( window ) : null,
 	} );
@@ -1202,4 +1358,5 @@
 	window.SitePwa.scan = device.scan;
 	window.SitePwa.locate = device.locate;
 	window.SitePwa.motion = device.motion;
+	window.SitePwa.audioLevel = device.audioLevel;
 }() );

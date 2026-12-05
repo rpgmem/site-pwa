@@ -603,6 +603,17 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( "MOTION_KEY = 'site-pwa-motion'", $more, 'the switch and the helper read the same key' );
 	}
 
+	public function test_preferences_prints_the_microphone_level_switch_hidden_and_on(): void {
+		$html = $this->screen( 'preferences' );
+		// more.js shows it only where the phone has a microphone and Web Audio (#237).
+		self::assertMatchesRegularExpression( '/<label class="site-pwa-switch" hidden>\s*<span>\s*<strong>Microphone level<\/strong>/', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-microphone-switch checked>', $html, 'on in the markup: the level is allowed until this device turns it off' );
+		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
+		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "AUDIO_KEY = 'site-pwa-microphone'", $device );
+		self::assertStringContainsString( "AUDIO_KEY = 'site-pwa-microphone'", $more, 'the switch and the helper read the same key' );
+	}
+
 	public function test_the_frame_prints_the_location_explanation_hidden_and_its_notices(): void {
 		$html = $this->screen( 'home' );
 		// SitePwa.locate() shows it before the browser asks (#233).
