@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 15:16+0000\n"
+"POT-Creation-Date: 2026-12-05 15:20+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1647,14 +1647,18 @@ msgid "window.SitePwa.audioLevel( listener ) hands the screen how loud it is aro
 msgstr "window.SitePwa.audioLevel( listener ) entrega à tela o nível de barulho em volta do celular, nunca o som em si, e desliga o microfone quando a tela chama stop(), quando o aplicativo sai de vista e quando a página é fechada. Responde denied sem perguntar quando a pessoa desligou o Nível do microfone em Mais → Preferências."
 
 #: templates/docs/developers.php:22
+msgid "window.SitePwa.pickFile( { accept, maxBytes } ) lets the person choose a file and hands it to the screen, after checking its kind and size with the app's own notices; the app uploads nothing, and the lock does not ask again on the way back from the picker."
+msgstr "window.SitePwa.pickFile( { accept, maxBytes } ) deixa a pessoa escolher um arquivo e o entrega à tela, depois de conferir o tipo e o tamanho com os avisos do próprio aplicativo; o aplicativo não envia nada, e o bloqueio não pergunta de novo na volta do seletor."
+
+#: templates/docs/developers.php:23
 msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr "window.SitePwa.installed() diz se a página roda como o aplicativo instalado ou numa aba do navegador."
 
-#: templates/docs/developers.php:23
+#: templates/docs/developers.php:24
 msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
 msgstr "Uma tela compartilha um link com window.SitePwa.share( { title, url } ), que abre a folha de compartilhamento do celular ou, onde o navegador não tem uma, copia o link e avisa, e copia um texto com window.SitePwa.copy( text ), que mostra o aviso Copiado do aplicativo."
 
-#: templates/docs/developers.php:24
+#: templates/docs/developers.php:25
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 
@@ -1967,6 +1971,16 @@ msgstr "A localização está bloqueada para este site. Permita nas configuraç�
 #: templates/frame.php:78
 msgid "Location is off for the app. Turn it on under More → Preferences."
 msgstr "A localização está desligada no aplicativo. Ligue em Mais → Preferências."
+
+#. translators: %s: the largest size allowed, such as 5 MB
+#: templates/frame.php:78
+#, php-format
+msgid "This file is too large. The limit is %s."
+msgstr "Este arquivo é grande demais. O limite é %s."
+
+#: templates/frame.php:78
+msgid "This kind of file is not accepted here."
+msgstr "Este tipo de arquivo não é aceito aqui."
 
 #: templates/frame.php:78
 msgid "Your location could not be found. Try again in a moment."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 15:16+0000\n"
+"POT-Creation-Date: 2026-12-05 15:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1648,14 +1648,18 @@ msgid "window.SitePwa.audioLevel( listener ) hands the screen how loud it is aro
 msgstr ""
 
 #: templates/docs/developers.php:22
-msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
+msgid "window.SitePwa.pickFile( { accept, maxBytes } ) lets the person choose a file and hands it to the screen, after checking its kind and size with the app's own notices; the app uploads nothing, and the lock does not ask again on the way back from the picker."
 msgstr ""
 
 #: templates/docs/developers.php:23
-msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr ""
 
 #: templates/docs/developers.php:24
+msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgstr ""
+
+#: templates/docs/developers.php:25
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 
@@ -1967,6 +1971,16 @@ msgstr ""
 
 #: templates/frame.php:78
 msgid "Location is off for the app. Turn it on under More → Preferences."
+msgstr ""
+
+#. translators: %s: the largest size allowed, such as 5 MB
+#: templates/frame.php:78
+#, php-format
+msgid "This file is too large. The limit is %s."
+msgstr ""
+
+#: templates/frame.php:78
+msgid "This kind of file is not accepted here."
 msgstr ""
 
 #: templates/frame.php:78
