@@ -85,7 +85,8 @@ describe( 'register.js', () => {
 
 describe( 'the release check on a return to the app (#84)', () => {
 	const require = createRequire( import.meta.url );
-	const { AWAY, holders, ask, watch } = require( '../../assets/js/register.js' );
+	const { AWAY, ask, watch } = require( '../../assets/js/register.js' );
+	const { holders } = require( '../../assets/js/device.js' );
 
 	function memory() {
 		const data = new Map();
@@ -307,14 +308,11 @@ describe( 'the release check on a return to the app (#84)', () => {
 		expect( hook.isBusy() ).toBe( false );
 	} );
 
-	it( 'puts the busy hook on window.SitePwa in the browser, worker or not, and watches with the real registration', async () => {
+	it( 'reads the busy hook the device contract publishes, and watches with the real registration', async () => {
 		delete window.SitePwa;
 		vi.spyOn( document, 'currentScript', 'get' ).mockReturnValue( null );
 		run();
-		expect( typeof window.SitePwa.busy ).toBe( 'function' );
-		expect( window.SitePwa.busy( 'x', true ) ).toBe( true );
-		expect( window.SitePwa.isBusy() ).toBe( true );
-		window.SitePwa.busy( 'x', false );
+		expect( window.SitePwa ).toBeUndefined();
 
 		const tag = document.createElement( 'script' );
 		tag.setAttribute( 'data-sw', '/site-pwa-sw.js' );
@@ -327,7 +325,8 @@ describe( 'the release check on a return to the app (#84)', () => {
 		const now = vi.spyOn( Date, 'now' ).mockReturnValue( 1_000_000 );
 		let visibility = 'visible';
 		vi.spyOn( document, 'visibilityState', 'get' ).mockImplementation( () => visibility );
-		const existing = { kept: true };
+		const isBusy = vi.fn( () => false );
+		const existing = { kept: true, isBusy };
 		window.SitePwa = existing;
 		run();
 		expect( window.SitePwa ).toBe( existing );
@@ -340,12 +339,13 @@ describe( 'the release check on a return to the app (#84)', () => {
 		document.dispatchEvent( new Event( 'visibilitychange' ) );
 
 		await vi.waitFor( () => expect( update ).toHaveBeenCalled() );
+		delete window.SitePwa;
 	} );
 } );
 
 describe( 'keeping the screen on (#219)', () => {
 	const require = createRequire( import.meta.url );
-	const { awake } = require( '../../assets/js/register.js' );
+	const { awake } = require( '../../assets/js/device.js' );
 
 	/** A wake lock the test answers, and a document whose visibility it sets. */
 	function setup( { refuse = false } = {} ) {
@@ -474,9 +474,13 @@ describe( 'keeping the screen on (#219)', () => {
 		expect( hook.keepAwake( 'presence', false ) ).toBe( false );
 	} );
 
-	it( 'is published on window.SitePwa beside the busy hook', () => {
-		vi.spyOn( document, 'currentScript', 'get' ).mockReturnValue( null );
-		runInThisContext( readFileSync( resolve( process.cwd(), 'assets/js/register.js' ), 'utf8' ), { filename: resolve( process.cwd(), 'assets/js/register.js' ) } );
+	it( 'is published on window.SitePwa by the device contract, beside the busy hook', () => {
+		const device = resolve( process.cwd(), 'assets/js/device.js' );
+		runInThisContext( readFileSync( device, 'utf8' ), { filename: device } );
+		expect( typeof window.SitePwa.busy ).toBe( 'function' );
+		expect( window.SitePwa.busy( 'x', true ) ).toBe( true );
+		expect( window.SitePwa.isBusy() ).toBe( true );
+		window.SitePwa.busy( 'x', false );
 
 		expect( typeof window.SitePwa.keepAwake ).toBe( 'function' );
 		expect( window.SitePwa.keepAwake( 'test', true ) ).toBe( true );
