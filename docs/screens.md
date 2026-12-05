@@ -239,7 +239,7 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', true );
 window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 ```
 
-`SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
+`SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook is part of the device contract, printed in the head of every app screen, so it can be called from any script, at any time, whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
 
 ## Reaching the phone
 
@@ -256,7 +256,9 @@ if ( window.SitePwa && window.SitePwa.supports( 'keepAwake' ) ) {
 - `SitePwa.errors` names the only codes a helper answers with: `UNSUPPORTED` (`'unsupported'`), `DENIED` (`'denied'`, the person or a policy refused a permission), `CANCELLED` (`'cancelled'`, the person closed it) and `FAILED` (`'failed'`, anything else).
 - A helper that waits on the browser returns a Promise that always resolves, never rejects and never throws: `{ ok: true, value }` or `{ ok: false, error }`, `error` one of those codes. A browser that lacks the feature answers `unsupported` without being asked.
 
-The contract is printed in the head of every app page, before any other plugin's script, so a plugin needs no dependency on its handle and no wait for an event. Outside the app `window.SitePwa` is not defined: guard with `window.SitePwa &&`, as above. `keepAwake()` and `busy()` predate the contract and answer synchronously, as documented below.
+The contract is printed in the head of every app page, before any other plugin's script, so a plugin needs no dependency on its handle and no wait for an event. Outside the app `window.SitePwa` is not defined: guard with `window.SitePwa &&`, as above.
+
+A **hold** is the contract's second shape: something a screen keeps on under a name of its own until it lets go, `busy()` and `keepAwake()` below. A hold answers at once whether anything holds it, never a Promise, because the browser can take the state back at any moment (a wake lock is dropped whenever the page hides) and the app is the one that asks for it again.
 
 ## Keeping the screen on
 
