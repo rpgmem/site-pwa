@@ -190,7 +190,7 @@ final class NewsTest extends WP_UnitTestCase {
 		$account     = strpos( $more, esc_url( Routes::url( 'account' ) ) );
 		$preferences = strpos( $more, esc_url( Routes::url( 'preferences' ) ) );
 		$news        = strpos( $more, esc_url( Routes::url( 'news' ) ) );
-		$out         = strpos( $more, 'site-pwa-signout' );
+		$out         = strpos( $more, 'class="site-pwa-panel site-pwa-signout"' );
 		self::assertNotFalse( $account );
 		self::assertLessThan( $preferences, $account, 'the profile card comes first' );
 		self::assertLessThan( $news, $preferences, 'Preferences sits after the screens, before News' );

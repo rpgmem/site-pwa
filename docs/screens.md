@@ -400,6 +400,24 @@ button.addEventListener( 'click', async () => {
 - Closing the picker answers `cancelled`: by the browser's `cancel` event, or, where there is none, when the page gets the focus back with nothing chosen a second later. A second call while a picker is open answers `failed`.
 - Opening the picker takes the app out of sight on purpose, so it dispatches `site-pwa-leaving` and the screen lock does not ask again on the way back.
 
+## Keeping data on the phone
+
+A screen that remembers something between visits (a draft, the last tab, a list it fetched) asks the app for a place of its own (#241):
+
+```js
+const store = window.SitePwa && window.SitePwa.store( 'ffc' );
+if ( store ) {
+	store.set( 'draft', { title: field.value } );
+	field.value = store.get( 'draft', {} ).title || '';
+}
+```
+
+- The namespace is your plugin's slug: lowercase letters, digits, `-` and `_`, at most 40 characters. A store sees only its own keys; `keys()` lists them and `clear()` removes them.
+- It is the signed-in account's. The app keeps every key under a hash of the account and removes, on each load, whatever another account left, so the next person on a shared phone never reads it; a signed-out page gets `null` and clears everything, and so does a tap on Sign out, before the page leaves.
+- Synchronous, and it never throws. `get( key, fallback )` answers the fallback for a key that is missing or unreadable; `set( key, value )` takes anything JSON can write and answers `false` for anything else, for a value longer than 64 KB of JSON, or when the phone's storage is full; `remove( key )` answers whether it could.
+- `store()` answers `null` for a bad namespace, without an account, or where the browser refuses the storage (`supports( 'store' )` says so beforehand). A screen works without it.
+- Keep only what the screen can lose: the browser may clear it at any time. Never a password, a token or a nonce, and nothing the server needs to be true.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.

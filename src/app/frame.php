@@ -648,6 +648,9 @@ final class Frame {
 			printf( '<title>%s</title>' . "\n", esc_html( wp_get_document_title() ) );
 		}
 		printf( '<link rel="manifest" href="%s">' . "\n", esc_url( Routes::url( 'manifest' ) ) );
+		// Whose data SitePwa.store() keeps (#241), read by device.js, printed
+		// before it: empty for a visitor, whose load clears every stored key.
+		printf( '<meta name="site-pwa-owner" content="%s">' . "\n", esc_attr( self::storeOwner( wp_get_current_user() ) ) );
 		echo self::themeColorTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside themeColorTags().
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( Manifest::touchIcon() ) );
 		echo IconGround::startupTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside startupTags().
@@ -662,6 +665,18 @@ final class Frame {
 		// The app lock (#38), also before the first paint: a locked app
 		// shows nothing until the phone is unlocked.
 		wp_print_inline_script_tag( Lock::headScript( wp_get_current_user() ) );
+	}
+
+	/**
+	 * Whose data `SitePwa.store()` keeps on this phone (#241): a keyed hash of
+	 * the account, never its id, the shape of `Lock::key()`. device.js writes
+	 * every key under it and removes the keys of any other owner, so what one
+	 * account stored is gone before the next one reads. Empty for a visitor.
+	 *
+	 * @param \WP_User $user The current user, ID 0 for a visitor.
+	 */
+	public static function storeOwner( \WP_User $user ): string {
+		return $user->ID > 0 ? substr( wp_hash( 'site-pwa-store|' . $user->ID ), 0, 16 ) : '';
 	}
 
 	/**

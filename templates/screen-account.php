@@ -24,6 +24,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</dl>
 	<p class="site-pwa-actions">
 		<a class="site-pwa-button site-pwa-button-neutral" href="<?php echo esc_url( $site_pwa['profile_url'] ); ?>"><?php echo Icons::svg( 'edit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><?php esc_html_e( 'Edit profile', 'site-pwa' ); ?></a>
-		<a class="site-pwa-button" href="<?php echo esc_url( $site_pwa['logout_url'] ); ?>"><?php echo Icons::svg( 'logout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><?php esc_html_e( 'Sign out', 'site-pwa' ); ?></a>
+		<a class="site-pwa-button" href="<?php echo esc_url( $site_pwa['logout_url'] ); ?>" data-site-pwa-signout><?php echo Icons::svg( 'logout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><?php esc_html_e( 'Sign out', 'site-pwa' ); ?></a>
 	</p>
 </section>

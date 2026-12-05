@@ -107,6 +107,7 @@ final class RequiredScreensTest extends WP_UnitTestCase {
 		self::assertStringContainsString( '<form class="details"></form>', $response['body'] );
 		self::assertStringContainsString( 'site-pwa-required-note', $response['body'] );
 		self::assertStringContainsString( 'site-pwa-required-signout', $response['body'] );
+		self::assertMatchesRegularExpression( '#<p class="site-pwa-required-signout"><a href="[^"]*action=logout[^"]*" data-site-pwa-signout>#', $response['body'], 'the way out clears what the screens stored (#241)' );
 		self::assertStringNotContainsString( 'class="site-pwa-nav"', $response['body'], 'nowhere else to go' );
 	}
 
