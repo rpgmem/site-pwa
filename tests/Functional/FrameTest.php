@@ -621,9 +621,11 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( '<p id="site-pwa-locate-reason" data-locate-reason></p>', $html, 'the reason is filled as text by device.js' );
 		self::assertStringContainsString( 'data-locate-continue', $html );
 		self::assertStringContainsString( 'data-locate-cancel', $html );
-		foreach ( array( 'data-locate-denied', 'data-locate-off', 'data-locate-failed' ) as $notice ) {
+		foreach ( array( 'data-locate-denied', 'data-locate-off', 'data-locate-failed', 'data-file-kind' ) as $notice ) {
 			self::assertMatchesRegularExpression( '/data-site-pwa-toast [^>]*' . $notice . '="[^"]+"/', $html, $notice );
 		}
+		// SitePwa.pickFile() puts the limit in place of %s (#239).
+		self::assertMatchesRegularExpression( '/data-site-pwa-toast [^>]*data-file-size="[^"]*%s[^"]*"/', $html );
 	}
 
 	public function test_the_contrast_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {

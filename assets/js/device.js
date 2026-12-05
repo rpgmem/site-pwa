@@ -70,6 +70,9 @@
 	var AUDIO_EVERY = 100;
 	var AUDIO_EVERY_MIN = 50;
 
+	/** How long the page may hold the focus back with nothing chosen before a picker counts as closed, in milliseconds. */
+	var PICK_SETTLE = 1000;
+
 	/** The event that tells the app the person leaves it on purpose (a share sheet). */
 	var LEAVING = 'site-pwa-leaving';
 
@@ -112,6 +115,9 @@
 			},
 			audioLevel: function () {
 				return !! nav.mediaDevices && 'function' === typeof nav.mediaDevices.getUserMedia && 'function' === typeof env.AudioContext;
+			},
+			pickFile: function () {
+				return 'function' === typeof doc.createElement && !! doc.body;
 			},
 			motion: function () {
 				return 'function' === typeof env.DeviceMotionEvent && !! env.window && 'function' === typeof env.window.addEventListener;
@@ -216,14 +222,18 @@
 	 * Show the frame's short notice (`[data-site-pwa-toast]`) with the text in
 	 * one of its attributes. A page without it shows nothing.
 	 *
-	 * @param {Document} doc The document.
-	 * @param {string}   key The attribute holding the translated text.
+	 * @param {Document} doc   The document.
+	 * @param {string}   key   The attribute holding the translated text.
+	 * @param {*}        value Put in place of the text's `%s`, when given.
 	 */
-	function notice( doc, key ) {
+	function notice( doc, key, value ) {
 		var toast = doc && 'function' === typeof doc.querySelector ? doc.querySelector( '[data-site-pwa-toast]' ) : null;
 		var text = toast ? toast.getAttribute( key ) : '';
 		if ( ! text ) {
 			return;
+		}
+		if ( undefined !== value ) {
+			text = text.replace( '%s', String( value ) );
 		}
 		toast.textContent = text;
 		toast.hidden = false;
@@ -1282,6 +1292,170 @@
 			} );
 		}
 
+		/**
+		 * Whether a file matches an `accept` list: an extension (`.pdf`), a
+		 * type (`application/pdf`) or a family (`image/*`). An empty list
+		 * takes any file.
+		 *
+		 * @param {File}     file   The file.
+		 * @param {string[]} tokens The list, lower-case.
+		 * @return {boolean} Whether it matches.
+		 */
+		function accepts( file, tokens ) {
+			if ( 0 === tokens.length ) {
+				return true;
+			}
+			var name = String( file.name || '' ).toLowerCase();
+			var type = String( file.type || '' ).toLowerCase();
+			return tokens.some( function ( token ) {
+				if ( '.' === token.charAt( 0 ) ) {
+					return name.length > token.length && name.slice( -token.length ) === token;
+				}
+				if ( '/*' === token.slice( -2 ) ) {
+					return '' !== type && 0 === type.indexOf( token.slice( 0, -1 ) );
+				}
+				return type === token;
+			} );
+		}
+
+		/**
+		 * A size in megabytes, in the page's language.
+		 *
+		 * @param {number} bytes The size.
+		 * @return {string} The size, `2.5 MB`.
+		 */
+		function megabytes( bytes ) {
+			var lang = env.document && env.document.documentElement ? env.document.documentElement.lang : '';
+			var number = bytes / 1048576;
+			try {
+				return number.toLocaleString( lang || undefined, { maximumFractionDigits: 1 } ) + ' MB';
+			} catch {
+				return ( Math.round( number * 10 ) / 10 ) + ' MB';
+			}
+		}
+
+		var picking = false;
+
+		/**
+		 * Let the person choose a file (#239) and hand it to the screen. The
+		 * app uploads nothing: the value is the browser's `File` objects.
+		 * Call it from a tap.
+		 *
+		 * @param {Object} options `accept` (a string or a list, as the input
+		 *                         takes it), `maxBytes`, `multiple`, `capture`
+		 *                         (`environment` / `user`) and `notice: false`
+		 *                         to leave the messages to the caller.
+		 * @return {Promise<Object>} The contract's result, value `{ files }`.
+		 */
+		function pickFile( options ) {
+			var opts = options || {};
+			var told = false !== opts.notice;
+			return run( 'pickFile', function () {
+				if ( picking ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				var doc = env.document;
+				var win = env.window;
+				var list = Array.isArray( opts.accept ) ? opts.accept : String( opts.accept || '' ).split( ',' );
+				var tokens = list.map( function ( token ) {
+					return String( token ).trim().toLowerCase();
+				} ).filter( function ( token ) {
+					return '' !== token;
+				} );
+				var most = 'number' === typeof opts.maxBytes && isFinite( opts.maxBytes ) && opts.maxBytes > 0 ? opts.maxBytes : 0;
+				var input = doc.createElement( 'input' );
+				input.type = 'file';
+				input.hidden = true;
+				if ( tokens.length > 0 ) {
+					input.accept = tokens.join( ',' );
+				}
+				if ( true === opts.multiple ) {
+					input.multiple = true;
+				}
+				if ( 'environment' === opts.capture || 'user' === opts.capture ) {
+					input.setAttribute( 'capture', opts.capture );
+				}
+				doc.body.appendChild( input );
+				picking = true;
+
+				var outcome = new Promise( function ( resolve, reject ) {
+					var settled = false;
+					var timer = null;
+					var later = env.timer || setTimeout;
+					var cancel = env.clearTimer || clearTimeout;
+
+					function finish( error, value ) {
+						if ( settled ) {
+							return;
+						}
+						settled = true;
+						picking = false;
+						cancel( timer );
+						input.removeEventListener( 'change', change );
+						input.removeEventListener( 'cancel', closed );
+						if ( win ) {
+							win.removeEventListener( 'focus', back );
+						}
+						if ( input.parentNode ) {
+							input.parentNode.removeChild( input );
+						}
+						if ( error ) {
+							reject( error );
+						} else {
+							resolve( value );
+						}
+					}
+					function change() {
+						var files = Array.prototype.slice.call( input.files || [] );
+						if ( 0 === files.length ) {
+							finish( refusal( ERRORS.CANCELLED ) );
+							return;
+						}
+						for ( var i = 0; i < files.length; i++ ) {
+							if ( ! accepts( files[ i ], tokens ) ) {
+								if ( told ) {
+									notice( doc, 'data-file-kind' );
+								}
+								finish( refusal( ERRORS.FAILED ) );
+								return;
+							}
+							if ( most && files[ i ].size > most ) {
+								if ( told ) {
+									notice( doc, 'data-file-size', megabytes( most ) );
+								}
+								finish( refusal( ERRORS.FAILED ) );
+								return;
+							}
+						}
+						finish( null, { files: files } );
+					}
+					function closed() {
+						finish( refusal( ERRORS.CANCELLED ) );
+					}
+					// A browser without the input's cancel event: the page gets
+					// the focus back, and nothing was chosen a moment later.
+					function back() {
+						cancel( timer );
+						timer = later( function () {
+							if ( ! input.files || 0 === input.files.length ) {
+								closed();
+							}
+						}, PICK_SETTLE );
+					}
+					input.addEventListener( 'change', change );
+					input.addEventListener( 'cancel', closed );
+					if ( win ) {
+						win.addEventListener( 'focus', back );
+					}
+				} );
+
+				// The picker takes the app out of sight on purpose.
+				leaving();
+				input.click();
+				return outcome;
+			} );
+		}
+
 		/** Tell the app the person leaves it on purpose. */
 		function leaving() {
 			var doc = env.document;
@@ -1314,6 +1488,7 @@
 			scan: scan,
 			locate: locate,
 			motion: motion,
+			pickFile: pickFile,
 			audioLevel: audioLevel,
 			installed: function () {
 				return installed( env );
@@ -1322,7 +1497,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1358,5 +1533,6 @@
 	window.SitePwa.scan = device.scan;
 	window.SitePwa.locate = device.locate;
 	window.SitePwa.motion = device.motion;
+	window.SitePwa.pickFile = device.pickFile;
 	window.SitePwa.audioLevel = device.audioLevel;
 }() );

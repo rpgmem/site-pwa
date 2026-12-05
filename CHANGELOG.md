@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Ask for the phone's location through the app** (#233). `SitePwa.locate()` explains why in the app's own dialog before the browser asks, bounds the timeout, says blocked, off or not found in one set of notices, and obeys a Location switch under Preferences → This device.
 - **Read the phone's motion and tilt through the app** (#235). `SitePwa.motion()` hands throttled readings to a screen until it stops, asks iOS once for every plugin, removes its listeners when the page is left, and obeys a Motion sensors switch under Preferences → This device.
 - **Read the room's sound level through the app** (#237). `SitePwa.audioLevel()` hands a screen the level, never the sound, stops the microphone on stop, hide or page exit, and obeys a Microphone level switch under Preferences → This device.
+- **Take a file from the phone through the app** (#239). `SitePwa.pickFile()` hands a screen the chosen files without uploading anything, checks their kind and size with the app's notices, tells a closed picker apart, and keeps the lock from asking again on the way back.
 
 ## [1.3.1] (2026-12-04) — `68dd834`
 

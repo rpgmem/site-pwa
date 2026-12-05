@@ -381,6 +381,25 @@ const result = await window.SitePwa.audioLevel( ( r ) => {
 - One screen listens at a time: a second call answers `failed` until the first stops. A refused microphone answers `denied`, a missing one `unsupported`.
 - Each person can turn it off under More → Preferences → This device → Microphone level; the helper then answers `denied` without asking. `supports( 'audioLevel' )` says beforehand whether the browser has a microphone API and Web Audio.
 
+## Picking a file
+
+A screen that takes a file (a photo of a document, a PDF) asks the app, from a tap (#239):
+
+```js
+button.addEventListener( 'click', async () => {
+	const result = await window.SitePwa.pickFile( { accept: 'image/*,.pdf', maxBytes: 5 * 1024 * 1024 } );
+	if ( result.ok ) {
+		// result.value.files: the browser's File objects; send them where the screen decides.
+	}
+} );
+```
+
+- The app uploads nothing. The value is `{ files }`, the `File` objects the person chose; reading, resizing and sending them are the screen's.
+- `accept` is what the input takes (a string or a list: `.pdf`, `application/pdf`, `image/*`), and the app checks it again, because a phone's picker often lets the person choose any file. `maxBytes` is the largest file. Either refused answers `failed` with the app's notice ("This kind of file is not accepted here." / "This file is too large. The limit is 5 MB."); pass `notice: false` to say it yourself.
+- `multiple: true` takes several files, all checked. `capture: 'environment'` or `'user'` opens the camera straight away where the phone offers it.
+- Closing the picker answers `cancelled`: by the browser's `cancel` event, or, where there is none, when the page gets the focus back with nothing chosen a second later. A second call while a picker is open answers `failed`.
+- Opening the picker takes the app out of sight on purpose, so it dispatches `site-pwa-leaving` and the screen lock does not ask again on the way back.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.
