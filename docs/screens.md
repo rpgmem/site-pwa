@@ -241,6 +241,19 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 
 `SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
 
+## Keeping the screen on
+
+A screen that is read or scanned from a distance (a presence code, a check-in QR, a terminal on a stand) asks the app to keep the phone's screen on while it shows, and lets go when it is done (#219):
+
+```js
+// While the code is on display:
+window.SitePwa && window.SitePwa.keepAwake( 'my-plugin-presence', true );
+// When it is closed:
+window.SitePwa && window.SitePwa.keepAwake( 'my-plugin-presence', false );
+```
+
+`SitePwa.keepAwake( name, on )` works like `busy()`: the name is yours, so one screen letting go never ends another's hold, `false` releases it and anything else holds it, and it returns whether anything holds the screen on now. The app asks the browser for a screen wake lock while something holds it and the page is visible; the browser drops the lock whenever the page is hidden, so the app asks again each time it is shown. `SitePwa.isAwake()` says whether the browser granted it right now: it can refuse (battery saver, a policy), and a browser without the Wake Lock API never grants it, so the screen then keeps its own timeout and nothing throws. Release your name when the screen closes; a page that is left releases everything on its own.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.

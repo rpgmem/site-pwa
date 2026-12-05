@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 10:02+0000\n"
+"POT-Creation-Date: 2026-12-05 13:09+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1619,6 +1619,10 @@ msgid "Another plugin adds screens to the app through the site_pwa_register_scre
 msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home, envia notificações pela ação site_pwa_push, declarando os tipos com o filtro site_pwa_push_types, e coloca uma contagem no ícone do app instalado por site_pwa_badge. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
 
 #: templates/docs/developers.php:15
+msgid "In the browser, a screen can keep the phone's screen on while it shows something read from a distance, with window.SitePwa.keepAwake( name, true ), and let go with false; the app asks for it again each time the page is shown."
+msgstr "No navegador, uma tela pode manter a tela do celular acesa enquanto mostra algo lido à distância, com window.SitePwa.keepAwake( name, true ), e liberá-la com false; o aplicativo pede de novo cada vez que a página volta a aparecer."
+
+#: templates/docs/developers.php:16
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 

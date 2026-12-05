@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 10:02+0000\n"
+"POT-Creation-Date: 2026-12-05 13:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1620,6 +1620,10 @@ msgid "Another plugin adds screens to the app through the site_pwa_register_scre
 msgstr ""
 
 #: templates/docs/developers.php:15
+msgid "In the browser, a screen can keep the phone's screen on while it shows something read from a distance, with window.SitePwa.keepAwake( name, true ), and let go with false; the app asks for it again each time the page is shown."
+msgstr ""
+
+#: templates/docs/developers.php:16
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 
