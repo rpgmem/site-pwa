@@ -97,6 +97,7 @@ final class Device {
 			return;
 		}
 		self::$requested = true;
+
 		$script = self::script();
 		$style  = self::style();
 		wp_enqueue_style( self::STYLE_HANDLE, Plugin::url() . $style, array(), Plugin::assetVersion( $style ) );
