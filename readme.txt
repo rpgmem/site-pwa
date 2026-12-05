@@ -65,6 +65,8 @@ The plugin keeps its settings, the revision of its URL rules and one cache of th
 
 The app lock keeps nothing on the server either: the phone keeps the credential it unlocks with (a passkey for the site, in the phone's password manager), and the app keeps in the browser only that credential's id and when it was last seen.
 
+Statistics, off until an administrator turns them on with a GA4 measurement ID, load Google Analytics on the app's screens only, sending the screen's address and never the account. Cookies are used only on a device whose owner turned on "Share usage statistics" under More → Preferences; until then Google receives visits without cookies, and advertising features stay off.
+
 == Changelog ==
 
 The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem/site-pwa/blob/main/CHANGELOG.md).

@@ -6,13 +6,15 @@
  * device by more.js; then one Notifications section, the push panel first
  * and the blocks plugins add
  * to it after; then the sections other plugins add through
- * `site_pwa_preference_sections`, each with the blocks that name it (#131).
+ * `site_pwa_preference_sections`, each with the blocks that name it (#131);
+ * last, Privacy, the usage statistics switch, while statistics are on (#216).
  *
  * @package SitePwa
  *
  * @var array{pref_sections: array{notifications: list<array{id: string, label: string, html: string, parent: string, position: int}>, sections: list<array{section: array{id: string, label: string, html: string, parent: string, position: int}, children: list<array{id: string, label: string, html: string, parent: string, position: int}>}>}} $site_pwa Values built by Frame::render().
  */
 
+use SitePwa\App\Analytics;
 use SitePwa\App\Frame;
 use SitePwa\App\Icons;
 use SitePwa\App\Scheme;
@@ -178,4 +180,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endforeach; ?>
 		</section>
 	<?php endforeach; ?>
+
+	<?php if ( Analytics::enabled() ) : ?>
+		<?php // Usage statistics (#216): kept on this device by analytics.js, off until turned on. ?>
+		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-statistics">
+			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-statistics"><?php esc_html_e( 'Privacy', 'site-pwa' ); ?></h2></div>
+			<div class="site-pwa-panel site-pwa-preferences">
+				<label class="site-pwa-switch">
+					<span>
+						<strong><?php esc_html_e( 'Share usage statistics', 'site-pwa' ); ?></strong>
+						<span><?php esc_html_e( 'On this device only. Lets the site count which app screens are opened, with Google Analytics cookies. Nothing that identifies you is sent; while it is off, the site counts visits without cookies.', 'site-pwa' ); ?></span>
+					</span>
+					<input type="checkbox" role="switch" data-site-pwa-stats-switch>
+				</label>
+			</div>
+		</section>
+	<?php endif; ?>
 </div>

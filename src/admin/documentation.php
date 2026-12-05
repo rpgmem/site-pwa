@@ -92,6 +92,11 @@ final class Documentation {
 				'icon'  => 'zap',
 				'tab'   => SettingsPage::TAB_SETTINGS,
 			),
+			'statistics'    => array(
+				'title' => __( 'Statistics', 'site-pwa' ),
+				'icon'  => 'chart',
+				'tab'   => SettingsPage::TAB_SETTINGS,
+			),
 			'other-plugins' => array(
 				'title' => __( 'Other plugins', 'site-pwa' ),
 				'icon'  => 'grid',

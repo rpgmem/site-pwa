@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **The app's screens can be counted in Google Analytics** (#216). Settings → Site PWA → General → Statistics takes a GA4 measurement ID; app screens then load gtag.js under Consent Mode, cookieless until a person turns on Share usage statistics in Preferences, with no account sent and ads off.
+
 ## [1.3.1] (2026-12-04) — `68dd834`
 
 ### Changed

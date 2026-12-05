@@ -386,6 +386,30 @@ final class SettingsPage {
 							</tr>
 							</table>
 						</div>
+						<div class="card" id="site-pwa-card-analytics">
+							<h2><?php echo Icons::svg( 'chart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Statistics', 'site-pwa' ); ?></span></h2>
+							<table class="form-table" role="presentation">
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Google Analytics', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'analytics' ) ); ?>" value="0">
+									<label class="site-pwa-toggle">
+										<input type="checkbox" role="switch" id="site-pwa-analytics" name="<?php echo esc_attr( $field( 'analytics' ) ); ?>" value="1" <?php checked( $settings['analytics'] ); ?>>
+										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
+										<span><?php esc_html_e( 'Count the app\'s screens in Google Analytics', 'site-pwa' ); ?></span>
+									</label>
+									<p class="description"><?php esc_html_e( 'The app does not load the site\'s analytics plugin, so its screens are counted here, in the same GA4 property. Each person decides on Preferences whether their device shares statistics with cookies; until then Google receives only visits without cookies. No account, name or e-mail is sent, and advertising features stay off.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="site-pwa-analytics-id"><?php esc_html_e( 'Measurement ID', 'site-pwa' ); ?></label></th>
+								<td>
+									<input type="text" class="regular-text code" id="site-pwa-analytics-id" name="<?php echo esc_attr( $field( 'analytics_id' ) ); ?>" value="<?php echo esc_attr( $settings['analytics_id'] ); ?>" placeholder="G-XXXXXXXXXX" pattern="[Gg]-[A-Za-z0-9]{4,20}" autocomplete="off" spellcheck="false">
+									<p class="description"><?php esc_html_e( 'The ID of the GA4 web stream, from Google Analytics → Admin → Data streams. Anything else is not saved, and nothing is counted without it.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							</table>
+						</div>
 					</div>
 					<?php self::openPanel( 'design', $site_pwa_tab ); ?>
 						<div class="card" id="site-pwa-card-name">

@@ -57,6 +57,8 @@ O plugin mantém as próprias configurações, a revisão das suas regras de URL
 
 A trava do app também não guarda nada no servidor: o celular guarda a credencial com que destrava (uma chave de acesso do site, no gerenciador de senhas do celular), e o app guarda no navegador apenas o id dessa credencial e quando foi visto por último.
 
+As estatísticas, desligadas até um administrador ligá-las com um ID de métrica do GA4, carregam o Google Analytics só nas telas do app, enviando o endereço da tela e nunca a conta. Cookies só são usados no aparelho cujo dono ligou "Compartilhar estatísticas de uso" em Mais → Preferências; até lá o Google recebe visitas sem cookies, e os recursos de publicidade ficam desligados.
+
 == Changelog ==
 
 O histórico completo de cada versão está no [CHANGELOG.md](https://github.com/rpgmem/site-pwa/blob/main/CHANGELOG.md).
