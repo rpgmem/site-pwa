@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Share and copy through the app** (#225). `SitePwa.share()` opens the share sheet or copies the link where the browser has none; `SitePwa.copy()` falls back to a selection and shows a "Copied." notice. The post screen keeps one Share button, and a share no longer relocks the app.
 - **One check for the installed app** (#227). `SitePwa.installed()` says whether the page runs installed or in a browser tab; the app's own scripts read it instead of four copies of their own.
 - **Vibration through the app, with a switch the person controls** (#229). `SitePwa.vibrate()` takes a bounded pattern and stops when the app hides; More → Preferences → This device turns it off for every plugin, and the section shows only where the phone can vibrate.
+- **Read a code with the camera, iPhone included** (#231). `SitePwa.scan()` opens the app's own camera dialog and answers the code's text; it uses `BarcodeDetector` where the browser has it and the vendored jsQR 1.4.0 elsewhere, and stops the camera on every exit.
 
 ## [1.3.1] (2026-12-04) — `68dd834`
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 14:15+0000\n"
+"POT-Creation-Date: 2026-12-05 14:19+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -209,7 +209,7 @@ msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
 #: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
-#: src/app/frame.php:748 templates/screen-more.php:44
+#: src/app/frame.php:763 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:134
 msgid "Notifications"
 msgstr "Notificações"
@@ -976,7 +976,7 @@ msgstr "Página de instalação"
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:665 src/app/frame.php:746
+#: src/admin/settings-page.php:665 src/app/frame.php:761
 #: src/app/manifest.php:99 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
@@ -1410,24 +1410,24 @@ msgstr "Usuário ou e-mail"
 msgid "Type what identifies your account."
 msgstr "Digite o que identifica a sua conta."
 
-#: src/app/frame.php:740 templates/screen-account.php:16
+#: src/app/frame.php:755 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:742 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:757 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:744 templates/screen-more.php:36
+#: src/app/frame.php:759 templates/screen-more.php:36
 #: templates/screen-preferences.php:30 templates/screen-preferences.php:32
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:751 src/app/frame.php:754
+#: src/app/frame.php:766 src/app/frame.php:769
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:756 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:771 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr "Início"
@@ -1631,14 +1631,18 @@ msgid "window.SitePwa.vibrate( pattern ) vibrates the phone with a number or a l
 msgstr "window.SitePwa.vibrate( pattern ) vibra o celular com um número ou uma lista de milissegundos, a menos que a pessoa tenha desligado Vibração em Mais → Preferências, e não faz nada num iPhone, que não vibra."
 
 #: templates/docs/developers.php:18
+msgid "window.SitePwa.scan() opens the app's camera dialog and answers the text of the first code it reads; it uses the browser's own reader where there is one, and on an iPhone a QR decoder shipped with the plugin."
+msgstr "window.SitePwa.scan() abre a janela de câmera do aplicativo e responde o texto do primeiro código que lê; usa o leitor do próprio navegador onde houver um e, no iPhone, um leitor de QR que vem com o plugin."
+
+#: templates/docs/developers.php:19
 msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr "window.SitePwa.installed() diz se a página roda como o aplicativo instalado ou numa aba do navegador."
 
-#: templates/docs/developers.php:19
+#: templates/docs/developers.php:20
 msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
 msgstr "Uma tela compartilha um link com window.SitePwa.share( { title, url } ), que abre a folha de compartilhamento do celular ou, onde o navegador não tem uma, copia o link e avisa, e copia um texto com window.SitePwa.copy( text ), que mostra o aviso Copiado do aplicativo."
 
-#: templates/docs/developers.php:20
+#: templates/docs/developers.php:21
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 
@@ -1932,33 +1936,45 @@ msgstr "Copiado."
 msgid "Link copied."
 msgstr "Link copiado."
 
-#: templates/frame.php:81
+#: templates/frame.php:80
+msgid "Point the camera at the code."
+msgstr "Aponte a câmera para o código."
+
+#: templates/frame.php:82
+msgid "Scan a code"
+msgstr "Ler um código"
+
+#: templates/frame.php:85
+msgid "Close"
+msgstr "Fechar"
+
+#: templates/frame.php:96
 msgid "What this screen shows may be out of date."
 msgstr "O que esta tela mostra pode estar desatualizado."
 
-#: templates/frame.php:81
+#: templates/frame.php:96
 msgid "You are offline."
 msgstr "Você está sem conexão."
 
-#: templates/frame.php:88
+#: templates/frame.php:103
 msgid "Continue"
 msgstr "Continuar"
 
-#: templates/frame.php:88 templates/frame.php:89
+#: templates/frame.php:103 templates/frame.php:104
 msgid "Pause"
 msgstr "Pausar"
 
 #. translators: 1: the paragraph being read, 2: how many there are
-#: templates/frame.php:88
+#: templates/frame.php:103
 #, php-format
 msgid "Reading %1$d of %2$d"
 msgstr "Lendo %1$d de %2$d"
 
-#: templates/frame.php:91
+#: templates/frame.php:106
 msgid "Stop"
 msgstr "Parar"
 
-#: templates/frame.php:95 templates/site-banner.php:17
+#: templates/frame.php:110 templates/site-banner.php:17
 msgid "App"
 msgstr "App"
 

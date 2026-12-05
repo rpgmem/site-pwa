@@ -40,6 +40,21 @@ final class Frame {
 	public const DEVICE_HANDLE = 'site-pwa-device';
 
 	/**
+	 * The vendored QR decoder `SitePwa.scan()` loads on a browser without
+	 * `BarcodeDetector` (#231): `libs/js/jsqr-<version>.js`, with its licence
+	 * beside it. The path is built from this constant, so a bump that does
+	 * not rename the file fails loudly instead of serving the old one.
+	 */
+	public const JSQR_VERSION = '1.4.0';
+
+	/**
+	 * The decoder's address.
+	 */
+	public static function decoderUrl(): string {
+		return Plugin::url() . 'libs/js/jsqr-' . self::JSQR_VERSION . '.js';
+	}
+
+	/**
 	 * Handle of the Share / Copy link script on a post.
 	 */
 	public const SHARE_HANDLE = 'site-pwa-share';

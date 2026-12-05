@@ -309,6 +309,23 @@ window.SitePwa && window.SitePwa.vibrate( [ 80, 40, 80 ] );
 - A phone without the Vibration API, an iPhone among them, answers `unsupported`; `supports( 'vibrate' )` says so beforehand. Never make vibration the only signal.
 - A pattern still running when the app goes out of sight is stopped.
 
+## Scanning a code
+
+A screen that reads a QR code (a ticket, a certificate's verification link) asks the app for it (#231):
+
+```js
+const result = await window.SitePwa.scan( { hint: 'Point the camera at the ticket.' } );
+if ( result.ok ) {
+	// result.value.text is what the code holds; result.value.format is 'qr_code'.
+}
+```
+
+- `SitePwa.scan( { formats, hint } )` opens the app's own camera dialog, translated, with the rear camera, and resolves `{ text, format }` with the first code it reads. `formats` defaults to `[ 'qr_code' ]`; `hint` replaces the sentence under the camera, as plain text.
+- It reads with the browser's `BarcodeDetector` where there is one. Elsewhere, an iPhone among them, the app loads its own decoder once, on the first scan (jsQR, shipped with the plugin, nothing fetched from another site), which reads QR codes only: another format answers `unsupported` there.
+- The person closing the dialog, pressing Escape or leaving the app answers `cancelled`; a refused camera answers `denied`; no camera answers `unsupported`; a scan asked while one is open answers `failed`. `supports( 'scan' )` says beforehand whether a camera can be asked for.
+- The camera stops on every exit, the screen stays on and the app does not reload onto a new release while the dialog is open, and a read vibrates the phone briefly, unless the person turned Vibration off.
+- `text` comes from whatever was in front of the camera: treat it as untrusted input, and check it is the kind of code you expect before acting on it.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.
