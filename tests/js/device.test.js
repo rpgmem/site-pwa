@@ -80,10 +80,31 @@ describe( 'the device contract (#221)', () => {
 		expect( typeof window.SitePwa.keepAwake ).toBe( 'function' );
 		expect( typeof window.SitePwa.copy ).toBe( 'function' );
 		expect( typeof window.SitePwa.share ).toBe( 'function' );
+		expect( typeof window.SitePwa.installed() ).toBe( 'boolean' );
 		expect( window.SitePwa.api ).toBe( 1 );
 		expect( window.SitePwa.errors.DENIED ).toBe( 'denied' );
 		expect( typeof window.SitePwa.supports( 'keepAwake' ) ).toBe( 'boolean' );
 		expect( window.SitePwa.run ).toBeUndefined();
 		delete window.SitePwa;
+	} );
+} );
+
+describe( 'installed (#227)', () => {
+	const { installed: check } = require( '../../assets/js/device.js' );
+
+	it( 'knows the installed app on iOS and elsewhere, and a browser tab', () => {
+		expect( check( { navigator: { standalone: true } } ) ).toBe( true );
+		expect( check( { navigator: {}, matchMedia: ( q ) => ( { matches: '(display-mode: standalone)' === q } ) } ) ).toBe( true );
+		expect( check( { navigator: {}, matchMedia: () => ( { matches: false } ) } ) ).toBe( false );
+		expect( check( { navigator: {} } ) ).toBe( false );
+		expect( check( {} ) ).toBe( false );
+	} );
+
+	it( 'answers false when the browser throws, and through the contract', () => {
+		expect( check( { matchMedia: () => {
+			throw new Error( 'blocked' );
+		} } ) ).toBe( false );
+		expect( create( { navigator: { standalone: true } } ).installed() ).toBe( true );
+		expect( create( { navigator: {}, matchMedia: () => ( { matches: false } ) } ).installed() ).toBe( false );
 	} );
 } );

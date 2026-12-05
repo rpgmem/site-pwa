@@ -25,7 +25,7 @@ function env( over ) {
 	script.setAttribute( 'data-url', 'https://x.test/wp-json/site-pwa/v1/seen' );
 	script.setAttribute( 'data-nonce', 'fake-nonce' );
 	return Object.assign( {
-		win: { navigator: { userAgent: ANDROID, maxTouchPoints: 5 }, matchMedia: () => ( { matches: true } ) },
+		win: { navigator: { userAgent: ANDROID, maxTouchPoints: 5 }, SitePwa: { installed: () => true } },
 		script,
 		fetch: vi.fn( () => Promise.resolve( { ok: true } ) ),
 		storage: memory(),
@@ -53,7 +53,7 @@ describe( 'usage.js', () => {
 	} );
 
 	it( 'sends nothing from a browser tab or without its route', async () => {
-		const tab = env( { win: { navigator: { userAgent: ANDROID }, matchMedia: () => ( { matches: false } ) } } );
+		const tab = env( { win: { navigator: { userAgent: ANDROID }, SitePwa: { installed: () => false } } } );
 		expect( await report( tab ) ).toBe( false );
 		expect( tab.fetch ).not.toHaveBeenCalled();
 
@@ -93,9 +93,9 @@ describe( 'usage.js', () => {
 		expect( platform( {} ) ).toBe( 'desktop' );
 	} );
 
-	it( 'knows the installed app on iOS and elsewhere', () => {
-		expect( installed( { navigator: { standalone: true } } ) ).toBe( true );
-		expect( installed( { navigator: {}, matchMedia: () => ( { matches: true } ) } ) ).toBe( true );
-		expect( installed( { navigator: {} } ) ).toBe( false );
+	it( 'asks the device contract whether the page runs installed', () => {
+		expect( installed( { SitePwa: { installed: () => true } } ) ).toBe( true );
+		expect( installed( { SitePwa: { installed: () => false } } ) ).toBe( false );
+		expect( installed( { navigator: { standalone: true } } ) ).toBe( false );
 	} );
 } );
