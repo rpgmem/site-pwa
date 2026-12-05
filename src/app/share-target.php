@@ -11,9 +11,8 @@ namespace SitePwa\App;
 
 /**
  * The installed app appears in the phone's share sheet (#247) when a plugin
- * names the screen that receives what is shared:
- *
- *     add_filter( 'site_pwa_share_target', static fn(): string => 'my-screen' );
+ * returns the id of the screen that receives what is shared from the
+ * `site_pwa_share_target` filter.
  *
  * The manifest then carries a `share_target` that opens that screen at
  * `/app/s/<id>/` with `title`, `text` and `url` in the query string, by GET:
@@ -56,7 +55,7 @@ final class ShareTarget {
 		 * @param string $id  A registered screen's id, or '' for none.
 		 * @param int    $api The screen contract's version.
 		 */
-		$id = apply_filters( self::FILTER, '', Screens::API_VERSION );
+		$id = apply_filters( 'site_pwa_share_target', '', Screens::API_VERSION );
 		if ( ! is_string( $id ) || '' === $id ) {
 			return '';
 		}
