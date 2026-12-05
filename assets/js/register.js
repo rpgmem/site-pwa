@@ -14,6 +14,9 @@
  * release the site serves now with its own. A different one reloads the page,
  * once, unless a screen declares itself busy through `SitePwa.busy()` or the
  * lock screen is up; then the reload waits for a later return.
+ *
+ * And keeps the screen on while a screen asks for it through
+ * `SitePwa.keepAwake()` (#219).
  */
 ( function () {
 	'use strict';
@@ -58,6 +61,106 @@
 			},
 			isBusy: function () {
 				return Object.keys( held ).length > 0;
+			},
+		};
+	}
+
+	/**
+	 * The wake hook (#219): a screen that must stay lit (a code read from a
+	 * distance, a terminal) holds the screen on by name, and releases its own
+	 * name when done. The browser drops a wake lock whenever the page is
+	 * hidden, so the lock is asked for again each time the page is shown while
+	 * anything still holds it.
+	 *
+	 * @param {Object} env `doc` (the document) and `lock` (`navigator.wakeLock`, or null).
+	 * @return {{keepAwake: function(string, boolean=): boolean, isAwake: function(): boolean}} The hook.
+	 */
+	function awake( env ) {
+		var held = {};
+		var sentinel = null;
+		var pending = false;
+
+		function holding() {
+			return Object.keys( held ).length > 0;
+		}
+
+		function drop( lock ) {
+			try {
+				Promise.resolve( lock.release() ).catch( function () {} );
+			} catch {
+				// Already released.
+			}
+		}
+
+		function acquire() {
+			if ( sentinel || pending || ! holding() || ! env.lock || 'visible' !== env.doc.visibilityState ) {
+				return;
+			}
+			pending = true;
+			Promise.resolve()
+				.then( function () {
+					return env.lock.request( 'screen' );
+				} )
+				.then(
+					function ( lock ) {
+						pending = false;
+						if ( ! holding() ) {
+							// Everyone let go while the browser answered.
+							drop( lock );
+							return;
+						}
+						sentinel = lock;
+						if ( 'function' === typeof lock.addEventListener ) {
+							lock.addEventListener( 'release', function () {
+								if ( sentinel === lock ) {
+									sentinel = null;
+								}
+							} );
+						}
+					},
+					function () {
+						// Refused (battery saver, a hidden page, a policy): the screen
+						// keeps its own timeout, and the next return asks again.
+						pending = false;
+					}
+				);
+		}
+
+		env.doc.addEventListener( 'visibilitychange', function () {
+			if ( 'visible' === env.doc.visibilityState ) {
+				if ( sentinel && sentinel.released ) {
+					sentinel = null;
+				}
+				acquire();
+			}
+		} );
+
+		return {
+			/**
+			 * Hold the screen on, or let go of it.
+			 *
+			 * @param {string}  name Who holds it, e.g. `ffc-presence`.
+			 * @param {boolean} on   `false` releases it; anything else holds it.
+			 * @return {boolean} Whether anything holds the screen on now.
+			 */
+			keepAwake: function ( name, on ) {
+				if ( 'string' === typeof name && '' !== name ) {
+					if ( false === on ) {
+						delete held[ name ];
+					} else {
+						held[ name ] = true;
+					}
+				}
+				if ( holding() ) {
+					acquire();
+				} else if ( sentinel ) {
+					drop( sentinel );
+					sentinel = null;
+				}
+				return holding();
+			},
+			isAwake: function () {
+				return null !== sentinel;
 			},
 		};
 	}
@@ -184,7 +287,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { AWAY: AWAY, holders: holders, ask: ask, watch: watch };
+		module.exports = { AWAY: AWAY, holders: holders, awake: awake, ask: ask, watch: watch };
 		return;
 	}
 
@@ -209,12 +312,15 @@
 		link.setAttribute( 'rel', 'noopener noreferrer' );
 	} );
 
-	// The busy hook exists whether or not the browser has a worker, so a
-	// screen can call it without checking for one.
+	// The busy and wake hooks exist whether or not the browser has a worker
+	// or a wake lock, so a screen can call them without checking for one.
 	var hook = holders();
 	window.SitePwa = window.SitePwa || {};
 	window.SitePwa.busy = hook.busy;
 	window.SitePwa.isBusy = hook.isBusy;
+	var wake = awake( { doc: document, lock: navigator.wakeLock || null } );
+	window.SitePwa.keepAwake = wake.keepAwake;
+	window.SitePwa.isAwake = wake.isAwake;
 
 	var tag = document.currentScript;
 	if ( ! tag || ! ( 'serviceWorker' in navigator ) ) {
