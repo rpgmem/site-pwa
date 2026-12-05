@@ -65,5 +65,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.3.1 =
-Um toque não mostra mais a página de site fora do ar atrás do Cloudflare Speed Brain, as telas do admin deixam de reconstruir o estado do app a cada requisição e o resumo de uma notícia mostra até cinco linhas. Detalhes no CHANGELOG.md.
+= 1.4.0 =
+Os plugins agora alcançam o celular pelo app: tela acesa, compartilhar e copiar, vibração, leitura com a câmera, localização, movimento, nível de som, arquivos, tela cheia e dados no aparelho, também nas próprias páginas fora do app. Detalhes no CHANGELOG.md.
