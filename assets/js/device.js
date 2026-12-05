@@ -73,6 +73,16 @@
 	/** How long the page may hold the focus back with nothing chosen before a picker counts as closed, in milliseconds. */
 	var PICK_SETTLE = 1000;
 
+	/** What every key `SitePwa.store()` writes starts with (#241), before the owner, the namespace and the key. */
+	var STORE_PREFIX = 'site-pwa-store:';
+
+	/** The longest value one key holds, in characters of its JSON, and the longest key. */
+	var STORE_VALUE_MAX = 65536;
+	var STORE_KEY_MAX = 100;
+
+	/** A namespace: the caller's slug, lowercase letters, digits, `-` and `_`, at most 40 characters. */
+	var STORE_NAMESPACE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+
 	/** The event that tells the app the person leaves it on purpose (a share sheet). */
 	var LEAVING = 'site-pwa-leaving';
 
@@ -128,7 +138,67 @@
 			share: function () {
 				return 'function' === typeof nav.share || copy();
 			},
+			store: function () {
+				if ( ! env.storage || 'string' !== typeof env.owner || '' === env.owner ) {
+					return false;
+				}
+				try {
+					env.storage.setItem( 'site-pwa-store-probe', '1' );
+					env.storage.removeItem( 'site-pwa-store-probe' );
+					return true;
+				} catch {
+					return false;
+				}
+			},
 		};
+	}
+
+	/**
+	 * Every key `SitePwa.store()` wrote on this phone, whoever's.
+	 *
+	 * @param {Storage|null} storage Local storage.
+	 * @return {string[]} The keys.
+	 */
+	function storedKeys( storage ) {
+		var found = [];
+		try {
+			var count = storage ? storage.length : 0;
+			for ( var i = 0; i < count; i++ ) {
+				var key = storage.key( i );
+				if ( 'string' === typeof key && 0 === key.indexOf( STORE_PREFIX ) ) {
+					found.push( key );
+				}
+			}
+		} catch {
+			// Storage refused: nothing to list.
+		}
+		return found;
+	}
+
+	/**
+	 * Remove what `SitePwa.store()` kept for anyone but the owner (#241): on
+	 * each load, so one account never reads what another left on a shared
+	 * phone, and with no owner (a visitor, a sign-out) everything.
+	 *
+	 * @param {Storage|null} storage Local storage.
+	 * @param {string}       owner   The signed-in account's hash, or empty.
+	 * @return {number} How many keys were removed.
+	 */
+	function prune( storage, owner ) {
+		var mine = owner ? STORE_PREFIX + owner + ':' : null;
+		var removed = 0;
+		storedKeys( storage ).forEach( function ( key ) {
+			if ( mine && 0 === key.indexOf( mine ) ) {
+				return;
+			}
+			try {
+				storage.removeItem( key );
+				removed++;
+			} catch {
+				// Storage refused: the next load tries again.
+			}
+		} );
+		return removed;
 	}
 
 	/**
@@ -1456,12 +1526,115 @@
 			} );
 		}
 
+		/**
+		 * A place on the phone for one plugin's data, for the signed-in
+		 * account only (#241). Synchronous, and never throws: a read that
+		 * fails answers the fallback, a write that fails answers false.
+		 *
+		 * @param {string} namespace The caller's slug, e.g. `ffc`.
+		 * @return {Object|null} `get`, `set`, `remove`, `keys` and `clear`, or
+		 *                       null for a bad namespace, no account or no storage.
+		 */
+		function store( namespace ) {
+			var storage = env.storage;
+			if ( ! supports( 'store' ) || 'string' !== typeof namespace || ! STORE_NAMESPACE.test( namespace ) ) {
+				return null;
+			}
+			var base = STORE_PREFIX + owner + ':' + namespace + ':';
+			function valid( key ) {
+				return 'string' === typeof key && '' !== key && key.length <= STORE_KEY_MAX;
+			}
+			function keys() {
+				return storedKeys( storage )
+					.filter( function ( key ) {
+						return 0 === key.indexOf( base );
+					} )
+					.map( function ( key ) {
+						return key.slice( base.length );
+					} );
+			}
+			function remove( key ) {
+				if ( ! valid( key ) ) {
+					return false;
+				}
+				try {
+					storage.removeItem( base + key );
+					return true;
+				} catch {
+					return false;
+				}
+			}
+			return Object.freeze( {
+				get: function ( key, fallback ) {
+					var missing = undefined === fallback ? null : fallback;
+					if ( ! valid( key ) ) {
+						return missing;
+					}
+					try {
+						var raw = storage.getItem( base + key );
+						return null === raw ? missing : JSON.parse( raw );
+					} catch {
+						return missing;
+					}
+				},
+				set: function ( key, value ) {
+					if ( ! valid( key ) ) {
+						return false;
+					}
+					var raw;
+					try {
+						raw = JSON.stringify( value );
+					} catch {
+						return false;
+					}
+					if ( 'string' !== typeof raw || raw.length > STORE_VALUE_MAX ) {
+						return false;
+					}
+					try {
+						storage.setItem( base + key, raw );
+						return true;
+					} catch {
+						// Full, or refused.
+						return false;
+					}
+				},
+				remove: remove,
+				keys: keys,
+				clear: function () {
+					var removed = 0;
+					keys().forEach( function ( key ) {
+						if ( remove( key ) ) {
+							removed++;
+						}
+					} );
+					return removed;
+				},
+			} );
+		}
+
 		/** Tell the app the person leaves it on purpose. */
 		function leaving() {
 			var doc = env.document;
 			if ( doc && 'function' === typeof doc.dispatchEvent && 'function' === typeof CustomEvent ) {
 				doc.dispatchEvent( new CustomEvent( LEAVING ) );
 			}
+		}
+
+		// What another account left goes before any screen reads (#241), and
+		// everything goes on a tap that signs out, before the page leaves.
+		var owner = 'string' === typeof env.owner ? env.owner : '';
+		prune( env.storage, owner );
+		if ( env.document && 'function' === typeof env.document.addEventListener ) {
+			env.document.addEventListener(
+				'click',
+				function ( event ) {
+					var target = event && event.target && event.target.closest ? event.target.closest( '[data-site-pwa-signout]' ) : null;
+					if ( target ) {
+						prune( env.storage, '' );
+					}
+				},
+				true
+			);
 		}
 
 		var hook = holders();
@@ -1490,6 +1663,7 @@
 			motion: motion,
 			pickFile: pickFile,
 			audioLevel: audioLevel,
+			store: store,
 			installed: function () {
 				return installed( env );
 			},
@@ -1497,7 +1671,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, STORE_PREFIX: STORE_PREFIX, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1507,7 +1681,9 @@
 	} catch {
 		// Storage refused: vibration stays on, the default.
 	}
+	var owner = document.querySelector( 'meta[name="site-pwa-owner"]' );
 	var device = create( {
+		owner: owner ? owner.getAttribute( 'content' ) || '' : '',
 		navigator: window.navigator,
 		document: document,
 		storage: storage,
@@ -1535,4 +1711,5 @@
 	window.SitePwa.motion = device.motion;
 	window.SitePwa.pickFile = device.pickFile;
 	window.SitePwa.audioLevel = device.audioLevel;
+	window.SitePwa.store = device.store;
 }() );

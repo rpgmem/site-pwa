@@ -287,6 +287,28 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( 'action=logout', $html );
 	}
 
+	public function test_the_frame_names_whose_data_the_store_keeps_before_the_device_contract(): void {
+		$html  = $this->screen( 'home' );
+		$owner = Frame::storeOwner( wp_get_current_user() );
+
+		self::assertMatchesRegularExpression( '#^[0-9a-f]{16}$#', $owner );
+		self::assertNotSame( (string) get_current_user_id(), $owner, 'a hash, never the id' );
+		$meta = strpos( $html, '<meta name="site-pwa-owner" content="' . $owner . '">' );
+		self::assertNotFalse( $meta );
+		self::assertLessThan( strpos( $html, 'site-pwa-device-js' ), $meta, 'printed before device.js reads it' );
+
+		$other = self::factory()->user->create();
+		self::assertNotSame( $owner, Frame::storeOwner( get_user_by( 'id', $other ) ), 'one owner per account' );
+		self::assertSame( '', Frame::storeOwner( new \WP_User( 0 ) ), 'a visitor owns nothing' );
+	}
+
+	public function test_every_sign_out_link_clears_what_the_screens_stored(): void {
+		foreach ( array( 'more', 'account' ) as $route ) {
+			self::assertMatchesRegularExpression( '#href="[^"]*action=logout[^"]*" data-site-pwa-signout>#', $this->screen( $route ), $route );
+		}
+		self::assertStringContainsString( 'data-site-pwa-lock="signout" data-site-pwa-signout>', $this->screen( 'home' ), 'the lock' );
+	}
+
 	public function test_the_frame_prints_wp_head_with_the_manifest_and_wp_footer_with_the_worker_registration(): void {
 		$html = $this->screen( 'home' );
 

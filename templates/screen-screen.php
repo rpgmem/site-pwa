@@ -20,5 +20,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php echo $site_pwa['screen_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the registering plugin's own markup, escaped by it, as a shortcode's is. ?>
 </div>
 <?php if ( $site_pwa['gated'] ) : ?>
-	<p class="site-pwa-required-signout"><a href="<?php echo esc_url( $site_pwa['logout_url'] ); ?>"><?php esc_html_e( 'Sign out', 'site-pwa' ); ?></a></p>
+	<p class="site-pwa-required-signout"><a href="<?php echo esc_url( $site_pwa['logout_url'] ); ?>" data-site-pwa-signout><?php esc_html_e( 'Sign out', 'site-pwa' ); ?></a></p>
 <?php endif; ?>
