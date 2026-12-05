@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { notification, target, picture, counted } = require( '../../assets/js/sw.js' );
+const { ACTIONS_MAX, notification, target, picture, counted } = require( '../../assets/js/sw.js' );
 
 const config = { origin: 'https://example.org', appPath: '/app/', name: 'Viva', icon: 'https://example.org/icon.png' };
 
@@ -27,6 +27,27 @@ describe( 'push messages in the worker (#117)', () => {
 		expect( plain.options.tag ).toBeUndefined();
 		expect( notification( 'null', config ).title ).toBe( 'Viva' );
 		expect( notification( '', config ).title ).toBe( 'Viva' );
+	} );
+
+	it( 'shows up to two buttons, each opening a place on this site (#245)', () => {
+		const shown = notification( JSON.stringify( {
+			title: 'Call',
+			url: '/app/s/calls/',
+			actions: [
+				{ title: 'Confirm', url: '/app/s/calls/?confirm=1' },
+				{ title: 'Elsewhere', url: 'https://evil.example.com/' },
+				{ title: 'Agenda', url: 'https://example.org/app/s/agenda/' },
+				{ title: 'Third', url: '/app/' },
+			],
+		} ), config );
+		expect( ACTIONS_MAX ).toBe( 2 );
+		expect( shown.options.actions ).toEqual( [ { action: 'a0', title: 'Confirm' } ] );
+		expect( shown.options.data.actions ).toEqual( { a0: 'https://example.org/app/s/calls/?confirm=1' } );
+
+		const none = notification( JSON.stringify( { title: 'x', actions: [ null, { title: 4, url: '/app/' }, { title: 'No url' } ] } ), config );
+		expect( none.options.actions ).toBeUndefined();
+		expect( none.options.data.actions ).toBeUndefined();
+		expect( notification( JSON.stringify( { title: 'x', actions: 'nope' } ), config ).options.actions ).toBeUndefined();
 	} );
 
 	it( 'shows a picture from this site only (#153)', () => {
@@ -104,6 +125,23 @@ describe( 'the worker\'s push events', () => {
 		listeners.notificationclick( { notification: { close, data: null }, waitUntil: ( p ) => ( done = p ) } );
 		await done;
 		expect( scope.clients.openWindow ).toHaveBeenCalledWith( 'https://example.org/app/' );
+	} );
+
+	it( 'a tap on a button opens its own place, anywhere else the message\'s (#245)', async () => {
+		scope.clients.matchAll = vi.fn( () => Promise.resolve( [] ) );
+		const data = { url: '/app/s/calls/', actions: { a0: 'https://example.org/app/s/calls/?confirm=1' } };
+		let done;
+		listeners.notificationclick( { action: 'a0', notification: { close: vi.fn(), data }, waitUntil: ( p ) => ( done = p ) } );
+		await done;
+		expect( scope.clients.openWindow ).toHaveBeenLastCalledWith( 'https://example.org/app/s/calls/?confirm=1' );
+
+		listeners.notificationclick( { action: '', notification: { close: vi.fn(), data }, waitUntil: ( p ) => ( done = p ) } );
+		await done;
+		expect( scope.clients.openWindow ).toHaveBeenLastCalledWith( 'https://example.org/app/s/calls/' );
+
+		listeners.notificationclick( { action: 'a1', notification: { close: vi.fn(), data }, waitUntil: ( p ) => ( done = p ) } );
+		await done;
+		expect( scope.clients.openWindow ).toHaveBeenLastCalledWith( 'https://example.org/app/s/calls/' );
 	} );
 
 	it( 'a tap on a counted message reports it', async () => {
