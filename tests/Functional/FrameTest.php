@@ -560,6 +560,15 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertTrue( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ) );
 	}
 
+	public function test_the_frame_prints_the_camera_dialog_hidden_with_its_decoder(): void {
+		$html = $this->screen( 'home' );
+		// SitePwa.scan() opens it (#231); the decoder is the vendored jsQR.
+		self::assertStringContainsString( 'data-site-pwa-scanner data-decoder="' . esc_url( Frame::decoderUrl() ) . '"', $html );
+		self::assertMatchesRegularExpression( '/<div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" [^>]*\bhidden>/', $html );
+		self::assertStringContainsString( '<video class="site-pwa-scanner-video" playsinline muted></video>', $html );
+		self::assertStringEndsWith( '/libs/js/jsqr-' . Frame::JSQR_VERSION . '.js', Frame::decoderUrl() );
+	}
+
 	public function test_preferences_prints_the_vibration_switch_hidden_and_on(): void {
 		$html = $this->screen( 'preferences' );
 		// more.js shows the section only where the phone can vibrate (#229).

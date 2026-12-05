@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 14:15+0000\n"
+"POT-Creation-Date: 2026-12-05 14:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -210,7 +210,7 @@ msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
 #: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
-#: src/app/frame.php:748 templates/screen-more.php:44
+#: src/app/frame.php:763 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:134
 msgid "Notifications"
 msgstr ""
@@ -977,7 +977,7 @@ msgstr ""
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr ""
 
-#: src/admin/settings-page.php:665 src/app/frame.php:746
+#: src/admin/settings-page.php:665 src/app/frame.php:761
 #: src/app/manifest.php:99 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
@@ -1411,24 +1411,24 @@ msgstr ""
 msgid "Type what identifies your account."
 msgstr ""
 
-#: src/app/frame.php:740 templates/screen-account.php:16
+#: src/app/frame.php:755 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:742 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:757 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:744 templates/screen-more.php:36
+#: src/app/frame.php:759 templates/screen-more.php:36
 #: templates/screen-preferences.php:30 templates/screen-preferences.php:32
 msgid "Preferences"
 msgstr ""
 
-#: src/app/frame.php:751 src/app/frame.php:754
+#: src/app/frame.php:766 src/app/frame.php:769
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:756 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:771 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr ""
@@ -1632,14 +1632,18 @@ msgid "window.SitePwa.vibrate( pattern ) vibrates the phone with a number or a l
 msgstr ""
 
 #: templates/docs/developers.php:18
-msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
+msgid "window.SitePwa.scan() opens the app's camera dialog and answers the text of the first code it reads; it uses the browser's own reader where there is one, and on an iPhone a QR decoder shipped with the plugin."
 msgstr ""
 
 #: templates/docs/developers.php:19
-msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr ""
 
 #: templates/docs/developers.php:20
+msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgstr ""
+
+#: templates/docs/developers.php:21
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 
@@ -1933,33 +1937,45 @@ msgstr ""
 msgid "Link copied."
 msgstr ""
 
-#: templates/frame.php:81
+#: templates/frame.php:80
+msgid "Point the camera at the code."
+msgstr ""
+
+#: templates/frame.php:82
+msgid "Scan a code"
+msgstr ""
+
+#: templates/frame.php:85
+msgid "Close"
+msgstr ""
+
+#: templates/frame.php:96
 msgid "What this screen shows may be out of date."
 msgstr ""
 
-#: templates/frame.php:81
+#: templates/frame.php:96
 msgid "You are offline."
 msgstr ""
 
-#: templates/frame.php:88
+#: templates/frame.php:103
 msgid "Continue"
 msgstr ""
 
-#: templates/frame.php:88 templates/frame.php:89
+#: templates/frame.php:103 templates/frame.php:104
 msgid "Pause"
 msgstr ""
 
 #. translators: 1: the paragraph being read, 2: how many there are
-#: templates/frame.php:88
+#: templates/frame.php:103
 #, php-format
 msgid "Reading %1$d of %2$d"
 msgstr ""
 
-#: templates/frame.php:91
+#: templates/frame.php:106
 msgid "Stop"
 msgstr ""
 
-#: templates/frame.php:95 templates/site-banner.php:17
+#: templates/frame.php:110 templates/site-banner.php:17
 msgid "App"
 msgstr ""
 

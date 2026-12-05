@@ -42,6 +42,12 @@
 	var VIBRATE_STEP = 5000;
 	var VIBRATE_STEPS = 10;
 
+	/** How often the camera's picture is read while scanning, in milliseconds. */
+	var SCAN_EVERY = 200;
+
+	/** The widest picture the fallback decoder reads, in pixels. */
+	var SCAN_WIDTH = 640;
+
 	/** The event that tells the app the person leaves it on purpose (a share sheet). */
 	var LEAVING = 'site-pwa-leaving';
 
@@ -78,6 +84,9 @@
 			copy: copy,
 			vibrate: function () {
 				return 'function' === typeof nav.vibrate;
+			},
+			scan: function () {
+				return !! nav.mediaDevices && 'function' === typeof nav.mediaDevices.getUserMedia;
 			},
 			share: function () {
 				return 'function' === typeof nav.share || copy();
@@ -370,6 +379,8 @@
 			case 'AbortError':
 				return ERRORS.CANCELLED;
 			case 'NotSupportedError':
+			case 'NotFoundError':
+			case 'OverconstrainedError':
 			case 'TypeError':
 				return ERRORS.UNSUPPORTED;
 			default:
@@ -542,6 +553,247 @@
 			} );
 		}
 
+		var scanning = false;
+		var decoder = null;
+
+		/**
+		 * The fallback decoder (#231), loaded once, on the first scan of a
+		 * browser without `BarcodeDetector` (an iPhone): the vendored jsQR the
+		 * scanner names in `data-decoder`.
+		 *
+		 * @param {string} url The decoder's address.
+		 * @return {Promise<Function>} jsQR.
+		 */
+		function fallback( url ) {
+			if ( ! decoder ) {
+				decoder = ( env.load || load )( url ).catch( function ( err ) {
+					decoder = null;
+					throw err;
+				} );
+			}
+			return decoder;
+		}
+
+		/**
+		 * Load a script of the app's and answer the global it defines.
+		 *
+		 * @param {string} url The script.
+		 * @return {Promise<Function>} `window.jsQR`.
+		 */
+		function load( url ) {
+			return new Promise( function ( resolve, reject ) {
+				var tag = env.document.createElement( 'script' );
+				tag.src = url;
+				tag.async = true;
+				tag.onload = function () {
+					if ( 'function' === typeof window.jsQR ) {
+						resolve( window.jsQR );
+					} else {
+						reject( new Error( 'no decoder' ) );
+					}
+				};
+				tag.onerror = function () {
+					reject( new Error( 'no decoder' ) );
+				};
+				env.document.head.appendChild( tag );
+			} );
+		}
+
+		/**
+		 * A reader of one video frame: `BarcodeDetector` where the browser has
+		 * it, otherwise the fallback, which reads QR codes only.
+		 *
+		 * @param {string[]} formats The formats asked for.
+		 * @param {string}   url     The fallback's address.
+		 * @return {Promise<function(HTMLVideoElement): Promise<Object|null>>} The reader.
+		 */
+		function reader( formats, url ) {
+			var Native = env.BarcodeDetector;
+			if ( 'function' === typeof Native ) {
+				return Promise.resolve().then( function () {
+					var detector = new Native( { formats: formats } );
+					return function ( video ) {
+						return detector.detect( video ).then( function ( codes ) {
+							var code = codes && codes[ 0 ];
+							return code && 'string' === typeof code.rawValue ? { text: code.rawValue, format: String( code.format || formats[ 0 ] ) } : null;
+						} );
+					};
+				} );
+			}
+			if ( -1 === formats.indexOf( 'qr_code' ) || ! url ) {
+				return Promise.reject( refusal( ERRORS.UNSUPPORTED ) );
+			}
+			return fallback( url ).then( function ( jsQR ) {
+				var canvas = env.document.createElement( 'canvas' );
+				var context = canvas.getContext( '2d', { willReadFrequently: true } );
+				return function ( video ) {
+					var width = video.videoWidth;
+					var height = video.videoHeight;
+					if ( ! width || ! height || ! context ) {
+						return Promise.resolve( null );
+					}
+					var scale = Math.min( 1, SCAN_WIDTH / width );
+					canvas.width = Math.round( width * scale );
+					canvas.height = Math.round( height * scale );
+					context.drawImage( video, 0, 0, canvas.width, canvas.height );
+					var image = context.getImageData( 0, 0, canvas.width, canvas.height );
+					var code = jsQR( image.data, image.width, image.height, { inversionAttempts: 'attemptBoth' } );
+					return Promise.resolve( code && 'string' === typeof code.data ? { text: code.data, format: 'qr_code' } : null );
+				};
+			} );
+		}
+
+		/**
+		 * Read a code with the camera, in the dialog the frame prints
+		 * (`[data-site-pwa-scanner]`), hidden until a scan opens it. The camera
+		 * stops when a code is read, the person closes the dialog, or the app
+		 * goes out of sight.
+		 *
+		 * @param {Object} options `formats` (default `[ 'qr_code' ]`) and
+		 *                         `hint`, a plain text shown under the camera.
+		 * @return {Promise<Object>} The contract's result, value `{ text, format }`.
+		 */
+		function scan( options ) {
+			return run( 'scan', function () {
+				var doc = env.document;
+				var box = doc && 'function' === typeof doc.querySelector ? doc.querySelector( '[data-site-pwa-scanner]' ) : null;
+				if ( ! box ) {
+					throw refusal( ERRORS.UNSUPPORTED );
+				}
+				if ( scanning ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				var formats = options && Array.isArray( options.formats ) && options.formats.length > 0
+					? options.formats.filter( function ( f ) {
+						return 'string' === typeof f;
+					} )
+					: [ 'qr_code' ];
+				var video = box.querySelector( 'video' );
+				var hint = box.querySelector( '[data-scanner-hint]' );
+				var close = box.querySelector( '[data-scanner-close]' );
+				var before = doc.activeElement;
+				var stream = null;
+				var timer = null;
+				var settled = false;
+				var later = env.timer || setTimeout;
+				var stop = env.clearTimer || clearTimeout;
+				scanning = true;
+
+				if ( hint ) {
+					hint.textContent = options && 'string' === typeof options.hint && '' !== options.hint
+						? options.hint
+						: box.getAttribute( 'data-hint' ) || '';
+				}
+				box.hidden = false;
+				hook.busy( 'site-pwa-scan', true );
+				wake.keepAwake( 'site-pwa-scan', true );
+				if ( close && 'function' === typeof close.focus ) {
+					close.focus();
+				}
+
+				return new Promise( function ( resolve, reject ) {
+					function finish( error, value ) {
+						if ( settled ) {
+							return;
+						}
+						settled = true;
+						scanning = false;
+						stop( timer );
+						if ( stream && 'function' === typeof stream.getTracks ) {
+							stream.getTracks().forEach( function ( track ) {
+								track.stop();
+							} );
+						}
+						if ( video ) {
+							video.srcObject = null;
+						}
+						box.hidden = true;
+						hook.busy( 'site-pwa-scan', false );
+						wake.keepAwake( 'site-pwa-scan', false );
+						doc.removeEventListener( 'visibilitychange', hidden );
+						doc.removeEventListener( 'keydown', escape );
+						if ( close ) {
+							close.removeEventListener( 'click', cancel );
+						}
+						if ( before && 'function' === typeof before.focus ) {
+							before.focus();
+						}
+						if ( error ) {
+							reject( error );
+						} else {
+							resolve( value );
+						}
+					}
+					function cancel() {
+						finish( refusal( ERRORS.CANCELLED ) );
+					}
+					function hidden() {
+						if ( 'hidden' === doc.visibilityState ) {
+							cancel();
+						}
+					}
+					function escape( event ) {
+						if ( 'Escape' === event.key ) {
+							cancel();
+						}
+					}
+					doc.addEventListener( 'visibilitychange', hidden );
+					doc.addEventListener( 'keydown', escape );
+					if ( close ) {
+						close.addEventListener( 'click', cancel );
+					}
+
+					Promise.resolve()
+						.then( function () {
+							return env.navigator.mediaDevices.getUserMedia( { video: { facingMode: { ideal: 'environment' } }, audio: false } );
+						} )
+						.then( function ( media ) {
+							stream = media;
+							if ( settled ) {
+								// Closed while the browser asked for the camera.
+								finish( refusal( ERRORS.CANCELLED ) );
+								media.getTracks().forEach( function ( track ) {
+									track.stop();
+								} );
+								return null;
+							}
+							if ( video ) {
+								video.srcObject = media;
+								Promise.resolve( video.play() ).catch( function () {} );
+							}
+							return reader( formats, box.getAttribute( 'data-decoder' ) );
+						} )
+						.then( function ( read ) {
+							if ( ! read || settled ) {
+								return;
+							}
+							( function tick() {
+								timer = later( function () {
+									if ( settled ) {
+										return;
+									}
+									Promise.resolve( video && video.readyState >= 2 ? read( video ) : null ).then( function ( found ) {
+										if ( found ) {
+											finish( null, found );
+											vibrate( 60 );
+										} else if ( ! settled ) {
+											tick();
+										}
+									}, function () {
+										if ( ! settled ) {
+											tick();
+										}
+									} );
+								}, SCAN_EVERY );
+							}() );
+						} )
+						.catch( function ( err ) {
+							finish( err );
+						} );
+				} );
+			} );
+		}
+
 		/** Tell the app the person leaves it on purpose. */
 		function leaving() {
 			var doc = env.document;
@@ -571,6 +823,7 @@
 			copy: copy,
 			share: share,
 			vibrate: vibrate,
+			scan: scan,
 			installed: function () {
 				return installed( env );
 			},
@@ -578,7 +831,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, VIBRATE_KEY: VIBRATE_KEY, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -592,6 +845,7 @@
 		navigator: window.navigator,
 		document: document,
 		storage: storage,
+		BarcodeDetector: window.BarcodeDetector,
 		matchMedia: 'function' === typeof window.matchMedia ? window.matchMedia.bind( window ) : null,
 	} );
 	window.SitePwa = window.SitePwa || {};
@@ -606,4 +860,5 @@
 	window.SitePwa.share = device.share;
 	window.SitePwa.installed = device.installed;
 	window.SitePwa.vibrate = device.vibrate;
+	window.SitePwa.scan = device.scan;
 }() );

@@ -76,6 +76,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 </p>
 <?php endif; ?>
 <p class="site-pwa-toast" role="status" aria-live="polite" data-site-pwa-toast data-copied="<?php esc_attr_e( 'Copied.', 'site-pwa' ); ?>" data-link-copied="<?php esc_attr_e( 'Link copied.', 'site-pwa' ); ?>" hidden></p>
+<?php // The camera dialog SitePwa.scan() opens (#231); device.js reads the strings and the decoder from it. ?>
+<div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" data-site-pwa-scanner data-decoder="<?php echo esc_url( \SitePwa\App\Frame::decoderUrl() ); ?>" data-hint="<?php esc_attr_e( 'Point the camera at the code.', 'site-pwa' ); ?>" hidden>
+	<div class="site-pwa-scanner-head">
+		<h2 id="site-pwa-scanner-title"><?php esc_html_e( 'Scan a code', 'site-pwa' ); ?></h2>
+		<button type="button" class="site-pwa-button site-pwa-button-neutral" data-scanner-close>
+			<?php echo Icons::svg( 'x' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+			<span><?php esc_html_e( 'Close', 'site-pwa' ); ?></span>
+		</button>
+	</div>
+	<div class="site-pwa-scanner-view">
+		<video class="site-pwa-scanner-video" playsinline muted></video>
+		<span class="site-pwa-scanner-target" aria-hidden="true"></span>
+	</div>
+	<p class="site-pwa-scanner-hint" role="status" data-scanner-hint></p>
+</div>
 <p class="site-pwa-offline" role="status" hidden>
 	<?php echo Icons::svg( 'wifi-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
 	<span><strong><?php esc_html_e( 'You are offline.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'What this screen shows may be out of date.', 'site-pwa' ); ?></span>
