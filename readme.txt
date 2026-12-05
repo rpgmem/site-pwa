@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,5 +73,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.3.1 =
-A tap no longer shows the site-down page behind Cloudflare Speed Brain, admin screens stop rebuilding the app's state on every request, and a news excerpt shows up to five lines. Details in CHANGELOG.md.
+= 1.4.0 =
+Plugins can now reach the phone through the app: screen awake, share and copy, vibration, camera scanning, location, motion, sound level, files, full screen and on-phone storage, also on their own pages outside the app. Details in CHANGELOG.md.
