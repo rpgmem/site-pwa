@@ -6,7 +6,7 @@ const { create } = require( '../../assets/js/device.js' );
 
 const DIALOG = `
 	<button id="opener">Scan</button>
-	<div data-site-pwa-scanner data-decoder="https://site.test/libs/js/jsqr-1.4.0.js" data-hint="Point the camera at the code." hidden>
+	<div data-site-pwa-scanner data-hint="Point the camera at the code." hidden>
 		<button type="button" data-scanner-close>Close</button>
 		<video></video>
 		<p data-scanner-hint></p>
@@ -52,6 +52,7 @@ function device( { media, detector, load, getUserMedia } = {} ) {
 		timer: time.timer,
 		clearTimer: time.clearTimer,
 		load,
+		decoder: 'https://site.test/libs/js/jsqr-1.4.0.js',
 	};
 	if ( detector ) {
 		env.BarcodeDetector = function ( options ) {

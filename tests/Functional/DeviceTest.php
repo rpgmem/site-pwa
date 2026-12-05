@@ -54,7 +54,7 @@ final class DeviceTest extends WP_UnitTestCase {
 
 		$html = $this->footer();
 		self::assertSame( 1, substr_count( $html, 'class="site-pwa-device"' ) );
-		foreach ( array( 'data-site-pwa-toast', 'data-site-pwa-scanner data-decoder="' . esc_url( Frame::decoderUrl() ) . '"', 'data-site-pwa-locate' ) as $needed ) {
+		foreach ( array( 'data-site-pwa-toast', 'data-site-pwa-scanner', 'data-site-pwa-locate' ) as $needed ) {
 			self::assertStringContainsString( $needed, $html );
 		}
 		self::assertStringContainsString( '<meta name="site-pwa-owner" content="' . esc_attr( Frame::storeOwner( get_userdata( $user ) ) ) . '">', $html );

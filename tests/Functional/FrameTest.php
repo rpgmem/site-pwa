@@ -584,8 +584,12 @@ final class FrameTest extends WP_UnitTestCase {
 
 	public function test_the_frame_prints_the_camera_dialog_hidden_with_its_decoder(): void {
 		$html = $this->screen( 'home' );
-		// SitePwa.scan() opens it (#231); the decoder is the vendored jsQR.
-		self::assertStringContainsString( 'data-site-pwa-scanner data-decoder="' . esc_url( Frame::decoderUrl() ) . '"', $html );
+		// SitePwa.scan() opens it (#231). The page names no script: device.js
+		// builds the decoder's address from its own, so no text in the
+		// document can choose what it loads.
+		self::assertStringContainsString( '<div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" data-site-pwa-scanner data-hint="', $html );
+		self::assertStringNotContainsString( 'data-decoder', $html );
+		self::assertStringContainsString( "var JSQR = 'libs/js/jsqr-" . Frame::JSQR_VERSION . ".js';", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' ), 'device.js loads the file the constant names' );
 		self::assertMatchesRegularExpression( '/<div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" [^>]*\bhidden>/', $html );
 		self::assertStringContainsString( '<video class="site-pwa-scanner-video" playsinline muted></video>', $html );
 		self::assertStringEndsWith( '/libs/js/jsqr-' . Frame::JSQR_VERSION . '.js', Frame::decoderUrl() );
