@@ -26,8 +26,9 @@
 	var SIZES = [ '100', '115', '130', '150' ];
 	var READ_KEY = 'site-pwa-read-aloud';
 
-	/** The Vibration switch (#229), read by device.js: `0` is off, absent is on. */
+	/** The switches of This device, read by device.js: `0` is off, absent is on. */
 	var VIBRATE_KEY = 'site-pwa-vibrate';
+	var LOCATE_KEY = 'site-pwa-locate';
 	var CONTRAST_KEY = 'site-pwa-contrast';
 	var STATS_COOKIE = 'site_pwa_stats';
 	var CONTRASTS = [ 'auto', 'high', 'normal' ];
@@ -181,33 +182,40 @@
 	}
 
 	/**
-	 * The Vibration switch (#229): on unless this device stored `0`. Its
-	 * section shows only where the phone can vibrate, which an iPhone cannot.
+	 * A switch of This device (#229, #233): on unless this device stored
+	 * `0`, read by device.js. The switch, and its section, show only where
+	 * the phone can do what it turns off, so an iPhone gets no Vibration.
 	 *
 	 * @param {HTMLInputElement} input   The switch.
 	 * @param {Storage|null}     storage This device's storage.
-	 * @param {Object|null}      app     `window.SitePwa`.
+	 * @param {Object|null}      app     The device contract, `window.SitePwa`.
+	 * @param {string}           name    The helper, as `supports()` names it.
+	 * @param {string}           key     The storage key.
 	 * @return {boolean} Whether the switch is shown.
 	 */
-	function initVibrate( input, storage, app ) {
-		var section = input.closest( '[data-site-pwa-device-prefs]' );
-		if ( ! app || 'function' !== typeof app.supports || ! app.supports( 'vibrate' ) ) {
+	function initDeviceSwitch( input, storage, app, name, key ) {
+		if ( ! app || 'function' !== typeof app.supports || ! app.supports( name ) ) {
 			return false;
+		}
+		var row = input.closest( 'label' );
+		var section = input.closest( '[data-site-pwa-device-prefs]' );
+		if ( row ) {
+			row.hidden = false;
 		}
 		if ( section ) {
 			section.hidden = false;
 		}
 		try {
-			input.checked = ! storage || '0' !== storage.getItem( VIBRATE_KEY );
+			input.checked = ! storage || '0' !== storage.getItem( key );
 		} catch {
 			input.checked = true;
 		}
 		input.addEventListener( 'change', function () {
 			try {
 				if ( input.checked ) {
-					storage.removeItem( VIBRATE_KEY );
+					storage.removeItem( key );
 				} else {
-					storage.setItem( VIBRATE_KEY, '0' );
+					storage.setItem( key, '0' );
 				}
 			} catch {
 				input.checked = true;
@@ -312,7 +320,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, initVibrate: initVibrate, contrast: contrast, isHigh: isHigh, initContrast: initContrast, initStats: initStats };
+		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, initDeviceSwitch: initDeviceSwitch, contrast: contrast, isHigh: isHigh, initContrast: initContrast, initStats: initStats };
 		return;
 	}
 
@@ -340,10 +348,15 @@
 	if ( listen ) {
 		initReadAloud( listen, storage );
 	}
-	var buzz = document.querySelector( '[data-site-pwa-vibrate-switch]' );
-	if ( buzz ) {
-		initVibrate( buzz, storage, window.SitePwa || null );
-	}
+	[
+		[ '[data-site-pwa-vibrate-switch]', 'vibrate', VIBRATE_KEY ],
+		[ '[data-site-pwa-locate-switch]', 'locate', LOCATE_KEY ],
+	].forEach( function ( item ) {
+		var input = document.querySelector( item[ 0 ] );
+		if ( input ) {
+			initDeviceSwitch( input, storage, window.SitePwa || null, item[ 1 ], item[ 2 ] );
+		}
+	} );
 	var stats = document.querySelector( '[data-site-pwa-stats-switch]' );
 	if ( stats ) {
 		initStats( stats, document, window );

@@ -48,6 +48,14 @@
 	/** The widest picture the fallback decoder reads, in pixels. */
 	var SCAN_WIDTH = 640;
 
+	/** Where this device keeps the Location switch (#233): `0` is off, absent is on. */
+	var LOCATE_KEY = 'site-pwa-locate';
+
+	/** How long a position may take, by default and at most, and the oldest cached one taken by default, in milliseconds. */
+	var LOCATE_TIMEOUT = 15000;
+	var LOCATE_TIMEOUT_MAX = 60000;
+	var LOCATE_AGE = 60000;
+
 	/** The event that tells the app the person leaves it on purpose (a share sheet). */
 	var LEAVING = 'site-pwa-leaving';
 
@@ -84,6 +92,9 @@
 			copy: copy,
 			vibrate: function () {
 				return 'function' === typeof nav.vibrate;
+			},
+			locate: function () {
+				return !! nav.geolocation && 'function' === typeof nav.geolocation.getCurrentPosition;
 			},
 			scan: function () {
 				return !! nav.mediaDevices && 'function' === typeof nav.mediaDevices.getUserMedia;
@@ -506,6 +517,21 @@
 			} );
 		}
 
+		/**
+		 * Whether the person turned a helper off on this device, under
+		 * More → Preferences → This device.
+		 *
+		 * @param {string} key The switch's storage key.
+		 * @return {boolean} Whether it is off.
+		 */
+		function switchedOff( key ) {
+			try {
+				return !! env.storage && '0' === env.storage.getItem( key );
+			} catch {
+				return false;
+			}
+		}
+
 		var vibrated = false;
 
 		/**
@@ -521,13 +547,7 @@
 				if ( ! steps ) {
 					throw refusal( ERRORS.FAILED );
 				}
-				var off = false;
-				try {
-					off = !! env.storage && '0' === env.storage.getItem( VIBRATE_KEY );
-				} catch {
-					off = false;
-				}
-				if ( off ) {
+				if ( switchedOff( VIBRATE_KEY ) ) {
 					throw refusal( ERRORS.DENIED );
 				}
 				// The browser answers false when a policy refuses (no tap yet).
@@ -794,6 +814,196 @@
 			} );
 		}
 
+		var locating = false;
+
+		/**
+		 * The browser's answer for the location permission: `granted`,
+		 * `denied`, or `prompt` while it is still to be asked or the browser
+		 * cannot say.
+		 *
+		 * @return {Promise<string>} The state.
+		 */
+		function permission() {
+			var nav = env.navigator || {};
+			if ( ! nav.permissions || 'function' !== typeof nav.permissions.query ) {
+				return Promise.resolve( 'prompt' );
+			}
+			return Promise.resolve()
+				.then( function () {
+					return nav.permissions.query( { name: 'geolocation' } );
+				} )
+				.then( function ( status ) {
+					var state = status && status.state;
+					return 'granted' === state || 'denied' === state ? state : 'prompt';
+				}, function () {
+					return 'prompt';
+				} );
+		}
+
+		/**
+		 * The app's explanation before the browser asks (#233): the frame's
+		 * dialog (`[data-site-pwa-locate]`) with the screen's reason, Continue
+		 * and Not now. Not now, Escape or the app going out of sight answer
+		 * `cancelled`; a page without the dialog goes straight to the browser.
+		 *
+		 * @param {string} reason The screen's reason, plain text.
+		 * @return {Promise<void>} Resolves on Continue.
+		 */
+		function explain( reason ) {
+			var doc = env.document;
+			var box = doc && 'function' === typeof doc.querySelector ? doc.querySelector( '[data-site-pwa-locate]' ) : null;
+			if ( ! box ) {
+				return Promise.resolve();
+			}
+			var text = box.querySelector( '[data-locate-reason]' );
+			var go = box.querySelector( '[data-locate-continue]' );
+			var no = box.querySelector( '[data-locate-cancel]' );
+			var before = doc.activeElement;
+			if ( text ) {
+				text.textContent = 'string' === typeof reason && '' !== reason ? reason : box.getAttribute( 'data-reason' ) || '';
+			}
+			box.hidden = false;
+			hook.busy( 'site-pwa-locate', true );
+			if ( go && 'function' === typeof go.focus ) {
+				go.focus();
+			}
+			return new Promise( function ( resolve, reject ) {
+				function done( yes ) {
+					box.hidden = true;
+					hook.busy( 'site-pwa-locate', false );
+					if ( go ) {
+						go.removeEventListener( 'click', accept );
+					}
+					if ( no ) {
+						no.removeEventListener( 'click', dismiss );
+					}
+					doc.removeEventListener( 'keydown', key );
+					doc.removeEventListener( 'visibilitychange', hide );
+					if ( before && 'function' === typeof before.focus ) {
+						before.focus();
+					}
+					if ( yes ) {
+						resolve();
+					} else {
+						reject( refusal( ERRORS.CANCELLED ) );
+					}
+				}
+				function accept() {
+					done( true );
+				}
+				function dismiss() {
+					done( false );
+				}
+				function key( event ) {
+					if ( 'Escape' === event.key ) {
+						done( false );
+					}
+				}
+				function hide() {
+					if ( 'hidden' === doc.visibilityState ) {
+						done( false );
+					}
+				}
+				if ( go ) {
+					go.addEventListener( 'click', accept );
+				}
+				if ( no ) {
+					no.addEventListener( 'click', dismiss );
+				}
+				doc.addEventListener( 'keydown', key );
+				doc.addEventListener( 'visibilitychange', hide );
+			} );
+		}
+
+		/**
+		 * A whole number of milliseconds within bounds, or the default.
+		 *
+		 * @param {*}      value    The value given.
+		 * @param {number} fallback The default.
+		 * @param {number} most     The most allowed.
+		 * @return {number} The value.
+		 */
+		function bounded( value, fallback, most ) {
+			return 'number' === typeof value && isFinite( value ) && value >= 0 ? Math.min( most, Math.round( value ) ) : fallback;
+		}
+
+		/**
+		 * The phone's position (#233), after the app's explanation while the
+		 * browser has yet to ask, unless the person turned Location off on
+		 * this device. The app sends it nowhere: the screen decides.
+		 *
+		 * @param {Object} options `reason` (plain text for the explanation),
+		 *                         `accuracy` (`high` asks for the GPS),
+		 *                         `timeout` and `maxAge` in milliseconds, and
+		 *                         `notice: false` to leave the messages to the caller.
+		 * @return {Promise<Object>} The contract's result, value `{ latitude, longitude, accuracy, at }`.
+		 */
+		function locate( options ) {
+			var opts = options || {};
+			var told = false !== opts.notice;
+			return run( 'locate', function () {
+				return Promise.resolve().then( function () {
+					return position( opts );
+				} ).catch( function ( err ) {
+					if ( told && err && err.siteNotice ) {
+						notice( env.document, err.siteNotice );
+					}
+					throw err;
+				} );
+			} );
+		}
+
+		/**
+		 * The work of `locate()`, rejecting with the contract's code and the
+		 * notice that says it.
+		 *
+		 * @param {Object} opts The options of `locate()`.
+		 * @return {Promise<Object>} The position.
+		 */
+		function position( opts ) {
+			if ( switchedOff( LOCATE_KEY ) ) {
+				throw Object.assign( refusal( ERRORS.DENIED ), { siteNotice: 'data-locate-off' } );
+			}
+			if ( locating ) {
+				throw refusal( ERRORS.FAILED );
+			}
+			locating = true;
+			return permission()
+				.then( function ( state ) {
+					if ( 'denied' === state ) {
+						throw Object.assign( refusal( ERRORS.DENIED ), { siteNotice: 'data-locate-denied' } );
+					}
+					return 'granted' === state ? null : explain( opts.reason );
+				} )
+				.then( function () {
+					return new Promise( function ( resolve, reject ) {
+						env.navigator.geolocation.getCurrentPosition(
+							resolve,
+							function ( err ) {
+								var denied = err && 1 === err.code;
+								reject( Object.assign( refusal( denied ? ERRORS.DENIED : ERRORS.FAILED ), { siteNotice: denied ? 'data-locate-denied' : 'data-locate-failed' } ) );
+							},
+							{
+								enableHighAccuracy: 'high' === opts.accuracy,
+								timeout: bounded( opts.timeout, LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX ),
+								maximumAge: bounded( opts.maxAge, LOCATE_AGE, Number.MAX_SAFE_INTEGER ),
+							}
+						);
+					} );
+				} )
+				.then( function ( found ) {
+					locating = false;
+					var c = found && found.coords;
+					if ( ! c || ! isFinite( c.latitude ) || ! isFinite( c.longitude ) ) {
+						throw Object.assign( refusal( ERRORS.FAILED ), { siteNotice: 'data-locate-failed' } );
+					}
+					return { latitude: c.latitude, longitude: c.longitude, accuracy: isFinite( c.accuracy ) ? c.accuracy : null, at: 'number' === typeof found.timestamp ? found.timestamp : Date.now() };
+				}, function ( err ) {
+					locating = false;
+					throw err;
+				} );
+		}
+
 		/** Tell the app the person leaves it on purpose. */
 		function leaving() {
 			var doc = env.document;
@@ -824,6 +1034,7 @@
 			share: share,
 			vibrate: vibrate,
 			scan: scan,
+			locate: locate,
 			installed: function () {
 				return installed( env );
 			},
@@ -831,7 +1042,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -861,4 +1072,5 @@
 	window.SitePwa.installed = device.installed;
 	window.SitePwa.vibrate = device.vibrate;
 	window.SitePwa.scan = device.scan;
+	window.SitePwa.locate = device.locate;
 }() );
