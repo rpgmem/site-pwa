@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 16:21+0000\n"
+"POT-Creation-Date: 2026-12-05 16:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1540,7 +1540,7 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
-#: src/push/dispatch.php:234
+#: src/push/dispatch.php:278
 msgid "Notifications work on this device."
 msgstr ""
 
@@ -1616,7 +1616,7 @@ msgid "Startup images: an iPhone or iPad shows a picture while the installed app
 msgstr ""
 
 #: templates/docs/developers.php:14
-msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
+msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, with up to two buttons that each open a place on this site, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
 msgstr ""
 
 #: templates/docs/developers.php:15

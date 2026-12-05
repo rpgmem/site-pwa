@@ -31,7 +31,7 @@ use SitePwa\Settings;
  * on push services; each account receives it only while the app is there for
  * it (Access::allows()) and while it wants that kind (Types::wants()).
  *
- * @phpstan-type Message array{title: string, body: string, url: string, tag: string, image?: string, badge?: int}
+ * @phpstan-type Message array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>}
  */
 final class Dispatch {
 
@@ -52,6 +52,13 @@ final class Dispatch {
 	public const BODY_MAX  = 240;
 
 	/**
+	 * The most buttons a message carries, and the longest label of one, in
+	 * characters (#245): what a notification shows beside its text.
+	 */
+	public const ACTIONS_MAX      = 2;
+	public const ACTION_TITLE_MAX = 40;
+
+	/**
 	 * Wire the action and the delivery.
 	 */
 	public static function register(): void {
@@ -69,11 +76,12 @@ final class Dispatch {
 	/**
 	 * A message as it is sent: plain title and body cut to length, a same-site
 	 * URL (the app's home otherwise), a tag, and the count for the app's icon
-	 * when the consumer gives one (`badge`, a whole number, #141); null
-	 * without a title.
+	 * when the consumer gives one (`badge`, a whole number, #141), and up to
+	 * `ACTIONS_MAX` buttons (`actions`, each a plain title and a same-site
+	 * URL, #245); null without a title.
 	 *
 	 * @param mixed $message The consumer's message.
-	 * @return array{title: string, body: string, url: string, tag: string, badge?: int}|null
+	 * @return array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>}|null
 	 */
 	public static function message( $message ): ?array {
 		if ( ! is_array( $message ) ) {
@@ -97,7 +105,40 @@ final class Dispatch {
 		if ( is_int( $message['badge'] ?? null ) && $message['badge'] >= 0 ) {
 			$sent['badge'] = min( $message['badge'], Badge::MAX );
 		}
+		$actions = self::actions( $message['actions'] ?? null );
+		if ( array() !== $actions ) {
+			$sent['actions'] = $actions;
+		}
 		return $sent;
+	}
+
+	/**
+	 * A message's buttons (#245): each a plain title and a URL on this site,
+	 * the first `ACTIONS_MAX` that are both. Anything else is dropped, never
+	 * the message.
+	 *
+	 * @param mixed $given The consumer's `actions`.
+	 * @return list<array{title: string, url: string}>
+	 */
+	public static function actions( $given ): array {
+		$kept = array();
+		foreach ( is_array( $given ) ? $given : array() as $action ) {
+			if ( count( $kept ) >= self::ACTIONS_MAX ) {
+				break;
+			}
+			if ( ! is_array( $action ) ) {
+				continue;
+			}
+			$title = mb_substr( sanitize_text_field( (string) ( is_scalar( $action['title'] ?? null ) ? $action['title'] : '' ) ), 0, self::ACTION_TITLE_MAX );
+			$url   = Screens::sameSite( $action['url'] ?? '' );
+			if ( '' !== $title && '' !== $url ) {
+				$kept[] = array(
+					'title' => $title,
+					'url'   => $url,
+				);
+			}
+		}
+		return $kept;
 	}
 
 	/**
@@ -216,6 +257,9 @@ final class Dispatch {
 		}
 		if ( isset( $message['badge'] ) ) {
 			$data['badge'] = $message['badge'];
+		}
+		if ( isset( $message['actions'] ) ) {
+			$data['actions'] = $message['actions'];
 		}
 		if ( '' !== $open ) {
 			$data['open'] = $open;
