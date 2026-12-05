@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 13:09+0000\n"
+"POT-Creation-Date: 2026-12-05 13:35+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -209,7 +209,7 @@ msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
 #: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
-#: src/app/frame.php:739 templates/screen-more.php:44
+#: src/app/frame.php:748 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:119
 msgid "Notifications"
 msgstr "Notificações"
@@ -976,7 +976,7 @@ msgstr "Página de instalação"
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:665 src/app/frame.php:737
+#: src/admin/settings-page.php:665 src/app/frame.php:746
 #: src/app/manifest.php:99 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
@@ -1410,24 +1410,24 @@ msgstr "Usuário ou e-mail"
 msgid "Type what identifies your account."
 msgstr "Digite o que identifica a sua conta."
 
-#: src/app/frame.php:731 templates/screen-account.php:16
+#: src/app/frame.php:740 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:733 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:742 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:735 templates/screen-more.php:36
+#: src/app/frame.php:744 templates/screen-more.php:36
 #: templates/screen-preferences.php:29 templates/screen-preferences.php:31
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:742 src/app/frame.php:745
+#: src/app/frame.php:751 src/app/frame.php:754
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:747 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:756 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr "Início"
@@ -1619,10 +1619,14 @@ msgid "Another plugin adds screens to the app through the site_pwa_register_scre
 msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home, envia notificações pela ação site_pwa_push, declarando os tipos com o filtro site_pwa_push_types, e coloca uma contagem no ícone do app instalado por site_pwa_badge. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
 
 #: templates/docs/developers.php:15
+msgid "The helpers that reach the phone share one contract on window.SitePwa: api names its version, supports( name ) says beforehand whether the app offers a helper and the browser can do it, and every helper that waits answers { ok, value } or { ok: false, error }, the error one of unsupported, denied, cancelled or failed."
+msgstr "Os recursos que alcançam o celular seguem um só contrato em window.SitePwa: api informa a versão, supports( name ) diz de antemão se o aplicativo oferece um recurso e se o navegador consegue usá-lo, e todo recurso que espera responde { ok, value } ou { ok: false, error }, sendo o erro unsupported, denied, cancelled ou failed."
+
+#: templates/docs/developers.php:16
 msgid "In the browser, a screen can keep the phone's screen on while it shows something read from a distance, with window.SitePwa.keepAwake( name, true ), and let go with false; the app asks for it again each time the page is shown."
 msgstr "No navegador, uma tela pode manter a tela do celular acesa enquanto mostra algo lido à distância, com window.SitePwa.keepAwake( name, true ), e liberá-la com false; o aplicativo pede de novo cada vez que a página volta a aparecer."
 
-#: templates/docs/developers.php:16
+#: templates/docs/developers.php:17
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 

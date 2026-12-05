@@ -347,6 +347,7 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertSame( '', ob_get_clean() );
 		self::assertTrue( wp_style_is( 'theme-style', 'enqueued' ) );
 		self::assertFalse( wp_style_is( Frame::HANDLE, 'enqueued' ) );
+		self::assertFalse( wp_script_is( Frame::DEVICE_HANDLE, 'enqueued' ) );
 		self::assertTrue( Frame::adminBar( true ) );
 		self::assertSame( 'Title', Frame::title( 'Title' ) );
 		self::assertSame( array(), Frame::robots( array() ) );

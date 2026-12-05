@@ -241,6 +241,23 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 
 `SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
 
+## Reaching the phone
+
+The app offers plugins helpers on `window.SitePwa` that reach the phone (keeping the screen on, and the ones listed in #218 as they land), so a plugin calls one function and the app handles each browser's differences, the permission, the fallback and the clean-up. Every helper shares one contract (#221):
+
+```js
+if ( window.SitePwa && window.SitePwa.supports( 'keepAwake' ) ) {
+	// The app offers it and this browser can do it.
+}
+```
+
+- `SitePwa.api` is the contract's version, `1` today. It rises only for a change that breaks a caller of the previous one; a new helper or a new code does not raise it.
+- `SitePwa.supports( name )` says, before any call, whether the app offers that helper and this browser can do it. It asks for no permission and opens no device, so a screen can decide what to draw from it. An unknown name answers `false`.
+- `SitePwa.errors` names the only codes a helper answers with: `UNSUPPORTED` (`'unsupported'`), `DENIED` (`'denied'`, the person or a policy refused a permission), `CANCELLED` (`'cancelled'`, the person closed it) and `FAILED` (`'failed'`, anything else).
+- A helper that waits on the browser returns a Promise that always resolves, never rejects and never throws: `{ ok: true, value }` or `{ ok: false, error }`, `error` one of those codes. A browser that lacks the feature answers `unsupported` without being asked.
+
+The contract is printed in the head of every app page, before any other plugin's script, so a plugin needs no dependency on its handle and no wait for an event. Outside the app `window.SitePwa` is not defined: guard with `window.SitePwa &&`, as above. `keepAwake()` and `busy()` predate the contract and answer synchronously, as documented below.
+
 ## Keeping the screen on
 
 A screen that is read or scanned from a distance (a presence code, a check-in QR, a terminal on a stand) asks the app to keep the phone's screen on while it shows, and lets go when it is done (#219):

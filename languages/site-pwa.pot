@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 13:09+0000\n"
+"POT-Creation-Date: 2026-12-05 13:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -210,7 +210,7 @@ msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
 #: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
-#: src/app/frame.php:739 templates/screen-more.php:44
+#: src/app/frame.php:748 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:119
 msgid "Notifications"
 msgstr ""
@@ -977,7 +977,7 @@ msgstr ""
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr ""
 
-#: src/admin/settings-page.php:665 src/app/frame.php:737
+#: src/admin/settings-page.php:665 src/app/frame.php:746
 #: src/app/manifest.php:99 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
@@ -1411,24 +1411,24 @@ msgstr ""
 msgid "Type what identifies your account."
 msgstr ""
 
-#: src/app/frame.php:731 templates/screen-account.php:16
+#: src/app/frame.php:740 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:733 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:742 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:735 templates/screen-more.php:36
+#: src/app/frame.php:744 templates/screen-more.php:36
 #: templates/screen-preferences.php:29 templates/screen-preferences.php:31
 msgid "Preferences"
 msgstr ""
 
-#: src/app/frame.php:742 src/app/frame.php:745
+#: src/app/frame.php:751 src/app/frame.php:754
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:747 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:756 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr ""
@@ -1620,10 +1620,14 @@ msgid "Another plugin adds screens to the app through the site_pwa_register_scre
 msgstr ""
 
 #: templates/docs/developers.php:15
-msgid "In the browser, a screen can keep the phone's screen on while it shows something read from a distance, with window.SitePwa.keepAwake( name, true ), and let go with false; the app asks for it again each time the page is shown."
+msgid "The helpers that reach the phone share one contract on window.SitePwa: api names its version, supports( name ) says beforehand whether the app offers a helper and the browser can do it, and every helper that waits answers { ok, value } or { ok: false, error }, the error one of unsupported, denied, cancelled or failed."
 msgstr ""
 
 #: templates/docs/developers.php:16
+msgid "In the browser, a screen can keep the phone's screen on while it shows something read from a distance, with window.SitePwa.keepAwake( name, true ), and let go with false; the app asks for it again each time the page is shown."
+msgstr ""
+
+#: templates/docs/developers.php:17
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 

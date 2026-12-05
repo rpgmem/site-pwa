@@ -33,6 +33,13 @@ final class Frame {
 	public const REGISTER_HANDLE = 'site-pwa-register';
 
 	/**
+	 * Handle of the device contract (#221): `SitePwa.api`, `supports()` and
+	 * `errors`, printed in the head so it is there before any other
+	 * plugin's script.
+	 */
+	public const DEVICE_HANDLE = 'site-pwa-device';
+
+	/**
 	 * Handle of the Share / Copy link script on a post.
 	 */
 	public const SHARE_HANDLE = 'site-pwa-share';
@@ -485,6 +492,8 @@ final class Frame {
 		$js  = Plugin::asset( 'assets/js/register.js' );
 		wp_enqueue_style( self::HANDLE, Plugin::url() . $css, array(), Plugin::assetVersion( $css ) );
 		wp_add_inline_style( self::HANDLE, Identity::css() );
+		$device = Plugin::asset( 'assets/js/device.js' );
+		wp_enqueue_script( self::DEVICE_HANDLE, Plugin::url() . $device, array(), Plugin::assetVersion( $device ), array( 'in_footer' => false ) );
 		wp_enqueue_script(
 			self::REGISTER_HANDLE,
 			Plugin::url() . $js,

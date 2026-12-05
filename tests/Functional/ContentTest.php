@@ -138,6 +138,10 @@ final class ContentTest extends WP_UnitTestCase {
 		self::assertTrue( Frame::active() );
 		Frame::enqueue();
 		self::assertTrue( wp_script_is( Frame::SHARE_HANDLE, 'enqueued' ) );
+		// The device contract is in the head, before any other plugin's script (#221).
+		self::assertTrue( wp_script_is( Frame::DEVICE_HANDLE, 'enqueued' ) );
+		self::assertContains( Frame::DEVICE_HANDLE, wp_scripts()->queue );
+		self::assertNotSame( 1, wp_scripts()->get_data( Frame::DEVICE_HANDLE, 'group' ), 'printed in the head' );
 		self::assertSame( 'Reunião de pais – Escola Viva', Frame::title( 'x' ) );
 		self::assertFalse( Frame::adminBar( true ) );
 	}
