@@ -108,6 +108,18 @@
 	} );
 
 	/**
+	 * The fallback decoder's address, from the scanner the frame or the
+	 * `site_pwa_device` action prints (#231, #251); empty where neither did.
+	 *
+	 * @param {Document} doc The document.
+	 * @return {string} The address.
+	 */
+	function decoderUrl( doc ) {
+		var box = doc && 'function' === typeof doc.querySelector ? doc.querySelector( '[data-site-pwa-scanner]' ) : null;
+		return box ? box.getAttribute( 'data-decoder' ) || '' : '';
+	}
+
+	/**
 	 * The detectors of the helpers the app offers, by name. Each answers
 	 * whether this browser can do it; a helper joins here in the PR that
 	 * adds it.
@@ -143,6 +155,9 @@
 			},
 			scan: function () {
 				return !! nav.mediaDevices && 'function' === typeof nav.mediaDevices.getUserMedia;
+			},
+			qrReader: function () {
+				return 'function' === typeof env.BarcodeDetector || '' !== decoderUrl( doc );
 			},
 			share: function () {
 				return 'function' === typeof nav.share || copy();
@@ -763,8 +778,9 @@
 				var canvas = env.document.createElement( 'canvas' );
 				var context = canvas.getContext( '2d', { willReadFrequently: true } );
 				return function ( video ) {
-					var width = video.videoWidth;
-					var height = video.videoHeight;
+					// A video, an image or a canvas: each names its size differently.
+					var width = video.videoWidth || video.naturalWidth || video.width;
+					var height = video.videoHeight || video.naturalHeight || video.height;
 					if ( ! width || ! height || ! context ) {
 						return Promise.resolve( null );
 					}
@@ -926,6 +942,30 @@
 						.catch( function ( err ) {
 							finish( err );
 						} );
+				} );
+			} );
+		}
+
+		/**
+		 * The decoder alone, for a screen that draws its own camera (#251): a
+		 * terminal reading one code after another inside its own view.
+		 * `detect( source )` takes a video, an image or a canvas and resolves
+		 * `{ text, format }`, or null when it holds no code. Where the browser
+		 * has no `BarcodeDetector`, the app's decoder is loaded once, and reads
+		 * QR codes only.
+		 *
+		 * @param {Object} options `formats`, default `[ 'qr_code' ]`.
+		 * @return {Promise<Object>} The contract's result, value `{ detect }`.
+		 */
+		function qrReader( options ) {
+			return run( 'qrReader', function () {
+				var formats = options && Array.isArray( options.formats ) && options.formats.length > 0
+					? options.formats.filter( function ( f ) {
+						return 'string' === typeof f;
+					} )
+					: [ 'qr_code' ];
+				return reader( formats, decoderUrl( env.document ) ).then( function ( read ) {
+					return { detect: read };
 				} );
 			} );
 		}
@@ -1869,6 +1909,7 @@
 			share: share,
 			vibrate: vibrate,
 			scan: scan,
+			qrReader: qrReader,
 			locate: locate,
 			motion: motion,
 			pickFile: pickFile,
@@ -1883,7 +1924,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { decoderUrl: decoderUrl, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1919,6 +1960,7 @@
 	window.SitePwa.installed = device.installed;
 	window.SitePwa.vibrate = device.vibrate;
 	window.SitePwa.scan = device.scan;
+	window.SitePwa.qrReader = device.qrReader;
 	window.SitePwa.locate = device.locate;
 	window.SitePwa.motion = device.motion;
 	window.SitePwa.pickFile = device.pickFile;
