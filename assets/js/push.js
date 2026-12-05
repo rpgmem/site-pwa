@@ -51,7 +51,10 @@
 	 * @return {boolean} Installed.
 	 */
 	function installed( win ) {
-		return true === win.navigator.standalone || ( 'function' === typeof win.matchMedia && win.matchMedia( '(display-mode: standalone)' ).matches );
+		// The device contract's check (device.js, #227), printed in the head;
+		// a page without it is not the installed app.
+		var app = win.SitePwa;
+		return !! ( app && 'function' === typeof app.installed && app.installed() );
 	}
 
 	/**

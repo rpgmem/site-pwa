@@ -42,7 +42,7 @@ function browser( { subscription = null, permission = 'default', answer = 'grant
 			navigator: { userAgent: agent, maxTouchPoints: 5, standalone, serviceWorker: { ready: Promise.resolve( { pushManager } ) } },
 			PushManager: function () {},
 			Notification: { permission, requestPermission: vi.fn( () => Promise.resolve( answer ) ) },
-			matchMedia: () => ( { matches: standalone } ),
+			SitePwa: { installed: () => standalone },
 			fetch,
 		},
 	};

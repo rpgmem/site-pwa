@@ -14,6 +14,8 @@
  * - A helper that waits on the browser returns a Promise that always
  *   resolves, never rejects and never throws: `{ ok: true, value }` or
  *   `{ ok: false, error }`, `error` one of `SitePwa.errors`.
+ * - `SitePwa.installed()` answers at once whether the page runs as the
+ *   installed app, the one check every script in the app shares.
  * - A hold is the other shape: something a screen keeps on by a name of its
  *   own until it lets go (`busy()`, `keepAwake()`). It answers at once
  *   whether anything holds it, because the caller cannot wait on a state
@@ -71,6 +73,25 @@
 				return 'function' === typeof nav.share || copy();
 			},
 		};
+	}
+
+	/**
+	 * Whether the page runs as the installed app: `display-mode: standalone`,
+	 * or iOS's own `navigator.standalone`. A page opened in a browser tab, or
+	 * from a link inside another app, is not.
+	 *
+	 * @param {Object} env `navigator` and `matchMedia`.
+	 * @return {boolean} Whether it runs installed.
+	 */
+	function installed( env ) {
+		try {
+			if ( env.navigator && true === env.navigator.standalone ) {
+				return true;
+			}
+			return 'function' === typeof env.matchMedia && true === env.matchMedia( '(display-mode: standalone)' ).matches;
+		} catch {
+			return false;
+		}
 	}
 
 	/**
@@ -455,15 +476,22 @@
 			isAwake: wake.isAwake,
 			copy: copy,
 			share: share,
+			installed: function () {
+				return installed( env );
+			},
 		};
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, LEAVING: LEAVING, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
-	var device = create( { navigator: window.navigator, document: document } );
+	var device = create( {
+		navigator: window.navigator,
+		document: document,
+		matchMedia: 'function' === typeof window.matchMedia ? window.matchMedia.bind( window ) : null,
+	} );
 	window.SitePwa = window.SitePwa || {};
 	window.SitePwa.api = device.api;
 	window.SitePwa.errors = device.errors;
@@ -474,4 +502,5 @@
 	window.SitePwa.isAwake = device.isAwake;
 	window.SitePwa.copy = device.copy;
 	window.SitePwa.share = device.share;
+	window.SitePwa.installed = device.installed;
 }() );

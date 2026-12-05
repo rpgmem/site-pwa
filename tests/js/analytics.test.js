@@ -7,8 +7,8 @@ const { start, consent, location, permalink, configured } = require( '../../asse
 function fakeWindow( href, standalone = false ) {
 	return {
 		location: { href },
-		navigator: { standalone },
-		matchMedia: () => ( { matches: false } ),
+		navigator: {},
+		SitePwa: { installed: () => standalone },
 	};
 }
 
