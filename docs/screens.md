@@ -257,9 +257,31 @@ if ( window.SitePwa && window.SitePwa.supports( 'keepAwake' ) ) {
 - `SitePwa.installed()` answers at once whether the page runs as the installed app (opened from the home screen, `display-mode: standalone` or iOS's `navigator.standalone`) rather than in a browser tab, the same check the app's own scripts use (#227). Inside the frame a person can still reach a screen from a tab, so a screen that only makes sense installed asks this rather than guessing.
 - A helper that waits on the browser returns a Promise that always resolves, never rejects and never throws: `{ ok: true, value }` or `{ ok: false, error }`, `error` one of those codes. A browser that lacks the feature answers `unsupported` without being asked.
 
-The contract is printed in the head of every app page, before any other plugin's script, so a plugin needs no dependency on its handle and no wait for an event. Outside the app `window.SitePwa` is not defined: guard with `window.SitePwa &&`, as above.
+The contract is printed in the head of every app page, before any other plugin's script, so a plugin needs no dependency on its handle and no wait for an event. Outside the app `window.SitePwa` is defined only on a page that asked for it ("Outside the app" below): guard with `window.SitePwa &&`, as above.
 
 A **hold** is the contract's second shape: something a screen keeps on under a name of its own until it lets go, `busy()` and `keepAwake()` below. A hold answers at once whether anything holds it, never a Promise, because the browser can take the state back at any moment (a wake lock is dropped whenever the page hides) and the app is the one that asks for it again.
+
+## Outside the app
+
+A plugin's own page that the app does not draw (a check-in code on a projector, a terminal at the door, an admin screen) gets the same helpers with one action, fired before its footer scripts (#251):
+
+```php
+do_action( 'site_pwa_device' );
+```
+
+- Without Site PWA the action does nothing, so the page needs no check. With it, `device.js` and its stylesheet are enqueued and the markup the helpers read (the short notice, the camera dialog, the location explanation) is printed once, at `wp_print_footer_scripts` or `admin_print_footer_scripts`, before the scripts. A page that is its own document calls `wp_print_footer_scripts()`.
+- It works whatever the app's access setting: the library is not the app. Inside the app the frame already has it, and the action adds nothing.
+- The script loads in the footer. A page script that uses `window.SitePwa` at once names `site-pwa-device` as a dependency only when the version below is not 0 (a dependency on a handle nobody registered drops the script), or waits for `DOMContentLoaded`.
+- `store()` keeps data for a signed-in account, as in the app. For a visitor it answers `unsupported`, and the page removes what an account left on that browser, as signing out does.
+
+Two filters answer the rest on the server, without a function to call:
+
+```php
+$api  = (int) apply_filters( 'site_pwa_device_api', 0 );        // SitePwa.api, 0 without Site PWA.
+$urls = (array) apply_filters( 'site_pwa_device_assets', array() ); // What the helpers load.
+```
+
+`site_pwa_device_api` lets a plugin refuse what depends on the helpers (an installable page that reads codes, say) while Site PWA is missing. `site_pwa_device_assets` lists the same-site addresses as the page requests them (the script and the stylesheet with their `?ver=`, and the QR decoder), so a page with its own worker keeps them for offline use; refresh that list when the worker updates.
 
 ## Keeping the screen on
 
@@ -325,6 +347,19 @@ if ( result.ok ) {
 - The person closing the dialog, pressing Escape or leaving the app answers `cancelled`; a refused camera answers `denied`; no camera answers `unsupported`; a scan asked while one is open answers `failed`. `supports( 'scan' )` says beforehand whether a camera can be asked for.
 - The camera stops on every exit, the screen stays on and the app does not reload onto a new release while the dialog is open, and a read vibrates the phone briefly, unless the person turned Vibration off.
 - `text` comes from whatever was in front of the camera: treat it as untrusted input, and check it is the kind of code you expect before acting on it.
+
+A screen that draws its own camera, and reads one code after another without a dialog (a terminal at the door), takes the decoder alone (#251):
+
+```js
+const result = await window.SitePwa.qrReader();
+if ( result.ok ) {
+	const found = await result.value.detect( video ); // A video, an image or a canvas.
+	// found is { text, format }, or null when the frame holds no code.
+}
+```
+
+- `SitePwa.qrReader( { formats } )` answers `{ detect }`: the browser's `BarcodeDetector` where there is one, otherwise the plugin's decoder, loaded once, which reads QR codes only (another format answers `unsupported`). A decoder that cannot load answers `failed`, and the next call tries again.
+- The camera, the permission and the loop are the screen's: `qrReader()` opens nothing. `supports( 'qrReader' )` says beforehand whether either reader is there.
 
 ## Location
 
@@ -435,7 +470,7 @@ button.addEventListener( 'click', async () => {
 - `orientation: 'landscape'` or `'portrait'` locks the screen where the browser lets it (Android, in fullscreen); `orientation` in the value says whether it held, and a refusal does not fail the call.
 - The screen stays lit through the app's own wake hook, under the name `site-pwa-kiosk`, and `<html>` carries `site-pwa-kiosk`, which hides the app's header and bottom navigation.
 - It ends once: on `exit()`, or when the person leaves fullscreen (Back, a swipe). The frame comes back, the orientation is unlocked, the screen may sleep again and `onExit` is called.
-- One kiosk at a time; a second call answers `failed`. It is for a screen in the people's app; the attendance terminal is Free Form Certificate's own.
+- One kiosk at a time; a second call answers `failed`. It works on a page outside the app too ("Outside the app"), where there is no header or navigation to hide.
 
 ## Receiving what other apps share
 

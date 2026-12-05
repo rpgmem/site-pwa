@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 16:47+0000\n"
+"POT-Creation-Date: 2026-12-05 18:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1636,46 +1636,54 @@ msgid "window.SitePwa.scan() opens the app's camera dialog and answers the text 
 msgstr ""
 
 #: templates/docs/developers.php:19
-msgid "window.SitePwa.locate( { reason } ) answers the phone's position after the app explains why, in its own dialog, while the browser has yet to ask; it answers denied without asking when the person turned Location off under More → Preferences, and the app sends the position nowhere."
+msgid "window.SitePwa.qrReader() hands a screen that draws its own camera the decoder alone: detect( source ) reads one frame of a video, an image or a canvas and answers the code it holds, or nothing, with the browser's reader or the plugin's QR decoder."
 msgstr ""
 
 #: templates/docs/developers.php:20
-msgid "window.SitePwa.motion( listener, { orientation } ) hands the phone's motion, or its tilt, to the screen until it calls stop(); on an iPhone, call it from a tap, and the app asks the phone once for every plugin. It answers denied without asking when the person turned Motion sensors off under More → Preferences."
+msgid "A plugin's own page outside the app gets the same helpers with do_action( 'site_pwa_device' ) before its footer, whether or not the app is switched on; the site_pwa_device_api filter answers the contract's version, 0 without this plugin, and site_pwa_device_assets the addresses the helpers load, for a page that works offline."
 msgstr ""
 
 #: templates/docs/developers.php:21
-msgid "window.SitePwa.audioLevel( listener ) hands the screen how loud it is around the phone, never the sound itself, and stops the microphone when the screen calls stop(), when the app goes out of sight and when the page is left. It answers denied without asking when the person turned Microphone level off under More → Preferences."
+msgid "window.SitePwa.locate( { reason } ) answers the phone's position after the app explains why, in its own dialog, while the browser has yet to ask; it answers denied without asking when the person turned Location off under More → Preferences, and the app sends the position nowhere."
 msgstr ""
 
 #: templates/docs/developers.php:22
-msgid "window.SitePwa.pickFile( { accept, maxBytes } ) lets the person choose a file and hands it to the screen, after checking its kind and size with the app's own notices; the app uploads nothing, and the lock does not ask again on the way back from the picker."
+msgid "window.SitePwa.motion( listener, { orientation } ) hands the phone's motion, or its tilt, to the screen until it calls stop(); on an iPhone, call it from a tap, and the app asks the phone once for every plugin. It answers denied without asking when the person turned Motion sensors off under More → Preferences."
 msgstr ""
 
 #: templates/docs/developers.php:23
-msgid "window.SitePwa.kiosk( { orientation } ) hands the display to one screen: fullscreen where the browser offers it, the orientation locked where it can be, the screen kept lit and the app's header and navigation hidden, until the person leaves fullscreen or the screen calls exit()."
+msgid "window.SitePwa.audioLevel( listener ) hands the screen how loud it is around the phone, never the sound itself, and stops the microphone when the screen calls stop(), when the app goes out of sight and when the page is left. It answers denied without asking when the person turned Microphone level off under More → Preferences."
 msgstr ""
 
 #: templates/docs/developers.php:24
-msgid "window.SitePwa.store( namespace ) gives a plugin a place on the phone for its own data, for the signed-in account only: the app removes what another account left on each load, and everything on sign-out."
+msgid "window.SitePwa.pickFile( { accept, maxBytes } ) lets the person choose a file and hands it to the screen, after checking its kind and size with the app's own notices; the app uploads nothing, and the lock does not ask again on the way back from the picker."
 msgstr ""
 
 #: templates/docs/developers.php:25
-msgid "A plugin puts the installed app in the phone's share sheet by naming one of its screens through the site_pwa_share_target filter; that screen opens with the shared title, text and link in its address, after the sign-in when needed."
+msgid "window.SitePwa.kiosk( { orientation } ) hands the display to one screen: fullscreen where the browser offers it, the orientation locked where it can be, the screen kept lit and the app's header and navigation hidden, until the person leaves fullscreen or the screen calls exit()."
 msgstr ""
 
 #: templates/docs/developers.php:26
-msgid "A plugin makes the installed app open a kind of link (web+ followed by a name, mailto: or tel:) through the site_pwa_protocol_handlers filter, and a kind of file through site_pwa_file_handlers; the screen it names opens with the link in its address, or reads the files in the browser with SitePwa.openedFiles()."
+msgid "window.SitePwa.store( namespace ) gives a plugin a place on the phone for its own data, for the signed-in account only: the app removes what another account left on each load, and everything on sign-out."
 msgstr ""
 
 #: templates/docs/developers.php:27
-msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
+msgid "A plugin puts the installed app in the phone's share sheet by naming one of its screens through the site_pwa_share_target filter; that screen opens with the shared title, text and link in its address, after the sign-in when needed."
 msgstr ""
 
 #: templates/docs/developers.php:28
-msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgid "A plugin makes the installed app open a kind of link (web+ followed by a name, mailto: or tel:) through the site_pwa_protocol_handlers filter, and a kind of file through site_pwa_file_handlers; the screen it names opens with the link in its address, or reads the files in the browser with SitePwa.openedFiles()."
 msgstr ""
 
 #: templates/docs/developers.php:29
+msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
+msgstr ""
+
+#: templates/docs/developers.php:30
+msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgstr ""
+
+#: templates/docs/developers.php:31
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 
@@ -1973,93 +1981,33 @@ msgstr ""
 msgid "Test mode."
 msgstr ""
 
-#: templates/frame.php:78
-msgid "Copied."
-msgstr ""
-
-#: templates/frame.php:78
-msgid "Link copied."
-msgstr ""
-
-#: templates/frame.php:78
-msgid "Location is blocked for this site. Allow it in the browser or phone settings."
-msgstr ""
-
-#: templates/frame.php:78
-msgid "Location is off for the app. Turn it on under More → Preferences."
-msgstr ""
-
-#. translators: %s: the largest size allowed, such as 5 MB
-#: templates/frame.php:78
-#, php-format
-msgid "This file is too large. The limit is %s."
-msgstr ""
-
-#: templates/frame.php:78
-msgid "This kind of file is not accepted here."
-msgstr ""
-
-#: templates/frame.php:78
-msgid "Your location could not be found. Try again in a moment."
-msgstr ""
-
-#: templates/frame.php:80
-msgid "Point the camera at the code."
-msgstr ""
-
-#: templates/frame.php:82
-msgid "Scan a code"
-msgstr ""
-
-#: templates/frame.php:85
-msgid "Close"
-msgstr ""
-
-#: templates/frame.php:95
-msgid "This screen needs to know where you are."
-msgstr ""
-
-#: templates/frame.php:98
-msgid "Use your location"
-msgstr ""
-
-#: templates/frame.php:100
-msgid "Your phone will ask next. The app keeps nothing; only this screen receives it."
-msgstr ""
-
-#: templates/frame.php:102 templates/partial-lock.php:36
-#: templates/screen-home.php:144 templates/screen-home.php:174
-#: templates/screen-home.php:184 templates/site-banner.php:24
-msgid "Not now"
-msgstr ""
-
-#: templates/frame.php:103 templates/frame.php:116
-msgid "Continue"
-msgstr ""
-
-#: templates/frame.php:109
+#: templates/frame.php:81
 msgid "What this screen shows may be out of date."
 msgstr ""
 
-#: templates/frame.php:109
+#: templates/frame.php:81
 msgid "You are offline."
 msgstr ""
 
-#: templates/frame.php:116 templates/frame.php:117
+#: templates/frame.php:88 templates/partial-device.php:42
+msgid "Continue"
+msgstr ""
+
+#: templates/frame.php:88 templates/frame.php:89
 msgid "Pause"
 msgstr ""
 
 #. translators: 1: the paragraph being read, 2: how many there are
-#: templates/frame.php:116
+#: templates/frame.php:88
 #, php-format
 msgid "Reading %1$d of %2$d"
 msgstr ""
 
-#: templates/frame.php:119
+#: templates/frame.php:91
 msgid "Stop"
 msgstr ""
 
-#: templates/frame.php:123 templates/site-banner.php:17
+#: templates/frame.php:95 templates/site-banner.php:17
 msgid "App"
 msgstr ""
 
@@ -2218,6 +2166,66 @@ msgstr ""
 #: templates/offline.php:26 templates/partial-lock.php:35
 #: templates/unavailable.php:28
 msgid "Try again"
+msgstr ""
+
+#: templates/partial-device.php:19
+msgid "Copied."
+msgstr ""
+
+#: templates/partial-device.php:19
+msgid "Link copied."
+msgstr ""
+
+#: templates/partial-device.php:19
+msgid "Location is blocked for this site. Allow it in the browser or phone settings."
+msgstr ""
+
+#: templates/partial-device.php:19
+msgid "Location is off for the app. Turn it on under More → Preferences."
+msgstr ""
+
+#. translators: %s: the largest size allowed, such as 5 MB
+#: templates/partial-device.php:19
+#, php-format
+msgid "This file is too large. The limit is %s."
+msgstr ""
+
+#: templates/partial-device.php:19
+msgid "This kind of file is not accepted here."
+msgstr ""
+
+#: templates/partial-device.php:19
+msgid "Your location could not be found. Try again in a moment."
+msgstr ""
+
+#: templates/partial-device.php:20
+msgid "Point the camera at the code."
+msgstr ""
+
+#: templates/partial-device.php:22
+msgid "Scan a code"
+msgstr ""
+
+#: templates/partial-device.php:25
+msgid "Close"
+msgstr ""
+
+#: templates/partial-device.php:34
+msgid "This screen needs to know where you are."
+msgstr ""
+
+#: templates/partial-device.php:37
+msgid "Use your location"
+msgstr ""
+
+#: templates/partial-device.php:39
+msgid "Your phone will ask next. The app keeps nothing; only this screen receives it."
+msgstr ""
+
+#: templates/partial-device.php:41 templates/partial-lock.php:36
+#: templates/screen-home.php:144 templates/screen-home.php:174
+#: templates/screen-home.php:184 templates/site-banner.php:24
+msgid "Not now"
 msgstr ""
 
 #: templates/partial-lock.php:25
