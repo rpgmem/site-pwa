@@ -26,6 +26,7 @@
 	var SIZES = [ '100', '115', '130', '150' ];
 	var READ_KEY = 'site-pwa-read-aloud';
 	var CONTRAST_KEY = 'site-pwa-contrast';
+	var STATS_COOKIE = 'site_pwa_stats';
 	var CONTRASTS = [ 'auto', 'high', 'normal' ];
 
 	/**
@@ -177,6 +178,32 @@
 	}
 
 	/**
+	 * The usage statistics switch (#216): the choice is a cookie the server
+	 * reads, so a device that said no gets no analytics script at all.
+	 * Turning it off stops the tag already on this page; turning it on
+	 * applies from the next screen.
+	 *
+	 * @param {HTMLInputElement} input The switch, with `data-id`.
+	 * @param {Document}         doc   The document.
+	 * @param {Window}           win   The window.
+	 */
+	function initStats( input, doc, win ) {
+		input.addEventListener( 'change', function () {
+			var secure = 'https:' === win.location.protocol ? '; Secure' : '';
+			doc.cookie = STATS_COOKIE + '=' + ( input.checked ? '1' : '0' ) + '; path=/; max-age=31536000; SameSite=Lax' + secure;
+			if ( ! input.checked ) {
+				var id = input.getAttribute( 'data-id' ) || '';
+				if ( id ) {
+					win[ 'ga-disable-' + id ] = true;
+				}
+				if ( 'function' === typeof win.gtag ) {
+					win.gtag( 'consent', 'update', { analytics_storage: 'denied' } );
+				}
+			}
+		} );
+	}
+
+	/**
 	 * The contrast kept on this device, 'auto' when none.
 	 *
 	 * @param {Storage|null} storage Where the choice is kept.
@@ -246,7 +273,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, contrast: contrast, isHigh: isHigh, initContrast: initContrast };
+		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, contrast: contrast, isHigh: isHigh, initContrast: initContrast, initStats: initStats };
 		return;
 	}
 
@@ -273,5 +300,9 @@
 	var listen = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
 	if ( listen ) {
 		initReadAloud( listen, storage );
+	}
+	var stats = document.querySelector( '[data-site-pwa-stats-switch]' );
+	if ( stats ) {
+		initStats( stats, document, window );
 	}
 }() );

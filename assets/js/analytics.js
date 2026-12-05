@@ -1,39 +1,23 @@
 /**
- * The site's GA4 property on the app's screens (#216). Loads gtag.js under
- * Consent Mode v2: analytics storage stays denied, so Google receives only
- * cookieless pings, until the person turns on "Share usage statistics" on
- * this device; every advertising consent is always denied. No user id is
- * sent, and the page location is the app path alone.
+ * The site's GA4 property on the app's screens (#216). The server enqueues
+ * this only where the device agreed, so it grants analytics storage, keeps
+ * every advertising consent denied, sends no user id, and names the page by
+ * the app path (or a post's permalink) with `surface: app`.
  */
 ( function () {
 	'use strict';
 
 	var ID = /^G-[A-Z0-9]{4,20}$/;
+	var GTAG = 'https://www.googletagmanager.com/gtag/js';
 
 	/**
-	 * Whether this device agreed to share statistics.
+	 * The consent: analytics granted, advertising never.
 	 *
-	 * @param {Storage|null} storage The storage.
-	 * @param {string}       key     The key.
-	 * @return {boolean} Agreed.
-	 */
-	function agreed( storage, key ) {
-		try {
-			return !! storage && '1' === storage.getItem( key );
-		} catch {
-			return false;
-		}
-	}
-
-	/**
-	 * The consent for a choice; advertising is never granted.
-	 *
-	 * @param {boolean} granted Whether analytics storage is granted.
 	 * @return {Object} The consent state.
 	 */
-	function consent( granted ) {
+	function consent() {
 		return {
-			analytics_storage: granted ? 'granted' : 'denied',
+			analytics_storage: 'granted',
 			ad_storage: 'denied',
 			ad_user_data: 'denied',
 			ad_personalization: 'denied',
@@ -54,6 +38,22 @@
 	}
 
 	/**
+	 * A permalink handed by the server, kept only on this site.
+	 *
+	 * @param {string|null} value The attribute.
+	 * @param {Location}    loc   The location.
+	 * @return {string} The URL, or ''.
+	 */
+	function permalink( value, loc ) {
+		try {
+			var url = new URL( value || '', loc.href );
+			return value && url.origin === new URL( loc.href ).origin ? url.origin + url.pathname + url.search : '';
+		} catch {
+			return '';
+		}
+	}
+
+	/**
 	 * Whether the page runs as the installed app.
 	 *
 	 * @param {Window} win The window.
@@ -67,83 +67,60 @@
 	}
 
 	/**
-	 * Set up gtag and load it.
+	 * Whether a tag already configured this ID on the page, so it is not
+	 * counted twice.
 	 *
-	 * @param {Object} env `{ win, doc, id, key, storage }`.
-	 * @return {boolean} Whether gtag.js was asked for.
+	 * @param {Array}  layer The dataLayer.
+	 * @param {string} id    The ID.
+	 * @return {boolean} Configured.
+	 */
+	function configured( layer, id ) {
+		return Array.prototype.some.call( layer || [], function ( entry ) {
+			return !! entry && 'config' === entry[ 0 ] && id === entry[ 1 ];
+		} );
+	}
+
+	/**
+	 * Set up gtag and load it, once per page.
+	 *
+	 * @param {Object} env `{ win, doc, id, location }`.
+	 * @return {boolean} Whether this page was configured here.
 	 */
 	function start( env ) {
-		if ( ! ID.test( env.id || '' ) ) {
+		var win = env.win;
+		if ( ! ID.test( env.id || '' ) || configured( win.dataLayer, env.id ) ) {
 			return false;
 		}
-		var win = env.win;
 		win.dataLayer = win.dataLayer || [];
 		win.gtag = win.gtag || function () {
 			win.dataLayer.push( arguments );
 		};
-		win.gtag( 'consent', 'default', consent( agreed( env.storage, env.key ) ) );
+		win.gtag( 'consent', 'default', consent() );
 		win.gtag( 'js', new Date() );
 		win.gtag( 'config', env.id, {
-			page_location: location( win.location ),
+			page_location: permalink( env.location, win.location ) || location( win.location ),
+			surface: 'app',
 			app_display_mode: installed( win ) ? 'standalone' : 'browser',
 		} );
-		var script = env.doc.createElement( 'script' );
-		script.async = true;
-		script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent( env.id );
-		env.doc.head.appendChild( script );
+		if ( ! env.doc.querySelector( 'script[src^="' + GTAG + '"]' ) ) {
+			var script = env.doc.createElement( 'script' );
+			script.async = true;
+			script.src = GTAG + '?id=' + encodeURIComponent( env.id );
+			env.doc.head.appendChild( script );
+		}
 		return true;
 	}
 
-	/**
-	 * Wire the Preferences switch: keep the choice on this device and tell
-	 * gtag at once.
-	 *
-	 * @param {HTMLInputElement|null} input   The switch.
-	 * @param {Storage|null}          storage The storage.
-	 * @param {string}                key     The key.
-	 * @param {Function}              gtag    gtag.
-	 */
-	function initSwitch( input, storage, key, gtag ) {
-		if ( ! input ) {
-			return;
-		}
-		input.checked = agreed( storage, key );
-		input.addEventListener( 'change', function () {
-			try {
-				if ( input.checked ) {
-					storage.setItem( key, '1' );
-				} else {
-					storage.removeItem( key );
-				}
-			} catch {
-				// Nothing kept means nothing granted.
-				input.checked = false;
-			}
-			gtag( 'consent', 'update', consent( input.checked ) );
-		} );
-	}
-
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { start: start, initSwitch: initSwitch, consent: consent, location: location, agreed: agreed };
+		module.exports = { start: start, consent: consent, location: location, permalink: permalink, configured: configured };
 		return;
 	}
 
-	var script = document.currentScript || document.querySelector( 'script[data-id][data-key]' );
-	var key = ( script && script.getAttribute( 'data-key' ) ) || 'site-pwa-stats';
-	var storage = null;
-	try {
-		storage = window.localStorage;
-	} catch {
-		storage = null;
-	}
-	if ( start( { win: window, doc: document, id: script && script.getAttribute( 'data-id' ), key: key, storage: storage } ) ) {
-		var wire = function () {
-			initSwitch( document.querySelector( '[data-site-pwa-stats-switch]' ), storage, key, window.gtag );
-		};
-		if ( 'loading' === document.readyState ) {
-			document.addEventListener( 'DOMContentLoaded', wire );
-		} else {
-			wire();
-		}
-	}
+	var tag = document.currentScript || document.querySelector( 'script[data-id]' );
+	start( {
+		win: window,
+		doc: document,
+		id: tag && tag.getAttribute( 'data-id' ),
+		location: tag && tag.getAttribute( 'data-location' ),
+	} );
 }() );

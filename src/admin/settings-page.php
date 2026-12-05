@@ -398,7 +398,7 @@ final class SettingsPage {
 										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
 										<span><?php esc_html_e( 'Count the app\'s screens in Google Analytics', 'site-pwa' ); ?></span>
 									</label>
-									<p class="description"><?php esc_html_e( 'The app does not load the site\'s analytics plugin, so its screens are counted here, in the same GA4 property. Each person decides on Preferences whether their device shares statistics with cookies; until then Google receives only visits without cookies. No account, name or e-mail is sent, and advertising features stay off.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'The app\'s screens are counted here, in the same GA4 property as the site, and the site\'s own Google tag is kept off them so nothing is counted twice. Each person decides on Preferences whether their device shares statistics; a device that says no loads nothing from Google. No account, name or e-mail is sent, and advertising features stay off.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							<tr>
@@ -406,6 +406,18 @@ final class SettingsPage {
 								<td>
 									<input type="text" class="regular-text code" id="site-pwa-analytics-id" name="<?php echo esc_attr( $field( 'analytics_id' ) ); ?>" value="<?php echo esc_attr( $settings['analytics_id'] ); ?>" placeholder="G-XXXXXXXXXX" pattern="[Gg]-[A-Za-z0-9]{4,20}" autocomplete="off" spellcheck="false">
 									<p class="description"><?php esc_html_e( 'The ID of the GA4 web stream, from Google Analytics → Admin → Data streams. Anything else is not saved, and nothing is counted without it.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Until a person chooses', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'analytics_default' ) ); ?>" value="0">
+									<label class="site-pwa-toggle">
+										<input type="checkbox" role="switch" id="site-pwa-analytics-default" name="<?php echo esc_attr( $field( 'analytics_default' ) ); ?>" value="1" <?php checked( $settings['analytics_default'] ); ?>>
+										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
+										<span><?php esc_html_e( 'Share usage statistics by default', 'site-pwa' ); ?></span>
+									</label>
+									<p class="description"><?php esc_html_e( 'Off: only the devices whose owner turned on "Share usage statistics" are counted. On: every device is counted until its owner turns it off. Whether on by default suits the site\'s privacy policy and the law is the institution\'s decision.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							</table>

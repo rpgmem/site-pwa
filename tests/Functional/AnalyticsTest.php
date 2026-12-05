@@ -13,8 +13,9 @@ use WP_UnitTestCase;
 
 /**
  * Google Analytics on the app's screens (#216): off by default, an ID kept
- * only in GA4's shape, the script on app screens only, and the Preferences
- * switch and the policy sentence only while it is on.
+ * only in GA4's shape, the script on app screens only and only where the
+ * device agreed, other Google tags kept off, and the Preferences switch and
+ * the policy sentence only while it is on.
  *
  * @covers \SitePwa\App\Analytics
  * @covers \SitePwa\App\Frame
@@ -33,16 +34,18 @@ final class AnalyticsTest extends WP_UnitTestCase {
 	protected function tearDown(): void {
 		set_query_var( Routes::QUERY_VAR, '' );
 		delete_option( Settings::OPTION );
+		unset( $_COOKIE[ Analytics::COOKIE ] );
 		parent::tearDown();
 	}
 
-	private function settings( bool $on, string $id ): void {
+	private function settings( bool $on, string $id, bool $default = true ): void {
 		update_option(
 			Settings::OPTION,
 			array(
-				'enabled'      => true,
-				'analytics'    => $on,
-				'analytics_id' => $id,
+				'enabled'           => true,
+				'analytics'         => $on,
+				'analytics_id'      => $id,
+				'analytics_default' => $default,
 			)
 		);
 	}
@@ -56,6 +59,7 @@ final class AnalyticsTest extends WP_UnitTestCase {
 		$defaults = Settings::defaults();
 		self::assertFalse( $defaults['analytics'] );
 		self::assertSame( '', $defaults['analytics_id'] );
+		self::assertFalse( $defaults['analytics_default'], 'a device that never chose is not counted' );
 		self::assertFalse( Analytics::enabled() );
 	}
 
@@ -81,12 +85,56 @@ final class AnalyticsTest extends WP_UnitTestCase {
 		self::assertSame( '', Analytics::measurementId(), 'an ID alone does not turn it on' );
 	}
 
-	public function test_app_screens_load_the_script_with_its_id_and_consent_key(): void {
+	public function test_app_screens_load_the_script_with_its_id(): void {
 		$this->settings( true, 'G-ABC123' );
 		$html = $this->screen( 'home' );
 
-		self::assertMatchesRegularExpression( '#<script data-id="G-ABC123" data-key="' . Analytics::CONSENT_KEY . '"[^>]*assets/js/analytics#', $html );
+		self::assertMatchesRegularExpression( '#<script data-id="G-ABC123"[^>]*assets/js/analytics#', $html );
+		self::assertStringNotContainsString( 'data-location', $html, 'only a post names its permalink' );
 		self::assertStringNotContainsString( 'googletagmanager', $html, 'gtag.js is asked for by the script, after the consent default' );
+	}
+
+	public function test_a_post_is_named_by_its_permalink(): void {
+		$this->settings( true, 'G-ABC123' );
+		$post = self::factory()->post->create();
+		$this->go_to( add_query_arg( 'p', $post, home_url( '/' ) ) );
+		set_query_var( Routes::QUERY_VAR, 'post' );
+
+		self::assertStringContainsString( ' data-location="' . esc_url( get_permalink( $post ) ) . '"', Analytics::attributes() );
+	}
+
+	public function test_the_device_choice_decides_and_the_default_covers_the_rest(): void {
+		$this->settings( true, 'G-ABC123', false );
+		self::assertFalse( Analytics::consented(), 'no choice, default off' );
+		self::assertStringNotContainsString( 'assets/js/analytics', $this->screen( 'home' ), 'nothing loads where the device did not agree' );
+
+		$_COOKIE[ Analytics::COOKIE ] = '1';
+		self::assertTrue( Analytics::consented() );
+
+		$this->settings( true, 'G-ABC123', true );
+		$_COOKIE[ Analytics::COOKIE ] = '0';
+		self::assertFalse( Analytics::consented(), 'a device that said no wins over the default' );
+		self::assertStringNotContainsString( 'assets/js/analytics', $this->screen( 'home' ) );
+
+		$_COOKIE[ Analytics::COOKIE ] = 'yes';
+		self::assertTrue( Analytics::consented(), 'anything else is no choice' );
+	}
+
+	public function test_other_google_tags_are_kept_off_app_screens_while_it_is_on(): void {
+		wp_enqueue_script( 'google_gtagjs', 'https://www.googletagmanager.com/gtag/js?id=G-OTHER1', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google's own URL, as Site Kit enqueues it.
+		wp_enqueue_script( 'some-gtm', 'https://www.googletagmanager.com/gtm.js?id=GTM-ABCD', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google's own URL.
+		wp_enqueue_script( 'kept', 'https://example.test/other.js', array(), '1' );
+		set_query_var( Routes::QUERY_VAR, 'home' );
+
+		$this->settings( false, 'G-ABC123' );
+		Frame::isolate();
+		self::assertTrue( wp_script_is( 'google_gtagjs', 'enqueued' ), 'with Statistics off the app changes nothing' );
+
+		$this->settings( true, 'G-ABC123', false );
+		Frame::isolate();
+		self::assertFalse( wp_script_is( 'google_gtagjs', 'enqueued' ), 'even where this device said no' );
+		self::assertFalse( wp_script_is( 'some-gtm', 'enqueued' ) );
+		self::assertTrue( wp_script_is( 'kept', 'enqueued' ) );
 	}
 
 	public function test_without_the_setting_no_screen_loads_it(): void {
@@ -101,12 +149,14 @@ final class AnalyticsTest extends WP_UnitTestCase {
 		self::assertFalse( wp_script_is( Analytics::HANDLE, 'enqueued' ) );
 	}
 
-	public function test_preferences_offers_the_switch_while_it_is_on(): void {
-		$this->settings( true, 'G-ABC123' );
+	public function test_preferences_offers_the_switch_showing_this_devices_choice(): void {
+		$this->settings( true, 'G-ABC123', false );
 		$html = $this->screen( 'preferences' );
-		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-stats-switch>', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-stats-switch data-id="G-ABC123" >', $html );
 		self::assertStringContainsString( 'Share usage statistics', $html );
-		self::assertStringNotContainsString( 'checked', substr( $html, (int) strpos( $html, 'data-site-pwa-stats-switch' ) - 40, 80 ), 'the device decides, the server never ticks it' );
+
+		$_COOKIE[ Analytics::COOKIE ] = '1';
+		self::assertStringContainsString( "data-site-pwa-stats-switch data-id=\"G-ABC123\"  checked='checked'", $this->screen( 'preferences' ) );
 	}
 
 	public function test_the_policy_says_it_only_while_it_is_on(): void {

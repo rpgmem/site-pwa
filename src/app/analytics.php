@@ -15,13 +15,21 @@ use SitePwa\Settings;
 /**
  * Counts the app's screens in the site's GA4 property (#216).
  *
- * The frame loads only this plugin and its consumers, so the site's own
- * analytics plugin never runs inside the app. With the setting on and a GA4
- * measurement ID, every app screen loads assets/js/analytics.js, which loads
- * gtag.js under Consent Mode v2: analytics storage is denied until the person
- * turns on "Share usage statistics" on this device, so until then Google
- * receives cookieless pings only, and every advertising consent stays denied.
- * No user id is sent, and the page location is the app path alone.
+ * The frame never loads the site's analytics plugin on its own screens, so
+ * with the setting on and a GA4 measurement ID the app measures itself:
+ *
+ * - Nothing loads unless this device agreed. The choice is the
+ *   `site_pwa_stats` cookie ('1' or '0'), written by the Preferences switch;
+ *   a device that never chose follows the administrator's default. The
+ *   cookie is read on the server, so a device that said no gets no script
+ *   and no request to Google at all. App pages are never cached, which is
+ *   what makes a per-device answer safe.
+ * - Google receives no user id, the screen's address (a post's permalink
+ *   for a post, so site and app add up on one row) and `surface: app`;
+ *   every advertising consent stays denied.
+ * - While the setting is on, another plugin's Google tag is taken off the
+ *   app's screens (a post in the app loads every plugin), so a page is never
+ *   counted twice and a device that said no is not measured by someone else.
  */
 final class Analytics {
 
@@ -31,14 +39,20 @@ final class Analytics {
 	public const HANDLE = 'site-pwa-analytics';
 
 	/**
-	 * The localStorage key of the person's choice on this device.
+	 * The cookie that keeps this device's choice.
 	 */
-	public const CONSENT_KEY = 'site-pwa-stats';
+	public const COOKIE = 'site_pwa_stats';
 
 	/**
 	 * The shape of a GA4 measurement ID.
 	 */
 	private const ID_PATTERN = '/^G-[A-Z0-9]{4,20}$/';
+
+	/**
+	 * Script sources that send to Google Analytics: gtag.js, Tag Manager and
+	 * the retired analytics.js.
+	 */
+	private const GOOGLE_TAG = '#//(www\.)?(googletagmanager\.com/(gtag/js|gtm\.js)|google-analytics\.com/(analytics|ga)\.js)#i';
 
 	/**
 	 * A measurement ID in GA4's shape, upper-cased, or '' for anything else.
@@ -59,18 +73,45 @@ final class Analytics {
 	}
 
 	/**
-	 * Whether the app's screens are measured.
+	 * Whether the app's screens are measured at all.
 	 */
 	public static function enabled(): bool {
 		return '' !== self::measurementId();
 	}
 
 	/**
-	 * Enqueue the script on an app screen; Frame::enqueue() calls it only
-	 * there.
+	 * Whether this device agreed: its own choice, else the default.
+	 */
+	public static function consented(): bool {
+		$choice = isset( $_COOKIE[ self::COOKIE ] ) ? sanitize_key( wp_unslash( (string) $_COOKIE[ self::COOKIE ] ) ) : '';
+		if ( '1' === $choice || '0' === $choice ) {
+			return '1' === $choice;
+		}
+		return Settings::get()['analytics_default'];
+	}
+
+	/**
+	 * Take other Google tags off an app screen; Frame::isolate() calls it.
+	 */
+	public static function isolate(): void {
+		if ( ! self::enabled() ) {
+			return;
+		}
+		$scripts = wp_scripts();
+		foreach ( $scripts->queue as $handle ) {
+			$dependency = $scripts->registered[ $handle ] ?? null;
+			if ( null !== $dependency && 1 === preg_match( self::GOOGLE_TAG, (string) $dependency->src ) ) {
+				$scripts->dequeue( $handle );
+			}
+		}
+	}
+
+	/**
+	 * Enqueue the script on an app screen, only where this device agreed;
+	 * Frame::enqueue() calls it only there.
 	 */
 	public static function enqueue(): void {
-		if ( ! self::enabled() ) {
+		if ( ! self::enabled() || ! self::consented() ) {
 			return;
 		}
 		$js = Plugin::asset( 'assets/js/analytics.js' );
@@ -87,13 +128,16 @@ final class Analytics {
 	}
 
 	/**
-	 * The script's attributes: the measurement ID and the consent key.
+	 * The script's attributes: the measurement ID and, for a post, its
+	 * permalink.
 	 */
 	public static function attributes(): string {
+		$post     = 'post' === Routes::current() ? Content::current() : null;
+		$location = null === $post ? '' : (string) get_permalink( $post );
 		return sprintf(
-			' data-id="%s" data-key="%s"',
+			' data-id="%s"%s',
 			esc_attr( self::measurementId() ),
-			esc_attr( self::CONSENT_KEY )
+			'' === $location ? '' : sprintf( ' data-location="%s"', esc_url( $location ) )
 		);
 	}
 }

@@ -470,6 +470,8 @@ final class Frame {
 		}
 		wp_dequeue_style( 'global-styles' );
 		wp_dequeue_style( 'classic-theme-styles' );
+		// Another plugin's Google tag, while the app measures itself (#216).
+		Analytics::isolate();
 	}
 
 	/**

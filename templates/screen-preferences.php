@@ -182,16 +182,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php endforeach; ?>
 
 	<?php if ( Analytics::enabled() ) : ?>
-		<?php // Usage statistics (#216): kept on this device by analytics.js, off until turned on. ?>
+		<?php // Usage statistics (#216): the device's choice is a cookie more.js writes and Analytics::consented() reads. ?>
 		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-statistics">
 			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-statistics"><?php esc_html_e( 'Privacy', 'site-pwa' ); ?></h2></div>
 			<div class="site-pwa-panel site-pwa-preferences">
 				<label class="site-pwa-switch">
 					<span>
 						<strong><?php esc_html_e( 'Share usage statistics', 'site-pwa' ); ?></strong>
-						<span><?php esc_html_e( 'On this device only. Lets the site count which app screens are opened, with Google Analytics cookies. Nothing that identifies you is sent; while it is off, the site counts visits without cookies.', 'site-pwa' ); ?></span>
+						<span><?php esc_html_e( 'On this device only. Lets the site count which app screens are opened, with Google Analytics. Nothing that identifies you is sent, and while it is off nothing is sent to Google at all. A change applies from the next screen.', 'site-pwa' ); ?></span>
 					</span>
-					<input type="checkbox" role="switch" data-site-pwa-stats-switch>
+					<input type="checkbox" role="switch" data-site-pwa-stats-switch data-id="<?php echo esc_attr( Analytics::measurementId() ); ?>" <?php checked( Analytics::consented() ); ?>>
 				</label>
 			</div>
 		</section>
