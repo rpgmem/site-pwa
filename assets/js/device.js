@@ -14,6 +14,10 @@
  * - A helper that waits on the browser returns a Promise that always
  *   resolves, never rejects and never throws: `{ ok: true, value }` or
  *   `{ ok: false, error }`, `error` one of `SitePwa.errors`.
+ * - A hold is the other shape: something a screen keeps on by a name of its
+ *   own until it lets go (`busy()`, `keepAwake()`). It answers at once
+ *   whether anything holds it, because the caller cannot wait on a state
+ *   the browser may take back at any time.
  *
  * Printed in the frame's head, before any other plugin's script, so a caller
  * needs no dependency on this file's handle and no wait for an event; outside
@@ -51,6 +55,141 @@
 		return {
 			keepAwake: function () {
 				return !! nav.wakeLock && 'function' === typeof nav.wakeLock.request;
+			},
+		};
+	}
+
+	/**
+	 * The busy hook: a screen that must not be reloaded under the person says
+	 * so by name, and releases its own name when done.
+	 *
+	 * @return {{busy: function(string, boolean=): boolean, isBusy: function(): boolean}} The hook.
+	 */
+	function holders() {
+		var held = {};
+		return {
+			/**
+			 * Declare a screen busy, or no longer busy.
+			 *
+			 * @param {string}  name Who holds it, e.g. `ffc-presence`.
+			 * @param {boolean} on   `false` releases it; anything else holds it.
+			 * @return {boolean} Whether anything is busy now.
+			 */
+			busy: function ( name, on ) {
+				if ( 'string' === typeof name && '' !== name ) {
+					if ( false === on ) {
+						delete held[ name ];
+					} else {
+						held[ name ] = true;
+					}
+				}
+				return Object.keys( held ).length > 0;
+			},
+			isBusy: function () {
+				return Object.keys( held ).length > 0;
+			},
+		};
+	}
+
+	/**
+	 * The wake hook (#219): a screen that must stay lit (a code read from a
+	 * distance, a terminal) holds the screen on by name, and releases its own
+	 * name when done. The browser drops a wake lock whenever the page is
+	 * hidden, so the lock is asked for again each time the page is shown while
+	 * anything still holds it.
+	 *
+	 * @param {Object} env `doc` (the document) and `lock` (`navigator.wakeLock`, or null).
+	 * @return {{keepAwake: function(string, boolean=): boolean, isAwake: function(): boolean}} The hook.
+	 */
+	function awake( env ) {
+		var held = {};
+		var sentinel = null;
+		var pending = false;
+
+		function holding() {
+			return Object.keys( held ).length > 0;
+		}
+
+		function drop( lock ) {
+			try {
+				Promise.resolve( lock.release() ).catch( function () {} );
+			} catch {
+				// Already released.
+			}
+		}
+
+		function acquire() {
+			if ( sentinel || pending || ! holding() || ! env.lock || 'visible' !== env.doc.visibilityState ) {
+				return;
+			}
+			pending = true;
+			Promise.resolve()
+				.then( function () {
+					return env.lock.request( 'screen' );
+				} )
+				.then(
+					function ( lock ) {
+						pending = false;
+						if ( ! holding() ) {
+							// Everyone let go while the browser answered.
+							drop( lock );
+							return;
+						}
+						sentinel = lock;
+						if ( 'function' === typeof lock.addEventListener ) {
+							lock.addEventListener( 'release', function () {
+								if ( sentinel === lock ) {
+									sentinel = null;
+								}
+							} );
+						}
+					},
+					function () {
+						// Refused (battery saver, a hidden page, a policy): the screen
+						// keeps its own timeout, and the next return asks again.
+						pending = false;
+					}
+				);
+		}
+
+		if ( ! env.doc || 'function' !== typeof env.doc.addEventListener ) {
+			env.doc = { visibilityState: 'hidden', addEventListener: function () {} };
+		}
+		env.doc.addEventListener( 'visibilitychange', function () {
+			if ( 'visible' === env.doc.visibilityState ) {
+				if ( sentinel && sentinel.released ) {
+					sentinel = null;
+				}
+				acquire();
+			}
+		} );
+
+		return {
+			/**
+			 * Hold the screen on, or let go of it.
+			 *
+			 * @param {string}  name Who holds it, e.g. `ffc-presence`.
+			 * @param {boolean} on   `false` releases it; anything else holds it.
+			 * @return {boolean} Whether anything holds the screen on now.
+			 */
+			keepAwake: function ( name, on ) {
+				if ( 'string' === typeof name && '' !== name ) {
+					if ( false === on ) {
+						delete held[ name ];
+					} else {
+						held[ name ] = true;
+					}
+				}
+				if ( holding() ) {
+					acquire();
+				} else if ( sentinel ) {
+					drop( sentinel );
+					sentinel = null;
+				}
+				return holding();
+			},
+			isAwake: function () {
+				return null !== sentinel;
 			},
 		};
 	}
@@ -140,11 +279,29 @@
 			} );
 		}
 
-		return { api: API, errors: ERRORS, supports: supports, run: run };
+		var hook = holders();
+		var lock = null;
+		try {
+			lock = supports( 'keepAwake' ) ? env.navigator.wakeLock : null;
+		} catch {
+			// A browser that throws on reading it has none to offer.
+		}
+		var wake = awake( { doc: env.document, lock: lock } );
+
+		return {
+			api: API,
+			errors: ERRORS,
+			supports: supports,
+			run: run,
+			busy: hook.busy,
+			isBusy: hook.isBusy,
+			keepAwake: wake.keepAwake,
+			isAwake: wake.isAwake,
+		};
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, ok: ok, fail: fail, code: code, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -153,4 +310,8 @@
 	window.SitePwa.api = device.api;
 	window.SitePwa.errors = device.errors;
 	window.SitePwa.supports = device.supports;
+	window.SitePwa.busy = device.busy;
+	window.SitePwa.isBusy = device.isBusy;
+	window.SitePwa.keepAwake = device.keepAwake;
+	window.SitePwa.isAwake = device.isAwake;
 }() );

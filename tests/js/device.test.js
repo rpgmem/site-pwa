@@ -72,10 +72,12 @@ describe( 'the device contract (#221)', () => {
 	} );
 
 	it( 'is published on window.SitePwa without replacing what is already there', () => {
-		window.SitePwa = { busy: 'kept' };
+		window.SitePwa = { other: 'kept' };
 		runInThisContext( readFileSync( file, 'utf8' ), { filename: file } );
 
-		expect( window.SitePwa.busy ).toBe( 'kept' );
+		expect( window.SitePwa.other ).toBe( 'kept' );
+		expect( typeof window.SitePwa.busy ).toBe( 'function' );
+		expect( typeof window.SitePwa.keepAwake ).toBe( 'function' );
 		expect( window.SitePwa.api ).toBe( 1 );
 		expect( window.SitePwa.errors.DENIED ).toBe( 'denied' );
 		expect( typeof window.SitePwa.supports( 'keepAwake' ) ).toBe( 'boolean' );
