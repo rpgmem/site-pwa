@@ -3,7 +3,8 @@
  * Preferences, reached from More: the appearance on this device and the
  * screen lock, kept on the device by more.js and lock.js; then Reading, the
  * text size, the contrast (#160) and the Read aloud switch, kept on the
- * device by more.js; then one Notifications section, the push panel first
+ * device by more.js; then This device, the Vibration switch, shown only
+ * where the phone can vibrate (#229); then one Notifications section, the push panel first
  * and the blocks plugins add
  * to it after; then the sections other plugins add through
  * `site_pwa_preference_sections`, each with the blocks that name it (#131);
@@ -110,6 +111,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<span><?php esc_html_e( 'On this device only. Shows a button that reads posts and pages aloud with the phone\'s own voice, when it has one in the site\'s language.', 'site-pwa' ); ?></span>
 				</span>
 				<input type="checkbox" role="switch" data-site-pwa-read-aloud-switch>
+			</label>
+		</div>
+	</section>
+
+	<?php // This device (#229): more.js shows it only where the phone can vibrate, and device.js reads the switch. ?>
+	<section class="site-pwa-section" aria-labelledby="site-pwa-pref-device" data-site-pwa-device-prefs hidden>
+		<div class="site-pwa-section-head"><h2 id="site-pwa-pref-device"><?php esc_html_e( 'This device', 'site-pwa' ); ?></h2></div>
+		<div class="site-pwa-panel site-pwa-preferences">
+			<label class="site-pwa-switch">
+				<span>
+					<strong><?php esc_html_e( 'Vibration', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. Lets the app and the screens other plugins add vibrate the phone, for example when a code is read.', 'site-pwa' ); ?></span>
+				</span>
+				<input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked>
 			</label>
 		</div>
 	</section>

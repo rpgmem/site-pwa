@@ -269,3 +269,57 @@ describe( 'Usage statistics (#216)', () => {
 		expect( Object.keys( bare ) ).toEqual( [ 'location' ] );
 	} );
 } );
+
+describe( 'the Vibration switch (#229)', () => {
+	const { initVibrate } = require( '../../assets/js/more.js' );
+	const app = ( can ) => ( { supports: ( name ) => 'vibrate' === name && can } );
+
+	function markup() {
+		document.body.innerHTML = '<section data-site-pwa-device-prefs hidden><input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked></section>';
+		return document.querySelector( '[data-site-pwa-vibrate-switch]' );
+	}
+
+	function store( initial = {} ) {
+		const data = new Map( Object.entries( initial ) );
+		return {
+			getItem: ( k ) => ( data.has( k ) ? data.get( k ) : null ),
+			setItem: ( k, v ) => data.set( k, String( v ) ),
+			removeItem: ( k ) => data.delete( k ),
+		};
+	}
+
+	it( 'stays hidden where the phone cannot vibrate, or without the contract', () => {
+		const input = markup();
+		expect( initVibrate( input, store(), app( false ) ) ).toBe( false );
+		expect( initVibrate( input, store(), null ) ).toBe( false );
+		expect( input.closest( 'section' ).hidden ).toBe( true );
+	} );
+
+	it( 'is on by default, stores 0 when turned off and forgets it when turned on', () => {
+		const input = markup();
+		const storage = store();
+		expect( initVibrate( input, storage, app( true ) ) ).toBe( true );
+		expect( input.closest( 'section' ).hidden ).toBe( false );
+		expect( input.checked ).toBe( true );
+
+		input.checked = false;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( storage.getItem( 'site-pwa-vibrate' ) ).toBe( '0' );
+		input.checked = true;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( storage.getItem( 'site-pwa-vibrate' ) ).toBe( null );
+
+		const again = markup();
+		initVibrate( again, store( { 'site-pwa-vibrate': '0' } ), app( true ) );
+		expect( again.checked ).toBe( false );
+	} );
+
+	it( 'falls back to on when storage refuses', () => {
+		const input = markup();
+		initVibrate( input, null, app( true ) );
+		expect( input.checked ).toBe( true );
+		input.checked = false;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( input.checked ).toBe( true );
+	} );
+} );

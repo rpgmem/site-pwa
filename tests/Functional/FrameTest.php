@@ -560,6 +560,18 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertTrue( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ) );
 	}
 
+	public function test_preferences_prints_the_vibration_switch_hidden_and_on(): void {
+		$html = $this->screen( 'preferences' );
+		// more.js shows the section only where the phone can vibrate (#229).
+		self::assertStringContainsString( '<section class="site-pwa-section" aria-labelledby="site-pwa-pref-device" data-site-pwa-device-prefs hidden>', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked>', $html, 'on in the markup: vibration is on until this device turns it off' );
+		self::assertLessThan( strpos( $html, 'site-pwa-pref-device' ), strpos( $html, 'site-pwa-pref-reading' ), 'This device comes after Reading' );
+		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
+		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "VIBRATE_KEY = 'site-pwa-vibrate'", $device );
+		self::assertStringContainsString( "VIBRATE_KEY = 'site-pwa-vibrate'", $more, 'the switch and the helper read the same key' );
+	}
+
 	public function test_the_contrast_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {
 		$html = $this->screen( 'home' );
 		$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );

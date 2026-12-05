@@ -35,6 +35,13 @@
 	/** How long the frame's notice stays up, in milliseconds. */
 	var NOTICE = 2500;
 
+	/** Where this device keeps the Vibration switch (#229): `0` is off, absent is on. */
+	var VIBRATE_KEY = 'site-pwa-vibrate';
+
+	/** The longest step of a vibration pattern, and the most steps, the app passes on. */
+	var VIBRATE_STEP = 5000;
+	var VIBRATE_STEPS = 10;
+
 	/** The event that tells the app the person leaves it on purpose (a share sheet). */
 	var LEAVING = 'site-pwa-leaving';
 
@@ -69,10 +76,46 @@
 				return !! nav.wakeLock && 'function' === typeof nav.wakeLock.request;
 			},
 			copy: copy,
+			vibrate: function () {
+				return 'function' === typeof nav.vibrate;
+			},
 			share: function () {
 				return 'function' === typeof nav.share || copy();
 			},
 		};
+	}
+
+	/**
+	 * A vibration pattern the app passes on: a number or a list of numbers
+	 * (on, off, on…, in milliseconds), each step rounded and held to
+	 * `VIBRATE_STEP`, at most `VIBRATE_STEPS` steps.
+	 *
+	 * @param {number|number[]} value The pattern.
+	 * @return {number[]|null} The pattern, or null when it is not one.
+	 */
+	function pattern( value ) {
+		var steps = 'number' === typeof value ? [ value ] : value;
+		if ( ! Array.isArray( steps ) || 0 === steps.length || steps.length > VIBRATE_STEPS ) {
+			return null;
+		}
+		var clean = [];
+		for ( var i = 0; i < steps.length; i++ ) {
+			if ( 'number' !== typeof steps[ i ] || ! isFinite( steps[ i ] ) || steps[ i ] < 0 ) {
+				return null;
+			}
+			clean.push( Math.min( VIBRATE_STEP, Math.round( steps[ i ] ) ) );
+		}
+		return clean;
+	}
+
+	/**
+	 * An error a helper rejects with to answer one of the contract's codes.
+	 *
+	 * @param {string} error One of ERRORS.
+	 * @return {Error} The error.
+	 */
+	function refusal( error ) {
+		return Object.assign( new Error( error ), { siteError: error } );
 	}
 
 	/**
@@ -315,6 +358,10 @@
 	 * @return {string} One of ERRORS.
 	 */
 	function code( err ) {
+		// A helper's own refusal names its code.
+		if ( err && 'string' === typeof err.siteError ) {
+			return fail( err.siteError ).error;
+		}
 		switch ( err && err.name ) {
 			case 'NotAllowedError':
 			case 'SecurityError':
@@ -448,6 +495,53 @@
 			} );
 		}
 
+		var vibrated = false;
+
+		/**
+		 * Vibrate the phone, unless the person turned vibration off on this
+		 * device (More → Preferences), which answers `denied`.
+		 *
+		 * @param {number|number[]} value The pattern, in milliseconds.
+		 * @return {Promise<Object>} The contract's result, value null.
+		 */
+		function vibrate( value ) {
+			return run( 'vibrate', function () {
+				var steps = pattern( value );
+				if ( ! steps ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				var off = false;
+				try {
+					off = !! env.storage && '0' === env.storage.getItem( VIBRATE_KEY );
+				} catch {
+					off = false;
+				}
+				if ( off ) {
+					throw refusal( ERRORS.DENIED );
+				}
+				// The browser answers false when a policy refuses (no tap yet).
+				if ( true !== env.navigator.vibrate( steps ) ) {
+					throw refusal( ERRORS.DENIED );
+				}
+				vibrated = true;
+				return null;
+			} );
+		}
+
+		// A pattern still running when the app goes out of sight stops.
+		if ( env.document && 'function' === typeof env.document.addEventListener ) {
+			env.document.addEventListener( 'visibilitychange', function () {
+				if ( vibrated && 'hidden' === env.document.visibilityState ) {
+					vibrated = false;
+					try {
+						env.navigator.vibrate( 0 );
+					} catch {
+						// Nothing to stop.
+					}
+				}
+			} );
+		}
+
 		/** Tell the app the person leaves it on purpose. */
 		function leaving() {
 			var doc = env.document;
@@ -476,6 +570,7 @@
 			isAwake: wake.isAwake,
 			copy: copy,
 			share: share,
+			vibrate: vibrate,
 			installed: function () {
 				return installed( env );
 			},
@@ -483,13 +578,20 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, VIBRATE_KEY: VIBRATE_KEY, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
+	var storage = null;
+	try {
+		storage = window.localStorage;
+	} catch {
+		// Storage refused: vibration stays on, the default.
+	}
 	var device = create( {
 		navigator: window.navigator,
 		document: document,
+		storage: storage,
 		matchMedia: 'function' === typeof window.matchMedia ? window.matchMedia.bind( window ) : null,
 	} );
 	window.SitePwa = window.SitePwa || {};
@@ -503,4 +605,5 @@
 	window.SitePwa.copy = device.copy;
 	window.SitePwa.share = device.share;
 	window.SitePwa.installed = device.installed;
+	window.SitePwa.vibrate = device.vibrate;
 }() );

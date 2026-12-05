@@ -296,6 +296,19 @@ A share sheet takes the app out of sight on purpose, so the app lock must not as
 document.dispatchEvent( new CustomEvent( 'site-pwa-leaving' ) );
 ```
 
+## Vibration
+
+A screen that confirms something the person may not be looking at (a code read, a check-in accepted) can vibrate the phone through the app (#229):
+
+```js
+window.SitePwa && window.SitePwa.vibrate( [ 80, 40, 80 ] );
+```
+
+- `SitePwa.vibrate( pattern )` takes a number or a list of milliseconds (on, off, on…), at most 10 steps, each held to 5 seconds; anything else answers `failed`.
+- Each person can turn vibration off on their phone under More → Preferences → This device; the helper then answers `denied` and does nothing, so a plugin never needs a switch of its own. The browser also answers `denied` before the person has touched the page.
+- A phone without the Vibration API, an iPhone among them, answers `unsupported`; `supports( 'vibrate' )` says so beforehand. Never make vibration the only signal.
+- A pattern still running when the app goes out of sight is stopped.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.

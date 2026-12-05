@@ -25,6 +25,9 @@
 	var TEXT_KEY = 'site-pwa-text-size';
 	var SIZES = [ '100', '115', '130', '150' ];
 	var READ_KEY = 'site-pwa-read-aloud';
+
+	/** The Vibration switch (#229), read by device.js: `0` is off, absent is on. */
+	var VIBRATE_KEY = 'site-pwa-vibrate';
 	var CONTRAST_KEY = 'site-pwa-contrast';
 	var STATS_COOKIE = 'site_pwa_stats';
 	var CONTRASTS = [ 'auto', 'high', 'normal' ];
@@ -178,6 +181,42 @@
 	}
 
 	/**
+	 * The Vibration switch (#229): on unless this device stored `0`. Its
+	 * section shows only where the phone can vibrate, which an iPhone cannot.
+	 *
+	 * @param {HTMLInputElement} input   The switch.
+	 * @param {Storage|null}     storage This device's storage.
+	 * @param {Object|null}      app     `window.SitePwa`.
+	 * @return {boolean} Whether the switch is shown.
+	 */
+	function initVibrate( input, storage, app ) {
+		var section = input.closest( '[data-site-pwa-device-prefs]' );
+		if ( ! app || 'function' !== typeof app.supports || ! app.supports( 'vibrate' ) ) {
+			return false;
+		}
+		if ( section ) {
+			section.hidden = false;
+		}
+		try {
+			input.checked = ! storage || '0' !== storage.getItem( VIBRATE_KEY );
+		} catch {
+			input.checked = true;
+		}
+		input.addEventListener( 'change', function () {
+			try {
+				if ( input.checked ) {
+					storage.removeItem( VIBRATE_KEY );
+				} else {
+					storage.setItem( VIBRATE_KEY, '0' );
+				}
+			} catch {
+				input.checked = true;
+			}
+		} );
+		return true;
+	}
+
+	/**
 	 * The usage statistics switch (#216): the choice is a cookie the server
 	 * reads, so a device that said no gets no analytics script at all.
 	 * Turning it off stops the tag already on this page; turning it on
@@ -273,7 +312,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, contrast: contrast, isHigh: isHigh, initContrast: initContrast, initStats: initStats };
+		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, initVibrate: initVibrate, contrast: contrast, isHigh: isHigh, initContrast: initContrast, initStats: initStats };
 		return;
 	}
 
@@ -300,6 +339,10 @@
 	var listen = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
 	if ( listen ) {
 		initReadAloud( listen, storage );
+	}
+	var buzz = document.querySelector( '[data-site-pwa-vibrate-switch]' );
+	if ( buzz ) {
+		initVibrate( buzz, storage, window.SitePwa || null );
 	}
 	var stats = document.querySelector( '[data-site-pwa-stats-switch]' );
 	if ( stats ) {
