@@ -129,6 +129,9 @@ final class ContentTest extends WP_UnitTestCase {
 		self::assertStringContainsString( '<a class="site-pwa-button site-pwa-button-neutral" href="' . esc_url( $permalink ) . '">', $body );
 		self::assertStringNotContainsString( 'data-url="' . esc_url( Content::url( $id ) ) . '"', $body );
 		self::assertMatchesRegularExpression( '/<button type="button" class="site-pwa-button" data-share hidden>/', $body );
+		// One Share button (#225): the sheet, or the link copied with the frame's notice.
+		self::assertStringNotContainsString( 'data-copy>', $body );
+		self::assertMatchesRegularExpression( '/<p class="site-pwa-toast" role="status" aria-live="polite" data-site-pwa-toast data-copied="[^"]+" data-link-copied="[^"]+"[^>]* hidden><\/p>/', $body );
 	}
 
 	public function test_the_post_screen_loads_the_share_script_and_names_the_post_in_the_title(): void {
@@ -138,6 +141,10 @@ final class ContentTest extends WP_UnitTestCase {
 		self::assertTrue( Frame::active() );
 		Frame::enqueue();
 		self::assertTrue( wp_script_is( Frame::SHARE_HANDLE, 'enqueued' ) );
+		// The device contract is in the head, before any other plugin's script (#221).
+		self::assertTrue( wp_script_is( Frame::DEVICE_HANDLE, 'enqueued' ) );
+		self::assertContains( Frame::DEVICE_HANDLE, wp_scripts()->queue );
+		self::assertNotSame( 1, wp_scripts()->get_data( Frame::DEVICE_HANDLE, 'group' ), 'printed in the head' );
 		self::assertSame( 'Reunião de pais – Escola Viva', Frame::title( 'x' ) );
 		self::assertFalse( Frame::adminBar( true ) );
 	}
@@ -162,7 +169,7 @@ final class ContentTest extends WP_UnitTestCase {
 		$body = $this->open( $hidden )['body'];
 		self::assertStringContainsString( 'Quinta às 19h.', $body );
 		self::assertStringNotContainsString( 'site-pwa-share', $body );
-		self::assertStringNotContainsString( 'data-copy', $body );
+		self::assertStringNotContainsString( 'data-share', $body );
 		Frame::enqueue();
 		self::assertFalse( wp_script_is( Frame::SHARE_HANDLE, 'enqueued' ) );
 

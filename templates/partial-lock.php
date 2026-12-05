@@ -34,6 +34,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<button type="button" class="site-pwa-button site-pwa-lock-for-setup" data-site-pwa-lock="setup"><?php esc_html_e( 'Turn the lock on', 'site-pwa' ); ?></button>
 		<button type="button" class="site-pwa-button site-pwa-lock-for-nolock" data-site-pwa-lock="setup"><?php esc_html_e( 'Try again', 'site-pwa' ); ?></button>
 		<button type="button" class="site-pwa-link-button site-pwa-lock-for-optional" data-site-pwa-lock="later"><?php esc_html_e( 'Not now', 'site-pwa' ); ?></button>
-		<a class="site-pwa-lock-signout" href="<?php echo esc_url( $site_pwa['lock']['logout'] ); ?>" data-site-pwa-lock="signout"><?php esc_html_e( 'Sign out and in again', 'site-pwa' ); ?></a>
+		<a class="site-pwa-lock-signout" href="<?php echo esc_url( $site_pwa['lock']['logout'] ); ?>" data-site-pwa-lock="signout" data-site-pwa-signout><?php esc_html_e( 'Sign out and in again', 'site-pwa' ); ?></a>
 	</div>
 </div>

@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, icon_ground: string, icon_scale: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, lean: bool, app_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, icon_ground: string, icon_scale: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, lean: bool, app_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int, analytics: bool, analytics_id: string, analytics_default: bool}
  */
 final class Settings {
 
@@ -106,6 +106,9 @@ final class Settings {
 			'keep_app_sessions'    => false,
 			'push_news_categories' => array(),
 			'notices_per_day'      => self::NOTICES_PER_DAY,
+			'analytics'            => false,
+			'analytics_id'         => '',
+			'analytics_default'    => false,
 		);
 	}
 
@@ -204,6 +207,13 @@ final class Settings {
 			// Empty sends nothing (#140).
 			'push_news_categories' => self::ids( $input['push_news_categories'] ?? array() ),
 			'notices_per_day'      => self::count( $input['notices_per_day'] ?? null, $defaults['notices_per_day'], self::NOTICES_PER_DAY_MIN, self::NOTICES_PER_DAY_MAX ),
+			// Off until an administrator turns it on (#216); the ID is kept
+			// only in GA4's shape, so it can be printed into an attribute.
+			'analytics'            => array_key_exists( 'analytics', $input ) ? ! empty( $input['analytics'] ) : $defaults['analytics'],
+			'analytics_id'         => App\Analytics::id( $input['analytics_id'] ?? '' ),
+			// What a device that never chose does (#216): off unless the
+			// administrator decides otherwise.
+			'analytics_default'    => array_key_exists( 'analytics_default', $input ) ? ! empty( $input['analytics_default'] ) : $defaults['analytics_default'],
 		);
 	}
 

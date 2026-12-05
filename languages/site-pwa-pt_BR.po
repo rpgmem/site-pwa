@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-04 11:42+0000\n"
+"POT-Creation-Date: 2026-12-05 18:42+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -135,7 +135,7 @@ msgid "Sorry, you are not allowed to run the diagnostics."
 msgstr "Você não tem permissão para executar o diagnóstico."
 
 #: src/admin/diagnostics.php:450 src/admin/documentation.php:81
-#: src/admin/settings-page.php:972
+#: src/admin/settings-page.php:1014
 msgid "Diagnostics"
 msgstr "Diagnóstico"
 
@@ -190,31 +190,31 @@ msgid "General and access"
 msgstr "Geral e acesso"
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:261 src/admin/settings-page.php:942
+#: src/admin/settings-page.php:267 src/admin/settings-page.php:984
 msgid "Invite links"
 msgstr "Links de convite"
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:947
+#: src/admin/documentation.php:56 src/admin/settings-page.php:989
 msgid "Design"
 msgstr "Design"
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:952
+#: src/admin/documentation.php:61 src/admin/settings-page.php:994
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr "Instalar"
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:957
+#: src/admin/documentation.php:66 src/admin/settings-page.php:999
 msgid "News and pages"
 msgstr "Notícias e páginas"
 
-#: src/admin/documentation.php:71 src/admin/settings-page.php:767
-#: src/admin/settings-page.php:770 src/admin/settings-page.php:962
-#: src/app/frame.php:731 templates/screen-more.php:44
-#: templates/screen-notifications.php:19 templates/screen-preferences.php:117
+#: src/admin/documentation.php:71 src/admin/settings-page.php:809
+#: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
+#: src/app/frame.php:778 templates/screen-more.php:44
+#: templates/screen-notifications.php:19 templates/screen-preferences.php:155
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:967
+#: src/admin/documentation.php:76 src/admin/settings-page.php:1009
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr "Uso do app"
@@ -223,59 +223,63 @@ msgstr "Uso do app"
 msgid "Hosting, caches and the server"
 msgstr "Hospedagem, cache e servidor"
 
-#: src/admin/documentation.php:91 src/admin/settings-page.php:289
+#: src/admin/documentation.php:91 src/admin/settings-page.php:295
 msgid "Lean app"
 msgstr "App enxuto"
 
-#: src/admin/documentation.php:96 src/admin/settings-page.php:275
+#: src/admin/documentation.php:96 src/admin/settings-page.php:390
+msgid "Statistics"
+msgstr "Estatísticas"
+
+#: src/admin/documentation.php:101 src/admin/settings-page.php:281
 msgid "Other plugins"
 msgstr "Outros plugins"
 
-#: src/admin/documentation.php:101
+#: src/admin/documentation.php:106 templates/screen-preferences.php:223
 msgid "Privacy"
 msgstr "Privacidade"
 
-#: src/admin/documentation.php:106
+#: src/admin/documentation.php:111
 msgid "For developers"
 msgstr "Para desenvolvedores"
 
-#: src/admin/documentation.php:139
+#: src/admin/documentation.php:144
 msgid "Open this tab"
 msgstr "Abrir esta aba"
 
-#: src/admin/documentation.php:164
+#: src/admin/documentation.php:169
 msgid "Complete Plugin Documentation"
 msgstr "Documentação Completa do Plugin"
 
-#: src/admin/documentation.php:165
+#: src/admin/documentation.php:170
 msgid "This plugin turns the site into an app people install on their phone or computer, with screens other plugins add and notifications sent from the site."
 msgstr "Este plugin transforma o site num app que as pessoas instalam no celular ou no computador, com telas que outros plugins adicionam e notificações enviadas pelo site."
 
 #. translators: %s: plugin author's name, linked to the author's page.
-#: src/admin/documentation.php:169
+#: src/admin/documentation.php:174
 #, php-format
 msgid "Developed by %s."
 msgstr "Desenvolvido por %s."
 
 #. translators: %s: link to the plugin's source repository.
-#: src/admin/documentation.php:175
+#: src/admin/documentation.php:180
 #, php-format
 msgid "Source code and issue tracker: %s"
 msgstr "Código-fonte e relato de problemas: %s"
 
-#: src/admin/documentation.php:179
+#: src/admin/documentation.php:184
 msgid "Free software under the GPLv3 or later, made in Brazil: free of charge forever, with no paid edition, locked feature or subscription."
 msgstr "Software livre sob a licença GPLv3 ou posterior, feito no Brasil: gratuito para sempre, sem versão paga, recurso bloqueado ou assinatura."
 
-#: src/admin/documentation.php:192
+#: src/admin/documentation.php:197
 msgid "Search documentation…"
 msgstr "Pesquisar na documentação…"
 
-#: src/admin/documentation.php:193
+#: src/admin/documentation.php:198
 msgid "Search documentation"
 msgstr "Pesquisar na documentação"
 
-#: src/admin/documentation.php:205
+#: src/admin/documentation.php:210
 msgid "No topic matches this search."
 msgstr "Nenhum tópico corresponde a esta pesquisa."
 
@@ -573,584 +577,616 @@ msgid "Use this image"
 msgstr "Usar esta imagem"
 
 #: src/admin/settings-page.php:101 src/admin/settings-page.php:102
-#: src/admin/settings-page.php:169 src/app/usage.php:373
+#: src/admin/settings-page.php:175 src/app/usage.php:373
 msgid "Site PWA"
 msgstr "Site PWA"
 
 #. translators: %s: plugin names, comma-separated
-#: src/admin/settings-page.php:179
+#: src/admin/settings-page.php:185
 #, php-format
 msgid "Also registering a service worker at the site root: %s. A browser keeps only one there, so the two would replace each other on every visit."
 msgstr "Também registra um service worker na raiz do site: %s. O navegador mantém só um ali, então os dois se substituiriam a cada visita."
 
-#: src/admin/settings-page.php:188
+#: src/admin/settings-page.php:194
 msgid "The app stays off until you confirm the replacement under General → Other plugins, or that plugin is deactivated."
 msgstr "O app fica desligado até você confirmar a substituição em Geral → Outros plugins, ou até aquele plugin ser desativado."
 
-#: src/admin/settings-page.php:190
+#: src/admin/settings-page.php:196
 msgid "Replacement confirmed: the app's worker takes the root, and that plugin's worker stops working."
 msgstr "Substituição confirmada: o worker do app ocupa a raiz, e o worker desse plugin deixa de funcionar."
 
-#: src/admin/settings-page.php:197
+#: src/admin/settings-page.php:203
 msgid "This browser already has another service worker for this site:"
 msgstr "Este navegador já tem outro service worker para este site:"
 
-#: src/admin/settings-page.php:199
+#: src/admin/settings-page.php:205
 msgid "Turning the app on replaces it. Confirm the replacement under General → Other plugins to continue."
 msgstr "Ligar o app o substitui. Confirme a substituição em Geral → Outros plugins para continuar."
 
-#: src/admin/settings-page.php:203
+#: src/admin/settings-page.php:209
 msgid "Site PWA settings"
 msgstr "Configurações do Site PWA"
 
-#: src/admin/settings-page.php:212
+#: src/admin/settings-page.php:218
 msgid "Access"
 msgstr "Acesso"
 
-#: src/admin/settings-page.php:215 src/admin/settings-page.php:218
+#: src/admin/settings-page.php:221 src/admin/settings-page.php:224
 msgid "Who can use the app"
 msgstr "Quem pode usar o app"
 
-#: src/admin/settings-page.php:229
+#: src/admin/settings-page.php:235
 msgid "Off: nobody; a browser that installed the app removes its service worker on its next visit. Testers only: the app, the site banner and the install page exist only for the testers below and the site's administrators; to anyone else its addresses are not found, and no browser offers to install it. Everyone: every user of the site."
 msgstr "Desligado: ninguém; um navegador que instalou o app remove o service worker na próxima visita. Somente testadores: o app, o banner do site e a página de instalação existem só para os testadores abaixo e os administradores do site; para os demais, os endereços não são encontrados, e nenhum navegador oferece instalar. Aberto a todos: todos os usuários do site."
 
-#: src/admin/settings-page.php:233 src/push/notices.php:202
+#: src/admin/settings-page.php:239 src/push/notices.php:202
 #: src/push/notices.php:217
 msgid "Testers"
 msgstr "Testadores"
 
 #. translators: %s: a person's name
-#: src/admin/settings-page.php:236 src/admin/settings-page.php:251
+#: src/admin/settings-page.php:242 src/admin/settings-page.php:257
 #, php-format
 msgid "Remove %s"
 msgstr "Remover %s"
 
-#: src/admin/settings-page.php:239
+#: src/admin/settings-page.php:245
 msgid "Search by name or email"
 msgstr "Buscar por nome ou e-mail"
 
-#: src/admin/settings-page.php:257
+#: src/admin/settings-page.php:263
 msgid "Type at least two letters to find an account. The site's administrators are always testers and need no entry here. Testers see the app as it will ship, with a test-mode strip under the header."
 msgstr "Digite pelo menos duas letras para encontrar uma conta. Os administradores do site são sempre testadores e não precisam ser listados. Os testadores veem o app como será lançado, com uma faixa de modo de teste sob o cabeçalho."
 
-#: src/admin/settings-page.php:267
+#: src/admin/settings-page.php:273
 msgid "Allow invite links"
 msgstr "Permitir links de convite"
 
-#: src/admin/settings-page.php:269
+#: src/admin/settings-page.php:275
 msgid "People who open an invite link and sign in become testers. Create and revoke the links under the form."
 msgstr "Quem abre um link de convite e entra com a própria conta passa a ser testador. Crie e revogue os links abaixo do formulário."
 
-#: src/admin/settings-page.php:278
+#: src/admin/settings-page.php:284
 msgid "Other service workers"
 msgstr "Outros service workers"
 
-#: src/admin/settings-page.php:282
+#: src/admin/settings-page.php:288
 msgid "Replace another plugin's service worker"
 msgstr "Substituir o service worker de outro plugin"
 
-#: src/admin/settings-page.php:284
+#: src/admin/settings-page.php:290
 msgid "Only needed when another plugin registers a worker at the site root. A push service that wants to keep working can load its script through the site_pwa_sw_imports filter instead."
 msgstr "Só é necessário quando outro plugin registra um worker na raiz do site. Um serviço de push que precise continuar funcionando pode, em vez disso, carregar o próprio script pelo filtro site_pwa_sw_imports."
 
-#: src/admin/settings-page.php:295
+#: src/admin/settings-page.php:301
 msgid "Load only what the app needs (plugins and theme)"
 msgstr "Carregar só o que o app precisa (plugins e tema)"
 
-#: src/admin/settings-page.php:297
+#: src/admin/settings-page.php:303
 msgid "The app's screens load Site PWA, the plugins that add screens to it and the ones under Loaded in the app, and no other plugin, on a minimal theme of Site PWA's own instead of the site's theme. This keeps every screen fast on a phone and light on the server. The site itself, its posts and pages opened in the app, and the app's sign-in still load every plugin and the site's theme. See Documentation → Lean app."
 msgstr "As telas do app carregam o Site PWA, os plugins que adicionam telas a ele e os que estão em Carregam no app, e nenhum outro plugin, num tema mínimo do próprio Site PWA no lugar do tema do site. Assim cada tela fica rápida no celular e leve para o servidor. O site em si, os posts e páginas abertos no app e o login do app continuam carregando todos os plugins e o tema do site. Veja Documentação → App enxuto."
 
-#: src/admin/settings-page.php:298
+#: src/admin/settings-page.php:304
 msgid "Recommended: keep this on. Off, every screen of the app loads every active plugin and the site's theme, which makes it slower on a phone and heavier on the server. If a screen needs a plugin, move it to Loaded in the app instead."
 msgstr "Recomendado: mantenha ligado. Desligado, cada tela do app carrega todos os plugins ativos e o tema do site, o que a deixa mais lenta no celular e mais pesada para o servidor. Se uma tela precisa de um plugin, mova-o para Carregam no app."
 
-#: src/admin/settings-page.php:300
+#: src/admin/settings-page.php:306
 msgid "Not in effect yet: the file it needs could not be written to wp-content/mu-plugins, so the app still loads every plugin and the site's theme. Diagnostics says what to do."
 msgstr "Ainda sem efeito: o arquivo necessário não pôde ser gravado em wp-content/mu-plugins, então o app ainda carrega todos os plugins e o tema do site. O Diagnóstico diz o que fazer."
 
-#: src/admin/settings-page.php:306 src/admin/settings-page.php:320
+#: src/admin/settings-page.php:312 src/admin/settings-page.php:326
 msgid "Plugins in the app"
 msgstr "Plugins no app"
 
-#: src/admin/settings-page.php:310
+#: src/admin/settings-page.php:316
 msgid "No other active plugin to choose."
 msgstr "Nenhum outro plugin ativo para escolher."
 
-#: src/admin/settings-page.php:319
+#: src/admin/settings-page.php:325
 msgid "Hide content"
 msgstr "Ocultar conteúdo"
 
-#: src/admin/settings-page.php:319
+#: src/admin/settings-page.php:325
 msgid "Loaded in the app"
 msgstr "Carregam no app"
 
-#: src/admin/settings-page.php:319
+#: src/admin/settings-page.php:325
 msgid "Not loaded in the app"
 msgstr "Não carregam no app"
 
-#: src/admin/settings-page.php:323
+#: src/admin/settings-page.php:329
 msgid "Adds screens to the app · always loads"
 msgstr "Adiciona telas ao app · sempre carrega"
 
-#: src/admin/settings-page.php:335
+#: src/admin/settings-page.php:341
 msgid "Move a plugin to Loaded in the app when a screen of the app needs it: one whose shortcode a screen uses, or a security plugin you want on every app request. The plugins that add screens to the app always load and are pinned there. Hide content keeps a loaded plugin's styles, scripts and widgets off the app's screens while its code still runs."
 msgstr "Mova um plugin para Carregam no app quando uma tela do app precisa dele: um cujo shortcode uma tela usa, ou um plugin de segurança que você quer em toda requisição do app. Os plugins que adicionam telas ao app sempre carregam e ficam fixos ali. Ocultar conteúdo tira das telas do app os estilos, scripts e widgets de um plugin carregado, enquanto o código dele continua rodando."
 
-#: src/admin/settings-page.php:339 src/admin/settings-page.php:346
+#: src/admin/settings-page.php:345 src/admin/settings-page.php:352
 msgid "Plugins hidden in the app"
 msgstr "Plugins ocultos no app"
 
-#: src/admin/settings-page.php:343
+#: src/admin/settings-page.php:349
 msgid "No other active plugin can be hidden."
 msgstr "Nenhum outro plugin ativo pode ser ocultado."
 
-#: src/admin/settings-page.php:355
+#: src/admin/settings-page.php:361
 msgid "Inside the app only, a hidden plugin loses its styles and scripts and what it adds to the page's head and footer and to a post's content, such as a share bar or a chat widget. The site itself does not change. Plugins that add screens to the app are not listed, so the app keeps them."
 msgstr "Só dentro do app, um plugin oculto perde seus estilos e scripts e o que ele acrescenta ao cabeçalho e ao rodapé da página e ao conteúdo de um post, como uma barra de compartilhamento ou um widget de chat. O site em si não muda. Plugins que adicionam telas ao app não aparecem na lista, para o app mantê-los."
 
-#: src/admin/settings-page.php:359
+#: src/admin/settings-page.php:365
 msgid "Forced sign-out"
 msgstr "Logout forçado"
 
-#: src/admin/settings-page.php:365
+#: src/admin/settings-page.php:371
 msgid "Keep the app signed in"
 msgstr "Manter o app conectado"
 
-#: src/admin/settings-page.php:369
+#: src/admin/settings-page.php:375
 msgid "No active plugin known to force a sign-out was found."
 msgstr "Nenhum plugin ativo conhecido por forçar o logout foi encontrado."
 
 #. translators: %s: the names of the active plugins that force a sign-out.
-#: src/admin/settings-page.php:374
+#: src/admin/settings-page.php:380
 #, php-format
 msgid "Active: %s."
 msgstr "Ativo: %s."
 
-#: src/admin/settings-page.php:378
+#: src/admin/settings-page.php:384
 msgid "Some security plugins sign everyone out a fixed time after the last login. With this on, a session opened in the app skips that rule, and the app lock becomes mandatory for it instead. Sessions on a computer still follow the plugin's rule. A session opened before this was turned on needs one more sign-in in the app."
 msgstr "Alguns plugins de segurança desconectam todos um tempo fixo depois do último login. Com esta opção ligada, uma sessão aberta no app fica fora dessa regra e, em troca, passa a exigir o bloqueio do app. As sessões no computador continuam seguindo a regra do plugin. Uma sessão aberta antes de ligar a opção precisa de mais um login no app."
 
-#: src/admin/settings-page.php:386 src/admin/settings-page.php:389
+#: src/admin/settings-page.php:393
+msgid "Google Analytics"
+msgstr "Google Analytics"
+
+#: src/admin/settings-page.php:399
+msgid "Count the app's screens in Google Analytics"
+msgstr "Contar as telas do app no Google Analytics"
+
+#: src/admin/settings-page.php:401
+msgid "The app's screens are counted here, in the same GA4 property as the site, and the site's own Google tag is kept off them so nothing is counted twice. Each person decides on Preferences whether their device shares statistics; a device that says no loads nothing from Google. No account, name or e-mail is sent, and advertising features stay off."
+msgstr "As telas do app são contadas aqui, na mesma propriedade do GA4 do site, e a tag do Google do próprio site fica fora delas, para nada ser contado duas vezes. Cada pessoa decide em Preferências se o aparelho dela compartilha estatísticas; um aparelho que recusa não carrega nada do Google. Nenhuma conta, nome ou e-mail é enviado, e os recursos de publicidade ficam desligados."
+
+#: src/admin/settings-page.php:405
+msgid "Measurement ID"
+msgstr "ID de métrica"
+
+#: src/admin/settings-page.php:408
+msgid "The ID of the GA4 web stream, from Google Analytics → Admin → Data streams. Anything else is not saved, and nothing is counted without it."
+msgstr "O ID do fluxo da Web do GA4, em Google Analytics → Administrador → Fluxos de dados. Outro valor não é salvo, e sem ele nada é contado."
+
+#: src/admin/settings-page.php:412
+msgid "Until a person chooses"
+msgstr "Até a pessoa escolher"
+
+#: src/admin/settings-page.php:418
+msgid "Share usage statistics by default"
+msgstr "Compartilhar estatísticas de uso por padrão"
+
+#: src/admin/settings-page.php:420
+msgid "Off: only the devices whose owner turned on \"Share usage statistics\" are counted. On: every device is counted until its owner turns it off. Whether on by default suits the site's privacy policy and the law is the institution's decision."
+msgstr "Desligado: só são contados os aparelhos cujo dono ligou \"Compartilhar estatísticas de uso\". Ligado: todo aparelho é contado até o dono desligar. Se ligar por padrão é adequado à política de privacidade do site e à lei é uma decisão da instituição."
+
+#: src/admin/settings-page.php:428 src/admin/settings-page.php:431
 #: src/admin/usage-panel.php:332 templates/screen-account.php:20
 msgid "Name"
 msgstr "Nome"
 
-#: src/admin/settings-page.php:392
+#: src/admin/settings-page.php:434
 msgid "The app's name: at the top of the install page, in the browser's install dialog and on the offline page."
 msgstr "O nome do app: no alto da página de instalação, na janela de instalação do navegador e na página sem conexão."
 
-#: src/admin/settings-page.php:396
+#: src/admin/settings-page.php:438
 msgid "Short name"
 msgstr "Nome curto"
 
-#: src/admin/settings-page.php:399
+#: src/admin/settings-page.php:441
 msgid "Shown under the icon on a home screen, and on the site banner."
 msgstr "Aparece sob o ícone na tela inicial e no banner do site."
 
-#: src/admin/settings-page.php:405
+#: src/admin/settings-page.php:447
 msgid "Colours"
 msgstr "Cores"
 
-#: src/admin/settings-page.php:408
+#: src/admin/settings-page.php:450
 msgid "Look"
 msgstr "Aparência"
 
-#: src/admin/settings-page.php:411
+#: src/admin/settings-page.php:453
 msgid "These settings"
 msgstr "Estas configurações"
 
-#: src/admin/settings-page.php:416
+#: src/admin/settings-page.php:458
 msgid "Where the app takes its accent colour and its corners from. While the chosen design is switched off, or its plugin is inactive, the app uses the theme colour below."
 msgstr "De onde o app tira a cor de destaque e os cantos. Enquanto o design escolhido estiver desligado, ou o plugin dele estiver inativo, o app usa a cor do tema abaixo."
 
 #. translators: 1: a colour such as #1d5e8c, 2: corner radius of cards in px, 3: corner radius of buttons in px
-#: src/admin/settings-page.php:423
+#: src/admin/settings-page.php:465
 #, php-format
 msgid "In use now: accent %1$s, cards %2$d px, buttons %3$d px."
 msgstr "Em uso agora: destaque %1$s, cartões %2$d px, botões %3$d px."
 
-#: src/admin/settings-page.php:429
+#: src/admin/settings-page.php:471
 msgid "A phone that already installed the app picks up a new colour, name or icon when its browser next refreshes the installed app, which can take a few days; reinstalling the app applies it at once."
 msgstr "Um celular que já instalou o app recebe uma nova cor, nome ou ícone quando o navegador atualiza o app instalado, o que pode levar alguns dias; reinstalar o app aplica na hora."
 
 #. translators: %s: a colour such as #8a6d00
-#: src/admin/settings-page.php:435
+#: src/admin/settings-page.php:477
 #, php-format
 msgid "The accent is too light to read as text, so links and icons use the darker %s."
 msgstr "A cor de destaque é clara demais para ser lida como texto, então links e ícones usam o tom mais escuro %s."
 
-#: src/admin/settings-page.php:445
+#: src/admin/settings-page.php:487
 msgid "Light or dark"
 msgstr "Claro ou escuro"
 
-#: src/admin/settings-page.php:455
+#: src/admin/settings-page.php:497
 msgid "Whether the app draws light, dark, or follows the device. Following Free Form Certificate's Dark Mode keeps the app's header and menu in the same theme as the screens it draws inside them. While the chosen plugin is inactive, the app follows the device."
 msgstr "Se o app fica claro, escuro ou segue o aparelho. Seguir o Modo Escuro do Free Form Certificate mantém o cabeçalho e o menu do app no mesmo tema das telas que ele mostra dentro deles. Enquanto o plugin escolhido estiver inativo, o app segue o aparelho."
 
-#: src/admin/settings-page.php:459
+#: src/admin/settings-page.php:501
 msgid "Theme colour"
 msgstr "Cor do tema"
 
-#: src/admin/settings-page.php:463
+#: src/admin/settings-page.php:505
 msgid "Background colour"
 msgstr "Cor de fundo"
 
-#: src/admin/settings-page.php:466
+#: src/admin/settings-page.php:508
 msgid "Shown while the app opens. On an iPhone or iPad, the site also draws the startup images from the icon on this colour."
 msgstr "Mostrada enquanto o app abre. No iPhone ou iPad, o site também desenha as telas de abertura com o ícone sobre esta cor."
 
-#: src/admin/settings-page.php:472 src/admin/settings-page.php:475
-#: src/admin/settings-page.php:486
+#: src/admin/settings-page.php:514 src/admin/settings-page.php:517
+#: src/admin/settings-page.php:528
 msgid "Icon"
 msgstr "Ícone"
 
-#: src/admin/settings-page.php:479
+#: src/admin/settings-page.php:521
 msgid "The site icon"
 msgstr "O ícone do site"
 
-#: src/admin/settings-page.php:480
+#: src/admin/settings-page.php:522
 msgid "The plugin's icon"
 msgstr "O ícone do plugin"
 
-#: src/admin/settings-page.php:481
+#: src/admin/settings-page.php:523
 msgid "A custom icon"
 msgstr "Um ícone personalizado"
 
-#: src/admin/settings-page.php:497
+#: src/admin/settings-page.php:539
 msgid "Choose image"
 msgstr "Escolher imagem"
 
-#: src/admin/settings-page.php:499
+#: src/admin/settings-page.php:541
 msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it."
 msgstr "O ícone do site é o definido em Configurações → Geral; sem ele, o app usa o ícone do plugin. Um ícone personalizado é um PNG quadrado de pelo menos 512 px da Biblioteca de Mídia; o app gera a partir dele os tamanhos de que precisa."
 
-#: src/admin/settings-page.php:503
+#: src/admin/settings-page.php:545
 msgid "Safe margin"
 msgstr "Margem de segurança"
 
-#: src/admin/settings-page.php:508
+#: src/admin/settings-page.php:550
 msgid "The icon keeps a safe margin (maskable)"
 msgstr "O ícone tem margem de segurança (adaptável)"
 
-#: src/admin/settings-page.php:517
+#: src/admin/settings-page.php:559
 msgid "The icon as an Android launcher shows it"
 msgstr "O ícone como um lançador Android o mostra"
 
-#: src/admin/settings-page.php:519
+#: src/admin/settings-page.php:561
 msgid "The circle shows the icon as an Android launcher draws it, and follows the options here as you change them. Unticked, Android shrinks the whole icon into a white circle. Tick this only when the icon was made for it: everything that matters sits in its central 80%, over a background that fills the whole square, because the launcher then crops it to the circle. An icon that fills its square to the edges, or has a transparent background, looks better with Icon background below. It applies to the site icon and a custom one; the plugin's icon is always shaped for it."
 msgstr "O círculo mostra o ícone como um lançador Android o desenha e acompanha as opções daqui enquanto você as muda. Desmarcada, o Android encolhe o ícone inteiro dentro de um círculo branco. Marque só quando o ícone foi feito para isso: tudo o que importa fica nos 80% centrais, sobre um fundo que preenche o quadrado inteiro, porque o lançador então o recorta no círculo. Um ícone que preenche o quadrado até as bordas, ou tem fundo transparente, fica melhor com Fundo do ícone, abaixo. Vale para o ícone do site e para um personalizado; o ícone do plugin já é feito para isso."
 
-#: src/admin/settings-page.php:523
+#: src/admin/settings-page.php:565
 msgid "Icon background"
 msgstr "Fundo do ícone"
 
-#: src/admin/settings-page.php:529
+#: src/admin/settings-page.php:571
 msgid "Draw the icon on a background colour"
 msgstr "Desenhar o ícone sobre uma cor de fundo"
 
-#: src/admin/settings-page.php:531
+#: src/admin/settings-page.php:573
 msgid "Icon background colour"
 msgstr "Cor de fundo do ícone"
 
-#: src/admin/settings-page.php:532
+#: src/admin/settings-page.php:574
 msgid "For an icon with a transparent background or no margin: the site draws it at the centre of a square of this colour, at the size below, so Android draws no white circle around it and an iPhone no black corners. The circle above shows the result. It applies to the site icon and a custom one, and replaces the safe margin above."
 msgstr "Para um ícone com fundo transparente ou sem margem: o site o desenha no centro de um quadrado desta cor, no tamanho abaixo, para que o Android não desenhe um círculo branco em volta nem o iPhone cantos pretos. O círculo acima mostra o resultado. Vale para o ícone do site e para um personalizado, e substitui a margem de segurança acima."
 
-#: src/admin/settings-page.php:534
+#: src/admin/settings-page.php:576
 msgid "This server's PHP has no GD image library, so the site cannot draw the icon. Ask the host to enable it."
 msgstr "O PHP deste servidor não tem a biblioteca de imagens GD, então o site não consegue desenhar o ícone. Peça à hospedagem para ativá-la."
 
-#: src/admin/settings-page.php:539
+#: src/admin/settings-page.php:581
 msgid "Drawing size"
 msgstr "Tamanho do desenho"
 
-#: src/admin/settings-page.php:543
+#: src/admin/settings-page.php:585
 msgid "The share of the square the drawing takes on the background colour. A launcher keeps the circle across the central 80%: up to 55%, a square drawing fits in it whole; above that its corners are cut, which a round drawing does not mind."
 msgstr "A parte do quadrado que o desenho ocupa sobre a cor de fundo. Um lançador mantém o círculo dos 80% centrais: até 55%, um desenho quadrado cabe inteiro nele; acima disso os cantos são cortados, o que não faz diferença para um desenho redondo."
 
-#: src/admin/settings-page.php:549
+#: src/admin/settings-page.php:591
 msgid "Bottom bar"
 msgstr "Barra inferior"
 
-#: src/admin/settings-page.php:552
+#: src/admin/settings-page.php:594
 msgid "Centre of the bar"
 msgstr "Centro da barra"
 
 #. translators: %s: a screen id
-#: src/admin/settings-page.php:561
+#: src/admin/settings-page.php:603
 #, php-format
 msgid "Unavailable screen (%s)"
 msgstr "Tela indisponível (%s)"
 
-#: src/admin/settings-page.php:570
+#: src/admin/settings-page.php:612
 msgid "The item raised in the middle of the app's bottom bar, as its main action. Automatic raises the screen a plugin offers for it, or Home when none does. A chosen screen that a person cannot open, or whose plugin is inactive, gives way to Automatic for that person."
 msgstr "O item em destaque no meio da barra inferior do app, como a sua ação principal. Automático destaca a tela que um plugin oferece para isso, ou o Início quando nenhum oferece. Uma tela escolhida que a pessoa não pode abrir, ou cujo plugin está inativo, dá lugar ao Automático para essa pessoa."
 
-#: src/admin/settings-page.php:578
+#: src/admin/settings-page.php:620
 msgid "Banner and install page"
 msgstr "Banner e página de instalação"
 
-#: src/admin/settings-page.php:581
+#: src/admin/settings-page.php:623
 msgid "Invite to the app"
 msgstr "Convite para o app"
 
-#: src/admin/settings-page.php:586
+#: src/admin/settings-page.php:628
 msgid "Show an \"Install\" banner on the site's pages"
 msgstr "Mostrar um banner \"Instalar\" nas páginas do site"
 
-#: src/admin/settings-page.php:592
+#: src/admin/settings-page.php:634
 msgid "Also show it to visitors who are not signed in"
 msgstr "Mostrar também para visitantes não conectados"
 
-#: src/admin/settings-page.php:594
+#: src/admin/settings-page.php:636
 msgid "Only on phones and tablets, and never inside the installed app. The banner leads to the install page, which needs no login; the app asks for it once installed. A visitor who closes the banner does not see it again on that device for 30 days. The app's home screen invites to install it the same way."
 msgstr "Só em celulares e tablets, e nunca dentro do app instalado. O banner leva à página de instalação, que não exige login; o app pede o login depois de instalado. Quem fecha o banner não o vê de novo naquele aparelho por 30 dias. A tela inicial do app convida a instalar do mesmo jeito."
 
-#: src/admin/settings-page.php:598
+#: src/admin/settings-page.php:640
 msgid "Banner sentence"
 msgstr "Frase do banner"
 
-#: src/admin/settings-page.php:600 src/settings.php:247
+#: src/admin/settings-page.php:642 src/settings.php:257
 msgid "Faster in the app."
 msgstr "Mais rápido no app."
 
-#: src/admin/settings-page.php:601
+#: src/admin/settings-page.php:643
 msgid "Beside the name on the site banner. Empty uses the default text."
 msgstr "Ao lado do nome, no banner do site. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:605
+#: src/admin/settings-page.php:647
 msgid "Install page sentence"
 msgstr "Frase da página de instalação"
 
-#: src/admin/settings-page.php:607 src/settings.php:255
+#: src/admin/settings-page.php:649 src/settings.php:265
 msgid "Open it faster, straight from your home screen."
 msgstr "Acesse mais rápido, direto da tela inicial do celular."
 
-#: src/admin/settings-page.php:608
+#: src/admin/settings-page.php:650
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr "Sob o nome, no alto da página de instalação. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:612 src/admin/settings-page.php:863
+#: src/admin/settings-page.php:654 src/admin/settings-page.php:905
 msgid "Install page"
 msgstr "Página de instalação"
 
-#: src/admin/settings-page.php:615
+#: src/admin/settings-page.php:657
 msgid "Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app's name, icon and colours, and shows the install button, the iPhone steps or \"Open the app\" for each browser."
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
-#: src/admin/settings-page.php:623 src/app/frame.php:729
-#: src/app/manifest.php:99 src/push/new-posts.php:62
+#: src/admin/settings-page.php:665 src/app/frame.php:776
+#: src/app/manifest.php:114 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
 msgid "News"
 msgstr "Notícias"
 
-#: src/admin/settings-page.php:626 templates/screen-news.php:24
+#: src/admin/settings-page.php:668 templates/screen-news.php:24
 msgid "News categories"
 msgstr "Categorias de notícias"
 
-#: src/admin/settings-page.php:629
+#: src/admin/settings-page.php:671
 msgid "Categories shown in the app"
 msgstr "Categorias mostradas no app"
 
-#: src/admin/settings-page.php:639
+#: src/admin/settings-page.php:681
 msgid "The app shows the posts of the chosen categories. Their order in Selected, set with Move up and Move down, is the order of the category buttons on the News screen. With none chosen, it shows every post, and the buttons follow the alphabet."
 msgstr "O aplicativo mostra os posts das categorias escolhidas. A ordem delas em Selecionado, definida com Mover para cima e Mover para baixo, é a ordem dos botões de categoria na tela Notícias. Sem nenhuma escolhida, mostra todos os posts, e os botões seguem a ordem alfabética."
 
-#: src/admin/settings-page.php:643
+#: src/admin/settings-page.php:685
 msgid "News tags"
 msgstr "Tags das notícias"
 
-#: src/admin/settings-page.php:647
+#: src/admin/settings-page.php:689
 msgid "The site has no tags."
 msgstr "O site não tem tags."
 
-#: src/admin/settings-page.php:650
+#: src/admin/settings-page.php:692
 msgid "Tags that filter the app's news"
 msgstr "Tags que filtram as notícias do app"
 
-#: src/admin/settings-page.php:660
+#: src/admin/settings-page.php:702
 msgid "Optional. With tags chosen, only posts carrying at least one of them appear, inside the categories above. Tags filter only; they do not become buttons in the app."
 msgstr "Opcional. Com tags escolhidas, só aparecem os posts que tenham pelo menos uma delas, dentro das categorias acima. As tags apenas filtram; não viram botões no aplicativo."
 
-#: src/admin/settings-page.php:665
+#: src/admin/settings-page.php:707
 msgid "News on Home"
 msgstr "Notícias no Início"
 
 #. translators: %d: the highest number allowed
-#: src/admin/settings-page.php:669
+#: src/admin/settings-page.php:711
 #, php-format
 msgid "From 0 to %d. At 0 the home screen shows no news."
 msgstr "De 0 a %d. Com 0, a tela inicial não mostra notícias."
 
-#: src/admin/settings-page.php:673
+#: src/admin/settings-page.php:715
 msgid "News per page"
 msgstr "Notícias por página"
 
 #. translators: 1: the lowest number allowed, 2: the highest
-#: src/admin/settings-page.php:677
+#: src/admin/settings-page.php:719
 #, php-format
 msgid "Under More → News. From %1$d to %2$d."
 msgstr "Em Mais → Notícias. De %1$d a %2$d."
 
-#: src/admin/settings-page.php:681
+#: src/admin/settings-page.php:723
 msgid "Sticky posts"
 msgstr "Posts fixados"
 
-#: src/admin/settings-page.php:686
+#: src/admin/settings-page.php:728
 msgid "Sticky posts first"
 msgstr "Posts fixados primeiro"
 
-#: src/admin/settings-page.php:688
+#: src/admin/settings-page.php:730
 msgid "A post made sticky in WordPress opens the home screen and the News list. The other posts follow, newest first."
 msgstr "Um post fixado no WordPress abre a tela inicial e a lista de Notícias. Os demais vêm em seguida, do mais recente para o mais antigo."
 
-#: src/admin/settings-page.php:692
+#: src/admin/settings-page.php:734
 msgid "Under each title"
 msgstr "Abaixo de cada título"
 
-#: src/admin/settings-page.php:697
+#: src/admin/settings-page.php:739
 msgid "Show the date"
 msgstr "Mostrar a data"
 
-#: src/admin/settings-page.php:703
+#: src/admin/settings-page.php:745
 msgid "Show the category"
 msgstr "Mostrar a categoria"
 
-#: src/admin/settings-page.php:705
+#: src/admin/settings-page.php:747
 msgid "In the news on the home screen and under More → News."
 msgstr "Nas notícias da tela inicial e em Mais → Notícias."
 
-#: src/admin/settings-page.php:712 src/admin/settings-page.php:715
+#: src/admin/settings-page.php:754 src/admin/settings-page.php:757
 #: templates/screen-home.php:125
 msgid "Pages"
 msgstr "Páginas"
 
-#: src/admin/settings-page.php:720
+#: src/admin/settings-page.php:762
 msgid "The site has no published pages."
 msgstr "O site não tem páginas publicadas."
 
-#: src/admin/settings-page.php:725
+#: src/admin/settings-page.php:767
 msgid "In the app"
 msgstr "No app"
 
-#: src/admin/settings-page.php:726 templates/screen-post.php:46
+#: src/admin/settings-page.php:768 templates/screen-post.php:42
 msgid "Open on the site"
 msgstr "Abrir no site"
 
-#: src/admin/settings-page.php:734
+#: src/admin/settings-page.php:776
 msgid "(no title)"
 msgstr "(sem título)"
 
 #. translators: %s: a page title
-#: src/admin/settings-page.php:749
+#: src/admin/settings-page.php:791
 #, php-format
 msgid "Open %s on the site"
 msgstr "Abrir %s no site"
 
-#: src/admin/settings-page.php:759
+#: src/admin/settings-page.php:801
 msgid "The ticked pages appear under More and on the home screen. A page opens inside the app, unless it is marked to open on the site, as a page built with a page builder should be."
 msgstr "As páginas marcadas aparecem em Mais e na tela inicial. Uma página abre dentro do app, a menos que esteja marcada para abrir no site, como deve ser uma página feita com um construtor de páginas."
 
-#: src/admin/settings-page.php:776
+#: src/admin/settings-page.php:818
 msgid "Send notifications to the installed app"
 msgstr "Enviar notificações ao app instalado"
 
-#: src/admin/settings-page.php:778
+#: src/admin/settings-page.php:820
 msgid "Each person turns them on under More → Preferences, on each device, and chooses which kinds to receive. Plugins send them through the site_pwa_push action; a notification shows on a locked screen, so it says only where to look. Emails keep being sent. On an iPhone, notifications need the app installed on the home screen."
 msgstr "Cada pessoa as ativa em Mais → Preferências, em cada aparelho, e escolhe quais tipos quer receber. Os plugins as enviam pela ação site_pwa_push; uma notificação aparece com a tela bloqueada, então diz só onde olhar. Os e-mails continuam sendo enviados. No iPhone, as notificações exigem o app instalado na tela de início."
 
-#: src/admin/settings-page.php:784
+#: src/admin/settings-page.php:826
 msgid "No device received the test. Turn notifications on under More → Preferences in the app first."
 msgstr "Nenhum aparelho recebeu o teste. Ative as notificações antes, em Mais → Preferências no app."
 
-#: src/admin/settings-page.php:786
+#: src/admin/settings-page.php:828
 msgid "The test went to one device."
 msgstr "O teste foi para um aparelho."
 
 #. translators: %d: a number of devices, two or more
-#: src/admin/settings-page.php:789
+#: src/admin/settings-page.php:831
 #, php-format
 msgid "The test went to %d devices."
 msgstr "O teste foi para %d aparelhos."
 
-#: src/admin/settings-page.php:798
+#: src/admin/settings-page.php:840
 msgid "Send me a test"
 msgstr "Enviar um teste para mim"
 
-#: src/admin/settings-page.php:805
+#: src/admin/settings-page.php:847
 msgid "New posts"
 msgstr "Posts novos"
 
-#: src/admin/settings-page.php:810
+#: src/admin/settings-page.php:852
 msgid "Categories whose new posts send a notification"
 msgstr "Categorias cujos posts novos enviam uma notificação"
 
-#: src/admin/settings-page.php:818
+#: src/admin/settings-page.php:860
 msgid "A post in a ticked category sends a notification the first time it is published, with its title, and opens in the app. Updating it sends nothing, and a post with a password is never announced. Each person can turn News off under More → Preferences. With none ticked, posts send nothing."
 msgstr "Um post numa categoria marcada envia uma notificação na primeira vez que é publicado, com o título dele, e abre no app. Atualizá-lo não envia nada, e um post com senha nunca é anunciado. Cada pessoa pode desligar Notícias em Mais → Preferências. Sem nenhuma marcada, os posts não enviam nada."
 
-#: src/admin/settings-page.php:822
+#: src/admin/settings-page.php:864
 msgid "Notices a day"
 msgstr "Avisos por dia"
 
 #. translators: %s: the menu path of the notice screen
-#: src/admin/settings-page.php:826
+#: src/admin/settings-page.php:868
 #, php-format
 msgid "How many notices may go out from %s on one day, scheduled ones included. Whoever holds the site_pwa_send_notices capability sends them; administrators hold it."
 msgstr "Quantos avisos podem sair de %s em um dia, incluindo os agendados. Quem tem a capacidade site_pwa_send_notices os envia; os administradores a têm."
 
-#: src/admin/settings-page.php:826
+#: src/admin/settings-page.php:868
 msgid "Tools → App notice"
 msgstr "Ferramentas → Aviso do app"
 
-#: src/admin/settings-page.php:848
+#: src/admin/settings-page.php:890
 msgid "Save"
 msgstr "Salvar"
 
-#: src/admin/settings-page.php:849
+#: src/admin/settings-page.php:891
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr "Salva todas as abas do formulário de uma vez; trocar de aba mantém o que você digitou."
 
-#: src/admin/settings-page.php:852
+#: src/admin/settings-page.php:894
 msgid "Save Changes"
 msgstr "Salvar alterações"
 
-#: src/admin/settings-page.php:856
+#: src/admin/settings-page.php:898
 msgid "Quick Navigation"
 msgstr "Navegação Rápida"
 
-#: src/admin/settings-page.php:860
+#: src/admin/settings-page.php:902
 msgid "The app"
 msgstr "O app"
 
-#: src/admin/settings-page.php:862
+#: src/admin/settings-page.php:904
 msgid "The app is on at"
 msgstr "O app está ligado em"
 
-#: src/admin/settings-page.php:865
+#: src/admin/settings-page.php:907
 msgid "The app is off. Choose who can use it under General."
 msgstr "O app está desligado. Escolha quem pode usá-lo em Geral."
 
-#: src/admin/settings-page.php:937
+#: src/admin/settings-page.php:979
 msgid "General"
 msgstr "Geral"
 
-#: src/admin/settings-page.php:977
+#: src/admin/settings-page.php:1019
 msgid "Documentation"
 msgstr "Documentação"
 
-#: src/admin/settings-page.php:1040
+#: src/admin/settings-page.php:1082
 msgid "Off"
 msgstr "Desligado"
 
-#: src/admin/settings-page.php:1041
+#: src/admin/settings-page.php:1083
 msgid "Testers only"
 msgstr "Somente testadores"
 
-#: src/admin/settings-page.php:1042
+#: src/admin/settings-page.php:1084
 msgid "Everyone"
 msgstr "Aberto a todos"
 
@@ -1374,24 +1410,24 @@ msgstr "Usuário ou e-mail"
 msgid "Type what identifies your account."
 msgstr "Digite o que identifica a sua conta."
 
-#: src/app/frame.php:723 templates/screen-account.php:16
+#: src/app/frame.php:770 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:725 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:772 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:727 templates/screen-more.php:36
-#: templates/screen-preferences.php:27 templates/screen-preferences.php:29
+#: src/app/frame.php:774 templates/screen-more.php:36
+#: templates/screen-preferences.php:30 templates/screen-preferences.php:32
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:734 src/app/frame.php:737
+#: src/app/frame.php:781 src/app/frame.php:784
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:739 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:786 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr "Início"
@@ -1440,7 +1476,7 @@ msgstr "Este celular não tem bloqueio de tela. Isso é altamente inseguro: qual
 msgid "The app no longer locks on this phone."
 msgstr "O app não trava mais neste celular."
 
-#: src/app/lock.php:118 templates/screen-preferences.php:54
+#: src/app/lock.php:118 templates/screen-preferences.php:57
 msgid "Required for your account: it cannot be turned off."
 msgstr "Obrigatória para a sua conta: não pode ser desativada."
 
@@ -1470,8 +1506,8 @@ msgstr "Sempre claro"
 msgid "Always dark"
 msgstr "Sempre escuro"
 
-#: src/app/screens.php:277 templates/screen-preferences.php:40
-#: templates/screen-preferences.php:95
+#: src/app/screens.php:277 templates/screen-preferences.php:43
+#: templates/screen-preferences.php:98
 msgid "Automatic"
 msgstr "Automático"
 
@@ -1483,23 +1519,27 @@ msgstr "Nenhum"
 msgid "Last opening of the installed app"
 msgstr "Último acesso pelo app instalado"
 
-#: src/app/usage.php:374
+#: src/app/usage.php:383
 msgid "When you open this site's app installed on your phone or computer, the site records the date of that opening and the kind of device (Android, iPhone or computer), keeping only the most recent. It stores no IP address, device model or device identifier. The record is part of your personal data export and erasure, and it is deleted with your account."
 msgstr "Quando você abre o app deste site instalado no celular ou no computador, o site registra a data desse acesso e o tipo de aparelho (Android, iPhone ou computador), guardando só o mais recente. Não guarda endereço IP, modelo nem identificador do aparelho. O registro entra na exportação e na exclusão dos seus dados pessoais e é apagado junto com a sua conta."
 
 #: src/app/usage.php:385
+msgid "The app's screens can be counted with Google Analytics. On a device that shares usage statistics, Google receives the address of the screen opened and technical data from the browser, such as its IP address, and sets its analytics cookies; it does not receive your account, name or e-mail. You can turn this off on the app's Preferences, under \"Share usage statistics\"; a device that does not share them loads nothing from Google. The choice is kept in the site_pwa_stats cookie. Advertising features are off."
+msgstr "As telas do app podem ser contadas com o Google Analytics. Num aparelho que compartilha estatísticas de uso, o Google recebe o endereço da tela aberta e dados técnicos do navegador, como o endereço IP, e grava os cookies de estatísticas dele; ele não recebe a sua conta, nome ou e-mail. Você pode desligar isso nas Preferências do app, em \"Compartilhar estatísticas de uso\"; um aparelho que não compartilha não carrega nada do Google. A escolha fica guardada no cookie site_pwa_stats. Os recursos de publicidade ficam desligados."
+
+#: src/app/usage.php:397
 msgid "Android"
 msgstr "Android"
 
-#: src/app/usage.php:386
+#: src/app/usage.php:398
 msgid "iPhone"
 msgstr "iPhone"
 
-#: src/app/usage.php:387
+#: src/app/usage.php:399
 msgid "Computer"
 msgstr "Computador"
 
-#: src/push/dispatch.php:234
+#: src/push/dispatch.php:278
 msgid "Notifications work on this device."
 msgstr "As notificações funcionam neste aparelho."
 
@@ -1575,10 +1615,74 @@ msgid "Startup images: an iPhone or iPad shows a picture while the installed app
 msgstr "Telas de abertura: o iPhone ou iPad mostra uma imagem enquanto o app instalado abre, e só uma feita para a tela exata dele. O site desenha uma por modelo comum, com o ícone sobre a Cor de fundo, e as desenha de novo quando o ícone ou uma cor muda."
 
 #: templates/docs/developers.php:14
-msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
-msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home, envia notificações pela ação site_pwa_push, declarando os tipos com o filtro site_pwa_push_types, e coloca uma contagem no ícone do app instalado por site_pwa_badge. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
+msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, with up to two buttons that each open a place on this site, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
+msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home, envia notificações pela ação site_pwa_push, com até dois botões que abrem cada um uma página deste site, declarando os tipos com o filtro site_pwa_push_types, e coloca uma contagem no ícone do app instalado por site_pwa_badge. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
 
 #: templates/docs/developers.php:15
+msgid "The helpers that reach the phone share one contract on window.SitePwa: api names its version, supports( name ) says beforehand whether the app offers a helper and the browser can do it, and every helper that waits answers { ok, value } or { ok: false, error }, the error one of unsupported, denied, cancelled or failed."
+msgstr "Os recursos que alcançam o celular seguem um só contrato em window.SitePwa: api informa a versão, supports( name ) diz de antemão se o aplicativo oferece um recurso e se o navegador consegue usá-lo, e todo recurso que espera responde { ok, value } ou { ok: false, error }, sendo o erro unsupported, denied, cancelled ou failed."
+
+#: templates/docs/developers.php:16
+msgid "In the browser, a screen can keep the phone's screen on while it shows something read from a distance, with window.SitePwa.keepAwake( name, true ), and let go with false; the app asks for it again each time the page is shown."
+msgstr "No navegador, uma tela pode manter a tela do celular acesa enquanto mostra algo lido à distância, com window.SitePwa.keepAwake( name, true ), e liberá-la com false; o aplicativo pede de novo cada vez que a página volta a aparecer."
+
+#: templates/docs/developers.php:17
+msgid "window.SitePwa.vibrate( pattern ) vibrates the phone with a number or a list of milliseconds, unless the person turned Vibration off under More → Preferences, and does nothing on an iPhone, which cannot."
+msgstr "window.SitePwa.vibrate( pattern ) vibra o celular com um número ou uma lista de milissegundos, a menos que a pessoa tenha desligado Vibração em Mais → Preferências, e não faz nada num iPhone, que não vibra."
+
+#: templates/docs/developers.php:18
+msgid "window.SitePwa.scan() opens the app's camera dialog and answers the text of the first code it reads; it uses the browser's own reader where there is one, and on an iPhone a QR decoder shipped with the plugin."
+msgstr "window.SitePwa.scan() abre a janela de câmera do aplicativo e responde o texto do primeiro código que lê; usa o leitor do próprio navegador onde houver um e, no iPhone, um leitor de QR que vem com o plugin."
+
+#: templates/docs/developers.php:19
+msgid "window.SitePwa.qrReader() hands a screen that draws its own camera the decoder alone: detect( source ) reads one frame of a video, an image or a canvas and answers the code it holds, or nothing, with the browser's reader or the plugin's QR decoder."
+msgstr "window.SitePwa.qrReader() entrega só o decodificador a uma tela que desenha a própria câmera: detect( source ) lê um quadro de um vídeo, de uma imagem ou de um canvas e devolve o código que ele traz, ou nada, com o leitor do navegador ou o decodificador de QR do plugin."
+
+#: templates/docs/developers.php:20
+msgid "A plugin's own page outside the app gets the same helpers with do_action( 'site_pwa_device' ) before its footer, whether or not the app is switched on; the site_pwa_device_api filter answers the contract's version, 0 without this plugin, and site_pwa_device_assets the addresses the helpers load, for a page that works offline."
+msgstr "Uma página própria de um plugin, fora do aplicativo, recebe os mesmos recursos com do_action( 'site_pwa_device' ) antes do rodapé, esteja o aplicativo ligado ou não; o filtro site_pwa_device_api responde a versão do contrato, 0 sem este plugin, e site_pwa_device_assets os endereços que os recursos carregam, para uma página que funciona offline."
+
+#: templates/docs/developers.php:21
+msgid "window.SitePwa.locate( { reason } ) answers the phone's position after the app explains why, in its own dialog, while the browser has yet to ask; it answers denied without asking when the person turned Location off under More → Preferences, and the app sends the position nowhere."
+msgstr "window.SitePwa.locate( { reason } ) responde a posição do celular depois de o aplicativo explicar o motivo, em uma janela própria, enquanto o navegador ainda não perguntou; responde denied sem perguntar quando a pessoa desligou a Localização em Mais → Preferências, e o aplicativo não envia a posição a lugar nenhum."
+
+#: templates/docs/developers.php:22
+msgid "window.SitePwa.motion( listener, { orientation } ) hands the phone's motion, or its tilt, to the screen until it calls stop(); on an iPhone, call it from a tap, and the app asks the phone once for every plugin. It answers denied without asking when the person turned Motion sensors off under More → Preferences."
+msgstr "window.SitePwa.motion( listener, { orientation } ) entrega à tela o movimento do celular, ou a inclinação, até ela chamar stop(); no iPhone, chame a partir de um toque, e o aplicativo pergunta ao celular uma única vez para todos os plugins. Responde denied sem perguntar quando a pessoa desligou os Sensores de movimento em Mais → Preferências."
+
+#: templates/docs/developers.php:23
+msgid "window.SitePwa.audioLevel( listener ) hands the screen how loud it is around the phone, never the sound itself, and stops the microphone when the screen calls stop(), when the app goes out of sight and when the page is left. It answers denied without asking when the person turned Microphone level off under More → Preferences."
+msgstr "window.SitePwa.audioLevel( listener ) entrega à tela o nível de barulho em volta do celular, nunca o som em si, e desliga o microfone quando a tela chama stop(), quando o aplicativo sai de vista e quando a página é fechada. Responde denied sem perguntar quando a pessoa desligou o Nível do microfone em Mais → Preferências."
+
+#: templates/docs/developers.php:24
+msgid "window.SitePwa.pickFile( { accept, maxBytes } ) lets the person choose a file and hands it to the screen, after checking its kind and size with the app's own notices; the app uploads nothing, and the lock does not ask again on the way back from the picker."
+msgstr "window.SitePwa.pickFile( { accept, maxBytes } ) deixa a pessoa escolher um arquivo e o entrega à tela, depois de conferir o tipo e o tamanho com os avisos do próprio aplicativo; o aplicativo não envia nada, e o bloqueio não pergunta de novo na volta do seletor."
+
+#: templates/docs/developers.php:25
+msgid "window.SitePwa.kiosk( { orientation } ) hands the display to one screen: fullscreen where the browser offers it, the orientation locked where it can be, the screen kept lit and the app's header and navigation hidden, until the person leaves fullscreen or the screen calls exit()."
+msgstr "window.SitePwa.kiosk( { orientation } ) entrega a tela a uma única tela do aplicativo: tela cheia onde o navegador permite, a orientação travada onde for possível, a tela mantida acesa e o cabeçalho e a navegação do aplicativo escondidos, até a pessoa sair da tela cheia ou a tela chamar exit()."
+
+#: templates/docs/developers.php:26
+msgid "window.SitePwa.store( namespace ) gives a plugin a place on the phone for its own data, for the signed-in account only: the app removes what another account left on each load, and everything on sign-out."
+msgstr "window.SitePwa.store( namespace ) dá a um plugin um lugar no celular para os seus próprios dados, só para a conta conectada: o aplicativo apaga o que outra conta deixou a cada carregamento, e tudo ao sair."
+
+#: templates/docs/developers.php:27
+msgid "A plugin puts the installed app in the phone's share sheet by naming one of its screens through the site_pwa_share_target filter; that screen opens with the shared title, text and link in its address, after the sign-in when needed."
+msgstr "Um plugin coloca o aplicativo instalado no menu de compartilhar do celular ao nomear uma das suas telas pelo filtro site_pwa_share_target; essa tela abre com o título, o texto e o link compartilhados no endereço, depois do login quando for preciso."
+
+#: templates/docs/developers.php:28
+msgid "A plugin makes the installed app open a kind of link (web+ followed by a name, mailto: or tel:) through the site_pwa_protocol_handlers filter, and a kind of file through site_pwa_file_handlers; the screen it names opens with the link in its address, or reads the files in the browser with SitePwa.openedFiles()."
+msgstr "Um plugin faz o aplicativo instalado abrir um tipo de link (web+ seguido de um nome, mailto: ou tel:) pelo filtro site_pwa_protocol_handlers, e um tipo de arquivo por site_pwa_file_handlers; a tela que ele nomeia abre com o link no endereço, ou lê os arquivos no navegador com SitePwa.openedFiles()."
+
+#: templates/docs/developers.php:29
+msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
+msgstr "window.SitePwa.installed() diz se a página roda como o aplicativo instalado ou numa aba do navegador."
+
+#: templates/docs/developers.php:30
+msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgstr "Uma tela compartilha um link com window.SitePwa.share( { title, url } ), que abre a folha de compartilhamento do celular ou, onde o navegador não tem uma, copia o link e avisa, e copia um texto com window.SitePwa.copy( text ), que mostra o aviso Copiado do aplicativo."
+
+#: templates/docs/developers.php:31
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 
@@ -1667,10 +1771,26 @@ msgid "Under More → Preferences → Reading, each person chooses the text size
 msgstr "Em Mais → Preferências → Leitura, cada pessoa escolhe o tamanho do texto no próprio celular, em quatro passos até 150 %, e as telas que outros plugins acrescentam crescem junto. A mesma seção tem a chave do botão Ouvir, desligada por padrão: ligada, um botão no cabeçalho de um post ou página lê o título e o texto com a voz do próprio celular, um parágrafo por vez, marcando o que está sendo lido, com Pausar e Parar acima da barra inferior. Nada é enviado ao site nem a lugar algum, e o botão só aparece quando o celular tem uma voz no idioma do site. As duas escolhas ficam no celular."
 
 #: templates/docs/how-it-works.php:19
+msgid "Under More → Preferences → This device, a Vibration switch, on by default, lets each person stop the app and the screens other plugins add from vibrating their phone. It shows only on a phone that can vibrate, so not on an iPhone, and the choice stays on the phone."
+msgstr "Em Mais → Preferências → Este aparelho, a chave Vibração, ligada por padrão, permite que cada pessoa impeça o aplicativo e as telas que outros plugins adicionam de vibrar o celular. Ela só aparece num celular que vibra, portanto não num iPhone, e a escolha fica no celular."
+
+#: templates/docs/how-it-works.php:20
+msgid "A screen that needs the phone's location first says why in the app's own words, and only then lets the phone ask. The Location switch in the same section, on by default, makes the app answer no to every screen without asking. The app keeps no position and sends none to the site; a screen that uses one says so itself."
+msgstr "Uma tela que precisa da localização do celular primeiro diz por que, com as palavras do próprio aplicativo, e só então deixa o celular perguntar. A chave Localização, na mesma seção e ligada por padrão, faz o aplicativo responder não a todas as telas sem perguntar. O aplicativo não guarda nenhuma posição nem envia alguma ao site; uma tela que use a posição informa isso por conta própria."
+
+#: templates/docs/how-it-works.php:21
+msgid "The Motion sensors switch in the same section, on by default, does the same for the screens that read how the phone moves or tilts: off, they are told no without asking. On an iPhone the phone asks once for every screen."
+msgstr "A chave Sensores de movimento, na mesma seção e ligada por padrão, faz o mesmo para as telas que leem como o celular se move ou se inclina: desligada, elas recebem não sem que nada seja perguntado. No iPhone, o celular pergunta uma única vez para todas as telas."
+
+#: templates/docs/how-it-works.php:22
+msgid "The Microphone level switch does the same for the screens that measure how loud it is around the phone. They receive the level only: the app records nothing, keeps nothing and sends nothing, and the microphone stops as soon as the app goes out of sight."
+msgstr "A chave Nível do microfone faz o mesmo para as telas que medem o barulho em volta do celular. Elas recebem só o nível: o aplicativo não grava, não guarda e não envia nada, e o microfone é desligado assim que o aplicativo sai de vista."
+
+#: templates/docs/how-it-works.php:23
 msgid "The same section offers the contrast: Automatic follows the phone's own \"Increase contrast\" setting, High draws black on white, or white on black in the dark theme, with thicker borders and a marked focus, and Normal keeps the usual colours. The site's accent stays, darkened until it reads at 7:1. It stays on the phone too, and the pages shown without a connection or while the site is down follow it, with the text size and the appearance."
 msgstr "A mesma seção oferece o contraste: Automático segue a configuração \"Aumentar contraste\" do próprio celular, Alto desenha preto no branco, ou branco no preto no tema escuro, com bordas mais grossas e foco destacado, e Normal mantém as cores de sempre. A cor de destaque do site continua, escurecida até ser lida a 7:1. Essa escolha também fica no celular, e as páginas mostradas sem conexão ou com o site fora do ar a seguem, com o tamanho do texto e a aparência."
 
-#: templates/docs/how-it-works.php:20
+#: templates/docs/how-it-works.php:24
 msgid "On a phone that supports it, a long press on the installed app's icon offers shortcuts to the screens in the bottom bar that anyone signed in may open, then News; and the icon can show a count of what is waiting, which other plugins provide."
 msgstr "Num celular compatível, um toque longo no ícone do app instalado oferece atalhos para as telas da barra inferior que qualquer pessoa conectada pode abrir, e depois Notícias; e o ícone pode mostrar uma contagem do que está pendente, fornecida por outros plugins."
 
@@ -1798,6 +1918,26 @@ msgstr "O Site PWA guarda, por conta: a lista de testadores, a data do último a
 msgid "These records join WordPress's personal data export and erasure, under Tools, and a paragraph for the privacy policy is suggested under Settings → Privacy. They go when the account is deleted, and deleting the plugin removes everything it stored."
 msgstr "Esses registros entram na exportação e na exclusão de dados pessoais do WordPress, em Ferramentas, e um parágrafo para a política de privacidade é sugerido em Configurações → Privacidade. Eles saem quando a conta é excluída, e excluir o plugin apaga tudo o que ele guardou."
 
+#: templates/docs/privacy.php:16
+msgid "With Statistics on, the app's screens load Google Analytics on the devices that share usage statistics: the screen's address, without the account, is sent to Google. A device that does not share them loads nothing from Google. The choice is kept in the site_pwa_stats cookie, and the suggested privacy policy says all this while Statistics is on."
+msgstr "Com as Estatísticas ligadas, as telas do app carregam o Google Analytics nos aparelhos que compartilham estatísticas de uso: o endereço da tela, sem a conta, é enviado ao Google. Um aparelho que não compartilha não carrega nada do Google. A escolha fica guardada no cookie site_pwa_stats, e a política de privacidade sugerida diz tudo isso enquanto as Estatísticas estiverem ligadas."
+
+#: templates/docs/statistics.php:14
+msgid "On the General tab, the Statistics card counts the app's screens in Google Analytics: turn on \"Count the app's screens in Google Analytics\" and paste the Measurement ID of the site's GA4 web stream (it starts with G-). The app's screens appear in the same property as the site under their /app/ addresses; a post read in the app is counted under its normal address, so the site and the app add up on one row, and every page view from the app carries the parameter surface = app. To filter by it, or by app_display_mode (installed app or browser), register both once as event-scoped custom dimensions in Google Analytics → Admin → Custom definitions."
+msgstr "Na aba Geral, o cartão Estatísticas conta as telas do app no Google Analytics: ligue \"Contar as telas do app no Google Analytics\" e cole o ID de métrica do fluxo da Web do GA4 do site (começa com G-). As telas do app aparecem na mesma propriedade do site, nos endereços /app/; um post lido no app é contado no endereço normal dele, então site e app somam numa linha só, e toda visualização vinda do app leva o parâmetro surface = app. Para filtrar por ele, ou por app_display_mode (app instalado ou navegador), registre os dois uma vez como dimensões personalizadas de escopo de evento em Google Analytics → Administrador → Definições personalizadas."
+
+#: templates/docs/statistics.php:15
+msgid "Each person decides on their own device, on Preferences, under Privacy, with \"Share usage statistics\". A device that says no loads nothing from Google, not even the script. \"Share usage statistics by default\" decides what happens before a person chooses: off, only the devices that turned it on are counted, so the reports show fewer visits than there were; on, every device is counted until its owner turns it off. The account, name and e-mail are never sent, and advertising features stay off."
+msgstr "Cada pessoa decide no próprio aparelho, em Preferências, em Privacidade, com \"Compartilhar estatísticas de uso\". Um aparelho que recusa não carrega nada do Google, nem o script. \"Compartilhar estatísticas de uso por padrão\" decide o que vale antes de a pessoa escolher: desligado, só os aparelhos que ligaram são contados, e os relatórios mostram menos visitas do que houve; ligado, todo aparelho é contado até o dono desligar. A conta, o nome e o e-mail nunca são enviados, e os recursos de publicidade ficam desligados."
+
+#: templates/docs/statistics.php:16
+msgid "Nothing is counted twice. While Statistics is on, the app takes the site's own Google tag (Site Kit or another analytics plugin, gtag.js or Tag Manager) off its screens, including the posts read in the app, which load every plugin; and the app's script does not configure a property another tag already configured on the page. The site's own pages keep their analytics plugin as before. With Statistics off, the app changes nothing."
+msgstr "Nada é contado duas vezes. Com as Estatísticas ligadas, o app tira das telas dele a tag do Google do próprio site (Site Kit ou outro plugin de estatísticas, gtag.js ou Tag Manager), inclusive nos posts lidos no app, que carregam todos os plugins; e o script do app não configura uma propriedade que outra tag já configurou na página. As páginas do site continuam com o plugin de estatísticas de sempre. Com as Estatísticas desligadas, o app não muda nada."
+
+#: templates/docs/statistics.php:17
+msgid "The choice is kept in a cookie named site_pwa_stats, which the server reads to decide whether to load the script; the app's pages must not be cached, as the Hosting topic already requires."
+msgstr "A escolha fica num cookie chamado site_pwa_stats, que o servidor lê para decidir se carrega o script; as páginas do app não podem ir para cache, como o tópico Hospedagem já exige."
+
 #: templates/docs/usage.php:14
 msgid "App usage counts who opened the installed app in the last 7, 30 and 90 days, by kind of device, and lists those people with a CSV export. It counts openings, not installs: a phone never tells the site that the app was removed."
 msgstr "Uso do app conta quem abriu o app instalado nos últimos 7, 30 e 90 dias, por tipo de aparelho, e lista essas pessoas com exportação em CSV. Conta acessos, não instalações: o celular nunca avisa o site que o app foi removido."
@@ -1840,33 +1980,33 @@ msgstr "Só testadores veem o app."
 msgid "Test mode."
 msgstr "Modo de teste."
 
-#: templates/frame.php:80
+#: templates/frame.php:81
 msgid "What this screen shows may be out of date."
 msgstr "O que esta tela mostra pode estar desatualizado."
 
-#: templates/frame.php:80
+#: templates/frame.php:81
 msgid "You are offline."
 msgstr "Você está sem conexão."
 
-#: templates/frame.php:87
+#: templates/frame.php:88 templates/partial-device.php:42
 msgid "Continue"
 msgstr "Continuar"
 
-#: templates/frame.php:87 templates/frame.php:88
+#: templates/frame.php:88 templates/frame.php:89
 msgid "Pause"
 msgstr "Pausar"
 
 #. translators: 1: the paragraph being read, 2: how many there are
-#: templates/frame.php:87
+#: templates/frame.php:88
 #, php-format
 msgid "Reading %1$d of %2$d"
 msgstr "Lendo %1$d de %2$d"
 
-#: templates/frame.php:90
+#: templates/frame.php:91
 msgid "Stop"
 msgstr "Parar"
 
-#: templates/frame.php:94 templates/site-banner.php:17
+#: templates/frame.php:95 templates/site-banner.php:17
 msgid "App"
 msgstr "App"
 
@@ -2027,6 +2167,66 @@ msgstr "Esta página precisa de internet. Confira a conexão e tente de novo."
 msgid "Try again"
 msgstr "Tentar de novo"
 
+#: templates/partial-device.php:19
+msgid "Copied."
+msgstr "Copiado."
+
+#: templates/partial-device.php:19
+msgid "Link copied."
+msgstr "Link copiado."
+
+#: templates/partial-device.php:19
+msgid "Location is blocked for this site. Allow it in the browser or phone settings."
+msgstr "A localização está bloqueada para este site. Permita nas configurações do navegador ou do celular."
+
+#: templates/partial-device.php:19
+msgid "Location is off for the app. Turn it on under More → Preferences."
+msgstr "A localização está desligada no aplicativo. Ligue em Mais → Preferências."
+
+#. translators: %s: the largest size allowed, such as 5 MB
+#: templates/partial-device.php:19
+#, php-format
+msgid "This file is too large. The limit is %s."
+msgstr "Este arquivo é grande demais. O limite é %s."
+
+#: templates/partial-device.php:19
+msgid "This kind of file is not accepted here."
+msgstr "Este tipo de arquivo não é aceito aqui."
+
+#: templates/partial-device.php:19
+msgid "Your location could not be found. Try again in a moment."
+msgstr "Não foi possível encontrar sua localização. Tente de novo em instantes."
+
+#: templates/partial-device.php:20
+msgid "Point the camera at the code."
+msgstr "Aponte a câmera para o código."
+
+#: templates/partial-device.php:22
+msgid "Scan a code"
+msgstr "Ler um código"
+
+#: templates/partial-device.php:25
+msgid "Close"
+msgstr "Fechar"
+
+#: templates/partial-device.php:34
+msgid "This screen needs to know where you are."
+msgstr "Esta tela precisa saber onde você está."
+
+#: templates/partial-device.php:37
+msgid "Use your location"
+msgstr "Usar sua localização"
+
+#: templates/partial-device.php:39
+msgid "Your phone will ask next. The app keeps nothing; only this screen receives it."
+msgstr "Em seguida, o celular vai perguntar. O aplicativo não guarda nada; só esta tela recebe a localização."
+
+#: templates/partial-device.php:41 templates/partial-lock.php:36
+#: templates/screen-home.php:144 templates/screen-home.php:174
+#: templates/screen-home.php:184 templates/site-banner.php:24
+msgid "Not now"
+msgstr "Agora não"
+
 #: templates/partial-lock.php:25
 msgid "The app is locked"
 msgstr "O app está travado"
@@ -2058,12 +2258,6 @@ msgstr "Destravar"
 #: templates/partial-lock.php:34
 msgid "Turn the lock on"
 msgstr "Ativar a trava"
-
-#: templates/partial-lock.php:36 templates/screen-home.php:144
-#: templates/screen-home.php:174 templates/screen-home.php:184
-#: templates/site-banner.php:24
-msgid "Not now"
-msgstr "Agora não"
 
 #: templates/partial-lock.php:37
 msgid "Sign out and in again"
@@ -2138,7 +2332,7 @@ msgstr "Adicione à tela de início para abrir como qualquer outro app:"
 msgid "Tap Share in Safari’s toolbar."
 msgstr "Toque em Compartilhar, na barra do Safari."
 
-#: templates/screen-home.php:173 templates/screen-preferences.php:123
+#: templates/screen-home.php:173 templates/screen-preferences.php:161
 msgid "That did not work. Check the connection and try again."
 msgstr "Não deu certo. Verifique a conexão e tente de novo."
 
@@ -2224,151 +2418,187 @@ msgstr "Nova:"
 msgid "Copy this link:"
 msgstr "Copie este link:"
 
-#: templates/screen-post.php:35
-msgid "Link copied."
-msgstr "Link copiado."
-
 #: templates/screen-post.php:38
 msgid "Share"
 msgstr "Compartilhar"
 
-#: templates/screen-post.php:42
-msgid "Copy link"
-msgstr "Copiar link"
-
-#: templates/screen-preferences.php:33
+#: templates/screen-preferences.php:36
 msgid "Appearance"
 msgstr "Aparência"
 
-#: templates/screen-preferences.php:34
+#: templates/screen-preferences.php:37
 msgid "On this device only. Automatic follows the phone."
 msgstr "Só neste aparelho. Automático segue o celular."
 
-#: templates/screen-preferences.php:41
+#: templates/screen-preferences.php:44
 msgid "Dark"
 msgstr "Escuro"
 
-#: templates/screen-preferences.php:42
+#: templates/screen-preferences.php:45
 msgid "Light"
 msgstr "Claro"
 
-#: templates/screen-preferences.php:52
+#: templates/screen-preferences.php:55
 msgid "Lock with the phone's screen lock"
 msgstr "Travar com o bloqueio do celular"
 
-#: templates/screen-preferences.php:53
+#: templates/screen-preferences.php:56
 msgid "Fingerprint, face or the phone's PIN when the app opens, and when it comes back after a few seconds away."
 msgstr "Digital, rosto ou PIN do celular quando o app abre e quando volta após alguns segundos fora."
 
-#: templates/screen-preferences.php:64
+#: templates/screen-preferences.php:67
 msgid "Reading"
 msgstr "Leitura"
 
-#: templates/screen-preferences.php:68
+#: templates/screen-preferences.php:71
 msgid "Text size"
 msgstr "Tamanho do texto"
 
-#: templates/screen-preferences.php:69
+#: templates/screen-preferences.php:72
 msgid "On this device only. It also applies to the screens other plugins add."
 msgstr "Só neste aparelho. Vale também para as telas de outros plugins."
 
-#: templates/screen-preferences.php:75 templates/screen-preferences.php:97
+#: templates/screen-preferences.php:78 templates/screen-preferences.php:100
 msgid "Normal"
 msgstr "Normal"
 
-#: templates/screen-preferences.php:76
+#: templates/screen-preferences.php:79
 msgid "Large"
 msgstr "Grande"
 
-#: templates/screen-preferences.php:77
+#: templates/screen-preferences.php:80
 msgid "Larger"
 msgstr "Maior"
 
-#: templates/screen-preferences.php:78
+#: templates/screen-preferences.php:81
 msgid "Largest"
 msgstr "Máximo"
 
-#: templates/screen-preferences.php:88
+#: templates/screen-preferences.php:91
 msgid "Contrast"
 msgstr "Contraste"
 
-#: templates/screen-preferences.php:89
+#: templates/screen-preferences.php:92
 msgid "On this device only. High draws black on white, or white on black in the dark theme, with thicker borders. Automatic follows the phone's own setting."
 msgstr "Só neste aparelho. Alto desenha preto no branco, ou branco no preto no tema escuro, com bordas mais grossas. Automático segue a configuração do próprio celular."
 
-#: templates/screen-preferences.php:96
+#: templates/screen-preferences.php:99
 msgid "High"
 msgstr "Alto"
 
-#: templates/screen-preferences.php:107
+#: templates/screen-preferences.php:110
 msgid "Read aloud button"
 msgstr "Botão Ouvir"
 
-#: templates/screen-preferences.php:108
+#: templates/screen-preferences.php:111
 msgid "On this device only. Shows a button that reads posts and pages aloud with the phone's own voice, when it has one in the site's language."
 msgstr "Só neste aparelho. Mostra um botão que lê posts e páginas em voz alta com a voz do próprio celular, quando ele tem uma no idioma do site."
 
-#: templates/screen-preferences.php:121
+#: templates/screen-preferences.php:120
+msgid "This device"
+msgstr "Este aparelho"
+
+#: templates/screen-preferences.php:124
+msgid "Vibration"
+msgstr "Vibração"
+
+#: templates/screen-preferences.php:125
+msgid "On this device only. Lets the app and the screens other plugins add vibrate the phone, for example when a code is read."
+msgstr "Só neste aparelho. Deixa o aplicativo e as telas que outros plugins adicionam vibrarem o celular, por exemplo quando um código é lido."
+
+#: templates/screen-preferences.php:131
+msgid "Location"
+msgstr "Localização"
+
+#: templates/screen-preferences.php:132
+msgid "On this device only. Lets the screens that need it ask for this phone's location, after saying why. While it is off, they are told no without asking."
+msgstr "Só neste aparelho. Permite que as telas que precisam peçam a localização deste celular, depois de dizer por quê. Enquanto estiver desligada, elas recebem não sem que nada seja perguntado."
+
+#: templates/screen-preferences.php:138
+msgid "Motion sensors"
+msgstr "Sensores de movimento"
+
+#: templates/screen-preferences.php:139
+msgid "On this device only. Lets the screens that need it read how this phone moves or tilts, for example to shake it. While it is off, they are told no without asking."
+msgstr "Só neste aparelho. Permite que as telas que precisam leiam como este celular se move ou se inclina, por exemplo ao sacudi-lo. Enquanto estiver desligada, elas recebem não sem que nada seja perguntado."
+
+#: templates/screen-preferences.php:145
+msgid "Microphone level"
+msgstr "Nível do microfone"
+
+#: templates/screen-preferences.php:146
+msgid "On this device only. Lets the screens that need it measure how loud it is around this phone. The app reads only the level: nothing is recorded or sent. While it is off, they are told no without asking."
+msgstr "Só neste aparelho. Permite que as telas que precisam meçam o barulho em volta deste celular. O aplicativo lê só o nível: nada é gravado nem enviado. Enquanto estiver desligada, elas recebem não sem que nada seja perguntado."
+
+#: templates/screen-preferences.php:159
 msgid "On this device"
 msgstr "Neste aparelho"
 
-#: templates/screen-preferences.php:123
+#: templates/screen-preferences.php:161
 msgid "Saved."
 msgstr "Salvo."
 
-#: templates/screen-preferences.php:123
+#: templates/screen-preferences.php:161
 #, php-format
 msgid "Test sent to %d devices."
 msgstr "Teste enviado para %d aparelhos."
 
-#: templates/screen-preferences.php:123
+#: templates/screen-preferences.php:161
 msgid "Test sent. It should appear in a moment."
 msgstr "Teste enviado. Deve aparecer em instantes."
 
 #. translators: %d: a number of devices, two or more
-#: templates/screen-preferences.php:123
+#: templates/screen-preferences.php:161
 msgid "The test reached no device. Turn notifications off and on again."
 msgstr "O teste não chegou a nenhum aparelho. Desative e ative as notificações de novo."
 
-#: templates/screen-preferences.php:124
+#: templates/screen-preferences.php:162
 msgid "Checking this device…"
 msgstr "Verificando este aparelho…"
 
-#: templates/screen-preferences.php:125
+#: templates/screen-preferences.php:163
 msgid "This browser cannot receive notifications from the app."
 msgstr "Este navegador não recebe notificações do app."
 
-#: templates/screen-preferences.php:126
+#: templates/screen-preferences.php:164
 msgid "On an iPhone, notifications need the app on the home screen. Install it, open it from there, then turn them on here."
 msgstr "No iPhone, as notificações exigem o app na tela de início. Instale, abra por lá e ative aqui."
 
-#: templates/screen-preferences.php:127
+#: templates/screen-preferences.php:165
 msgid "Notifications are blocked for this site in the browser's settings. Allow them there, then come back."
 msgstr "As notificações deste site estão bloqueadas nas configurações do navegador. Permita por lá e volte aqui."
 
-#: templates/screen-preferences.php:129
+#: templates/screen-preferences.php:167
 msgid "Get a notice on this device when something needs you. Emails keep arriving either way."
 msgstr "Receba um aviso neste aparelho quando algo precisar de você. Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:132
+#: templates/screen-preferences.php:170
 msgid "Turn on notifications"
 msgstr "Ativar notificações"
 
-#: templates/screen-preferences.php:136
+#: templates/screen-preferences.php:174
 msgid "Emails keep arriving either way."
 msgstr "Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:136
+#: templates/screen-preferences.php:174
 msgid "On for this device."
 msgstr "Ativas neste aparelho."
 
-#: templates/screen-preferences.php:138
+#: templates/screen-preferences.php:176
 msgid "Send a test"
 msgstr "Enviar um teste"
 
-#: templates/screen-preferences.php:139
+#: templates/screen-preferences.php:177
 msgid "Turn off"
 msgstr "Desativar"
+
+#: templates/screen-preferences.php:227
+msgid "Share usage statistics"
+msgstr "Compartilhar estatísticas de uso"
+
+#: templates/screen-preferences.php:228
+msgid "On this device only. Lets the site count which app screens are opened, with Google Analytics. Nothing that identifies you is sent, and while it is off nothing is sent to Google at all. A change applies from the next screen."
+msgstr "Só neste aparelho. Deixa o site contar quais telas do app são abertas, com o Google Analytics. Nada que identifique você é enviado, e enquanto estiver desligado nada é enviado ao Google. A mudança vale a partir da próxima tela."
 
 #: templates/screen-screen.php:17
 msgid "Complete this step to go on using the app."
@@ -2393,6 +2623,33 @@ msgstr "Ir para o site"
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
+#~ msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home, envia notificações pela ação site_pwa_push, declarando os tipos com o filtro site_pwa_push_types, e coloca uma contagem no ícone do app instalado por site_pwa_badge. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
+
+#~ msgid "Copy link"
+#~ msgstr "Copiar link"
+
+#~ msgid "The app does not load the site's analytics plugin, so its screens are counted here, in the same GA4 property. Each person decides on Preferences whether their device shares statistics with cookies; until then Google receives only visits without cookies. No account, name or e-mail is sent, and advertising features stay off."
+#~ msgstr "O app não carrega o plugin de estatísticas do site, então as telas dele são contadas aqui, na mesma propriedade do GA4. Cada pessoa decide em Preferências se o aparelho dela compartilha estatísticas com cookies; até lá o Google recebe só visitas sem cookies. Nenhuma conta, nome ou e-mail é enviado, e os recursos de publicidade ficam desligados."
+
+#~ msgid "The app's screens are counted with Google Analytics. Google receives the address of the screen opened and technical data from the browser, such as its IP address, but not your account, name or e-mail. Analytics cookies are used only on a device where you turned on \"Share usage statistics\" on the app's Preferences; without them, Google counts the visit without cookies. Advertising features are off."
+#~ msgstr "As telas do app são contadas com o Google Analytics. O Google recebe o endereço da tela aberta e dados técnicos do navegador, como o endereço IP, mas não a sua conta, nome ou e-mail. Os cookies de estatísticas só são usados no aparelho em que você ligou \"Compartilhar estatísticas de uso\" nas Preferências do app; sem eles, o Google conta a visita sem cookies. Os recursos de publicidade ficam desligados."
+
+#~ msgid "With Statistics on, the app's screens load Google Analytics: the screen's address, without the account, is sent to Google, with cookies only on a device whose owner turned on \"Share usage statistics\" on Preferences. The suggested privacy policy says so while it is on."
+#~ msgstr "Com as Estatísticas ligadas, as telas do app carregam o Google Analytics: o endereço da tela, sem a conta, é enviado ao Google, com cookies só no aparelho cujo dono ligou \"Compartilhar estatísticas de uso\" em Preferências. A política de privacidade sugerida diz isso enquanto estiver ligado."
+
+#~ msgid "The app does not load the site's analytics plugin, so its screens are not counted by it. On the General tab, the Statistics card counts them in Google Analytics instead: turn on \"Count the app's screens in Google Analytics\" and paste the Measurement ID of the site's GA4 web stream (it starts with G-). The app's screens then appear in the same property as the site, under their /app/ addresses."
+#~ msgstr "O app não carrega o plugin de estatísticas do site, então as telas dele não são contadas por ele. Na aba Geral, o cartão Estatísticas as conta no Google Analytics: ligue \"Contar as telas do app no Google Analytics\" e cole o ID de métrica do fluxo da Web do GA4 do site (começa com G-). As telas do app passam a aparecer na mesma propriedade do site, nos endereços /app/."
+
+#~ msgid "Each person decides on their own device. On Preferences, under Privacy, the \"Share usage statistics\" switch is off until they turn it on: until then Google receives visits without cookies, which it models into its reports; with it on, Google Analytics cookies are used. The account, name and e-mail are never sent, only the screen's address, and advertising features stay off whatever the switch says."
+#~ msgstr "Cada pessoa decide no próprio aparelho. Em Preferências, em Privacidade, a chave \"Compartilhar estatísticas de uso\" fica desligada até ela ligar: até lá o Google recebe visitas sem cookies, que ele modela nos relatórios; com ela ligada, os cookies do Google Analytics são usados. A conta, o nome e o e-mail nunca são enviados, só o endereço da tela, e os recursos de publicidade ficam desligados, seja qual for a chave."
+
+#~ msgid "Only the app's screens load Google Analytics from here. The site's own pages keep the analytics plugin they already use."
+#~ msgstr "Só as telas do app carregam o Google Analytics por aqui. As páginas do site continuam com o plugin de estatísticas que já usam."
+
+#~ msgid "On this device only. Lets the site count which app screens are opened, with Google Analytics cookies. Nothing that identifies you is sent; while it is off, the site counts visits without cookies."
+#~ msgstr "Só neste aparelho. Deixa o site contar quais telas do app são abertas, com cookies do Google Analytics. Nada que identifique você é enviado; enquanto estiver desligado, o site conta as visitas sem cookies."
 
 #~ msgid "The icon as a launcher crops it to a circle"
 #~ msgstr "O ícone recortado em círculo, como um lançador faz"

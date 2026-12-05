@@ -371,8 +371,20 @@ final class Usage {
 		}
 		wp_add_privacy_policy_content(
 			__( 'Site PWA', 'site-pwa' ),
-			wp_kses_post( wpautop( __( 'When you open this site\'s app installed on your phone or computer, the site records the date of that opening and the kind of device (Android, iPhone or computer), keeping only the most recent. It stores no IP address, device model or device identifier. The record is part of your personal data export and erasure, and it is deleted with your account.', 'site-pwa' ) ) )
+			wp_kses_post( wpautop( self::policyText() ) )
 		);
+	}
+
+	/**
+	 * The suggested policy, with the statistics sentence only while the
+	 * app's screens are measured (#216).
+	 */
+	public static function policyText(): string {
+		$text = __( 'When you open this site\'s app installed on your phone or computer, the site records the date of that opening and the kind of device (Android, iPhone or computer), keeping only the most recent. It stores no IP address, device model or device identifier. The record is part of your personal data export and erasure, and it is deleted with your account.', 'site-pwa' );
+		if ( Analytics::enabled() ) {
+			$text .= "\n\n" . __( 'The app\'s screens can be counted with Google Analytics. On a device that shares usage statistics, Google receives the address of the screen opened and technical data from the browser, such as its IP address, and sets its analytics cookies; it does not receive your account, name or e-mail. You can turn this off on the app\'s Preferences, under "Share usage statistics"; a device that does not share them loads nothing from Google. The choice is kept in the site_pwa_stats cookie. Advertising features are off.', 'site-pwa' );
+		}
+		return $text;
 	}
 
 	/**

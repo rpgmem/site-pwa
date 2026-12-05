@@ -3,16 +3,19 @@
  * Preferences, reached from More: the appearance on this device and the
  * screen lock, kept on the device by more.js and lock.js; then Reading, the
  * text size, the contrast (#160) and the Read aloud switch, kept on the
- * device by more.js; then one Notifications section, the push panel first
+ * device by more.js; then This device, the Vibration (#229), Location
+ * (#233), Motion sensors (#235) and Microphone level (#237) switches, each shown only where the phone can do it; then one Notifications section, the push panel first
  * and the blocks plugins add
  * to it after; then the sections other plugins add through
- * `site_pwa_preference_sections`, each with the blocks that name it (#131).
+ * `site_pwa_preference_sections`, each with the blocks that name it (#131);
+ * last, Privacy, the usage statistics switch, while statistics are on (#216).
  *
  * @package SitePwa
  *
  * @var array{pref_sections: array{notifications: list<array{id: string, label: string, html: string, parent: string, position: int}>, sections: list<array{section: array{id: string, label: string, html: string, parent: string, position: int}, children: list<array{id: string, label: string, html: string, parent: string, position: int}>}>}} $site_pwa Values built by Frame::render().
  */
 
+use SitePwa\App\Analytics;
 use SitePwa\App\Frame;
 use SitePwa\App\Icons;
 use SitePwa\App\Scheme;
@@ -112,6 +115,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</section>
 
+	<?php // This device (#229, #233, #235, #237): more.js shows each switch, and the section, only where the phone can do it; device.js reads them. ?>
+	<section class="site-pwa-section" aria-labelledby="site-pwa-pref-device" data-site-pwa-device-prefs hidden>
+		<div class="site-pwa-section-head"><h2 id="site-pwa-pref-device"><?php esc_html_e( 'This device', 'site-pwa' ); ?></h2></div>
+		<div class="site-pwa-panel site-pwa-preferences">
+			<label class="site-pwa-switch" hidden>
+				<span>
+					<strong><?php esc_html_e( 'Vibration', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. Lets the app and the screens other plugins add vibrate the phone, for example when a code is read.', 'site-pwa' ); ?></span>
+				</span>
+				<input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked>
+			</label>
+			<label class="site-pwa-switch" hidden>
+				<span>
+					<strong><?php esc_html_e( 'Location', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. Lets the screens that need it ask for this phone\'s location, after saying why. While it is off, they are told no without asking.', 'site-pwa' ); ?></span>
+				</span>
+				<input type="checkbox" role="switch" data-site-pwa-locate-switch checked>
+			</label>
+			<label class="site-pwa-switch" hidden>
+				<span>
+					<strong><?php esc_html_e( 'Motion sensors', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. Lets the screens that need it read how this phone moves or tilts, for example to shake it. While it is off, they are told no without asking.', 'site-pwa' ); ?></span>
+				</span>
+				<input type="checkbox" role="switch" data-site-pwa-motion-switch checked>
+			</label>
+			<label class="site-pwa-switch" hidden>
+				<span>
+					<strong><?php esc_html_e( 'Microphone level', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. Lets the screens that need it measure how loud it is around this phone. The app reads only the level: nothing is recorded or sent. While it is off, they are told no without asking.', 'site-pwa' ); ?></span>
+				</span>
+				<input type="checkbox" role="switch" data-site-pwa-microphone-switch checked>
+			</label>
+		</div>
+	</section>
+
 	<?php if ( Dispatch::enabled() || array() !== $site_pwa['pref_sections']['notifications'] ) : ?>
 		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-notifications">
 			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-notifications"><?php esc_html_e( 'Notifications', 'site-pwa' ); ?></h2></div>
@@ -178,4 +216,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<?php endforeach; ?>
 		</section>
 	<?php endforeach; ?>
+
+	<?php if ( Analytics::enabled() ) : ?>
+		<?php // Usage statistics (#216): the device's choice is a cookie more.js writes and Analytics::consented() reads. ?>
+		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-statistics">
+			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-statistics"><?php esc_html_e( 'Privacy', 'site-pwa' ); ?></h2></div>
+			<div class="site-pwa-panel site-pwa-preferences">
+				<label class="site-pwa-switch">
+					<span>
+						<strong><?php esc_html_e( 'Share usage statistics', 'site-pwa' ); ?></strong>
+						<span><?php esc_html_e( 'On this device only. Lets the site count which app screens are opened, with Google Analytics. Nothing that identifies you is sent, and while it is off nothing is sent to Google at all. A change applies from the next screen.', 'site-pwa' ); ?></span>
+					</span>
+					<input type="checkbox" role="switch" data-site-pwa-stats-switch data-id="<?php echo esc_attr( Analytics::measurementId() ); ?>" <?php checked( Analytics::consented() ); ?>>
+				</label>
+			</div>
+		</section>
+	<?php endif; ?>
 </div>

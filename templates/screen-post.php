@@ -32,14 +32,10 @@ if ( ! $site_pwa['post_actions'] ) {
 	return;
 }
 ?>
-<div class="site-pwa-share site-pwa-actions" data-url="<?php echo esc_url( $site_pwa['permalink'] ); ?>" data-title="<?php echo esc_attr( $site_pwa['post_title'] ); ?>" data-copied="<?php esc_attr_e( 'Link copied.', 'site-pwa' ); ?>" data-copy-failed="<?php esc_attr_e( 'Copy this link:', 'site-pwa' ); ?>">
+<div class="site-pwa-share site-pwa-actions" data-url="<?php echo esc_url( $site_pwa['permalink'] ); ?>" data-title="<?php echo esc_attr( $site_pwa['post_title'] ); ?>" data-copy-failed="<?php esc_attr_e( 'Copy this link:', 'site-pwa' ); ?>">
 	<button type="button" class="site-pwa-button" data-share hidden>
 		<?php echo Icons::svg( 'share' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS, escaped there. ?>
 		<span><?php esc_html_e( 'Share', 'site-pwa' ); ?></span>
-	</button>
-	<button type="button" class="site-pwa-button site-pwa-button-neutral" data-copy>
-		<?php echo Icons::svg( 'link' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS, escaped there. ?>
-		<span><?php esc_html_e( 'Copy link', 'site-pwa' ); ?></span>
 	</button>
 	<a class="site-pwa-button site-pwa-button-neutral" href="<?php echo esc_url( $site_pwa['permalink'] ); ?>">
 		<?php echo Icons::svg( 'open' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS, escaped there. ?>

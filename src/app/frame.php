@@ -33,6 +33,28 @@ final class Frame {
 	public const REGISTER_HANDLE = 'site-pwa-register';
 
 	/**
+	 * Handle of the device contract (#221): `SitePwa.api`, `supports()` and
+	 * `errors`, printed in the head so it is there before any other
+	 * plugin's script.
+	 */
+	public const DEVICE_HANDLE = 'site-pwa-device';
+
+	/**
+	 * The vendored QR decoder `SitePwa.scan()` loads on a browser without
+	 * `BarcodeDetector` (#231): `libs/js/jsqr-<version>.js`, with its licence
+	 * beside it. The path is built from this constant, so a bump that does
+	 * not rename the file fails loudly instead of serving the old one.
+	 */
+	public const JSQR_VERSION = '1.4.0';
+
+	/**
+	 * The decoder's address.
+	 */
+	public static function decoderUrl(): string {
+		return Plugin::url() . 'libs/js/jsqr-' . self::JSQR_VERSION . '.js';
+	}
+
+	/**
 	 * Handle of the Share / Copy link script on a post.
 	 */
 	public const SHARE_HANDLE = 'site-pwa-share';
@@ -470,6 +492,8 @@ final class Frame {
 		}
 		wp_dequeue_style( 'global-styles' );
 		wp_dequeue_style( 'classic-theme-styles' );
+		// Another plugin's Google tag, while the app measures itself (#216).
+		Analytics::isolate();
 	}
 
 	/**
@@ -483,6 +507,8 @@ final class Frame {
 		$js  = Plugin::asset( 'assets/js/register.js' );
 		wp_enqueue_style( self::HANDLE, Plugin::url() . $css, array(), Plugin::assetVersion( $css ) );
 		wp_add_inline_style( self::HANDLE, Identity::css() );
+		$device = Plugin::asset( 'assets/js/device.js' );
+		wp_enqueue_script( self::DEVICE_HANDLE, Plugin::url() . $device, array(), Plugin::assetVersion( $device ), array( 'in_footer' => false ) );
 		wp_enqueue_script(
 			self::REGISTER_HANDLE,
 			Plugin::url() . $js,
@@ -507,6 +533,8 @@ final class Frame {
 				'strategy'  => 'defer',
 			)
 		);
+		// The site's GA4 property, when the setting is on (#216).
+		Analytics::enqueue();
 		// The count on the installed app's icon (#141), asked on opening and
 		// on every return.
 		$badge = Plugin::asset( 'assets/js/badge.js' );
@@ -620,6 +648,9 @@ final class Frame {
 			printf( '<title>%s</title>' . "\n", esc_html( wp_get_document_title() ) );
 		}
 		printf( '<link rel="manifest" href="%s">' . "\n", esc_url( Routes::url( 'manifest' ) ) );
+		// Whose data SitePwa.store() keeps (#241), read by device.js, printed
+		// before it: empty for a visitor, whose load clears every stored key.
+		printf( '<meta name="site-pwa-owner" content="%s">' . "\n", esc_attr( self::storeOwner( wp_get_current_user() ) ) );
 		echo self::themeColorTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside themeColorTags().
 		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( Manifest::touchIcon() ) );
 		echo IconGround::startupTags(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every value is escaped inside startupTags().
@@ -634,6 +665,18 @@ final class Frame {
 		// The app lock (#38), also before the first paint: a locked app
 		// shows nothing until the phone is unlocked.
 		wp_print_inline_script_tag( Lock::headScript( wp_get_current_user() ) );
+	}
+
+	/**
+	 * Whose data `SitePwa.store()` keeps on this phone (#241): a keyed hash of
+	 * the account, never its id, the shape of `Lock::key()`. device.js writes
+	 * every key under it and removes the keys of any other owner, so what one
+	 * account stored is gone before the next one reads. Empty for a visitor.
+	 *
+	 * @param \WP_User $user The current user, ID 0 for a visitor.
+	 */
+	public static function storeOwner( \WP_User $user ): string {
+		return $user->ID > 0 ? substr( wp_hash( 'site-pwa-store|' . $user->ID ), 0, 16 ) : '';
 	}
 
 	/**
@@ -659,7 +702,8 @@ final class Frame {
 	 * Hand the registration script the worker's URL and scope, and the
 	 * release this page was built for, which a return to the app compares
 	 * with the worker's (#84); and the usage script its route and the REST
-	 * nonce (#112), as the badge script its own (#141).
+	 * nonce (#112), as the badge script its own (#141) and the analytics
+	 * script its measurement ID (#216).
 	 *
 	 * @param string $tag    The script tag.
 	 * @param string $handle Its handle.
@@ -670,6 +714,9 @@ final class Frame {
 		}
 		if ( Badge::HANDLE === $handle ) {
 			return (string) preg_replace( '/<script\b/', '<script' . Badge::attributes(), $tag, 1 );
+		}
+		if ( Analytics::HANDLE === $handle ) {
+			return (string) preg_replace( '/<script\b/', '<script' . Analytics::attributes(), $tag, 1 );
 		}
 		if ( self::REGISTER_HANDLE !== $handle ) {
 			return $tag;

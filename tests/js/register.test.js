@@ -85,7 +85,8 @@ describe( 'register.js', () => {
 
 describe( 'the release check on a return to the app (#84)', () => {
 	const require = createRequire( import.meta.url );
-	const { AWAY, holders, ask, watch } = require( '../../assets/js/register.js' );
+	const { AWAY, ask, watch } = require( '../../assets/js/register.js' );
+	const { holders } = require( '../../assets/js/device.js' );
 
 	function memory() {
 		const data = new Map();
@@ -307,14 +308,11 @@ describe( 'the release check on a return to the app (#84)', () => {
 		expect( hook.isBusy() ).toBe( false );
 	} );
 
-	it( 'puts the busy hook on window.SitePwa in the browser, worker or not, and watches with the real registration', async () => {
+	it( 'reads the busy hook the device contract publishes, and watches with the real registration', async () => {
 		delete window.SitePwa;
 		vi.spyOn( document, 'currentScript', 'get' ).mockReturnValue( null );
 		run();
-		expect( typeof window.SitePwa.busy ).toBe( 'function' );
-		expect( window.SitePwa.busy( 'x', true ) ).toBe( true );
-		expect( window.SitePwa.isBusy() ).toBe( true );
-		window.SitePwa.busy( 'x', false );
+		expect( window.SitePwa ).toBeUndefined();
 
 		const tag = document.createElement( 'script' );
 		tag.setAttribute( 'data-sw', '/site-pwa-sw.js' );
@@ -327,7 +325,8 @@ describe( 'the release check on a return to the app (#84)', () => {
 		const now = vi.spyOn( Date, 'now' ).mockReturnValue( 1_000_000 );
 		let visibility = 'visible';
 		vi.spyOn( document, 'visibilityState', 'get' ).mockImplementation( () => visibility );
-		const existing = { kept: true };
+		const isBusy = vi.fn( () => false );
+		const existing = { kept: true, isBusy };
 		window.SitePwa = existing;
 		run();
 		expect( window.SitePwa ).toBe( existing );
@@ -340,5 +339,152 @@ describe( 'the release check on a return to the app (#84)', () => {
 		document.dispatchEvent( new Event( 'visibilitychange' ) );
 
 		await vi.waitFor( () => expect( update ).toHaveBeenCalled() );
+		delete window.SitePwa;
+	} );
+} );
+
+describe( 'keeping the screen on (#219)', () => {
+	const require = createRequire( import.meta.url );
+	const { awake } = require( '../../assets/js/device.js' );
+
+	/** A wake lock the test answers, and a document whose visibility it sets. */
+	function setup( { refuse = false } = {} ) {
+		const doc = new EventTarget();
+		doc.visibilityState = 'visible';
+		const locks = [];
+		const answers = [];
+		const lock = {
+			request: vi.fn( ( type ) => {
+				expect( type ).toBe( 'screen' );
+				if ( refuse ) {
+					return Promise.reject( new Error( 'NotAllowedError' ) );
+				}
+				return new Promise( ( resolve ) => {
+					answers.push( () => {
+						const sentinel = new EventTarget();
+						sentinel.released = false;
+						sentinel.release = vi.fn( () => {
+							sentinel.released = true;
+							sentinel.dispatchEvent( new Event( 'release' ) );
+							return Promise.resolve();
+						} );
+						locks.push( sentinel );
+						resolve( sentinel );
+					} );
+				} );
+			} ),
+		};
+		const answer = async () => {
+			await vi.waitFor( () => expect( answers.length ).toBeGreaterThan( 0 ) );
+			answers.shift()();
+			await Promise.resolve();
+			await Promise.resolve();
+		};
+		const hide = () => {
+			doc.visibilityState = 'hidden';
+			// The browser drops the lock of a hidden page on its own.
+			locks.forEach( ( s ) => ! s.released && s.release() );
+			doc.dispatchEvent( new Event( 'visibilitychange' ) );
+		};
+		const show = () => {
+			doc.visibilityState = 'visible';
+			doc.dispatchEvent( new Event( 'visibilitychange' ) );
+		};
+		return { hook: awake( { doc, lock } ), lock, locks, answer, hide, show };
+	}
+
+	it( 'holds the screen on while any name holds it, and releases when the last one lets go', async () => {
+		const { hook, lock, locks, answer } = setup();
+
+		expect( hook.keepAwake( 'presence', true ) ).toBe( true );
+		await answer();
+		expect( hook.isAwake() ).toBe( true );
+
+		expect( hook.keepAwake( 'terminal' ) ).toBe( true );
+		expect( lock.request ).toHaveBeenCalledTimes( 1 );
+
+		expect( hook.keepAwake( 'presence', false ) ).toBe( true );
+		expect( locks[ 0 ].release ).not.toHaveBeenCalled();
+
+		expect( hook.keepAwake( 'terminal', false ) ).toBe( false );
+		expect( locks[ 0 ].release ).toHaveBeenCalledTimes( 1 );
+		expect( hook.isAwake() ).toBe( false );
+	} );
+
+	it( 'asks again when the page is shown, while something still holds it', async () => {
+		const { hook, lock, answer, hide, show } = setup();
+		hook.keepAwake( 'presence', true );
+		await answer();
+
+		hide();
+		expect( hook.isAwake() ).toBe( false );
+		show();
+		await answer();
+
+		expect( lock.request ).toHaveBeenCalledTimes( 2 );
+		expect( hook.isAwake() ).toBe( true );
+	} );
+
+	it( 'does not ask while hidden, nor on return once nothing holds it', async () => {
+		const { hook, lock, answer, hide, show } = setup();
+		hide();
+		hook.keepAwake( 'presence', true );
+		expect( lock.request ).not.toHaveBeenCalled();
+
+		show();
+		await answer();
+		hook.keepAwake( 'presence', false );
+		hide();
+		show();
+
+		expect( lock.request ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'lets go of a lock granted after everyone released it', async () => {
+		const { hook, locks, answer } = setup();
+		hook.keepAwake( 'presence', true );
+		hook.keepAwake( 'presence', false );
+		await answer();
+
+		expect( locks[ 0 ].release ).toHaveBeenCalledTimes( 1 );
+		expect( hook.isAwake() ).toBe( false );
+	} );
+
+	it( 'keeps the names when the browser refuses, and asks again on the next return', async () => {
+		const { hook, lock, hide, show } = setup( { refuse: true } );
+
+		expect( hook.keepAwake( 'presence', true ) ).toBe( true );
+		await vi.waitFor( () => expect( lock.request ).toHaveBeenCalledTimes( 1 ) );
+		await Promise.resolve();
+		expect( hook.isAwake() ).toBe( false );
+
+		hide();
+		show();
+		await vi.waitFor( () => expect( lock.request ).toHaveBeenCalledTimes( 2 ) );
+	} );
+
+	it( 'keeps the names without the Wake Lock API, and ignores a name that is not one', () => {
+		const doc = new EventTarget();
+		doc.visibilityState = 'visible';
+		const hook = awake( { doc, lock: null } );
+
+		expect( hook.keepAwake( '', true ) ).toBe( false );
+		expect( hook.keepAwake( 'presence', true ) ).toBe( true );
+		expect( hook.isAwake() ).toBe( false );
+		expect( hook.keepAwake( 'presence', false ) ).toBe( false );
+	} );
+
+	it( 'is published on window.SitePwa by the device contract, beside the busy hook', () => {
+		const device = resolve( process.cwd(), 'assets/js/device.js' );
+		runInThisContext( readFileSync( device, 'utf8' ), { filename: device } );
+		expect( typeof window.SitePwa.busy ).toBe( 'function' );
+		expect( window.SitePwa.busy( 'x', true ) ).toBe( true );
+		expect( window.SitePwa.isBusy() ).toBe( true );
+		window.SitePwa.busy( 'x', false );
+
+		expect( typeof window.SitePwa.keepAwake ).toBe( 'function' );
+		expect( window.SitePwa.keepAwake( 'test', true ) ).toBe( true );
+		expect( window.SitePwa.isAwake() ).toBe( false );
+		window.SitePwa.keepAwake( 'test', false );
 	} );
 } );

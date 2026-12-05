@@ -5,7 +5,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.3.1] (2026-12-04)
+## [1.4.0] (2026-12-05)
+
+### Added
+
+- **The app's screens can be counted in Google Analytics** (#216). Settings → Site PWA → General → Statistics takes a GA4 measurement ID; only devices that share usage statistics (Preferences, with an admin default) load gtag.js, with no account sent, posts under their permalink and ads off. Other Google tags are kept off app screens, so nothing counts twice.
+- **A screen can keep the phone's screen on** (#219). `SitePwa.keepAwake( name, on )` holds a screen wake lock by name, like `busy()`, asks for it again whenever the page is shown and lets go with the last name; `SitePwa.isAwake()` says whether the browser granted it.
+- **One contract for the phone helpers plugins call** (#221). `SitePwa.api`, `SitePwa.supports( name )` and `SitePwa.errors`, printed in the app's head: every helper that waits answers `{ ok, value }` or `{ ok: false, error }`, never throws, and reports a missing feature as `unsupported`.
+- **Share and copy through the app** (#225). `SitePwa.share()` opens the share sheet or copies the link where the browser has none; `SitePwa.copy()` falls back to a selection and shows a "Copied." notice. The post screen keeps one Share button, and a share no longer relocks the app.
+- **One check for the installed app** (#227). `SitePwa.installed()` says whether the page runs installed or in a browser tab; the app's own scripts read it instead of four copies of their own.
+- **Vibration through the app, with a switch the person controls** (#229). `SitePwa.vibrate()` takes a bounded pattern and stops when the app hides; More → Preferences → This device turns it off for every plugin, and the section shows only where the phone can vibrate.
+- **Read a code with the camera, iPhone included** (#231, #255). `SitePwa.scan()` opens the app's own camera dialog and answers the code's text; it uses `BarcodeDetector` where the browser has it and the vendored jsQR 1.4.0 elsewhere, and stops the camera on every exit.
+- **Ask for the phone's location through the app** (#233). `SitePwa.locate()` explains why in the app's own dialog before the browser asks, bounds the timeout, says blocked, off or not found in one set of notices, and obeys a Location switch under Preferences → This device.
+- **Read the phone's motion and tilt through the app** (#235). `SitePwa.motion()` hands throttled readings to a screen until it stops, asks iOS once for every plugin, removes its listeners when the page is left, and obeys a Motion sensors switch under Preferences → This device.
+- **Read the room's sound level through the app** (#237). `SitePwa.audioLevel()` hands a screen the level, never the sound, stops the microphone on stop, hide or page exit, and obeys a Microphone level switch under Preferences → This device.
+- **Take a file from the phone through the app** (#239). `SitePwa.pickFile()` hands a screen the chosen files without uploading anything, checks their kind and size with the app's notices, tells a closed picker apart, and keeps the lock from asking again on the way back.
+- **Keep a screen's data on the phone, for one account only** (#241). `SitePwa.store( namespace )` gives each plugin its own keys, written under a hash of the signed-in account; what another account left is removed on load, and everything on sign-out.
+- **Hand the display to one screen** (#243). `SitePwa.kiosk()` goes fullscreen where the browser offers it, locks the orientation where it can, keeps the screen lit and hides the app's header and navigation until the person leaves fullscreen or the screen ends it.
+- **Up to two buttons on a notification** (#245). A `site_pwa_push` message may carry `actions`, each a title and a URL on this site, which the phone shows as buttons beside the message; a tap opens that place, and a browser without buttons shows the message alone.
+- **Receive what other apps share** (#247). A plugin names one of its screens through `site_pwa_share_target`, and the installed app joins the phone's share sheet: that screen opens with the shared title, text and link, kept through the sign-in.
+- **Links and files the app opens** (#249). `site_pwa_protocol_handlers` and `site_pwa_file_handlers` name the screen that opens a kind of link or file; the link arrives in the address, kept through the sign-in, and the files through `SitePwa.openedFiles()`, never uploaded.
+- **The phone helpers work on a plugin's own page outside the app** (#251). `do_action( 'site_pwa_device' )` loads them with their dialogs on any page, whatever the app's access; `site_pwa_device_api` and `site_pwa_device_assets` answer the version and the files to keep offline, and `SitePwa.qrReader()` hands over the decoder alone.
+
+## [1.3.1] (2026-12-04) — `68dd834`
 
 ### Changed
 

@@ -160,8 +160,8 @@ describe( 'pull to refresh (#144)', () => {
 	function fakeWin( over ) {
 		const listeners = {};
 		return Object.assign( {
-			navigator: { standalone: true },
-			matchMedia: () => ( { matches: false } ),
+			navigator: {},
+			SitePwa: { installed: () => true },
 			scrollY: 0,
 			location: { reload: vi.fn() },
 			addEventListener: ( type, fn ) => {
@@ -178,11 +178,12 @@ describe( 'pull to refresh (#144)', () => {
 		document.body.innerHTML = '<div class="site-pwa-pull" aria-hidden="true" hidden><svg></svg></div><main><div data-t></div></main>';
 	} );
 
-	it( 'knows the installed app on iOS and elsewhere, and a browser tab', () => {
-		expect( installed( { navigator: { standalone: true } } ) ).toBe( true );
-		expect( installed( { navigator: {}, matchMedia: ( q ) => ( { matches: q === '(display-mode: standalone)' } ) } ) ).toBe( true );
-		expect( installed( { navigator: {}, matchMedia: () => ( { matches: false } ) } ) ).toBe( false );
-		expect( installed( { navigator: {} } ) ).toBe( false );
+	it( 'asks the device contract whether the page runs installed', () => {
+		// The device contract answers (#227); a page without it is not installed.
+		expect( installed( { SitePwa: { installed: () => true } } ) ).toBe( true );
+		expect( installed( { SitePwa: { installed: () => false } } ) ).toBe( false );
+		expect( installed( { SitePwa: {} } ) ).toBe( false );
+		expect( installed( {} ) ).toBe( false );
 	} );
 
 	it( 'moves the sign half the finger\'s travel, never up, never past the most', () => {
@@ -210,7 +211,7 @@ describe( 'pull to refresh (#144)', () => {
 	} );
 
 	it( 'is not wired in a browser tab or without the sign', () => {
-		expect( pull( document, fakeWin( { navigator: {} } ) ) ).toBe( false );
+		expect( pull( document, fakeWin( { SitePwa: { installed: () => false } } ) ) ).toBe( false );
 		document.body.innerHTML = '';
 		expect( pull( document, fakeWin() ) ).toBe( false );
 	} );

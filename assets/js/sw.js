@@ -16,6 +16,9 @@
 ( function ( scope ) {
 	'use strict';
 
+	/** The most buttons a notification shows (#245), as the server sends them. */
+	var ACTIONS_MAX = 2;
+
 	// Paths that always go to the network, even under the app's path.
 	var NEVER = [ /\/wp-admin(\/|$)/, /\/wp-login\.php$/, /\/wp-json(\/|$)/, /\/admin-ajax\.php$/, /\/xmlrpc\.php$/ ];
 
@@ -118,6 +121,19 @@
 		var image = picture( data.image, config );
 		if ( image ) {
 			options.image = image;
+		}
+		// The buttons (#245): the label shown, and where each opens kept in
+		// the data, on this site only, like the picture.
+		var actions = Array.isArray( data.actions ) ? data.actions : [];
+		for ( var i = 0; i < actions.length && i < ACTIONS_MAX; i++ ) {
+			var action = actions[ i ] || {};
+			var opens = picture( action.url, config );
+			if ( typeof action.title === 'string' && action.title && opens ) {
+				options.actions = options.actions || [];
+				options.data.actions = options.data.actions || {};
+				options.actions.push( { action: 'a' + i, title: action.title } );
+				options.data.actions[ 'a' + i ] = opens;
+			}
 		}
 		// Where a tap is counted (#142), only on this site, like the picture.
 		var open = picture( data.open, config );
@@ -239,7 +255,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { route: route, speculative: speculative, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted, retried: retried, marked: marked };
+		module.exports = { ACTIONS_MAX: ACTIONS_MAX, route: route, speculative: speculative, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted, retried: retried, marked: marked };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -294,7 +310,9 @@
 	// screen, or opens one there.
 	scope.addEventListener( 'notificationclick', function ( event ) {
 		var data = event.notification.data || {};
-		var url = target( data.url, config );
+		// A button opens its own address (#245); anywhere else, the message's.
+		var chosen = event.action && data.actions ? data.actions[ event.action ] : null;
+		var url = target( chosen || data.url, config );
 		event.notification.close();
 		event.waitUntil( Promise.all( [
 			counted( data.open ),

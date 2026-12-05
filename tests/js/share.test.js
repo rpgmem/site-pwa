@@ -5,75 +5,62 @@ const require = createRequire( import.meta.url );
 const { init } = require( '../../assets/js/share.js' );
 
 const PERMALINK = 'https://example.org/2026/11/reuniao/';
+const ERRORS = { CANCELLED: 'cancelled' };
+
+/** `window.SitePwa` with a share that answers `result`. */
+const app = ( result, supported = true ) => ( {
+	errors: ERRORS,
+	supports: vi.fn( () => supported ),
+	share: vi.fn().mockResolvedValue( result ),
+} );
 
 describe( 'share.js', () => {
 	let box;
 
 	beforeEach( () => {
 		document.body.innerHTML = `
-			<div class="site-pwa-share" data-url="${ PERMALINK }" data-title="Reunião" data-copied="Link copied." data-copy-failed="Copy this link:">
+			<div class="site-pwa-share" data-url="${ PERMALINK }" data-title="Reunião" data-copy-failed="Copy this link:">
 				<button type="button" data-share hidden>Share</button>
-				<button type="button" data-copy>Copy link</button>
 				<p data-status></p>
 			</div>`;
 		box = document.querySelector( '.site-pwa-share' );
 	} );
 
 	const flush = () => new Promise( ( done ) => setTimeout( done, 0 ) );
+	const status = () => box.querySelector( '[data-status]' ).textContent;
 
-	it( 'keeps Share hidden where the browser cannot share', () => {
-		init( box, {} );
+	it( 'keeps Share hidden without the contract, or where nothing can share', () => {
+		init( box, null );
+		expect( box.querySelector( '[data-share]' ).hidden ).toBe( true );
+		init( box, app( { ok: true }, false ) );
 		expect( box.querySelector( '[data-share]' ).hidden ).toBe( true );
 	} );
 
-	it( 'shares the permalink, never the app URL, and ignores a cancelled share', async () => {
-		const share = vi.fn().mockRejectedValue( new Error( 'AbortError' ) );
-		init( box, { share } );
+	it( 'shares the permalink through the contract, never the app URL', async () => {
+		const device = app( { ok: true, value: { via: 'sheet' } } );
+		init( box, device );
 
 		const button = box.querySelector( '[data-share]' );
 		expect( button.hidden ).toBe( false );
 		button.click();
 		await flush();
 
-		expect( share ).toHaveBeenCalledWith( { title: 'Reunião', url: PERMALINK } );
-		expect( box.querySelector( '[data-status]' ).textContent ).toBe( '' );
+		expect( device.supports ).toHaveBeenCalledWith( 'share' );
+		expect( device.share ).toHaveBeenCalledWith( { title: 'Reunião', url: PERMALINK } );
+		expect( status() ).toBe( '' );
 	} );
 
-	it( 'tells the app lock the share sheet is the app\'s own exit', async () => {
-		const share = vi.fn().mockResolvedValue();
-		window.SitePwaLock = { allowExit: vi.fn() };
-		try {
-			init( box, { share } );
-			box.querySelector( '[data-share]' ).click();
-			await flush();
-			expect( window.SitePwaLock.allowExit ).toHaveBeenCalledTimes( 1 );
-		} finally {
-			delete window.SitePwaLock;
-		}
-	} );
-
-	it( 'copies the permalink and says so', async () => {
-		const writeText = vi.fn().mockResolvedValue( undefined );
-		init( box, { clipboard: { writeText } } );
-
-		box.querySelector( '[data-copy]' ).click();
+	it( 'says nothing when the person closes the sheet', async () => {
+		init( box, app( { ok: false, error: 'cancelled' } ) );
+		box.querySelector( '[data-share]' ).click();
 		await flush();
-
-		expect( writeText ).toHaveBeenCalledWith( PERMALINK );
-		expect( box.querySelector( '[data-status]' ).textContent ).toBe( 'Link copied.' );
+		expect( status() ).toBe( '' );
 	} );
 
-	it( 'shows the link as text when the clipboard refuses or is missing', async () => {
-		init( box, { clipboard: { writeText: vi.fn().mockRejectedValue( new Error( 'denied' ) ) } } );
-		box.querySelector( '[data-copy]' ).click();
+	it( 'shows the link as text when nothing could take it', async () => {
+		init( box, app( { ok: false, error: 'denied' } ) );
+		box.querySelector( '[data-share]' ).click();
 		await flush();
-		expect( box.querySelector( '[data-status]' ).textContent ).toBe( 'Copy this link: ' + PERMALINK );
-
-		box.querySelector( '[data-status]' ).textContent = '';
-		const other = box.cloneNode( true );
-		document.body.appendChild( other );
-		init( other, {} );
-		other.querySelector( '[data-copy]' ).click();
-		expect( other.querySelector( '[data-status]' ).textContent ).toBe( 'Copy this link: ' + PERMALINK );
+		expect( status() ).toBe( 'Copy this link: ' + PERMALINK );
 	} );
 } );

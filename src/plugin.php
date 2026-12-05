@@ -57,6 +57,7 @@ final class Plugin {
 		// The app's routes answer on the front end; the worker script too.
 		App\Routes::register();
 		App\Frame::register();
+		App\Device::register();
 		App\Content::register();
 		App\Invite::register();
 		App\Login::register();

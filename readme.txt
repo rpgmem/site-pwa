@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -65,11 +65,13 @@ The plugin keeps its settings, the revision of its URL rules and one cache of th
 
 The app lock keeps nothing on the server either: the phone keeps the credential it unlocks with (a passkey for the site, in the phone's password manager), and the app keeps in the browser only that credential's id and when it was last seen.
 
+Statistics, off until an administrator turns them on with a GA4 measurement ID, load Google Analytics on the app's screens only, sending the screen's address and never the account, and only on a device that shares usage statistics (More → Preferences; the administrator picks what applies before a person chooses). A device that does not share them loads nothing from Google; the choice is kept in the `site_pwa_stats` cookie, and advertising features stay off.
+
 == Changelog ==
 
 The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem/site-pwa/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
 
-= 1.3.1 =
-A tap no longer shows the site-down page behind Cloudflare Speed Brain, admin screens stop rebuilding the app's state on every request, and a news excerpt shows up to five lines. Details in CHANGELOG.md.
+= 1.4.0 =
+Plugins can now reach the phone through the app: screen awake, share and copy, vibration, camera scanning, location, motion, sound level, files, full screen and on-phone storage, also on their own pages outside the app. Details in CHANGELOG.md.

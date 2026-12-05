@@ -448,7 +448,7 @@ final class ScreensTest extends WP_UnitTestCase {
 		self::assertSame( 200, $response['status'] );
 		self::assertStringContainsString( '<div class="site-pwa-more">', $body );
 		self::assertLessThan( strpos( $body, home_url( '/calendar/' ) ), strpos( $body, Routes::url( 'account' ) ), 'the profile card comes first' );
-		self::assertLessThan( strpos( $body, 'site-pwa-signout' ), strpos( $body, home_url( '/calendar/' ) ) );
+		self::assertLessThan( strpos( $body, 'class="site-pwa-panel site-pwa-signout"' ), strpos( $body, home_url( '/calendar/' ) ) );
 		self::assertMatchesRegularExpression( '#href="' . preg_quote( Routes::url( 'more' ), '#' ) . '" aria-current="page"#', $body );
 		self::assertStringNotContainsString( 'Reports', $body );
 		self::assertSame( 'More – Escola Viva', Frame::title( 'x' ) );

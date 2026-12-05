@@ -25,7 +25,14 @@
 	var TEXT_KEY = 'site-pwa-text-size';
 	var SIZES = [ '100', '115', '130', '150' ];
 	var READ_KEY = 'site-pwa-read-aloud';
+
+	/** The switches of This device, read by device.js: `0` is off, absent is on. */
+	var VIBRATE_KEY = 'site-pwa-vibrate';
+	var LOCATE_KEY = 'site-pwa-locate';
+	var MOTION_KEY = 'site-pwa-motion';
+	var AUDIO_KEY = 'site-pwa-microphone';
 	var CONTRAST_KEY = 'site-pwa-contrast';
+	var STATS_COOKIE = 'site_pwa_stats';
 	var CONTRASTS = [ 'auto', 'high', 'normal' ];
 
 	/**
@@ -177,6 +184,75 @@
 	}
 
 	/**
+	 * A switch of This device (#229, #233): on unless this device stored
+	 * `0`, read by device.js. The switch, and its section, show only where
+	 * the phone can do what it turns off, so an iPhone gets no Vibration.
+	 *
+	 * @param {HTMLInputElement} input   The switch.
+	 * @param {Storage|null}     storage This device's storage.
+	 * @param {Object|null}      app     The device contract, `window.SitePwa`.
+	 * @param {string}           name    The helper, as `supports()` names it.
+	 * @param {string}           key     The storage key.
+	 * @return {boolean} Whether the switch is shown.
+	 */
+	function initDeviceSwitch( input, storage, app, name, key ) {
+		if ( ! app || 'function' !== typeof app.supports || ! app.supports( name ) ) {
+			return false;
+		}
+		var row = input.closest( 'label' );
+		var section = input.closest( '[data-site-pwa-device-prefs]' );
+		if ( row ) {
+			row.hidden = false;
+		}
+		if ( section ) {
+			section.hidden = false;
+		}
+		try {
+			input.checked = ! storage || '0' !== storage.getItem( key );
+		} catch {
+			input.checked = true;
+		}
+		input.addEventListener( 'change', function () {
+			try {
+				if ( input.checked ) {
+					storage.removeItem( key );
+				} else {
+					storage.setItem( key, '0' );
+				}
+			} catch {
+				input.checked = true;
+			}
+		} );
+		return true;
+	}
+
+	/**
+	 * The usage statistics switch (#216): the choice is a cookie the server
+	 * reads, so a device that said no gets no analytics script at all.
+	 * Turning it off stops the tag already on this page; turning it on
+	 * applies from the next screen.
+	 *
+	 * @param {HTMLInputElement} input The switch, with `data-id`.
+	 * @param {Document}         doc   The document.
+	 * @param {Window}           win   The window.
+	 */
+	function initStats( input, doc, win ) {
+		input.addEventListener( 'change', function () {
+			var secure = 'https:' === win.location.protocol ? '; Secure' : '';
+			doc.cookie = STATS_COOKIE + '=' + ( input.checked ? '1' : '0' ) + '; path=/; max-age=31536000; SameSite=Lax' + secure;
+			if ( ! input.checked ) {
+				var id = input.getAttribute( 'data-id' ) || '';
+				if ( id ) {
+					win[ 'ga-disable-' + id ] = true;
+				}
+				if ( 'function' === typeof win.gtag ) {
+					win.gtag( 'consent', 'update', { analytics_storage: 'denied' } );
+				}
+			}
+		} );
+	}
+
+	/**
 	 * The contrast kept on this device, 'auto' when none.
 	 *
 	 * @param {Storage|null} storage Where the choice is kept.
@@ -246,7 +322,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, contrast: contrast, isHigh: isHigh, initContrast: initContrast };
+		module.exports = { init: init, read: read, size: size, applySize: applySize, initSize: initSize, initReadAloud: initReadAloud, initDeviceSwitch: initDeviceSwitch, contrast: contrast, isHigh: isHigh, initContrast: initContrast, initStats: initStats };
 		return;
 	}
 
@@ -273,5 +349,20 @@
 	var listen = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
 	if ( listen ) {
 		initReadAloud( listen, storage );
+	}
+	[
+		[ '[data-site-pwa-vibrate-switch]', 'vibrate', VIBRATE_KEY ],
+		[ '[data-site-pwa-locate-switch]', 'locate', LOCATE_KEY ],
+		[ '[data-site-pwa-motion-switch]', 'motion', MOTION_KEY ],
+		[ '[data-site-pwa-microphone-switch]', 'audioLevel', AUDIO_KEY ],
+	].forEach( function ( item ) {
+		var input = document.querySelector( item[ 0 ] );
+		if ( input ) {
+			initDeviceSwitch( input, storage, window.SitePwa || null, item[ 1 ], item[ 2 ] );
+		}
+	} );
+	var stats = document.querySelector( '[data-site-pwa-stats-switch]' );
+	if ( stats ) {
+		initStats( stats, document, window );
 	}
 }() );

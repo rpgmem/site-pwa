@@ -239,7 +239,282 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', true );
 window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 ```
 
-`SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook exists on every app page from the moment the app's registration script has run (call it from `DOMContentLoaded` or later), whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
+`SitePwa.busy( name, on )` takes a name of your own, so one screen releasing never frees another's hold, and `false` releases it; anything else holds it. It returns whether anything is busy now, and `SitePwa.isBusy()` asks the same. The hook is part of the device contract, printed in the head of every app screen, so it can be called from any script, at any time, whether or not the browser has a service worker; outside the app `window.SitePwa` is not defined, so guard the call as above. A reload that busy held back happens at the next return to the app once nothing is busy. The 30 minutes are fixed.
+
+## Reaching the phone
+
+The app offers plugins helpers on `window.SitePwa` that reach the phone (keeping the screen on, sharing and copying, and the ones listed in #218 as they land), so a plugin calls one function and the app handles each browser's differences, the permission, the fallback and the clean-up. Every helper shares one contract (#221):
+
+```js
+if ( window.SitePwa && window.SitePwa.supports( 'keepAwake' ) ) {
+	// The app offers it and this browser can do it.
+}
+```
+
+- `SitePwa.api` is the contract's version, `1` today. It rises only for a change that breaks a caller of the previous one; a new helper or a new code does not raise it.
+- `SitePwa.supports( name )` says, before any call, whether the app offers that helper and this browser can do it. It asks for no permission and opens no device, so a screen can decide what to draw from it. An unknown name answers `false`.
+- `SitePwa.errors` names the only codes a helper answers with: `UNSUPPORTED` (`'unsupported'`), `DENIED` (`'denied'`, the person or a policy refused a permission), `CANCELLED` (`'cancelled'`, the person closed it) and `FAILED` (`'failed'`, anything else).
+- `SitePwa.installed()` answers at once whether the page runs as the installed app (opened from the home screen, `display-mode: standalone` or iOS's `navigator.standalone`) rather than in a browser tab, the same check the app's own scripts use (#227). Inside the frame a person can still reach a screen from a tab, so a screen that only makes sense installed asks this rather than guessing.
+- A helper that waits on the browser returns a Promise that always resolves, never rejects and never throws: `{ ok: true, value }` or `{ ok: false, error }`, `error` one of those codes. A browser that lacks the feature answers `unsupported` without being asked.
+
+The contract is printed in the head of every app page, before any other plugin's script, so a plugin needs no dependency on its handle and no wait for an event. Outside the app `window.SitePwa` is defined only on a page that asked for it ("Outside the app" below): guard with `window.SitePwa &&`, as above.
+
+A **hold** is the contract's second shape: something a screen keeps on under a name of its own until it lets go, `busy()` and `keepAwake()` below. A hold answers at once whether anything holds it, never a Promise, because the browser can take the state back at any moment (a wake lock is dropped whenever the page hides) and the app is the one that asks for it again.
+
+## Outside the app
+
+A plugin's own page that the app does not draw (a check-in code on a projector, a terminal at the door, an admin screen) gets the same helpers with one action, fired before its footer scripts (#251):
+
+```php
+do_action( 'site_pwa_device' );
+```
+
+- Without Site PWA the action does nothing, so the page needs no check. With it, `device.js` and its stylesheet are enqueued and the markup the helpers read (the short notice, the camera dialog, the location explanation) is printed once, at `wp_print_footer_scripts` or `admin_print_footer_scripts`, before the scripts. A page that is its own document calls `wp_print_footer_scripts()`.
+- It works whatever the app's access setting: the library is not the app. Inside the app the frame already has it, and the action adds nothing.
+- The script loads in the footer. A page script that uses `window.SitePwa` at once names `site-pwa-device` as a dependency only when the version below is not 0 (a dependency on a handle nobody registered drops the script), or waits for `DOMContentLoaded`.
+- `store()` keeps data for a signed-in account, as in the app. For a visitor it answers `unsupported`, and the page removes what an account left on that browser, as signing out does.
+
+Two filters answer the rest on the server, without a function to call:
+
+```php
+$api  = (int) apply_filters( 'site_pwa_device_api', 0 );        // SitePwa.api, 0 without Site PWA.
+$urls = (array) apply_filters( 'site_pwa_device_assets', array() ); // What the helpers load.
+```
+
+`site_pwa_device_api` lets a plugin refuse what depends on the helpers (an installable page that reads codes, say) while Site PWA is missing. `site_pwa_device_assets` lists the same-site addresses as the page requests them (the script and the stylesheet with their `?ver=`, and the QR decoder), so a page with its own worker keeps them for offline use; refresh that list when the worker updates.
+
+## Keeping the screen on
+
+A screen that is read or scanned from a distance (a presence code, a check-in QR, a terminal on a stand) asks the app to keep the phone's screen on while it shows, and lets go when it is done (#219):
+
+```js
+// While the code is on display:
+window.SitePwa && window.SitePwa.keepAwake( 'my-plugin-presence', true );
+// When it is closed:
+window.SitePwa && window.SitePwa.keepAwake( 'my-plugin-presence', false );
+```
+
+`SitePwa.keepAwake( name, on )` works like `busy()`: the name is yours, so one screen letting go never ends another's hold, `false` releases it and anything else holds it, and it returns whether anything holds the screen on now. The app asks the browser for a screen wake lock while something holds it and the page is visible; the browser drops the lock whenever the page is hidden, so the app asks again each time it is shown. `SitePwa.isAwake()` says whether the browser granted it right now: it can refuse (battery saver, a policy), and a browser without the Wake Lock API never grants it, so the screen then keeps its own timeout and nothing throws. Release your name when the screen closes; a page that is left releases everything on its own.
+
+## Sharing and copying
+
+A screen that hands out a link or a text calls the app instead of the browser (#225):
+
+```js
+const result = await window.SitePwa.share( { title: 'Meeting', url: 'https://example.org/meeting/' } );
+// { ok: true, value: { via: 'sheet' } } or { via: 'copy' }, or { ok: false, error }.
+
+await window.SitePwa.copy( 'ABC-123' );
+// { ok: true, value: null }, and the app shows "Copied." for a moment.
+```
+
+- `SitePwa.share( { title, text, url } )` opens the phone's share sheet where the browser has one and can share that data; otherwise it copies the link (or the text, without a link) and shows "Link copied." The answer says which in `value.via`. It needs a `url` or a `text`; a closed sheet answers `cancelled`. Only strings are passed on.
+- `SitePwa.copy( text, { notice } )` uses the Clipboard API and, where the browser refuses or lacks it, a hidden selection, then shows the app's "Copied." notice; pass `{ notice: false }` to show your own. When nothing could copy, it answers the browser's code, and the caller shows the text to select by hand.
+- `supports( 'share' )` and `supports( 'copy' )` say beforehand whether either can work here.
+
+A share sheet takes the app out of sight on purpose, so the app lock must not ask again on the way back. The helper says so with a `site-pwa-leaving` event on `document`, which the lock listens to. A plugin that sends the person out of the app on purpose some other way (opening another app through a link it builds) dispatches the same event first:
+
+```js
+document.dispatchEvent( new CustomEvent( 'site-pwa-leaving' ) );
+```
+
+## Vibration
+
+A screen that confirms something the person may not be looking at (a code read, a check-in accepted) can vibrate the phone through the app (#229):
+
+```js
+window.SitePwa && window.SitePwa.vibrate( [ 80, 40, 80 ] );
+```
+
+- `SitePwa.vibrate( pattern )` takes a number or a list of milliseconds (on, off, on…), at most 10 steps, each held to 5 seconds; anything else answers `failed`.
+- Each person can turn vibration off on their phone under More → Preferences → This device; the helper then answers `denied` and does nothing, so a plugin never needs a switch of its own. The browser also answers `denied` before the person has touched the page.
+- A phone without the Vibration API, an iPhone among them, answers `unsupported`; `supports( 'vibrate' )` says so beforehand. Never make vibration the only signal.
+- A pattern still running when the app goes out of sight is stopped.
+
+## Scanning a code
+
+A screen that reads a QR code (a ticket, a certificate's verification link) asks the app for it (#231):
+
+```js
+const result = await window.SitePwa.scan( { hint: 'Point the camera at the ticket.' } );
+if ( result.ok ) {
+	// result.value.text is what the code holds; result.value.format is 'qr_code'.
+}
+```
+
+- `SitePwa.scan( { formats, hint } )` opens the app's own camera dialog, translated, with the rear camera, and resolves `{ text, format }` with the first code it reads. `formats` defaults to `[ 'qr_code' ]`; `hint` replaces the sentence under the camera, as plain text.
+- It reads with the browser's `BarcodeDetector` where there is one. Elsewhere, an iPhone among them, the app loads its own decoder once, on the first scan (jsQR, shipped with the plugin, nothing fetched from another site), which reads QR codes only: another format answers `unsupported` there.
+- The person closing the dialog, pressing Escape or leaving the app answers `cancelled`; a refused camera answers `denied`; no camera answers `unsupported`; a scan asked while one is open answers `failed`. `supports( 'scan' )` says beforehand whether a camera can be asked for.
+- The camera stops on every exit, the screen stays on and the app does not reload onto a new release while the dialog is open, and a read vibrates the phone briefly, unless the person turned Vibration off.
+- `text` comes from whatever was in front of the camera: treat it as untrusted input, and check it is the kind of code you expect before acting on it.
+
+A screen that draws its own camera, and reads one code after another without a dialog (a terminal at the door), takes the decoder alone (#251):
+
+```js
+const result = await window.SitePwa.qrReader();
+if ( result.ok ) {
+	const found = await result.value.detect( video ); // A video, an image or a canvas.
+	// found is { text, format }, or null when the frame holds no code.
+}
+```
+
+- `SitePwa.qrReader( { formats } )` answers `{ detect }`: the browser's `BarcodeDetector` where there is one, otherwise the plugin's decoder, loaded once, which reads QR codes only (another format answers `unsupported`). A decoder that cannot load answers `failed`, and the next call tries again.
+- The camera, the permission and the loop are the screen's: `qrReader()` opens nothing. `supports( 'qrReader' )` says beforehand whether either reader is there.
+
+## Location
+
+A screen that needs to know where the person is (a check-in inside a school's area, the nearest place) asks the app (#233):
+
+```js
+const result = await window.SitePwa.locate( { reason: 'To check you in at the school.' } );
+if ( result.ok ) {
+	// result.value: { latitude, longitude, accuracy (metres), at (milliseconds since the epoch) }.
+}
+```
+
+- While the browser has yet to ask, the app first shows its own explanation with `reason` (plain text; the app has a default), Continue and Not now; the browser's question comes only after Continue. Not now, Escape or leaving the app answers `cancelled` and the browser never asks. Once the person allowed it, there is no explanation; once the site is blocked, the browser is not asked again.
+- `accuracy: 'high'` asks for the GPS; `timeout` (default 15 seconds, at most 60) and `maxAge` (a cached position up to 60 seconds old by default) are in milliseconds.
+- A blocked site or a refusal answers `denied`; so does Location turned off under More → Preferences → This device, without asking anything, so a plugin never needs a switch of its own. No position in time answers `failed`; a call while one is open, `failed`. `supports( 'locate' )` says beforehand whether the browser has geolocation.
+- The app says why in its own notice (blocked for the site, off in Preferences, not found), the same words on every screen; pass `notice: false` to say it yourself.
+- The app sends the position nowhere. What the screen does with it is the screen's, and so is the privacy notice for it.
+
+## Motion and tilt
+
+A screen that reacts to the phone moving (a shake to refresh, a level, turning to change the view) asks the app (#235). On an iPhone, call it from a tap: the browser only asks there.
+
+```js
+button.addEventListener( 'click', async () => {
+	const result = await window.SitePwa.motion( ( r ) => {
+		// r: { x, y, z, at } in m/s², gravity included.
+	} );
+	if ( result.ok ) {
+		later( () => result.value.stop() );
+	}
+} );
+```
+
+- `SitePwa.motion( listener, { orientation, every } )` hands each reading to `listener`: motion `{ x, y, z, at }` (acceleration with gravity, m/s²), or with `orientation: true` the tilt `{ alpha, beta, gamma, absolute, at }` in degrees. A value the device does not give is `null`. At most one reading every `every` milliseconds (default 100, at least 16).
+- On an iPhone the app asks once for every plugin: calls made while the question is open share it, and a yes holds for the page. A refusal, or a call made outside a tap, answers `denied`, and the next call asks again.
+- The result's value is `{ stop }`; every listener also goes when the page is left (`pagehide`).
+- Each person can turn the sensors off under More → Preferences → This device → Motion sensors; the helper then answers `denied` without asking. `supports( 'motion' )` says whether the browser has motion events; a computer may have them and never send a reading.
+- An error thrown by `listener` stays inside it and does not stop the readings.
+
+## Sound level
+
+A screen that reacts to how loud it is around the phone (a noise meter for a classroom, a "speak now" hint) asks the app (#237):
+
+```js
+const result = await window.SitePwa.audioLevel( ( r ) => {
+	// r: { level: 0…1 (RMS), db: dBFS (-Infinity…0), at }.
+}, { onStop: ( reason ) => {} } );
+// Later: result.ok && result.value.stop();
+```
+
+- The app reads the level and nothing else: the microphone feeds an analyser that reaches no output, and no sound is recorded, kept or sent. Echo cancellation, noise suppression and automatic gain are off, so the level is the room's.
+- One level every `every` milliseconds (default 100, at least 50).
+- The microphone stops on `stop()`, when the app goes out of sight or the page is left, and when the browser ends the track; `onStop( reason )` receives `stopped`, `hidden` or `ended`. A screen that wants it back asks again once it is shown.
+- One screen listens at a time: a second call answers `failed` until the first stops. A refused microphone answers `denied`, a missing one `unsupported`.
+- Each person can turn it off under More → Preferences → This device → Microphone level; the helper then answers `denied` without asking. `supports( 'audioLevel' )` says beforehand whether the browser has a microphone API and Web Audio.
+
+## Picking a file
+
+A screen that takes a file (a photo of a document, a PDF) asks the app, from a tap (#239):
+
+```js
+button.addEventListener( 'click', async () => {
+	const result = await window.SitePwa.pickFile( { accept: 'image/*,.pdf', maxBytes: 5 * 1024 * 1024 } );
+	if ( result.ok ) {
+		// result.value.files: the browser's File objects; send them where the screen decides.
+	}
+} );
+```
+
+- The app uploads nothing. The value is `{ files }`, the `File` objects the person chose; reading, resizing and sending them are the screen's.
+- `accept` is what the input takes (a string or a list: `.pdf`, `application/pdf`, `image/*`), and the app checks it again, because a phone's picker often lets the person choose any file. `maxBytes` is the largest file. Either refused answers `failed` with the app's notice ("This kind of file is not accepted here." / "This file is too large. The limit is 5 MB."); pass `notice: false` to say it yourself.
+- `multiple: true` takes several files, all checked. `capture: 'environment'` or `'user'` opens the camera straight away where the phone offers it.
+- Closing the picker answers `cancelled`: by the browser's `cancel` event, or, where there is none, when the page gets the focus back with nothing chosen a second later. A second call while a picker is open answers `failed`.
+- Opening the picker takes the app out of sight on purpose, so it dispatches `site-pwa-leaving` and the screen lock does not ask again on the way back.
+
+## Keeping data on the phone
+
+A screen that remembers something between visits (a draft, the last tab, a list it fetched) asks the app for a place of its own (#241):
+
+```js
+const store = window.SitePwa && window.SitePwa.store( 'ffc' );
+if ( store ) {
+	store.set( 'draft', { title: field.value } );
+	field.value = store.get( 'draft', {} ).title || '';
+}
+```
+
+- The namespace is your plugin's slug: lowercase letters, digits, `-` and `_`, at most 40 characters. A store sees only its own keys; `keys()` lists them and `clear()` removes them.
+- It is the signed-in account's. The app keeps every key under a hash of the account and removes, on each load, whatever another account left, so the next person on a shared phone never reads it; a signed-out page gets `null` and clears everything, and so does a tap on Sign out, before the page leaves.
+- Synchronous, and it never throws. `get( key, fallback )` answers the fallback for a key that is missing or unreadable; `set( key, value )` takes anything JSON can write and answers `false` for anything else, for a value longer than 64 KB of JSON, or when the phone's storage is full; `remove( key )` answers whether it could.
+- `store()` answers `null` for a bad namespace, without an account, or where the browser refuses the storage (`supports( 'store' )` says so beforehand). A screen works without it.
+- Keep only what the screen can lose: the browser may clear it at any time. Never a password, a token or a nonce, and nothing the server needs to be true.
+
+## Holding the display
+
+A screen meant to stay up on its own (a check-in code projected on a wall, a screen left on a stand) asks the app to hand it the display, from a tap (#243):
+
+```js
+button.addEventListener( 'click', async () => {
+	const result = await window.SitePwa.kiosk( { orientation: 'landscape', onExit: () => showControls() } );
+	if ( result.ok ) {
+		// result.value: { fullscreen, orientation, exit }.
+	}
+} );
+```
+
+- The document goes fullscreen where the browser offers it. Where it does not (an iPhone), the installed app's own window is enough and `fullscreen` is `false`; a browser tab with neither answers `unsupported`, and a refused fullscreen in a tab answers `denied`.
+- `orientation: 'landscape'` or `'portrait'` locks the screen where the browser lets it (Android, in fullscreen); `orientation` in the value says whether it held, and a refusal does not fail the call.
+- The screen stays lit through the app's own wake hook, under the name `site-pwa-kiosk`, and `<html>` carries `site-pwa-kiosk`, which hides the app's header and bottom navigation.
+- It ends once: on `exit()`, or when the person leaves fullscreen (Back, a swipe). The frame comes back, the orientation is unlocked, the screen may sleep again and `onExit` is called.
+- One kiosk at a time; a second call answers `failed`. It works on a page outside the app too ("Outside the app"), where there is no header or navigation to hide.
+
+## Receiving what other apps share
+
+The installed app appears in the phone's share sheet once a plugin names the screen that receives what is shared (#247):
+
+```php
+add_filter( 'site_pwa_share_target', static fn(): string => 'my-screen' );
+```
+
+```php
+// In the screen's render callback.
+$shared = array_map(
+	static fn( string $key ): string => isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? sanitize_textarea_field( wp_unslash( $_GET[ $key ] ) ) : '',
+	array( 'title' => 'title', 'text' => 'text', 'url' => 'url' )
+);
+```
+
+- The id is a screen you registered with a `render` callback; a URL screen, an unknown id or anything that is not a string adds nothing to the manifest.
+- The phone opens `/app/s/<id>/` with `title`, `text` and `url` in the query string (`GET`): text and links only, never files, so nothing shared waits in the worker. Many apps put the link inside `text` and leave `url` empty, so look in both.
+- Read them as you read any request: sanitize, check, and act only on a tap the person makes on your screen, never on arrival.
+- The screen is gated like any other. A signed-out person goes through the sign-in and comes back with what was shared (each value cut at 2000 characters); a person who may not open the screen gets the app's "not available" page.
+- One screen receives: the manifest has one action, so the filter's last answer wins. The phone reads the manifest when the app is installed or refreshed, so a change shows there later.
+
+## Opening links and files
+
+The installed app can open a kind of link, or a kind of file, in one of your screens (#249):
+
+```php
+add_filter( 'site_pwa_protocol_handlers', static fn( array $handlers ): array => $handlers + array( 'web+myplugin' => 'my-screen' ) );
+add_filter( 'site_pwa_file_handlers', static fn( array $handlers ): array => $handlers + array( 'my-import' => array( 'text/csv' => array( '.csv' ) ) ) );
+```
+
+```js
+// On the screen named in site_pwa_file_handlers, once on load.
+SitePwa.openedFiles().then( ( result ) => {
+	if ( result.ok && result.value.files.length ) {
+		// result.value.files are the browser's File objects; nothing was uploaded.
+	}
+} );
+```
+
+- **Links.** The key is the protocol: `web+` followed by lowercase letters, or a scheme the HTML standard lets a site handle (`mailto`, `tel`, `sms`, `geo`, `webcal`…). A link such as `web+myplugin:abc` opens `/app/s/<id>/?link=web%2Bmyplugin%3Aabc`; read `$_GET['link']` as you read any request. A signed-out person goes through the sign-in and comes back with the link (cut at 2000 characters).
+- **Files.** The value is a MIME type with its extensions; a type with no valid extension is dropped. The system lists the app among those that open such a file, mostly on a computer with the app installed, and the screen opens at `/app/s/<id>/`. `SitePwa.openedFiles()` answers `unsupported` where the browser has no launch queue, and no files when the page was opened another way.
+- The id is a screen you registered with a `render` callback; anything else adds nothing. Merge with what the filter already holds, as above, so two plugins can each handle their own. The phone reads the manifest when the app is installed or refreshed, so a change shows there later.
 
 ## Read aloud
 
@@ -294,6 +569,9 @@ do_action(
 		'url'   => home_url( '/app/s/my-screen/' ),  // On this site; the app's home otherwise.
 		'tag'   => 'my-plugin-call',                 // Optional: a newer one with the same tag replaces it.
 		'image' => $picture_url,                     // Optional: a picture on this site, shown large on Android.
+		'actions' => array(                          // Optional: up to two buttons, each opening a place on this site.
+			array( 'title' => __( 'Answer', 'my-plugin' ), 'url' => home_url( '/app/s/my-screen/?answer=1' ) ),
+		),
 	),
 	'my_calls'                                       // The kind, declared below.
 );
@@ -314,6 +592,7 @@ add_filter( 'site_pwa_push_types', static function ( array $types ): array {
 
 - **A notification shows on a locked screen.** Say only where to look: no name, document number or detail. The title is cut at 80 characters and the body at 240, both as plain text.
 - **A picture is shown on a locked screen too** (#153). `image` must be on this site, absolute or starting with `/`; another host is dropped by the site and again by the worker, so a notification never loads anything from elsewhere. Send a public picture, never one of a person or a document. A browser that cannot show pictures ignores it.
+- **Up to two buttons** (#245). Each `actions` entry is a plain `title` (cut at 40 characters) and a `url` on this site; an entry without both is dropped, a third is ignored, and the message goes either way. A tap on a button opens its URL, anywhere else on the notification the message's own `url`, and both count as an opening. A browser that shows no buttons (iOS) shows the message alone, so a button is a second door, never the only way to act; the account's notification list keeps the message's `url` only. A button opens a screen: the action happens there, where the person sees what they confirm.
 - **Sending goes through WP-Cron,** so the call returns at once. An account receives it while the app is there for it (testers mode included) and while it wants that kind; a kind nobody declared is always sent.
 - **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
 - **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.

@@ -287,6 +287,28 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( 'action=logout', $html );
 	}
 
+	public function test_the_frame_names_whose_data_the_store_keeps_before_the_device_contract(): void {
+		$html  = $this->screen( 'home' );
+		$owner = Frame::storeOwner( wp_get_current_user() );
+
+		self::assertMatchesRegularExpression( '#^[0-9a-f]{16}$#', $owner );
+		self::assertNotSame( (string) get_current_user_id(), $owner, 'a hash, never the id' );
+		$meta = strpos( $html, '<meta name="site-pwa-owner" content="' . $owner . '">' );
+		self::assertNotFalse( $meta );
+		self::assertLessThan( strpos( $html, 'site-pwa-device-js' ), $meta, 'printed before device.js reads it' );
+
+		$other = self::factory()->user->create();
+		self::assertNotSame( $owner, Frame::storeOwner( get_user_by( 'id', $other ) ), 'one owner per account' );
+		self::assertSame( '', Frame::storeOwner( new \WP_User( 0 ) ), 'a visitor owns nothing' );
+	}
+
+	public function test_every_sign_out_link_clears_what_the_screens_stored(): void {
+		foreach ( array( 'more', 'account' ) as $route ) {
+			self::assertMatchesRegularExpression( '#href="[^"]*action=logout[^"]*" data-site-pwa-signout>#', $this->screen( $route ), $route );
+		}
+		self::assertStringContainsString( 'data-site-pwa-lock="signout" data-site-pwa-signout>', $this->screen( 'home' ), 'the lock' );
+	}
+
 	public function test_the_frame_prints_wp_head_with_the_manifest_and_wp_footer_with_the_worker_registration(): void {
 		$html = $this->screen( 'home' );
 
@@ -347,6 +369,7 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertSame( '', ob_get_clean() );
 		self::assertTrue( wp_style_is( 'theme-style', 'enqueued' ) );
 		self::assertFalse( wp_style_is( Frame::HANDLE, 'enqueued' ) );
+		self::assertFalse( wp_script_is( Frame::DEVICE_HANDLE, 'enqueued' ) );
 		self::assertTrue( Frame::adminBar( true ) );
 		self::assertSame( 'Title', Frame::title( 'Title' ) );
 		self::assertSame( array(), Frame::robots( array() ) );
@@ -557,6 +580,78 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-read-aloud-switch>', $html, 'unchecked in the markup: more.js ticks it only from this device' );
 		self::assertLessThan( strpos( $html, 'site-pwa-pref-reading' ), strpos( $html, 'data-site-pwa-theme' ), 'Reading comes after Appearance' );
 		self::assertTrue( wp_script_is( Frame::MORE_HANDLE, 'enqueued' ) );
+	}
+
+	public function test_the_frame_prints_the_camera_dialog_hidden_with_its_decoder(): void {
+		$html = $this->screen( 'home' );
+		// SitePwa.scan() opens it (#231). The page names no script: device.js
+		// builds the decoder's address from its own, so no text in the
+		// document can choose what it loads.
+		self::assertStringContainsString( '<div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" data-site-pwa-scanner data-hint="', $html );
+		self::assertStringNotContainsString( 'data-decoder', $html );
+		self::assertStringContainsString( "var JSQR = 'libs/js/jsqr-" . Frame::JSQR_VERSION . ".js';", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' ), 'device.js loads the file the constant names' );
+		self::assertMatchesRegularExpression( '/<div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" [^>]*\bhidden>/', $html );
+		self::assertStringContainsString( '<video class="site-pwa-scanner-video" playsinline muted></video>', $html );
+		self::assertStringEndsWith( '/libs/js/jsqr-' . Frame::JSQR_VERSION . '.js', Frame::decoderUrl() );
+	}
+
+	public function test_preferences_prints_the_vibration_switch_hidden_and_on(): void {
+		$html = $this->screen( 'preferences' );
+		// more.js shows the section only where the phone can vibrate (#229).
+		self::assertStringContainsString( '<section class="site-pwa-section" aria-labelledby="site-pwa-pref-device" data-site-pwa-device-prefs hidden>', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked>', $html, 'on in the markup: vibration is on until this device turns it off' );
+		self::assertLessThan( strpos( $html, 'site-pwa-pref-device' ), strpos( $html, 'site-pwa-pref-reading' ), 'This device comes after Reading' );
+		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
+		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "VIBRATE_KEY = 'site-pwa-vibrate'", $device );
+		self::assertStringContainsString( "VIBRATE_KEY = 'site-pwa-vibrate'", $more, 'the switch and the helper read the same key' );
+	}
+
+	public function test_preferences_prints_the_location_switch_hidden_and_on(): void {
+		$html = $this->screen( 'preferences' );
+		// more.js shows each switch only where the phone can do it (#233).
+		self::assertMatchesRegularExpression( '/<label class="site-pwa-switch" hidden>\s*<span>\s*<strong>Location<\/strong>/', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-locate-switch checked>', $html, 'on in the markup: location is allowed until this device turns it off' );
+		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
+		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "LOCATE_KEY = 'site-pwa-locate'", $device );
+		self::assertStringContainsString( "LOCATE_KEY = 'site-pwa-locate'", $more, 'the switch and the helper read the same key' );
+	}
+
+	public function test_preferences_prints_the_motion_sensors_switch_hidden_and_on(): void {
+		$html = $this->screen( 'preferences' );
+		// more.js shows it only where the browser has motion events (#235).
+		self::assertMatchesRegularExpression( '/<label class="site-pwa-switch" hidden>\s*<span>\s*<strong>Motion sensors<\/strong>/', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-motion-switch checked>', $html, 'on in the markup: the sensors are allowed until this device turns them off' );
+		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
+		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "MOTION_KEY = 'site-pwa-motion'", $device );
+		self::assertStringContainsString( "MOTION_KEY = 'site-pwa-motion'", $more, 'the switch and the helper read the same key' );
+	}
+
+	public function test_preferences_prints_the_microphone_level_switch_hidden_and_on(): void {
+		$html = $this->screen( 'preferences' );
+		// more.js shows it only where the phone has a microphone and Web Audio (#237).
+		self::assertMatchesRegularExpression( '/<label class="site-pwa-switch" hidden>\s*<span>\s*<strong>Microphone level<\/strong>/', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-microphone-switch checked>', $html, 'on in the markup: the level is allowed until this device turns it off' );
+		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
+		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "AUDIO_KEY = 'site-pwa-microphone'", $device );
+		self::assertStringContainsString( "AUDIO_KEY = 'site-pwa-microphone'", $more, 'the switch and the helper read the same key' );
+	}
+
+	public function test_the_frame_prints_the_location_explanation_hidden_and_its_notices(): void {
+		$html = $this->screen( 'home' );
+		// SitePwa.locate() shows it before the browser asks (#233).
+		self::assertMatchesRegularExpression( '/<div class="site-pwa-ask" role="dialog" aria-modal="true" [^>]*data-site-pwa-locate data-reason="[^"]+" hidden>/', $html );
+		self::assertStringContainsString( '<p id="site-pwa-locate-reason" data-locate-reason></p>', $html, 'the reason is filled as text by device.js' );
+		self::assertStringContainsString( 'data-locate-continue', $html );
+		self::assertStringContainsString( 'data-locate-cancel', $html );
+		foreach ( array( 'data-locate-denied', 'data-locate-off', 'data-locate-failed', 'data-file-kind' ) as $notice ) {
+			self::assertMatchesRegularExpression( '/data-site-pwa-toast [^>]*' . $notice . '="[^"]+"/', $html, $notice );
+		}
+		// SitePwa.pickFile() puts the limit in place of %s (#239).
+		self::assertMatchesRegularExpression( '/data-site-pwa-toast [^>]*data-file-size="[^"]*%s[^"]*"/', $html );
 	}
 
 	public function test_the_contrast_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {

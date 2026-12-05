@@ -223,6 +223,38 @@ final class PushTest extends WP_UnitTestCase {
 		self::assertArrayNotHasKey( 'image', (array) Dispatch::message( array( 'title' => 'x' ) ) );
 	}
 
+	public function test_a_message_carries_up_to_two_buttons_with_a_plain_title_and_a_same_site_url(): void {
+		$sent = Dispatch::message(
+			array(
+				'title'   => 'x',
+				'actions' => array(
+					array( 'title' => '<b>Confirm</b>', 'url' => '/app/s/calls/?confirm=1' ),
+					'not an action',
+					array( 'title' => 'Elsewhere', 'url' => 'https://evil.example.com/' ),
+					array( 'title' => '', 'url' => '/app/' ),
+					array( 'title' => array( 'x' ), 'url' => '/app/' ),
+					array( 'title' => str_repeat( 'a', 60 ), 'url' => '/app/news/' ),
+					array( 'title' => 'Third', 'url' => '/app/' ),
+				),
+			)
+		);
+
+		self::assertSame(
+			array(
+				array( 'title' => 'Confirm', 'url' => home_url( '/app/s/calls/?confirm=1' ) ),
+				array( 'title' => str_repeat( 'a', Dispatch::ACTION_TITLE_MAX ), 'url' => home_url( '/app/news/' ) ),
+			),
+			$sent['actions'] ?? null,
+			'the first two valid ones, plain and cut'
+		);
+		$payload = json_decode( Dispatch::payload( $sent ), true );
+		self::assertSame( $sent['actions'], $payload['actions'] ?? null, 'the device receives them' );
+		self::assertArrayNotHasKey( 'actions', json_decode( Dispatch::payload( (array) Dispatch::message( array( 'title' => 'x' ) ) ), true ) );
+		self::assertSame( $sent['actions'], Dispatch::message( $sent )['actions'] ?? null, 'the cron, which cleans the message again, keeps them' );
+		self::assertArrayNotHasKey( 'actions', (array) Dispatch::message( array( 'title' => 'x', 'actions' => 'nope' ) ) );
+		self::assertArrayNotHasKey( 'actions', (array) Dispatch::message( array( 'title' => 'x', 'actions' => array( array( 'title' => 'Off', 'url' => '//evil.example.com/' ) ) ) ), 'no valid button, no key, the message still goes' );
+	}
+
 	public function test_the_action_queues_and_the_cron_delivers_to_those_who_want_it(): void {
 		$this->types();
 		$ana = self::factory()->user->create();

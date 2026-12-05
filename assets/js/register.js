@@ -12,8 +12,9 @@
  * background keeps the code it booted with, so when it comes back after at
  * least `AWAY` out of sight it asks the worker for an update and compares the
  * release the site serves now with its own. A different one reloads the page,
- * once, unless a screen declares itself busy through `SitePwa.busy()` or the
- * lock screen is up; then the reload waits for a later return.
+ * once, unless a screen declares itself busy through `SitePwa.busy()` (the
+ * device contract's, device.js) or the lock screen is up; then the reload
+ * waits for a later return.
  */
 ( function () {
 	'use strict';
@@ -29,38 +30,6 @@
 
 	/** The lock screen's class on `<html>` (lock.js). */
 	var LOCKED = 'site-pwa-locked';
-
-	/**
-	 * The busy hook: a screen that must not be reloaded under the person says
-	 * so by name, and releases its own name when done.
-	 *
-	 * @return {{busy: function(string, boolean=): boolean, isBusy: function(): boolean}} The hook.
-	 */
-	function holders() {
-		var held = {};
-		return {
-			/**
-			 * Declare a screen busy, or no longer busy.
-			 *
-			 * @param {string}  name Who holds it, e.g. `ffc-presence`.
-			 * @param {boolean} on   `false` releases it; anything else holds it.
-			 * @return {boolean} Whether anything is busy now.
-			 */
-			busy: function ( name, on ) {
-				if ( 'string' === typeof name && '' !== name ) {
-					if ( false === on ) {
-						delete held[ name ];
-					} else {
-						held[ name ] = true;
-					}
-				}
-				return Object.keys( held ).length > 0;
-			},
-			isBusy: function () {
-				return Object.keys( held ).length > 0;
-			},
-		};
-	}
 
 	/**
 	 * Ask a worker which release it serves.
@@ -184,7 +153,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { AWAY: AWAY, holders: holders, ask: ask, watch: watch };
+		module.exports = { AWAY: AWAY, ask: ask, watch: watch };
 		return;
 	}
 
@@ -209,12 +178,11 @@
 		link.setAttribute( 'rel', 'noopener noreferrer' );
 	} );
 
-	// The busy hook exists whether or not the browser has a worker, so a
-	// screen can call it without checking for one.
-	var hook = holders();
-	window.SitePwa = window.SitePwa || {};
-	window.SitePwa.busy = hook.busy;
-	window.SitePwa.isBusy = hook.isBusy;
+	// The busy hook is the device contract's (device.js, #221), printed in
+	// the head; a page without it is never busy.
+	function isBusy() {
+		return !! ( window.SitePwa && 'function' === typeof window.SitePwa.isBusy && window.SitePwa.isBusy() );
+	}
 
 	var tag = document.currentScript;
 	if ( ! tag || ! ( 'serviceWorker' in navigator ) ) {
@@ -249,7 +217,7 @@
 		registration: function () {
 			return registered || Promise.resolve( null );
 		},
-		isBusy: hook.isBusy,
+		isBusy: isBusy,
 		reload: function () {
 			window.location.reload();
 		},

@@ -49,7 +49,7 @@ function browser( { permission = 'default', answer = 'granted', standalone = tru
 			navigator: { userAgent: 'Android', standalone: false, serviceWorker: { ready: Promise.resolve( { pushManager } ) } },
 			PushManager: function () {},
 			Notification: { permission, requestPermission: vi.fn( () => Promise.resolve( answer ) ) },
-			matchMedia: () => ( { matches: standalone } ),
+			SitePwa: { installed: () => standalone },
 			fetch,
 		},
 	};

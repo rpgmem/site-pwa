@@ -75,6 +75,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<span><strong><?php esc_html_e( 'Test mode.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'Only testers see the app.', 'site-pwa' ); ?></span>
 </p>
 <?php endif; ?>
+<?php echo \SitePwa\App\Frame::template( 'partial-device', array() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a template, built escaped. ?>
 <p class="site-pwa-offline" role="status" hidden>
 	<?php echo Icons::svg( 'wifi-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
 	<span><strong><?php esc_html_e( 'You are offline.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'What this screen shows may be out of date.', 'site-pwa' ); ?></span>

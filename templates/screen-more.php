@@ -101,7 +101,7 @@ $site_pwa_groups = array(
 		<?php endif; ?>
 	<?php endforeach; ?>
 
-	<a class="site-pwa-panel site-pwa-signout" href="<?php echo esc_url( $site_pwa['logout_url'] ); ?>">
+	<a class="site-pwa-panel site-pwa-signout" href="<?php echo esc_url( $site_pwa['logout_url'] ); ?>" data-site-pwa-signout>
 		<?php echo Icons::svg( 'logout' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
 		<span><?php esc_html_e( 'Sign out', 'site-pwa' ); ?></span>
 	</a>

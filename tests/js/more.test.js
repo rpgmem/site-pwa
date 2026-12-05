@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { init, read, size, applySize, initSize, initReadAloud, contrast, isHigh, initContrast } = require( '../../assets/js/more.js' );
+const { init, read, size, applySize, initSize, initReadAloud, contrast, isHigh, initContrast, initStats } = require( '../../assets/js/more.js' );
 
 function memory( initial = {} ) {
 	const data = new Map( Object.entries( initial ) );
@@ -226,5 +226,116 @@ describe( 'Contrast (#160)', () => {
 		initContrast( other, null, document.documentElement, media( true ) );
 		choose( other, 'auto' );
 		expect( document.documentElement.className ).toBe( 'site-pwa-contrast-high ffc-contrast' );
+	} );
+} );
+
+describe( 'Usage statistics (#216)', () => {
+	function stage( checked ) {
+		document.body.innerHTML = `<input type="checkbox" role="switch" data-site-pwa-stats-switch data-id="G-ABC123"${ checked ? ' checked' : '' }>`;
+		return document.querySelector( 'input' );
+	}
+
+	it( 'keeps the choice in a cookie the server reads, on either answer', () => {
+		const doc = { cookie: '' };
+		const input = stage( false );
+		initStats( input, doc, { location: { protocol: 'https:' } } );
+		input.checked = true;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( doc.cookie ).toBe( 'site_pwa_stats=1; path=/; max-age=31536000; SameSite=Lax; Secure' );
+
+		const plain = { cookie: '' };
+		const other = stage( true );
+		initStats( other, plain, { location: { protocol: 'http:' } } );
+		other.checked = false;
+		other.dispatchEvent( new Event( 'change' ) );
+		expect( plain.cookie ).toBe( 'site_pwa_stats=0; path=/; max-age=31536000; SameSite=Lax' );
+	} );
+
+	it( 'stops the tag already on the page when turned off', () => {
+		const win = { location: { protocol: 'https:' }, gtag: vi.fn() };
+		const input = stage( true );
+		initStats( input, { cookie: '' }, win );
+		input.checked = false;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( win[ 'ga-disable-G-ABC123' ] ).toBe( true );
+		expect( win.gtag ).toHaveBeenCalledWith( 'consent', 'update', { analytics_storage: 'denied' } );
+
+		const bare = { location: { protocol: 'https:' } };
+		const unnamed = stage( true );
+		unnamed.removeAttribute( 'data-id' );
+		initStats( unnamed, { cookie: '' }, bare );
+		unnamed.checked = false;
+		expect( () => unnamed.dispatchEvent( new Event( 'change' ) ) ).not.toThrow();
+		expect( Object.keys( bare ) ).toEqual( [ 'location' ] );
+	} );
+} );
+
+describe( 'the switches of This device (#229, #233)', () => {
+	const { initDeviceSwitch } = require( '../../assets/js/more.js' );
+	const app = ( ...can ) => ( { supports: ( name ) => can.includes( name ) } );
+
+	function markup() {
+		document.body.innerHTML = '<section data-site-pwa-device-prefs hidden>'
+			+ '<label hidden><input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked></label>'
+			+ '<label hidden><input type="checkbox" role="switch" data-site-pwa-locate-switch checked></label>'
+			+ '</section>';
+		return {
+			buzz: document.querySelector( '[data-site-pwa-vibrate-switch]' ),
+			where: document.querySelector( '[data-site-pwa-locate-switch]' ),
+		};
+	}
+
+	function store( initial = {} ) {
+		const data = new Map( Object.entries( initial ) );
+		return {
+			getItem: ( k ) => ( data.has( k ) ? data.get( k ) : null ),
+			setItem: ( k, v ) => data.set( k, String( v ) ),
+			removeItem: ( k ) => data.delete( k ),
+		};
+	}
+
+	it( 'stays hidden where the phone cannot do it, or without the contract', () => {
+		const { buzz } = markup();
+		expect( initDeviceSwitch( buzz, store(), app(), 'vibrate', 'site-pwa-vibrate' ) ).toBe( false );
+		expect( initDeviceSwitch( buzz, store(), null, 'vibrate', 'site-pwa-vibrate' ) ).toBe( false );
+		expect( buzz.closest( 'section' ).hidden ).toBe( true );
+		expect( buzz.closest( 'label' ).hidden ).toBe( true );
+	} );
+
+	it( 'shows only the switches the phone can use, and the section with them', () => {
+		const { buzz, where } = markup();
+		const iphone = app( 'locate' );
+		expect( initDeviceSwitch( buzz, store(), iphone, 'vibrate', 'site-pwa-vibrate' ) ).toBe( false );
+		expect( initDeviceSwitch( where, store(), iphone, 'locate', 'site-pwa-locate' ) ).toBe( true );
+		expect( buzz.closest( 'label' ).hidden ).toBe( true );
+		expect( where.closest( 'label' ).hidden ).toBe( false );
+		expect( where.closest( 'section' ).hidden ).toBe( false );
+	} );
+
+	it( 'is on by default, stores 0 when turned off and forgets it when turned on', () => {
+		const { where } = markup();
+		const storage = store();
+		expect( initDeviceSwitch( where, storage, app( 'locate' ), 'locate', 'site-pwa-locate' ) ).toBe( true );
+		expect( where.checked ).toBe( true );
+
+		where.checked = false;
+		where.dispatchEvent( new Event( 'change' ) );
+		expect( storage.getItem( 'site-pwa-locate' ) ).toBe( '0' );
+		where.checked = true;
+		where.dispatchEvent( new Event( 'change' ) );
+		expect( storage.getItem( 'site-pwa-locate' ) ).toBe( null );
+
+		const again = markup().buzz;
+		initDeviceSwitch( again, store( { 'site-pwa-vibrate': '0' } ), app( 'vibrate' ), 'vibrate', 'site-pwa-vibrate' );
+		expect( again.checked ).toBe( false );
+	} );
+
+	it( 'falls back to on when storage refuses', () => {
+		const { buzz } = markup();
+		initDeviceSwitch( buzz, null, app( 'vibrate' ), 'vibrate', 'site-pwa-vibrate' );
+		expect( buzz.checked ).toBe( true );
+		buzz.checked = false;
+		buzz.dispatchEvent( new Event( 'change' ) );
+		expect( buzz.checked ).toBe( true );
 	} );
 } );
