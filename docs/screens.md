@@ -437,6 +437,28 @@ button.addEventListener( 'click', async () => {
 - It ends once: on `exit()`, or when the person leaves fullscreen (Back, a swipe). The frame comes back, the orientation is unlocked, the screen may sleep again and `onExit` is called.
 - One kiosk at a time; a second call answers `failed`. It is for a screen in the people's app; the attendance terminal is Free Form Certificate's own.
 
+## Receiving what other apps share
+
+The installed app appears in the phone's share sheet once a plugin names the screen that receives what is shared (#247):
+
+```php
+add_filter( 'site_pwa_share_target', static fn(): string => 'my-screen' );
+```
+
+```php
+// In the screen's render callback.
+$shared = array_map(
+	static fn( string $key ): string => isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? sanitize_textarea_field( wp_unslash( $_GET[ $key ] ) ) : '',
+	array( 'title' => 'title', 'text' => 'text', 'url' => 'url' )
+);
+```
+
+- The id is a screen you registered with a `render` callback; a URL screen, an unknown id or anything that is not a string adds nothing to the manifest.
+- The phone opens `/app/s/<id>/` with `title`, `text` and `url` in the query string (`GET`): text and links only, never files, so nothing shared waits in the worker. Many apps put the link inside `text` and leave `url` empty, so look in both.
+- Read them as you read any request: sanitize, check, and act only on a tap the person makes on your screen, never on arrival.
+- The screen is gated like any other. A signed-out person goes through the sign-in and comes back with what was shared (each value cut at 2000 characters); a person who may not open the screen gets the app's "not available" page.
+- One screen receives: the manifest has one action, so the filter's last answer wins. The phone reads the manifest when the app is installed or refreshed, so a change shows there later.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.
