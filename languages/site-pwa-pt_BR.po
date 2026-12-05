@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 14:03+0000\n"
+"POT-Creation-Date: 2026-12-05 14:15+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -210,7 +210,7 @@ msgstr "Notícias e páginas"
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
 #: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
 #: src/app/frame.php:748 templates/screen-more.php:44
-#: templates/screen-notifications.php:19 templates/screen-preferences.php:119
+#: templates/screen-notifications.php:19 templates/screen-preferences.php:134
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -235,7 +235,7 @@ msgstr "Estatísticas"
 msgid "Other plugins"
 msgstr "Outros plugins"
 
-#: src/admin/documentation.php:106 templates/screen-preferences.php:187
+#: src/admin/documentation.php:106 templates/screen-preferences.php:202
 msgid "Privacy"
 msgstr "Privacidade"
 
@@ -1419,7 +1419,7 @@ msgid "More"
 msgstr "Mais"
 
 #: src/app/frame.php:744 templates/screen-more.php:36
-#: templates/screen-preferences.php:29 templates/screen-preferences.php:31
+#: templates/screen-preferences.php:30 templates/screen-preferences.php:32
 msgid "Preferences"
 msgstr "Preferências"
 
@@ -1476,7 +1476,7 @@ msgstr "Este celular não tem bloqueio de tela. Isso é altamente inseguro: qual
 msgid "The app no longer locks on this phone."
 msgstr "O app não trava mais neste celular."
 
-#: src/app/lock.php:118 templates/screen-preferences.php:56
+#: src/app/lock.php:118 templates/screen-preferences.php:57
 msgid "Required for your account: it cannot be turned off."
 msgstr "Obrigatória para a sua conta: não pode ser desativada."
 
@@ -1506,8 +1506,8 @@ msgstr "Sempre claro"
 msgid "Always dark"
 msgstr "Sempre escuro"
 
-#: src/app/screens.php:277 templates/screen-preferences.php:42
-#: templates/screen-preferences.php:97
+#: src/app/screens.php:277 templates/screen-preferences.php:43
+#: templates/screen-preferences.php:98
 msgid "Automatic"
 msgstr "Automático"
 
@@ -1627,14 +1627,18 @@ msgid "In the browser, a screen can keep the phone's screen on while it shows so
 msgstr "No navegador, uma tela pode manter a tela do celular acesa enquanto mostra algo lido à distância, com window.SitePwa.keepAwake( name, true ), e liberá-la com false; o aplicativo pede de novo cada vez que a página volta a aparecer."
 
 #: templates/docs/developers.php:17
+msgid "window.SitePwa.vibrate( pattern ) vibrates the phone with a number or a list of milliseconds, unless the person turned Vibration off under More → Preferences, and does nothing on an iPhone, which cannot."
+msgstr "window.SitePwa.vibrate( pattern ) vibra o celular com um número ou uma lista de milissegundos, a menos que a pessoa tenha desligado Vibração em Mais → Preferências, e não faz nada num iPhone, que não vibra."
+
+#: templates/docs/developers.php:18
 msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr "window.SitePwa.installed() diz se a página roda como o aplicativo instalado ou numa aba do navegador."
 
-#: templates/docs/developers.php:18
+#: templates/docs/developers.php:19
 msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
 msgstr "Uma tela compartilha um link com window.SitePwa.share( { title, url } ), que abre a folha de compartilhamento do celular ou, onde o navegador não tem uma, copia o link e avisa, e copia um texto com window.SitePwa.copy( text ), que mostra o aviso Copiado do aplicativo."
 
-#: templates/docs/developers.php:19
+#: templates/docs/developers.php:20
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 
@@ -1723,10 +1727,14 @@ msgid "Under More → Preferences → Reading, each person chooses the text size
 msgstr "Em Mais → Preferências → Leitura, cada pessoa escolhe o tamanho do texto no próprio celular, em quatro passos até 150 %, e as telas que outros plugins acrescentam crescem junto. A mesma seção tem a chave do botão Ouvir, desligada por padrão: ligada, um botão no cabeçalho de um post ou página lê o título e o texto com a voz do próprio celular, um parágrafo por vez, marcando o que está sendo lido, com Pausar e Parar acima da barra inferior. Nada é enviado ao site nem a lugar algum, e o botão só aparece quando o celular tem uma voz no idioma do site. As duas escolhas ficam no celular."
 
 #: templates/docs/how-it-works.php:19
+msgid "Under More → Preferences → This device, a Vibration switch, on by default, lets each person stop the app and the screens other plugins add from vibrating their phone. It shows only on a phone that can vibrate, so not on an iPhone, and the choice stays on the phone."
+msgstr "Em Mais → Preferências → Este aparelho, a chave Vibração, ligada por padrão, permite que cada pessoa impeça o aplicativo e as telas que outros plugins adicionam de vibrar o celular. Ela só aparece num celular que vibra, portanto não num iPhone, e a escolha fica no celular."
+
+#: templates/docs/how-it-works.php:20
 msgid "The same section offers the contrast: Automatic follows the phone's own \"Increase contrast\" setting, High draws black on white, or white on black in the dark theme, with thicker borders and a marked focus, and Normal keeps the usual colours. The site's accent stays, darkened until it reads at 7:1. It stays on the phone too, and the pages shown without a connection or while the site is down follow it, with the text size and the appearance."
 msgstr "A mesma seção oferece o contraste: Automático segue a configuração \"Aumentar contraste\" do próprio celular, Alto desenha preto no branco, ou branco no preto no tema escuro, com bordas mais grossas e foco destacado, e Normal mantém as cores de sempre. A cor de destaque do site continua, escurecida até ser lida a 7:1. Essa escolha também fica no celular, e as páginas mostradas sem conexão ou com o site fora do ar a seguem, com o tamanho do texto e a aparência."
 
-#: templates/docs/how-it-works.php:20
+#: templates/docs/how-it-works.php:21
 msgid "On a phone that supports it, a long press on the installed app's icon offers shortcuts to the screens in the bottom bar that anyone signed in may open, then News; and the icon can show a count of what is waiting, which other plugins provide."
 msgstr "Num celular compatível, um toque longo no ícone do app instalado oferece atalhos para as telas da barra inferior que qualquer pessoa conectada pode abrir, e depois Notícias; e o ícone pode mostrar uma contagem do que está pendente, fornecida por outros plugins."
 
@@ -2222,7 +2230,7 @@ msgstr "Adicione à tela de início para abrir como qualquer outro app:"
 msgid "Tap Share in Safari’s toolbar."
 msgstr "Toque em Compartilhar, na barra do Safari."
 
-#: templates/screen-home.php:173 templates/screen-preferences.php:125
+#: templates/screen-home.php:173 templates/screen-preferences.php:140
 msgid "That did not work. Check the connection and try again."
 msgstr "Não deu certo. Verifique a conexão e tente de novo."
 
@@ -2312,145 +2320,157 @@ msgstr "Copie este link:"
 msgid "Share"
 msgstr "Compartilhar"
 
-#: templates/screen-preferences.php:35
+#: templates/screen-preferences.php:36
 msgid "Appearance"
 msgstr "Aparência"
 
-#: templates/screen-preferences.php:36
+#: templates/screen-preferences.php:37
 msgid "On this device only. Automatic follows the phone."
 msgstr "Só neste aparelho. Automático segue o celular."
 
-#: templates/screen-preferences.php:43
+#: templates/screen-preferences.php:44
 msgid "Dark"
 msgstr "Escuro"
 
-#: templates/screen-preferences.php:44
+#: templates/screen-preferences.php:45
 msgid "Light"
 msgstr "Claro"
 
-#: templates/screen-preferences.php:54
+#: templates/screen-preferences.php:55
 msgid "Lock with the phone's screen lock"
 msgstr "Travar com o bloqueio do celular"
 
-#: templates/screen-preferences.php:55
+#: templates/screen-preferences.php:56
 msgid "Fingerprint, face or the phone's PIN when the app opens, and when it comes back after a few seconds away."
 msgstr "Digital, rosto ou PIN do celular quando o app abre e quando volta após alguns segundos fora."
 
-#: templates/screen-preferences.php:66
+#: templates/screen-preferences.php:67
 msgid "Reading"
 msgstr "Leitura"
 
-#: templates/screen-preferences.php:70
+#: templates/screen-preferences.php:71
 msgid "Text size"
 msgstr "Tamanho do texto"
 
-#: templates/screen-preferences.php:71
+#: templates/screen-preferences.php:72
 msgid "On this device only. It also applies to the screens other plugins add."
 msgstr "Só neste aparelho. Vale também para as telas de outros plugins."
 
-#: templates/screen-preferences.php:77 templates/screen-preferences.php:99
+#: templates/screen-preferences.php:78 templates/screen-preferences.php:100
 msgid "Normal"
 msgstr "Normal"
 
-#: templates/screen-preferences.php:78
+#: templates/screen-preferences.php:79
 msgid "Large"
 msgstr "Grande"
 
-#: templates/screen-preferences.php:79
+#: templates/screen-preferences.php:80
 msgid "Larger"
 msgstr "Maior"
 
-#: templates/screen-preferences.php:80
+#: templates/screen-preferences.php:81
 msgid "Largest"
 msgstr "Máximo"
 
-#: templates/screen-preferences.php:90
+#: templates/screen-preferences.php:91
 msgid "Contrast"
 msgstr "Contraste"
 
-#: templates/screen-preferences.php:91
+#: templates/screen-preferences.php:92
 msgid "On this device only. High draws black on white, or white on black in the dark theme, with thicker borders. Automatic follows the phone's own setting."
 msgstr "Só neste aparelho. Alto desenha preto no branco, ou branco no preto no tema escuro, com bordas mais grossas. Automático segue a configuração do próprio celular."
 
-#: templates/screen-preferences.php:98
+#: templates/screen-preferences.php:99
 msgid "High"
 msgstr "Alto"
 
-#: templates/screen-preferences.php:109
+#: templates/screen-preferences.php:110
 msgid "Read aloud button"
 msgstr "Botão Ouvir"
 
-#: templates/screen-preferences.php:110
+#: templates/screen-preferences.php:111
 msgid "On this device only. Shows a button that reads posts and pages aloud with the phone's own voice, when it has one in the site's language."
 msgstr "Só neste aparelho. Mostra um botão que lê posts e páginas em voz alta com a voz do próprio celular, quando ele tem uma no idioma do site."
 
-#: templates/screen-preferences.php:123
+#: templates/screen-preferences.php:120
+msgid "This device"
+msgstr "Este aparelho"
+
+#: templates/screen-preferences.php:124
+msgid "Vibration"
+msgstr "Vibração"
+
+#: templates/screen-preferences.php:125
+msgid "On this device only. Lets the app and the screens other plugins add vibrate the phone, for example when a code is read."
+msgstr "Só neste aparelho. Deixa o aplicativo e as telas que outros plugins adicionam vibrarem o celular, por exemplo quando um código é lido."
+
+#: templates/screen-preferences.php:138
 msgid "On this device"
 msgstr "Neste aparelho"
 
-#: templates/screen-preferences.php:125
+#: templates/screen-preferences.php:140
 msgid "Saved."
 msgstr "Salvo."
 
-#: templates/screen-preferences.php:125
+#: templates/screen-preferences.php:140
 #, php-format
 msgid "Test sent to %d devices."
 msgstr "Teste enviado para %d aparelhos."
 
-#: templates/screen-preferences.php:125
+#: templates/screen-preferences.php:140
 msgid "Test sent. It should appear in a moment."
 msgstr "Teste enviado. Deve aparecer em instantes."
 
 #. translators: %d: a number of devices, two or more
-#: templates/screen-preferences.php:125
+#: templates/screen-preferences.php:140
 msgid "The test reached no device. Turn notifications off and on again."
 msgstr "O teste não chegou a nenhum aparelho. Desative e ative as notificações de novo."
 
-#: templates/screen-preferences.php:126
+#: templates/screen-preferences.php:141
 msgid "Checking this device…"
 msgstr "Verificando este aparelho…"
 
-#: templates/screen-preferences.php:127
+#: templates/screen-preferences.php:142
 msgid "This browser cannot receive notifications from the app."
 msgstr "Este navegador não recebe notificações do app."
 
-#: templates/screen-preferences.php:128
+#: templates/screen-preferences.php:143
 msgid "On an iPhone, notifications need the app on the home screen. Install it, open it from there, then turn them on here."
 msgstr "No iPhone, as notificações exigem o app na tela de início. Instale, abra por lá e ative aqui."
 
-#: templates/screen-preferences.php:129
+#: templates/screen-preferences.php:144
 msgid "Notifications are blocked for this site in the browser's settings. Allow them there, then come back."
 msgstr "As notificações deste site estão bloqueadas nas configurações do navegador. Permita por lá e volte aqui."
 
-#: templates/screen-preferences.php:131
+#: templates/screen-preferences.php:146
 msgid "Get a notice on this device when something needs you. Emails keep arriving either way."
 msgstr "Receba um aviso neste aparelho quando algo precisar de você. Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:134
+#: templates/screen-preferences.php:149
 msgid "Turn on notifications"
 msgstr "Ativar notificações"
 
-#: templates/screen-preferences.php:138
+#: templates/screen-preferences.php:153
 msgid "Emails keep arriving either way."
 msgstr "Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:138
+#: templates/screen-preferences.php:153
 msgid "On for this device."
 msgstr "Ativas neste aparelho."
 
-#: templates/screen-preferences.php:140
+#: templates/screen-preferences.php:155
 msgid "Send a test"
 msgstr "Enviar um teste"
 
-#: templates/screen-preferences.php:141
+#: templates/screen-preferences.php:156
 msgid "Turn off"
 msgstr "Desativar"
 
-#: templates/screen-preferences.php:191
+#: templates/screen-preferences.php:206
 msgid "Share usage statistics"
 msgstr "Compartilhar estatísticas de uso"
 
-#: templates/screen-preferences.php:192
+#: templates/screen-preferences.php:207
 msgid "On this device only. Lets the site count which app screens are opened, with Google Analytics. Nothing that identifies you is sent, and while it is off nothing is sent to Google at all. A change applies from the next screen."
 msgstr "Só neste aparelho. Deixa o site contar quais telas do app são abertas, com o Google Analytics. Nada que identifique você é enviado, e enquanto estiver desligado nada é enviado ao Google. A mudança vale a partir da próxima tela."
 
