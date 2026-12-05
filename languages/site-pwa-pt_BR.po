@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 13:35+0000\n"
+"POT-Creation-Date: 2026-12-05 13:52+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1072,7 +1072,7 @@ msgstr "O site não tem páginas publicadas."
 msgid "In the app"
 msgstr "No app"
 
-#: src/admin/settings-page.php:768 templates/screen-post.php:46
+#: src/admin/settings-page.php:768 templates/screen-post.php:42
 msgid "Open on the site"
 msgstr "Abrir no site"
 
@@ -1627,6 +1627,10 @@ msgid "In the browser, a screen can keep the phone's screen on while it shows so
 msgstr "No navegador, uma tela pode manter a tela do celular acesa enquanto mostra algo lido à distância, com window.SitePwa.keepAwake( name, true ), e liberá-la com false; o aplicativo pede de novo cada vez que a página volta a aparecer."
 
 #: templates/docs/developers.php:17
+msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgstr "Uma tela compartilha um link com window.SitePwa.share( { title, url } ), que abre a folha de compartilhamento do celular ou, onde o navegador não tem uma, copia o link e avisa, e copia um texto com window.SitePwa.copy( text ), que mostra o aviso Copiado do aplicativo."
+
+#: templates/docs/developers.php:18
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 
@@ -1908,33 +1912,41 @@ msgstr "Só testadores veem o app."
 msgid "Test mode."
 msgstr "Modo de teste."
 
-#: templates/frame.php:80
+#: templates/frame.php:78
+msgid "Copied."
+msgstr "Copiado."
+
+#: templates/frame.php:78
+msgid "Link copied."
+msgstr "Link copiado."
+
+#: templates/frame.php:81
 msgid "What this screen shows may be out of date."
 msgstr "O que esta tela mostra pode estar desatualizado."
 
-#: templates/frame.php:80
+#: templates/frame.php:81
 msgid "You are offline."
 msgstr "Você está sem conexão."
 
-#: templates/frame.php:87
+#: templates/frame.php:88
 msgid "Continue"
 msgstr "Continuar"
 
-#: templates/frame.php:87 templates/frame.php:88
+#: templates/frame.php:88 templates/frame.php:89
 msgid "Pause"
 msgstr "Pausar"
 
 #. translators: 1: the paragraph being read, 2: how many there are
-#: templates/frame.php:87
+#: templates/frame.php:88
 #, php-format
 msgid "Reading %1$d of %2$d"
 msgstr "Lendo %1$d de %2$d"
 
-#: templates/frame.php:90
+#: templates/frame.php:91
 msgid "Stop"
 msgstr "Parar"
 
-#: templates/frame.php:94 templates/site-banner.php:17
+#: templates/frame.php:95 templates/site-banner.php:17
 msgid "App"
 msgstr "App"
 
@@ -2292,17 +2304,9 @@ msgstr "Nova:"
 msgid "Copy this link:"
 msgstr "Copie este link:"
 
-#: templates/screen-post.php:35
-msgid "Link copied."
-msgstr "Link copiado."
-
 #: templates/screen-post.php:38
 msgid "Share"
 msgstr "Compartilhar"
-
-#: templates/screen-post.php:42
-msgid "Copy link"
-msgstr "Copiar link"
 
 #: templates/screen-preferences.php:35
 msgid "Appearance"
@@ -2469,6 +2473,9 @@ msgstr "Ir para o site"
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "Copy link"
+#~ msgstr "Copiar link"
 
 #~ msgid "The app does not load the site's analytics plugin, so its screens are counted here, in the same GA4 property. Each person decides on Preferences whether their device shares statistics with cookies; until then Google receives only visits without cookies. No account, name or e-mail is sent, and advertising features stay off."
 #~ msgstr "O app não carrega o plugin de estatísticas do site, então as telas dele são contadas aqui, na mesma propriedade do GA4. Cada pessoa decide em Preferências se o aparelho dela compartilha estatísticas com cookies; até lá o Google recebe só visitas sem cookies. Nenhuma conta, nome ou e-mail é enviado, e os recursos de publicidade ficam desligados."

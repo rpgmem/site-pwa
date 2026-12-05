@@ -293,6 +293,10 @@ describe( 'lock.js', () => {
 		e.session.data.delete( 'site-pwa-lock-exit:k1' );
 		lock.allowExit();
 		expect( e.session.data.has( 'site-pwa-lock-exit:k1' ) ).toBe( true );
+		// The share sheet says so through the device contract's event (#225).
+		e.session.data.delete( 'site-pwa-lock-exit:k1' );
+		document.dispatchEvent( new CustomEvent( 'site-pwa-leaving' ) );
+		expect( e.session.data.has( 'site-pwa-lock-exit:k1' ) ).toBe( true );
 	} );
 
 	it( 'ignores the page going out of sight while the phone asks for its lock', async () => {
@@ -397,7 +401,7 @@ describe( 'lock.js', () => {
 			location: { assign },
 		};
 		const lock = boot( win );
-		expect( win.SitePwaLock ).toBe( lock );
+		expect( win.SitePwaLock ).toBeUndefined();
 		expect( await lock.ready ).toBe( 'unlock' );
 		expect( await lock.unlock() ).toBe( true );
 		expect( win.navigator.credentials.get.mock.calls[ 0 ][ 0 ].publicKey.challenge ).toHaveLength( 32 );

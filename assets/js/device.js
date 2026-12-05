@@ -30,6 +30,12 @@
 	/** The contract's version. */
 	var API = 1;
 
+	/** How long the frame's notice stays up, in milliseconds. */
+	var NOTICE = 2500;
+
+	/** The event that tells the app the person leaves it on purpose (a share sheet). */
+	var LEAVING = 'site-pwa-leaving';
+
 	/** The codes a helper answers with. */
 	var ERRORS = Object.freeze( {
 		/** The browser cannot do it, or the app does not offer it. */
@@ -52,11 +58,75 @@
 	 */
 	function detectors( env ) {
 		var nav = env.navigator || {};
+		var doc = env.document || {};
+		function copy() {
+			return ( !! nav.clipboard && 'function' === typeof nav.clipboard.writeText ) || 'function' === typeof doc.execCommand;
+		}
 		return {
 			keepAwake: function () {
 				return !! nav.wakeLock && 'function' === typeof nav.wakeLock.request;
 			},
+			copy: copy,
+			share: function () {
+				return 'function' === typeof nav.share || copy();
+			},
 		};
+	}
+
+	/**
+	 * Copy text through a hidden selection, for a browser whose Clipboard API
+	 * is missing or refused (an insecure context, an old WebView).
+	 *
+	 * @param {Document} doc  The document.
+	 * @param {string}   text The text.
+	 * @return {boolean} Whether the browser says it copied.
+	 */
+	function selectionCopy( doc, text ) {
+		if ( ! doc || 'function' !== typeof doc.execCommand || ! doc.body ) {
+			return false;
+		}
+		var before = doc.activeElement;
+		var field = doc.createElement( 'textarea' );
+		field.value = text;
+		field.setAttribute( 'readonly', '' );
+		field.setAttribute( 'aria-hidden', 'true' );
+		field.style.position = 'fixed';
+		field.style.top = '-1000px';
+		field.style.opacity = '0';
+		doc.body.appendChild( field );
+		var copied = false;
+		try {
+			field.select();
+			copied = true === doc.execCommand( 'copy' );
+		} catch {
+			copied = false;
+		}
+		doc.body.removeChild( field );
+		if ( before && 'function' === typeof before.focus ) {
+			before.focus();
+		}
+		return copied;
+	}
+
+	/**
+	 * Show the frame's short notice (`[data-site-pwa-toast]`) with the text in
+	 * one of its attributes. A page without it shows nothing.
+	 *
+	 * @param {Document} doc The document.
+	 * @param {string}   key The attribute holding the translated text.
+	 */
+	function notice( doc, key ) {
+		var toast = doc && 'function' === typeof doc.querySelector ? doc.querySelector( '[data-site-pwa-toast]' ) : null;
+		var text = toast ? toast.getAttribute( key ) : '';
+		if ( ! text ) {
+			return;
+		}
+		toast.textContent = text;
+		toast.hidden = false;
+		clearTimeout( toast.siteToastTimer );
+		toast.siteToastTimer = setTimeout( function () {
+			toast.hidden = true;
+		}, NOTICE );
 	}
 
 	/**
@@ -279,6 +349,92 @@
 			} );
 		}
 
+		/**
+		 * The text on the clipboard: the Clipboard API, then a hidden
+		 * selection where it is missing or refused.
+		 *
+		 * @param {string} text The text.
+		 * @return {Promise<void>} Rejects with the browser's error when neither copied.
+		 */
+		function write( text ) {
+			var nav = env.navigator || {};
+			var api = nav.clipboard && 'function' === typeof nav.clipboard.writeText
+				? Promise.resolve().then( function () {
+					return nav.clipboard.writeText( text );
+				} )
+				: Promise.reject( new Error( 'no clipboard' ) );
+			return api.then( function () {}, function ( err ) {
+				if ( selectionCopy( env.document, text ) ) {
+					return;
+				}
+				throw err;
+			} );
+		}
+
+		/**
+		 * Copy text, and say so with the frame's notice.
+		 *
+		 * @param {string} text    The text.
+		 * @param {Object} options `notice: false` leaves the message to the caller.
+		 * @return {Promise<Object>} The contract's result, value null.
+		 */
+		function copy( text, options ) {
+			return run( 'copy', function () {
+				if ( 'string' !== typeof text || '' === text ) {
+					throw new Error( 'nothing to copy' );
+				}
+				return write( text ).then( function () {
+					if ( ! options || false !== options.notice ) {
+						notice( env.document, 'data-copied' );
+					}
+					return null;
+				} );
+			} );
+		}
+
+		/**
+		 * Share a link or a text: the system sheet, or the link copied where
+		 * the browser has no sheet.
+		 *
+		 * @param {Object} data `title`, `text` and `url`; a string each.
+		 * @return {Promise<Object>} The contract's result, value `{ via: 'sheet' | 'copy' }`.
+		 */
+		function share( data ) {
+			return run( 'share', function () {
+				var given = {};
+				[ 'title', 'text', 'url' ].forEach( function ( key ) {
+					if ( data && 'string' === typeof data[ key ] && '' !== data[ key ] ) {
+						given[ key ] = data[ key ];
+					}
+				} );
+				if ( ! given.url && ! given.text ) {
+					throw new Error( 'nothing to share' );
+				}
+				var nav = env.navigator || {};
+				var sheet = 'function' === typeof nav.share && ( 'function' !== typeof nav.canShare || nav.canShare( given ) );
+				if ( sheet ) {
+					// The sheet takes the app out of sight on purpose: the lock
+					// must not ask again on the way back.
+					leaving();
+					return nav.share( given ).then( function () {
+						return { via: 'sheet' };
+					} );
+				}
+				return write( given.url || given.text ).then( function () {
+					notice( env.document, given.url ? 'data-link-copied' : 'data-copied' );
+					return { via: 'copy' };
+				} );
+			} );
+		}
+
+		/** Tell the app the person leaves it on purpose. */
+		function leaving() {
+			var doc = env.document;
+			if ( doc && 'function' === typeof doc.dispatchEvent && 'function' === typeof CustomEvent ) {
+				doc.dispatchEvent( new CustomEvent( LEAVING ) );
+			}
+		}
+
 		var hook = holders();
 		var lock = null;
 		try {
@@ -297,11 +453,13 @@
 			isBusy: hook.isBusy,
 			keepAwake: wake.keepAwake,
 			isAwake: wake.isAwake,
+			copy: copy,
+			share: share,
 		};
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, LEAVING: LEAVING, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -314,4 +472,6 @@
 	window.SitePwa.isBusy = device.isBusy;
 	window.SitePwa.keepAwake = device.keepAwake;
 	window.SitePwa.isAwake = device.isAwake;
+	window.SitePwa.copy = device.copy;
+	window.SitePwa.share = device.share;
 }() );

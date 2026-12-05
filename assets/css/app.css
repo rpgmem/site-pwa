@@ -385,6 +385,29 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	height: 18px;
 }
 
+/* A short notice from a phone helper (#225): "Copied.", over the bottom
+   navigation, gone on its own. */
+.site-pwa-toast {
+	position: fixed;
+	right: 16px;
+	bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+	left: 16px;
+	z-index: 90;
+	max-width: 420px;
+	margin: 0 auto;
+	padding: 10px 16px;
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
+	border-radius: var(--site-pwa-radius);
+	background: var(--site-pwa-text);
+	color: var(--site-pwa-bg);
+	font-size: max(14px, 0.875rem);
+	text-align: center;
+}
+
+.site-pwa-toast[hidden] {
+	display: none;
+}
+
 /* The next screen is loading (#149): a thin bar along the top edge. */
 .site-pwa-progress {
 	position: fixed;

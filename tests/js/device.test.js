@@ -78,6 +78,8 @@ describe( 'the device contract (#221)', () => {
 		expect( window.SitePwa.other ).toBe( 'kept' );
 		expect( typeof window.SitePwa.busy ).toBe( 'function' );
 		expect( typeof window.SitePwa.keepAwake ).toBe( 'function' );
+		expect( typeof window.SitePwa.copy ).toBe( 'function' );
+		expect( typeof window.SitePwa.share ).toBe( 'function' );
 		expect( window.SitePwa.api ).toBe( 1 );
 		expect( window.SitePwa.errors.DENIED ).toBe( 'denied' );
 		expect( typeof window.SitePwa.supports( 'keepAwake' ) ).toBe( 'boolean' );

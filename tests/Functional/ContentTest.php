@@ -129,6 +129,9 @@ final class ContentTest extends WP_UnitTestCase {
 		self::assertStringContainsString( '<a class="site-pwa-button site-pwa-button-neutral" href="' . esc_url( $permalink ) . '">', $body );
 		self::assertStringNotContainsString( 'data-url="' . esc_url( Content::url( $id ) ) . '"', $body );
 		self::assertMatchesRegularExpression( '/<button type="button" class="site-pwa-button" data-share hidden>/', $body );
+		// One Share button (#225): the sheet, or the link copied with the frame's notice.
+		self::assertStringNotContainsString( 'data-copy>', $body );
+		self::assertMatchesRegularExpression( '/<p class="site-pwa-toast" role="status" aria-live="polite" data-site-pwa-toast data-copied="[^"]+" data-link-copied="[^"]+" hidden><\/p>/', $body );
 	}
 
 	public function test_the_post_screen_loads_the_share_script_and_names_the_post_in_the_title(): void {
@@ -166,7 +169,7 @@ final class ContentTest extends WP_UnitTestCase {
 		$body = $this->open( $hidden )['body'];
 		self::assertStringContainsString( 'Quinta às 19h.', $body );
 		self::assertStringNotContainsString( 'site-pwa-share', $body );
-		self::assertStringNotContainsString( 'data-copy', $body );
+		self::assertStringNotContainsString( 'data-share', $body );
 		Frame::enqueue();
 		self::assertFalse( wp_script_is( Frame::SHARE_HANDLE, 'enqueued' ) );
 
