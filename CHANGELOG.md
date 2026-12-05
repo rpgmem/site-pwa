@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **The app's screens can be counted in Google Analytics** (#216). Settings → Site PWA → General → Statistics takes a GA4 measurement ID; only devices that share usage statistics (Preferences, with an admin default) load gtag.js, with no account sent, posts under their permalink and ads off. Other Google tags are kept off app screens, so nothing counts twice.
 - **A screen can keep the phone's screen on** (#219). `SitePwa.keepAwake( name, on )` holds a screen wake lock by name, like `busy()`, asks for it again whenever the page is shown and lets go with the last name; `SitePwa.isAwake()` says whether the browser granted it.
 - **One contract for the phone helpers plugins call** (#221). `SitePwa.api`, `SitePwa.supports( name )` and `SitePwa.errors`, printed in the app's head: every helper that waits answers `{ ok, value }` or `{ ok: false, error }`, never throws, and reports a missing feature as `unsupported`.
+- **Share and copy through the app** (#225). `SitePwa.share()` opens the share sheet or copies the link where the browser has none; `SitePwa.copy()` falls back to a selection and shows a "Copied." notice. The post screen keeps one Share button, and a share no longer relocks the app.
 
 ## [1.3.1] (2026-12-04) — `68dd834`
 

@@ -400,6 +400,9 @@
 					env.go( config.logout );
 				} );
 			}
+			// A helper that takes the person out on purpose (the share sheet,
+			// device.js) says so with this event.
+			doc.addEventListener( 'site-pwa-leaving', allowExit );
 			doc.addEventListener( 'click', function ( event ) {
 				var target = event.target && event.target.closest ? event.target.closest( 'a, input' ) : null;
 				if ( ! target ) {
@@ -461,7 +464,7 @@
 	 * credentials and whether it has a platform authenticator.
 	 *
 	 * @param {Window} win The window.
-	 * @return {Object|null} The lock's controls, also as `win.SitePwaLock`.
+	 * @return {Object|null} The lock's controls.
 	 */
 	function boot( win ) {
 		var config = win.sitePwaLock;
@@ -476,7 +479,7 @@
 			}
 		};
 		var platform = win.PublicKeyCredential;
-		win.SitePwaLock = start( config, {
+		return start( config, {
 			doc: win.document,
 			local: storage( 'localStorage' ),
 			session: storage( 'sessionStorage' ),
@@ -505,7 +508,6 @@
 				}
 			},
 		} );
-		return win.SitePwaLock;
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {

@@ -243,7 +243,7 @@ window.SitePwa && window.SitePwa.busy( 'my-plugin-presence', false );
 
 ## Reaching the phone
 
-The app offers plugins helpers on `window.SitePwa` that reach the phone (keeping the screen on, and the ones listed in #218 as they land), so a plugin calls one function and the app handles each browser's differences, the permission, the fallback and the clean-up. Every helper shares one contract (#221):
+The app offers plugins helpers on `window.SitePwa` that reach the phone (keeping the screen on, sharing and copying, and the ones listed in #218 as they land), so a plugin calls one function and the app handles each browser's differences, the permission, the fallback and the clean-up. Every helper shares one contract (#221):
 
 ```js
 if ( window.SitePwa && window.SitePwa.supports( 'keepAwake' ) ) {
@@ -272,6 +272,28 @@ window.SitePwa && window.SitePwa.keepAwake( 'my-plugin-presence', false );
 ```
 
 `SitePwa.keepAwake( name, on )` works like `busy()`: the name is yours, so one screen letting go never ends another's hold, `false` releases it and anything else holds it, and it returns whether anything holds the screen on now. The app asks the browser for a screen wake lock while something holds it and the page is visible; the browser drops the lock whenever the page is hidden, so the app asks again each time it is shown. `SitePwa.isAwake()` says whether the browser granted it right now: it can refuse (battery saver, a policy), and a browser without the Wake Lock API never grants it, so the screen then keeps its own timeout and nothing throws. Release your name when the screen closes; a page that is left releases everything on its own.
+
+## Sharing and copying
+
+A screen that hands out a link or a text calls the app instead of the browser (#225):
+
+```js
+const result = await window.SitePwa.share( { title: 'Meeting', url: 'https://example.org/meeting/' } );
+// { ok: true, value: { via: 'sheet' } } or { via: 'copy' }, or { ok: false, error }.
+
+await window.SitePwa.copy( 'ABC-123' );
+// { ok: true, value: null }, and the app shows "Copied." for a moment.
+```
+
+- `SitePwa.share( { title, text, url } )` opens the phone's share sheet where the browser has one and can share that data; otherwise it copies the link (or the text, without a link) and shows "Link copied." The answer says which in `value.via`. It needs a `url` or a `text`; a closed sheet answers `cancelled`. Only strings are passed on.
+- `SitePwa.copy( text, { notice } )` uses the Clipboard API and, where the browser refuses or lacks it, a hidden selection, then shows the app's "Copied." notice; pass `{ notice: false }` to show your own. When nothing could copy, it answers the browser's code, and the caller shows the text to select by hand.
+- `supports( 'share' )` and `supports( 'copy' )` say beforehand whether either can work here.
+
+A share sheet takes the app out of sight on purpose, so the app lock must not ask again on the way back. The helper says so with a `site-pwa-leaving` event on `document`, which the lock listens to. A plugin that sends the person out of the app on purpose some other way (opening another app through a link it builds) dispatches the same event first:
+
+```js
+document.dispatchEvent( new CustomEvent( 'site-pwa-leaving' ) );
+```
 
 ## Read aloud
 

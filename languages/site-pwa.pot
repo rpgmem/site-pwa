@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 13:35+0000\n"
+"POT-Creation-Date: 2026-12-05 13:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1073,7 +1073,7 @@ msgstr ""
 msgid "In the app"
 msgstr ""
 
-#: src/admin/settings-page.php:768 templates/screen-post.php:46
+#: src/admin/settings-page.php:768 templates/screen-post.php:42
 msgid "Open on the site"
 msgstr ""
 
@@ -1628,6 +1628,10 @@ msgid "In the browser, a screen can keep the phone's screen on while it shows so
 msgstr ""
 
 #: templates/docs/developers.php:17
+msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgstr ""
+
+#: templates/docs/developers.php:18
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 
@@ -1909,33 +1913,41 @@ msgstr ""
 msgid "Test mode."
 msgstr ""
 
-#: templates/frame.php:80
+#: templates/frame.php:78
+msgid "Copied."
+msgstr ""
+
+#: templates/frame.php:78
+msgid "Link copied."
+msgstr ""
+
+#: templates/frame.php:81
 msgid "What this screen shows may be out of date."
 msgstr ""
 
-#: templates/frame.php:80
+#: templates/frame.php:81
 msgid "You are offline."
 msgstr ""
 
-#: templates/frame.php:87
+#: templates/frame.php:88
 msgid "Continue"
 msgstr ""
 
-#: templates/frame.php:87 templates/frame.php:88
+#: templates/frame.php:88 templates/frame.php:89
 msgid "Pause"
 msgstr ""
 
 #. translators: 1: the paragraph being read, 2: how many there are
-#: templates/frame.php:87
+#: templates/frame.php:88
 #, php-format
 msgid "Reading %1$d of %2$d"
 msgstr ""
 
-#: templates/frame.php:90
+#: templates/frame.php:91
 msgid "Stop"
 msgstr ""
 
-#: templates/frame.php:94 templates/site-banner.php:17
+#: templates/frame.php:95 templates/site-banner.php:17
 msgid "App"
 msgstr ""
 
@@ -2293,16 +2305,8 @@ msgstr ""
 msgid "Copy this link:"
 msgstr ""
 
-#: templates/screen-post.php:35
-msgid "Link copied."
-msgstr ""
-
 #: templates/screen-post.php:38
 msgid "Share"
-msgstr ""
-
-#: templates/screen-post.php:42
-msgid "Copy link"
 msgstr ""
 
 #: templates/screen-preferences.php:35
