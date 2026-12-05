@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 14:25+0000\n"
+"POT-Creation-Date: 2026-12-05 15:11+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -210,7 +210,7 @@ msgstr "Notícias e páginas"
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
 #: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
 #: src/app/frame.php:763 templates/screen-more.php:44
-#: templates/screen-notifications.php:19 templates/screen-preferences.php:141
+#: templates/screen-notifications.php:19 templates/screen-preferences.php:148
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -235,7 +235,7 @@ msgstr "Estatísticas"
 msgid "Other plugins"
 msgstr "Outros plugins"
 
-#: src/admin/documentation.php:106 templates/screen-preferences.php:209
+#: src/admin/documentation.php:106 templates/screen-preferences.php:216
 msgid "Privacy"
 msgstr "Privacidade"
 
@@ -1639,14 +1639,18 @@ msgid "window.SitePwa.locate( { reason } ) answers the phone's position after th
 msgstr "window.SitePwa.locate( { reason } ) responde a posição do celular depois de o aplicativo explicar o motivo, em uma janela própria, enquanto o navegador ainda não perguntou; responde denied sem perguntar quando a pessoa desligou a Localização em Mais → Preferências, e o aplicativo não envia a posição a lugar nenhum."
 
 #: templates/docs/developers.php:20
+msgid "window.SitePwa.motion( listener, { orientation } ) hands the phone's motion, or its tilt, to the screen until it calls stop(); on an iPhone, call it from a tap, and the app asks the phone once for every plugin. It answers denied without asking when the person turned Motion sensors off under More → Preferences."
+msgstr "window.SitePwa.motion( listener, { orientation } ) entrega à tela o movimento do celular, ou a inclinação, até ela chamar stop(); no iPhone, chame a partir de um toque, e o aplicativo pergunta ao celular uma única vez para todos os plugins. Responde denied sem perguntar quando a pessoa desligou os Sensores de movimento em Mais → Preferências."
+
+#: templates/docs/developers.php:21
 msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr "window.SitePwa.installed() diz se a página roda como o aplicativo instalado ou numa aba do navegador."
 
-#: templates/docs/developers.php:21
+#: templates/docs/developers.php:22
 msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
 msgstr "Uma tela compartilha um link com window.SitePwa.share( { title, url } ), que abre a folha de compartilhamento do celular ou, onde o navegador não tem uma, copia o link e avisa, e copia um texto com window.SitePwa.copy( text ), que mostra o aviso Copiado do aplicativo."
 
-#: templates/docs/developers.php:22
+#: templates/docs/developers.php:23
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 
@@ -1743,10 +1747,14 @@ msgid "A screen that needs the phone's location first says why in the app's own 
 msgstr "Uma tela que precisa da localização do celular primeiro diz por que, com as palavras do próprio aplicativo, e só então deixa o celular perguntar. A chave Localização, na mesma seção e ligada por padrão, faz o aplicativo responder não a todas as telas sem perguntar. O aplicativo não guarda nenhuma posição nem envia alguma ao site; uma tela que use a posição informa isso por conta própria."
 
 #: templates/docs/how-it-works.php:21
+msgid "The Motion sensors switch in the same section, on by default, does the same for the screens that read how the phone moves or tilts: off, they are told no without asking. On an iPhone the phone asks once for every screen."
+msgstr "A chave Sensores de movimento, na mesma seção e ligada por padrão, faz o mesmo para as telas que leem como o celular se move ou se inclina: desligada, elas recebem não sem que nada seja perguntado. No iPhone, o celular pergunta uma única vez para todas as telas."
+
+#: templates/docs/how-it-works.php:22
 msgid "The same section offers the contrast: Automatic follows the phone's own \"Increase contrast\" setting, High draws black on white, or white on black in the dark theme, with thicker borders and a marked focus, and Normal keeps the usual colours. The site's accent stays, darkened until it reads at 7:1. It stays on the phone too, and the pages shown without a connection or while the site is down follow it, with the text size and the appearance."
 msgstr "A mesma seção oferece o contraste: Automático segue a configuração \"Aumentar contraste\" do próprio celular, Alto desenha preto no branco, ou branco no preto no tema escuro, com bordas mais grossas e foco destacado, e Normal mantém as cores de sempre. A cor de destaque do site continua, escurecida até ser lida a 7:1. Essa escolha também fica no celular, e as páginas mostradas sem conexão ou com o site fora do ar a seguem, com o tamanho do texto e a aparência."
 
-#: templates/docs/how-it-works.php:22
+#: templates/docs/how-it-works.php:23
 msgid "On a phone that supports it, a long press on the installed app's icon offers shortcuts to the screens in the bottom bar that anyone signed in may open, then News; and the icon can show a count of what is waiting, which other plugins provide."
 msgstr "Num celular compatível, um toque longo no ícone do app instalado oferece atalhos para as telas da barra inferior que qualquer pessoa conectada pode abrir, e depois Notícias; e o ícone pode mostrar uma contagem do que está pendente, fornecida por outros plugins."
 
@@ -2278,7 +2286,7 @@ msgstr "Adicione à tela de início para abrir como qualquer outro app:"
 msgid "Tap Share in Safari’s toolbar."
 msgstr "Toque em Compartilhar, na barra do Safari."
 
-#: templates/screen-home.php:173 templates/screen-preferences.php:147
+#: templates/screen-home.php:173 templates/screen-preferences.php:154
 msgid "That did not work. Check the connection and try again."
 msgstr "Não deu certo. Verifique a conexão e tente de novo."
 
@@ -2460,73 +2468,81 @@ msgstr "Localização"
 msgid "On this device only. Lets the screens that need it ask for this phone's location, after saying why. While it is off, they are told no without asking."
 msgstr "Só neste aparelho. Permite que as telas que precisam peçam a localização deste celular, depois de dizer por quê. Enquanto estiver desligada, elas recebem não sem que nada seja perguntado."
 
-#: templates/screen-preferences.php:145
+#: templates/screen-preferences.php:138
+msgid "Motion sensors"
+msgstr "Sensores de movimento"
+
+#: templates/screen-preferences.php:139
+msgid "On this device only. Lets the screens that need it read how this phone moves or tilts, for example to shake it. While it is off, they are told no without asking."
+msgstr "Só neste aparelho. Permite que as telas que precisam leiam como este celular se move ou se inclina, por exemplo ao sacudi-lo. Enquanto estiver desligada, elas recebem não sem que nada seja perguntado."
+
+#: templates/screen-preferences.php:152
 msgid "On this device"
 msgstr "Neste aparelho"
 
-#: templates/screen-preferences.php:147
+#: templates/screen-preferences.php:154
 msgid "Saved."
 msgstr "Salvo."
 
-#: templates/screen-preferences.php:147
+#: templates/screen-preferences.php:154
 #, php-format
 msgid "Test sent to %d devices."
 msgstr "Teste enviado para %d aparelhos."
 
-#: templates/screen-preferences.php:147
+#: templates/screen-preferences.php:154
 msgid "Test sent. It should appear in a moment."
 msgstr "Teste enviado. Deve aparecer em instantes."
 
 #. translators: %d: a number of devices, two or more
-#: templates/screen-preferences.php:147
+#: templates/screen-preferences.php:154
 msgid "The test reached no device. Turn notifications off and on again."
 msgstr "O teste não chegou a nenhum aparelho. Desative e ative as notificações de novo."
 
-#: templates/screen-preferences.php:148
+#: templates/screen-preferences.php:155
 msgid "Checking this device…"
 msgstr "Verificando este aparelho…"
 
-#: templates/screen-preferences.php:149
+#: templates/screen-preferences.php:156
 msgid "This browser cannot receive notifications from the app."
 msgstr "Este navegador não recebe notificações do app."
 
-#: templates/screen-preferences.php:150
+#: templates/screen-preferences.php:157
 msgid "On an iPhone, notifications need the app on the home screen. Install it, open it from there, then turn them on here."
 msgstr "No iPhone, as notificações exigem o app na tela de início. Instale, abra por lá e ative aqui."
 
-#: templates/screen-preferences.php:151
+#: templates/screen-preferences.php:158
 msgid "Notifications are blocked for this site in the browser's settings. Allow them there, then come back."
 msgstr "As notificações deste site estão bloqueadas nas configurações do navegador. Permita por lá e volte aqui."
 
-#: templates/screen-preferences.php:153
+#: templates/screen-preferences.php:160
 msgid "Get a notice on this device when something needs you. Emails keep arriving either way."
 msgstr "Receba um aviso neste aparelho quando algo precisar de você. Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:156
+#: templates/screen-preferences.php:163
 msgid "Turn on notifications"
 msgstr "Ativar notificações"
 
-#: templates/screen-preferences.php:160
+#: templates/screen-preferences.php:167
 msgid "Emails keep arriving either way."
 msgstr "Os e-mails continuam chegando de qualquer forma."
 
-#: templates/screen-preferences.php:160
+#: templates/screen-preferences.php:167
 msgid "On for this device."
 msgstr "Ativas neste aparelho."
 
-#: templates/screen-preferences.php:162
+#: templates/screen-preferences.php:169
 msgid "Send a test"
 msgstr "Enviar um teste"
 
-#: templates/screen-preferences.php:163
+#: templates/screen-preferences.php:170
 msgid "Turn off"
 msgstr "Desativar"
 
-#: templates/screen-preferences.php:213
+#: templates/screen-preferences.php:220
 msgid "Share usage statistics"
 msgstr "Compartilhar estatísticas de uso"
 
-#: templates/screen-preferences.php:214
+#: templates/screen-preferences.php:221
 msgid "On this device only. Lets the site count which app screens are opened, with Google Analytics. Nothing that identifies you is sent, and while it is off nothing is sent to Google at all. A change applies from the next screen."
 msgstr "Só neste aparelho. Deixa o site contar quais telas do app são abertas, com o Google Analytics. Nada que identifique você é enviado, e enquanto estiver desligado nada é enviado ao Google. A mudança vale a partir da próxima tela."
 

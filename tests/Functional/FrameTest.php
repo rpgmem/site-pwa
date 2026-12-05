@@ -592,6 +592,17 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( "LOCATE_KEY = 'site-pwa-locate'", $more, 'the switch and the helper read the same key' );
 	}
 
+	public function test_preferences_prints_the_motion_sensors_switch_hidden_and_on(): void {
+		$html = $this->screen( 'preferences' );
+		// more.js shows it only where the browser has motion events (#235).
+		self::assertMatchesRegularExpression( '/<label class="site-pwa-switch" hidden>\s*<span>\s*<strong>Motion sensors<\/strong>/', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-motion-switch checked>', $html, 'on in the markup: the sensors are allowed until this device turns them off' );
+		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
+		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "MOTION_KEY = 'site-pwa-motion'", $device );
+		self::assertStringContainsString( "MOTION_KEY = 'site-pwa-motion'", $more, 'the switch and the helper read the same key' );
+	}
+
 	public function test_the_frame_prints_the_location_explanation_hidden_and_its_notices(): void {
 		$html = $this->screen( 'home' );
 		// SitePwa.locate() shows it before the browser asks (#233).

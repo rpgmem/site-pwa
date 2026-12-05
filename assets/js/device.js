@@ -56,6 +56,13 @@
 	var LOCATE_TIMEOUT_MAX = 60000;
 	var LOCATE_AGE = 60000;
 
+	/** Where this device keeps the Motion sensors switch (#235): `0` is off, absent is on. */
+	var MOTION_KEY = 'site-pwa-motion';
+
+	/** The shortest gap between two readings handed to a screen, by default and at least, in milliseconds. */
+	var MOTION_EVERY = 100;
+	var MOTION_EVERY_MIN = 16;
+
 	/** The event that tells the app the person leaves it on purpose (a share sheet). */
 	var LEAVING = 'site-pwa-leaving';
 
@@ -95,6 +102,9 @@
 			},
 			locate: function () {
 				return !! nav.geolocation && 'function' === typeof nav.geolocation.getCurrentPosition;
+			},
+			motion: function () {
+				return 'function' === typeof env.DeviceMotionEvent && !! env.window && 'function' === typeof env.window.addEventListener;
 			},
 			scan: function () {
 				return !! nav.mediaDevices && 'function' === typeof nav.mediaDevices.getUserMedia;
@@ -1004,6 +1014,120 @@
 				} );
 		}
 
+		var asked = {};
+
+		/**
+		 * The browser's permission for a kind of sensor event (#235). Only
+		 * iOS asks, through `requestPermission()`, which must run inside the
+		 * caller's tap: it is called before any wait. One request serves
+		 * every caller while it is pending, and a grant serves the page.
+		 *
+		 * @param {Function} Kind `DeviceMotionEvent` or `DeviceOrientationEvent`.
+		 * @param {string}   name `motion` or `orientation`.
+		 * @return {Promise<void>} Rejects `denied` on a refusal.
+		 */
+		function sensorPermission( Kind, name ) {
+			if ( ! Kind || 'function' !== typeof Kind.requestPermission ) {
+				return Promise.resolve();
+			}
+			if ( ! asked[ name ] ) {
+				var request;
+				try {
+					request = Promise.resolve( Kind.requestPermission() );
+				} catch ( err ) {
+					request = Promise.reject( err );
+				}
+				asked[ name ] = request.then( function ( state ) {
+					if ( 'granted' !== state ) {
+						throw refusal( ERRORS.DENIED );
+					}
+				} ).catch( function ( err ) {
+					// A refusal, or a call outside a tap, is asked again next time.
+					delete asked[ name ];
+					throw err && err.siteError ? err : refusal( ERRORS.DENIED );
+				} );
+			}
+			return asked[ name ];
+		}
+
+		/**
+		 * A number from a sensor event, or null where the device gives none.
+		 *
+		 * @param {*} value The value.
+		 * @return {number|null} The number.
+		 */
+		function reading( value ) {
+			return 'number' === typeof value && isFinite( value ) ? value : null;
+		}
+
+		/**
+		 * Read the phone's motion, or its tilt with `orientation: true`
+		 * (#235), unless the person turned Motion sensors off on this device.
+		 * On an iPhone, call it from a tap: the app asks the browser once for
+		 * every plugin.
+		 *
+		 * @param {Function} listener Receives each reading: `{ x, y, z, at }`
+		 *                            (m/s², gravity included), or
+		 *                            `{ alpha, beta, gamma, absolute, at }`.
+		 * @param {Object}   options  `orientation` and `every` (milliseconds
+		 *                            between two readings).
+		 * @return {Promise<Object>} The contract's result, value `{ stop }`.
+		 */
+		function motion( listener, options ) {
+			var opts = options || {};
+			return run( 'motion', function () {
+				if ( 'function' !== typeof listener ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				if ( switchedOff( MOTION_KEY ) ) {
+					throw refusal( ERRORS.DENIED );
+				}
+				var tilt = true === opts.orientation;
+				var Kind = tilt ? env.DeviceOrientationEvent : env.DeviceMotionEvent;
+				if ( 'function' !== typeof Kind ) {
+					throw refusal( ERRORS.UNSUPPORTED );
+				}
+				var every = 'number' === typeof opts.every && isFinite( opts.every ) ? Math.max( MOTION_EVERY_MIN, Math.round( opts.every ) ) : MOTION_EVERY;
+				return sensorPermission( Kind, tilt ? 'orientation' : 'motion' ).then( function () {
+					var win = env.window;
+					var type = tilt ? 'deviceorientation' : 'devicemotion';
+					var last = -Infinity;
+					var stopped = false;
+					var clock = env.now || Date.now;
+					function handle( event ) {
+						var at = clock();
+						if ( at - last < every ) {
+							return;
+						}
+						last = at;
+						var value;
+						if ( tilt ) {
+							value = { alpha: reading( event.alpha ), beta: reading( event.beta ), gamma: reading( event.gamma ), absolute: true === event.absolute, at: at };
+						} else {
+							var a = event.accelerationIncludingGravity || {};
+							value = { x: reading( a.x ), y: reading( a.y ), z: reading( a.z ), at: at };
+						}
+						try {
+							listener( value );
+						} catch {
+							// A screen's error stays the screen's.
+						}
+					}
+					function stop() {
+						if ( stopped ) {
+							return;
+						}
+						stopped = true;
+						win.removeEventListener( type, handle );
+						win.removeEventListener( 'pagehide', stop );
+					}
+					win.addEventListener( type, handle );
+					win.addEventListener( 'pagehide', stop );
+					return { stop: stop };
+				} );
+			} );
+		}
+
 		/** Tell the app the person leaves it on purpose. */
 		function leaving() {
 			var doc = env.document;
@@ -1035,6 +1159,7 @@
 			vibrate: vibrate,
 			scan: scan,
 			locate: locate,
+			motion: motion,
 			installed: function () {
 				return installed( env );
 			},
@@ -1042,7 +1167,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1057,6 +1182,9 @@
 		document: document,
 		storage: storage,
 		BarcodeDetector: window.BarcodeDetector,
+		window: window,
+		DeviceMotionEvent: window.DeviceMotionEvent,
+		DeviceOrientationEvent: window.DeviceOrientationEvent,
 		matchMedia: 'function' === typeof window.matchMedia ? window.matchMedia.bind( window ) : null,
 	} );
 	window.SitePwa = window.SitePwa || {};
@@ -1073,4 +1201,5 @@
 	window.SitePwa.vibrate = device.vibrate;
 	window.SitePwa.scan = device.scan;
 	window.SitePwa.locate = device.locate;
+	window.SitePwa.motion = device.motion;
 }() );
