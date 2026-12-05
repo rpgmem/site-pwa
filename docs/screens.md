@@ -418,6 +418,25 @@ if ( store ) {
 - `store()` answers `null` for a bad namespace, without an account, or where the browser refuses the storage (`supports( 'store' )` says so beforehand). A screen works without it.
 - Keep only what the screen can lose: the browser may clear it at any time. Never a password, a token or a nonce, and nothing the server needs to be true.
 
+## Holding the display
+
+A screen meant to stay up on its own (a check-in code projected on a wall, a screen left on a stand) asks the app to hand it the display, from a tap (#243):
+
+```js
+button.addEventListener( 'click', async () => {
+	const result = await window.SitePwa.kiosk( { orientation: 'landscape', onExit: () => showControls() } );
+	if ( result.ok ) {
+		// result.value: { fullscreen, orientation, exit }.
+	}
+} );
+```
+
+- The document goes fullscreen where the browser offers it. Where it does not (an iPhone), the installed app's own window is enough and `fullscreen` is `false`; a browser tab with neither answers `unsupported`, and a refused fullscreen in a tab answers `denied`.
+- `orientation: 'landscape'` or `'portrait'` locks the screen where the browser lets it (Android, in fullscreen); `orientation` in the value says whether it held, and a refusal does not fail the call.
+- The screen stays lit through the app's own wake hook, under the name `site-pwa-kiosk`, and `<html>` carries `site-pwa-kiosk`, which hides the app's header and bottom navigation.
+- It ends once: on `exit()`, or when the person leaves fullscreen (Back, a swipe). The frame comes back, the orientation is unlocked, the screen may sleep again and `onExit` is called.
+- One kiosk at a time; a second call answers `failed`. It is for a screen in the people's app; the attendance terminal is Free Form Certificate's own.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.

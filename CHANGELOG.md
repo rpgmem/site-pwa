@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Read the room's sound level through the app** (#237). `SitePwa.audioLevel()` hands a screen the level, never the sound, stops the microphone on stop, hide or page exit, and obeys a Microphone level switch under Preferences → This device.
 - **Take a file from the phone through the app** (#239). `SitePwa.pickFile()` hands a screen the chosen files without uploading anything, checks their kind and size with the app's notices, tells a closed picker apart, and keeps the lock from asking again on the way back.
 - **Keep a screen's data on the phone, for one account only** (#241). `SitePwa.store( namespace )` gives each plugin its own keys, written under a hash of the signed-in account; what another account left is removed on load, and everything on sign-out.
+- **Hand the display to one screen** (#243). `SitePwa.kiosk()` goes fullscreen where the browser offers it, locks the orientation where it can, keeps the screen lit and hides the app's header and navigation until the person leaves fullscreen or the screen ends it.
 
 ## [1.3.1] (2026-12-04) — `68dd834`
 

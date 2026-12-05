@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 15:26+0000\n"
+"POT-Creation-Date: 2026-12-05 16:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1652,18 +1652,22 @@ msgid "window.SitePwa.pickFile( { accept, maxBytes } ) lets the person choose a 
 msgstr ""
 
 #: templates/docs/developers.php:23
-msgid "window.SitePwa.store( namespace ) gives a plugin a place on the phone for its own data, for the signed-in account only: the app removes what another account left on each load, and everything on sign-out."
+msgid "window.SitePwa.kiosk( { orientation } ) hands the display to one screen: fullscreen where the browser offers it, the orientation locked where it can be, the screen kept lit and the app's header and navigation hidden, until the person leaves fullscreen or the screen calls exit()."
 msgstr ""
 
 #: templates/docs/developers.php:24
-msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
+msgid "window.SitePwa.store( namespace ) gives a plugin a place on the phone for its own data, for the signed-in account only: the app removes what another account left on each load, and everything on sign-out."
 msgstr ""
 
 #: templates/docs/developers.php:25
-msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr ""
 
 #: templates/docs/developers.php:26
+msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgstr ""
+
+#: templates/docs/developers.php:27
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 

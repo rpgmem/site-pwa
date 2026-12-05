@@ -1051,6 +1051,16 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	color: var(--site-pwa-accent-text);
 }
 
+/* A screen that holds the display (#243): the frame steps aside. */
+.site-pwa-kiosk .site-pwa-header,
+.site-pwa-kiosk .site-pwa-nav {
+	display: none;
+}
+
+.site-pwa-kiosk .site-pwa-app {
+	padding-bottom: env(safe-area-inset-bottom);
+}
+
 /* Bottom navigation. */
 .site-pwa-nav {
 	position: fixed;

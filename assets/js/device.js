@@ -83,6 +83,12 @@
 	/** A namespace: the caller's slug, lowercase letters, digits, `-` and `_`, at most 40 characters. */
 	var STORE_NAMESPACE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 
+	/** The name a kiosk keeps the screen lit by, and the class `<html>` carries while it runs (#243). */
+	var KIOSK = 'site-pwa-kiosk';
+
+	/** The orientations a kiosk locks to. */
+	var KIOSK_ORIENTATIONS = [ 'landscape', 'portrait' ];
+
 	/** The event that tells the app the person leaves it on purpose (a share sheet). */
 	var LEAVING = 'site-pwa-leaving';
 
@@ -137,6 +143,10 @@
 			},
 			share: function () {
 				return 'function' === typeof nav.share || copy();
+			},
+			kiosk: function () {
+				var root = doc.documentElement;
+				return ( !! root && ( 'function' === typeof root.requestFullscreen || 'function' === typeof root.webkitRequestFullscreen ) ) || installed( env );
 			},
 			store: function () {
 				if ( ! env.storage || 'string' !== typeof env.owner || '' === env.owner ) {
@@ -1612,6 +1622,155 @@
 			} );
 		}
 
+		/**
+		 * Hand the display to one screen (#243): fullscreen where the browser
+		 * offers it, the orientation locked where it can be, the screen kept
+		 * lit, and the frame's header and navigation out of the way. Leaving
+		 * fullscreen, or `exit()`, gives everything back once.
+		 *
+		 * @param {Object} options `orientation` (`landscape` or `portrait`) and
+		 *                         `onExit`, called once when the kiosk ends.
+		 * @return {Promise<Object>} The contract's result, value
+		 *                           `{ fullscreen, orientation, exit }`.
+		 */
+		function kiosk( options ) {
+			var opts = options || {};
+			return run( 'kiosk', function () {
+				if ( kiosking ) {
+					throw new Error( 'a kiosk already runs' );
+				}
+				kiosking = true;
+				var doc = env.document;
+				var root = doc.documentElement;
+				var enter = root.requestFullscreen || root.webkitRequestFullscreen;
+				var request;
+				// Asked for before anything else, while the tap still counts.
+				try {
+					request = enter ? Promise.resolve( enter.call( root ) ) : Promise.reject( refusal( ERRORS.UNSUPPORTED ) );
+				} catch ( err ) {
+					request = Promise.reject( err );
+				}
+				return request
+					.then(
+						function () {
+							return true;
+						},
+						function ( err ) {
+							// The installed app's own window is the fallback.
+							if ( installed( env ) ) {
+								return false;
+							}
+							throw err;
+						}
+					)
+					.then( function ( full ) {
+						return orient( opts.orientation ).then( function ( locked ) {
+							return start( full, locked, opts.onExit );
+						} );
+					} )
+					.catch( function ( err ) {
+						kiosking = false;
+						throw err;
+					} );
+			} );
+		}
+
+		/**
+		 * Lock the screen's orientation, where the browser lets it.
+		 *
+		 * @param {string} orientation `landscape` or `portrait`; anything else asks for no lock.
+		 * @return {Promise<boolean>} Whether it is locked.
+		 */
+		function orient( orientation ) {
+			var screen = env.window && env.window.screen;
+			var current = screen && screen.orientation;
+			if ( -1 === KIOSK_ORIENTATIONS.indexOf( orientation ) || ! current || 'function' !== typeof current.lock ) {
+				return Promise.resolve( false );
+			}
+			return Promise.resolve()
+				.then( function () {
+					return current.lock( orientation );
+				} )
+				.then(
+					function () {
+						return true;
+					},
+					function () {
+						return false;
+					}
+				);
+		}
+
+		/**
+		 * Whether the document is fullscreen now.
+		 *
+		 * @param {Document} doc The document.
+		 * @return {boolean} Whether it is.
+		 */
+		function fullscreen( doc ) {
+			return !! ( doc.fullscreenElement || doc.webkitFullscreenElement );
+		}
+
+		/**
+		 * The running kiosk, once fullscreen and the orientation are settled.
+		 *
+		 * @param {boolean}  full   Whether the document went fullscreen.
+		 * @param {boolean}  locked Whether the orientation is locked.
+		 * @param {Function} onExit Called once when it ends.
+		 * @return {Object} `{ fullscreen, orientation, exit }`.
+		 */
+		function start( full, locked, onExit ) {
+			var doc = env.document;
+			var root = doc.documentElement;
+			var ended = false;
+			function change() {
+				if ( ! fullscreen( doc ) ) {
+					exit();
+				}
+			}
+			function exit() {
+				if ( ended ) {
+					return;
+				}
+				ended = true;
+				kiosking = false;
+				doc.removeEventListener( 'fullscreenchange', change );
+				doc.removeEventListener( 'webkitfullscreenchange', change );
+				root.classList.remove( KIOSK );
+				wake.keepAwake( KIOSK, false );
+				var current = env.window && env.window.screen && env.window.screen.orientation;
+				if ( locked && current && 'function' === typeof current.unlock ) {
+					try {
+						current.unlock();
+					} catch {
+						// Already unlocked.
+					}
+				}
+				var leave = doc.exitFullscreen || doc.webkitExitFullscreen;
+				if ( full && fullscreen( doc ) && leave ) {
+					try {
+						Promise.resolve( leave.call( doc ) ).catch( function () {} );
+					} catch {
+						// Already out.
+					}
+				}
+				if ( 'function' === typeof onExit ) {
+					try {
+						onExit();
+					} catch {
+						// The caller's own error is not the kiosk's.
+					}
+				}
+			}
+			if ( full ) {
+				doc.addEventListener( 'fullscreenchange', change );
+				doc.addEventListener( 'webkitfullscreenchange', change );
+			}
+			root.classList.add( KIOSK );
+			wake.keepAwake( KIOSK );
+			return { fullscreen: full, orientation: locked, exit: exit };
+		}
+
 		/** Tell the app the person leaves it on purpose. */
 		function leaving() {
 			var doc = env.document;
@@ -1637,6 +1796,7 @@
 			);
 		}
 
+		var kiosking = false;
 		var hook = holders();
 		var lock = null;
 		try {
@@ -1664,6 +1824,7 @@
 			pickFile: pickFile,
 			audioLevel: audioLevel,
 			store: store,
+			kiosk: kiosk,
 			installed: function () {
 				return installed( env );
 			},
@@ -1671,7 +1832,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, STORE_PREFIX: STORE_PREFIX, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1712,4 +1873,5 @@
 	window.SitePwa.pickFile = device.pickFile;
 	window.SitePwa.audioLevel = device.audioLevel;
 	window.SitePwa.store = device.store;
+	window.SitePwa.kiosk = device.kiosk;
 }() );
