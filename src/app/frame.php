@@ -470,6 +470,8 @@ final class Frame {
 		}
 		wp_dequeue_style( 'global-styles' );
 		wp_dequeue_style( 'classic-theme-styles' );
+		// Another plugin's Google tag, while the app measures itself (#216).
+		Analytics::isolate();
 	}
 
 	/**
@@ -507,6 +509,8 @@ final class Frame {
 				'strategy'  => 'defer',
 			)
 		);
+		// The site's GA4 property, when the setting is on (#216).
+		Analytics::enqueue();
 		// The count on the installed app's icon (#141), asked on opening and
 		// on every return.
 		$badge = Plugin::asset( 'assets/js/badge.js' );
@@ -659,7 +663,8 @@ final class Frame {
 	 * Hand the registration script the worker's URL and scope, and the
 	 * release this page was built for, which a return to the app compares
 	 * with the worker's (#84); and the usage script its route and the REST
-	 * nonce (#112), as the badge script its own (#141).
+	 * nonce (#112), as the badge script its own (#141) and the analytics
+	 * script its measurement ID (#216).
 	 *
 	 * @param string $tag    The script tag.
 	 * @param string $handle Its handle.
@@ -670,6 +675,9 @@ final class Frame {
 		}
 		if ( Badge::HANDLE === $handle ) {
 			return (string) preg_replace( '/<script\b/', '<script' . Badge::attributes(), $tag, 1 );
+		}
+		if ( Analytics::HANDLE === $handle ) {
+			return (string) preg_replace( '/<script\b/', '<script' . Analytics::attributes(), $tag, 1 );
 		}
 		if ( self::REGISTER_HANDLE !== $handle ) {
 			return $tag;

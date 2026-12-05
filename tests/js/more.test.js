@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { init, read, size, applySize, initSize, initReadAloud, contrast, isHigh, initContrast } = require( '../../assets/js/more.js' );
+const { init, read, size, applySize, initSize, initReadAloud, contrast, isHigh, initContrast, initStats } = require( '../../assets/js/more.js' );
 
 function memory( initial = {} ) {
 	const data = new Map( Object.entries( initial ) );
@@ -226,5 +226,46 @@ describe( 'Contrast (#160)', () => {
 		initContrast( other, null, document.documentElement, media( true ) );
 		choose( other, 'auto' );
 		expect( document.documentElement.className ).toBe( 'site-pwa-contrast-high ffc-contrast' );
+	} );
+} );
+
+describe( 'Usage statistics (#216)', () => {
+	function stage( checked ) {
+		document.body.innerHTML = `<input type="checkbox" role="switch" data-site-pwa-stats-switch data-id="G-ABC123"${ checked ? ' checked' : '' }>`;
+		return document.querySelector( 'input' );
+	}
+
+	it( 'keeps the choice in a cookie the server reads, on either answer', () => {
+		const doc = { cookie: '' };
+		const input = stage( false );
+		initStats( input, doc, { location: { protocol: 'https:' } } );
+		input.checked = true;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( doc.cookie ).toBe( 'site_pwa_stats=1; path=/; max-age=31536000; SameSite=Lax; Secure' );
+
+		const plain = { cookie: '' };
+		const other = stage( true );
+		initStats( other, plain, { location: { protocol: 'http:' } } );
+		other.checked = false;
+		other.dispatchEvent( new Event( 'change' ) );
+		expect( plain.cookie ).toBe( 'site_pwa_stats=0; path=/; max-age=31536000; SameSite=Lax' );
+	} );
+
+	it( 'stops the tag already on the page when turned off', () => {
+		const win = { location: { protocol: 'https:' }, gtag: vi.fn() };
+		const input = stage( true );
+		initStats( input, { cookie: '' }, win );
+		input.checked = false;
+		input.dispatchEvent( new Event( 'change' ) );
+		expect( win[ 'ga-disable-G-ABC123' ] ).toBe( true );
+		expect( win.gtag ).toHaveBeenCalledWith( 'consent', 'update', { analytics_storage: 'denied' } );
+
+		const bare = { location: { protocol: 'https:' } };
+		const unnamed = stage( true );
+		unnamed.removeAttribute( 'data-id' );
+		initStats( unnamed, { cookie: '' }, bare );
+		unnamed.checked = false;
+		expect( () => unnamed.dispatchEvent( new Event( 'change' ) ) ).not.toThrow();
+		expect( Object.keys( bare ) ).toEqual( [ 'location' ] );
 	} );
 } );
