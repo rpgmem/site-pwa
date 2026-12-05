@@ -352,8 +352,8 @@ final class Routes {
 		}
 		if ( 'screen' === $route ) {
 			$url = home_url( '/' . self::prefix() . '/s/' . sanitize_key( self::screen() ) . '/' );
-			// What another app shared survives the sign-in (#247).
-			$shared = self::screen() === ShareTarget::screen() ? ShareTarget::shared() : array();
+			// What another app shared, or the link it opened, survives the sign-in (#247, #249).
+			$shared = ( self::screen() === ShareTarget::screen() ? ShareTarget::shared() : array() ) + Handlers::carried( self::screen() );
 			return array() === $shared ? $url : add_query_arg( array_map( 'rawurlencode', $shared ), $url );
 		}
 		return self::url( $route );

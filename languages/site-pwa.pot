@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 16:40+0000\n"
+"POT-Creation-Date: 2026-12-05 16:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -978,7 +978,7 @@ msgid "Public, no login. The banner leads here, and the address can go on a post
 msgstr ""
 
 #: src/admin/settings-page.php:665 src/app/frame.php:776
-#: src/app/manifest.php:105 src/push/new-posts.php:62
+#: src/app/manifest.php:114 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
 msgid "News"
@@ -1664,14 +1664,18 @@ msgid "A plugin puts the installed app in the phone's share sheet by naming one 
 msgstr ""
 
 #: templates/docs/developers.php:26
-msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
+msgid "A plugin makes the installed app open a kind of link (web+ followed by a name, mailto: or tel:) through the site_pwa_protocol_handlers filter, and a kind of file through site_pwa_file_handlers; the screen it names opens with the link in its address, or reads the files in the browser with SitePwa.openedFiles()."
 msgstr ""
 
 #: templates/docs/developers.php:27
-msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr ""
 
 #: templates/docs/developers.php:28
+msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
+msgstr ""
+
+#: templates/docs/developers.php:29
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 

@@ -73,6 +73,9 @@
 	/** How long the page may hold the focus back with nothing chosen before a picker counts as closed, in milliseconds. */
 	var PICK_SETTLE = 1000;
 
+	/** How long the page waits for the files it was opened with before it answers none (#249), in milliseconds. */
+	var OPEN_SETTLE = 1000;
+
 	/** What every key `SitePwa.store()` writes starts with (#241), before the owner, the namespace and the key. */
 	var STORE_PREFIX = 'site-pwa-store:';
 
@@ -143,6 +146,9 @@
 			},
 			share: function () {
 				return 'function' === typeof nav.share || copy();
+			},
+			openedFiles: function () {
+				return !! env.window && !! env.window.launchQueue && 'function' === typeof env.window.launchQueue.setConsumer;
 			},
 			kiosk: function () {
 				var root = doc.documentElement;
@@ -1622,6 +1628,50 @@
 			} );
 		}
 
+		var opened = null;
+
+		/**
+		 * The files the installed app was opened with (#249): a screen named
+		 * in `site_pwa_file_handlers` asks once, on load. The value is the
+		 * browser's `File` objects, none when the page was opened another
+		 * way; nothing is uploaded. Every call answers the same result.
+		 *
+		 * @return {Promise<Object>} The contract's result, value `{ files }`.
+		 */
+		function openedFiles() {
+			if ( null === opened ) {
+				opened = run( 'openedFiles', function () {
+					return new Promise( function ( resolve, reject ) {
+						var later = env.timer || setTimeout;
+						var cancel = env.clearTimer || clearTimeout;
+						var answered = false;
+						var timer = later( function () {
+							if ( ! answered ) {
+								answered = true;
+								resolve( { files: [] } );
+							}
+						}, OPEN_SETTLE );
+						env.window.launchQueue.setConsumer( function ( params ) {
+							if ( answered ) {
+								return;
+							}
+							answered = true;
+							cancel( timer );
+							var handles = Array.prototype.slice.call( ( params && params.files ) || [] ).filter( function ( handle ) {
+								return !! handle && 'function' === typeof handle.getFile;
+							} );
+							Promise.all( handles.map( function ( handle ) {
+								return handle.getFile();
+							} ) ).then( function ( files ) {
+								resolve( { files: files } );
+							}, reject );
+						} );
+					} );
+				} );
+			}
+			return opened;
+		}
+
 		/**
 		 * Hand the display to one screen (#243): fullscreen where the browser
 		 * offers it, the orientation locked where it can be, the screen kept
@@ -1825,6 +1875,7 @@
 			audioLevel: audioLevel,
 			store: store,
 			kiosk: kiosk,
+			openedFiles: openedFiles,
 			installed: function () {
 				return installed( env );
 			},
@@ -1832,7 +1883,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1874,4 +1925,5 @@
 	window.SitePwa.audioLevel = device.audioLevel;
 	window.SitePwa.store = device.store;
 	window.SitePwa.kiosk = device.kiosk;
+	window.SitePwa.openedFiles = device.openedFiles;
 }() );

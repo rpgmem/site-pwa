@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-05 16:40+0000\n"
+"POT-Creation-Date: 2026-12-05 16:47+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -977,7 +977,7 @@ msgid "Public, no login. The banner leads here, and the address can go on a post
 msgstr "Pública, sem login. O banner leva para cá, e o endereço pode ir em cartaz, QR code ou e-mail. Usa o nome, o ícone e as cores do app, e mostra o botão de instalar, os passos do iPhone ou \"Abrir o app\" conforme o navegador."
 
 #: src/admin/settings-page.php:665 src/app/frame.php:776
-#: src/app/manifest.php:105 src/push/new-posts.php:62
+#: src/app/manifest.php:114 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
 msgid "News"
@@ -1663,14 +1663,18 @@ msgid "A plugin puts the installed app in the phone's share sheet by naming one 
 msgstr "Um plugin coloca o aplicativo instalado no menu de compartilhar do celular ao nomear uma das suas telas pelo filtro site_pwa_share_target; essa tela abre com o título, o texto e o link compartilhados no endereço, depois do login quando for preciso."
 
 #: templates/docs/developers.php:26
+msgid "A plugin makes the installed app open a kind of link (web+ followed by a name, mailto: or tel:) through the site_pwa_protocol_handlers filter, and a kind of file through site_pwa_file_handlers; the screen it names opens with the link in its address, or reads the files in the browser with SitePwa.openedFiles()."
+msgstr "Um plugin faz o aplicativo instalado abrir um tipo de link (web+ seguido de um nome, mailto: ou tel:) pelo filtro site_pwa_protocol_handlers, e um tipo de arquivo por site_pwa_file_handlers; a tela que ele nomeia abre com o link no endereço, ou lê os arquivos no navegador com SitePwa.openedFiles()."
+
+#: templates/docs/developers.php:27
 msgid "window.SitePwa.installed() says whether the page runs as the installed app rather than in a browser tab."
 msgstr "window.SitePwa.installed() diz se a página roda como o aplicativo instalado ou numa aba do navegador."
 
-#: templates/docs/developers.php:27
+#: templates/docs/developers.php:28
 msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which opens the phone's share sheet or, where the browser has none, copies the link and says so, and copies a text with window.SitePwa.copy( text ), which shows the app's Copied notice."
 msgstr "Uma tela compartilha um link com window.SitePwa.share( { title, url } ), que abre a folha de compartilhamento do celular ou, onde o navegador não tem uma, copia o link e avisa, e copia um texto com window.SitePwa.copy( text ), que mostra o aviso Copiado do aplicativo."
 
-#: templates/docs/developers.php:28
+#: templates/docs/developers.php:29
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 
