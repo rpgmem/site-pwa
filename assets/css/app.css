@@ -408,6 +408,58 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	display: none;
 }
 
+/* The explanation SitePwa.locate() shows before the browser asks (#233):
+   a card at the bottom, above the bottom navigation, below the lock. */
+.site-pwa-ask {
+	display: flex;
+	position: fixed;
+	inset: 0;
+	z-index: 950;
+	align-items: flex-end;
+	justify-content: center;
+	padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+	background: rgb(0 0 0 / 45%);
+}
+
+.site-pwa-ask[hidden] {
+	display: none;
+}
+
+.site-pwa-ask-card {
+	display: grid;
+	width: 100%;
+	max-width: 420px;
+	gap: 10px;
+	padding: 20px;
+	border: var(--site-pwa-line) solid var(--site-pwa-border);
+	border-radius: var(--site-pwa-radius);
+	background: var(--site-pwa-surface);
+	box-shadow: var(--site-pwa-shadow);
+	color: var(--site-pwa-text);
+}
+
+.site-pwa-ask-card h2,
+.site-pwa-ask-card p {
+	margin: 0;
+}
+
+.site-pwa-ask-card h2 {
+	font-size: max(18px, 1.125rem);
+}
+
+.site-pwa-ask-icon {
+	color: var(--site-pwa-accent-text);
+}
+
+.site-pwa-ask-icon .site-pwa-icon {
+	width: 28px;
+	height: 28px;
+}
+
+.site-pwa-ask-card .site-pwa-actions {
+	justify-content: flex-end;
+}
+
 /* The camera dialog SitePwa.scan() opens (#231): the whole screen, above
    the bottom navigation and the lock. */
 .site-pwa-scanner {
@@ -1505,6 +1557,15 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	align-items: center;
 	gap: 12px;
 	cursor: pointer;
+}
+
+.site-pwa-switch[hidden] {
+	display: none;
+}
+
+/* Two switches of This device (#233), whichever the phone shows. */
+.site-pwa-switch:not([hidden]) ~ .site-pwa-switch:not([hidden]) {
+	margin-top: 14px;
 }
 
 .site-pwa-switch > span {

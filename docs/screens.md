@@ -326,6 +326,23 @@ if ( result.ok ) {
 - The camera stops on every exit, the screen stays on and the app does not reload onto a new release while the dialog is open, and a read vibrates the phone briefly, unless the person turned Vibration off.
 - `text` comes from whatever was in front of the camera: treat it as untrusted input, and check it is the kind of code you expect before acting on it.
 
+## Location
+
+A screen that needs to know where the person is (a check-in inside a school's area, the nearest place) asks the app (#233):
+
+```js
+const result = await window.SitePwa.locate( { reason: 'To check you in at the school.' } );
+if ( result.ok ) {
+	// result.value: { latitude, longitude, accuracy (metres), at (milliseconds since the epoch) }.
+}
+```
+
+- While the browser has yet to ask, the app first shows its own explanation with `reason` (plain text; the app has a default), Continue and Not now; the browser's question comes only after Continue. Not now, Escape or leaving the app answers `cancelled` and the browser never asks. Once the person allowed it, there is no explanation; once the site is blocked, the browser is not asked again.
+- `accuracy: 'high'` asks for the GPS; `timeout` (default 15 seconds, at most 60) and `maxAge` (a cached position up to 60 seconds old by default) are in milliseconds.
+- A blocked site or a refusal answers `denied`; so does Location turned off under More → Preferences → This device, without asking anything, so a plugin never needs a switch of its own. No position in time answers `failed`; a call while one is open, `failed`. `supports( 'locate' )` says beforehand whether the browser has geolocation.
+- The app says why in its own notice (blocked for the site, off in Preferences, not found), the same words on every screen; pass `notice: false` to say it yourself.
+- The app sends the position nowhere. What the screen does with it is the screen's, and so is the privacy notice for it.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.

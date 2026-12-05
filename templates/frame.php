@@ -75,7 +75,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<span><strong><?php esc_html_e( 'Test mode.', 'site-pwa' ); ?></strong> <?php esc_html_e( 'Only testers see the app.', 'site-pwa' ); ?></span>
 </p>
 <?php endif; ?>
-<p class="site-pwa-toast" role="status" aria-live="polite" data-site-pwa-toast data-copied="<?php esc_attr_e( 'Copied.', 'site-pwa' ); ?>" data-link-copied="<?php esc_attr_e( 'Link copied.', 'site-pwa' ); ?>" hidden></p>
+<p class="site-pwa-toast" role="status" aria-live="polite" data-site-pwa-toast data-copied="<?php esc_attr_e( 'Copied.', 'site-pwa' ); ?>" data-link-copied="<?php esc_attr_e( 'Link copied.', 'site-pwa' ); ?>" data-location-denied="<?php esc_attr_e( 'Location is blocked for this site. Allow it in the browser or phone settings.', 'site-pwa' ); ?>" data-location-off="<?php esc_attr_e( 'Location is off for the app. Turn it on under More → Preferences.', 'site-pwa' ); ?>" data-location-failed="<?php esc_attr_e( 'Your location could not be found. Try again in a moment.', 'site-pwa' ); ?>" hidden></p>
 <?php // The camera dialog SitePwa.scan() opens (#231); device.js reads the strings and the decoder from it. ?>
 <div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" data-site-pwa-scanner data-decoder="<?php echo esc_url( \SitePwa\App\Frame::decoderUrl() ); ?>" data-hint="<?php esc_attr_e( 'Point the camera at the code.', 'site-pwa' ); ?>" hidden>
 	<div class="site-pwa-scanner-head">
@@ -90,6 +90,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<span class="site-pwa-scanner-target" aria-hidden="true"></span>
 	</div>
 	<p class="site-pwa-scanner-hint" role="status" data-scanner-hint></p>
+</div>
+<?php // The explanation SitePwa.locate() shows before the browser asks (#233); device.js puts the screen's reason in it. ?>
+<div class="site-pwa-ask" role="dialog" aria-modal="true" aria-labelledby="site-pwa-locate-title" aria-describedby="site-pwa-locate-reason" data-site-pwa-locate data-reason="<?php esc_attr_e( 'This screen needs to know where you are.', 'site-pwa' ); ?>" hidden>
+	<div class="site-pwa-ask-card">
+		<span class="site-pwa-ask-icon"><?php echo Icons::svg( 'map-pin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></span>
+		<h2 id="site-pwa-locate-title"><?php esc_html_e( 'Use your location', 'site-pwa' ); ?></h2>
+		<p id="site-pwa-locate-reason" data-locate-reason></p>
+		<p class="site-pwa-muted"><?php esc_html_e( 'Your phone will ask next. The app keeps nothing; only this screen receives it.', 'site-pwa' ); ?></p>
+		<div class="site-pwa-actions">
+			<button type="button" class="site-pwa-button site-pwa-button-neutral" data-locate-cancel><?php esc_html_e( 'Not now', 'site-pwa' ); ?></button>
+			<button type="button" class="site-pwa-button" data-locate-continue><?php esc_html_e( 'Continue', 'site-pwa' ); ?></button>
+		</div>
+	</div>
 </div>
 <p class="site-pwa-offline" role="status" hidden>
 	<?php echo Icons::svg( 'wifi-off' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>

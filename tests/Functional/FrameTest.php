@@ -581,6 +581,29 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertStringContainsString( "VIBRATE_KEY = 'site-pwa-vibrate'", $more, 'the switch and the helper read the same key' );
 	}
 
+	public function test_preferences_prints_the_location_switch_hidden_and_on(): void {
+		$html = $this->screen( 'preferences' );
+		// more.js shows each switch only where the phone can do it (#233).
+		self::assertMatchesRegularExpression( '/<label class="site-pwa-switch" hidden>\s*<span>\s*<strong>Location<\/strong>/', $html );
+		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-locate-switch checked>', $html, 'on in the markup: location is allowed until this device turns it off' );
+		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
+		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
+		self::assertStringContainsString( "LOCATE_KEY = 'site-pwa-locate'", $device );
+		self::assertStringContainsString( "LOCATE_KEY = 'site-pwa-locate'", $more, 'the switch and the helper read the same key' );
+	}
+
+	public function test_the_frame_prints_the_location_explanation_hidden_and_its_notices(): void {
+		$html = $this->screen( 'home' );
+		// SitePwa.locate() shows it before the browser asks (#233).
+		self::assertMatchesRegularExpression( '/<div class="site-pwa-ask" role="dialog" aria-modal="true" [^>]*data-site-pwa-locate data-reason="[^"]+" hidden>/', $html );
+		self::assertStringContainsString( '<p id="site-pwa-locate-reason" data-locate-reason></p>', $html, 'the reason is filled as text by device.js' );
+		self::assertStringContainsString( 'data-locate-continue', $html );
+		self::assertStringContainsString( 'data-locate-cancel', $html );
+		foreach ( array( 'data-location-denied', 'data-location-off', 'data-location-failed' ) as $notice ) {
+			self::assertMatchesRegularExpression( '/data-site-pwa-toast [^>]*' . $notice . '="[^"]+"/', $html, $notice );
+		}
+	}
+
 	public function test_the_contrast_this_device_chose_is_applied_in_the_head_before_the_first_paint(): void {
 		$html = $this->screen( 'home' );
 		$head = substr( $html, 0, (int) strpos( $html, '</head>' ) );
