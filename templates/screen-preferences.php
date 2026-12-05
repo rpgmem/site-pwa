@@ -3,8 +3,8 @@
  * Preferences, reached from More: the appearance on this device and the
  * screen lock, kept on the device by more.js and lock.js; then Reading, the
  * text size, the contrast (#160) and the Read aloud switch, kept on the
- * device by more.js; then This device, the Vibration (#229) and Location
- * (#233) switches, each shown only where the phone can do it; then one Notifications section, the push panel first
+ * device by more.js; then This device, the Vibration (#229), Location
+ * (#233) and Motion sensors (#235) switches, each shown only where the phone can do it; then one Notifications section, the push panel first
  * and the blocks plugins add
  * to it after; then the sections other plugins add through
  * `site_pwa_preference_sections`, each with the blocks that name it (#131);
@@ -115,7 +115,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</section>
 
-	<?php // This device (#229, #233): more.js shows each switch, and the section, only where the phone can do it; device.js reads them. ?>
+	<?php // This device (#229, #233, #235): more.js shows each switch, and the section, only where the phone can do it; device.js reads them. ?>
 	<section class="site-pwa-section" aria-labelledby="site-pwa-pref-device" data-site-pwa-device-prefs hidden>
 		<div class="site-pwa-section-head"><h2 id="site-pwa-pref-device"><?php esc_html_e( 'This device', 'site-pwa' ); ?></h2></div>
 		<div class="site-pwa-panel site-pwa-preferences">
@@ -132,6 +132,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<span><?php esc_html_e( 'On this device only. Lets the screens that need it ask for this phone\'s location, after saying why. While it is off, they are told no without asking.', 'site-pwa' ); ?></span>
 				</span>
 				<input type="checkbox" role="switch" data-site-pwa-locate-switch checked>
+			</label>
+			<label class="site-pwa-switch" hidden>
+				<span>
+					<strong><?php esc_html_e( 'Motion sensors', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. Lets the screens that need it read how this phone moves or tilts, for example to shake it. While it is off, they are told no without asking.', 'site-pwa' ); ?></span>
+				</span>
+				<input type="checkbox" role="switch" data-site-pwa-motion-switch checked>
 			</label>
 		</div>
 	</section>

@@ -343,6 +343,27 @@ if ( result.ok ) {
 - The app says why in its own notice (blocked for the site, off in Preferences, not found), the same words on every screen; pass `notice: false` to say it yourself.
 - The app sends the position nowhere. What the screen does with it is the screen's, and so is the privacy notice for it.
 
+## Motion and tilt
+
+A screen that reacts to the phone moving (a shake to refresh, a level, turning to change the view) asks the app (#235). On an iPhone, call it from a tap: the browser only asks there.
+
+```js
+button.addEventListener( 'click', async () => {
+	const result = await window.SitePwa.motion( ( r ) => {
+		// r: { x, y, z, at } in m/s², gravity included.
+	} );
+	if ( result.ok ) {
+		later( () => result.value.stop() );
+	}
+} );
+```
+
+- `SitePwa.motion( listener, { orientation, every } )` hands each reading to `listener`: motion `{ x, y, z, at }` (acceleration with gravity, m/s²), or with `orientation: true` the tilt `{ alpha, beta, gamma, absolute, at }` in degrees. A value the device does not give is `null`. At most one reading every `every` milliseconds (default 100, at least 16).
+- On an iPhone the app asks once for every plugin: calls made while the question is open share it, and a yes holds for the page. A refusal, or a call made outside a tap, answers `denied`, and the next call asks again.
+- The result's value is `{ stop }`; every listener also goes when the page is left (`pagehide`).
+- Each person can turn the sensors off under More → Preferences → This device → Motion sensors; the helper then answers `denied` without asking. `supports( 'motion' )` says whether the browser has motion events; a computer may have them and never send a reading.
+- An error thrown by `listener` stays inside it and does not stop the readings.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.
