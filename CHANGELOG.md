@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Keep a screen's data on the phone, for one account only** (#241). `SitePwa.store( namespace )` gives each plugin its own keys, written under a hash of the signed-in account; what another account left is removed on load, and everything on sign-out.
 - **Hand the display to one screen** (#243). `SitePwa.kiosk()` goes fullscreen where the browser offers it, locks the orientation where it can, keeps the screen lit and hides the app's header and navigation until the person leaves fullscreen or the screen ends it.
 - **Up to two buttons on a notification** (#245). A `site_pwa_push` message may carry `actions`, each a title and a URL on this site, which the phone shows as buttons beside the message; a tap opens that place, and a browser without buttons shows the message alone.
+- **Receive what other apps share** (#247). A plugin names one of its screens through `site_pwa_share_target`, and the installed app joins the phone's share sheet: that screen opens with the shared title, text and link, kept through the sign-in.
 
 ## [1.3.1] (2026-12-04) — `68dd834`
 
