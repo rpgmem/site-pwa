@@ -117,7 +117,7 @@ final class Device {
 	/**
 	 * The same-site addresses the library may load, as the page requests
 	 * them: the script and the stylesheet with their `?ver=`, and the
-	 * decoder, which device.js loads by the address in the markup.
+	 * decoder, whose address device.js builds from its own.
 	 *
 	 * @param mixed $urls What the filter carried.
 	 * @return list<string>

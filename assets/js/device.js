@@ -32,6 +32,14 @@
 	/** The contract's version. */
 	var API = 1;
 
+	/**
+	 * The vendored QR decoder (#231), relative to the plugin's root. The
+	 * address is built from this file's own, never read from the page, so no
+	 * text in the document can name the script it loads; FrameTest holds it
+	 * to `Frame::JSQR_VERSION`.
+	 */
+	var JSQR = 'libs/js/jsqr-1.4.0.js';
+
 	/** How long the frame's notice stays up, in milliseconds. */
 	var NOTICE = 2500;
 
@@ -108,15 +116,26 @@
 	} );
 
 	/**
-	 * The fallback decoder's address, from the scanner the frame or the
-	 * `site_pwa_device` action prints (#231, #251); empty where neither did.
+	 * The fallback decoder's address, from the address this file was served
+	 * at (`assets/js/device.js` or its `.min`): the plugin's own copy, two
+	 * folders up. Anything else answers empty, and the decoder is not loaded.
 	 *
-	 * @param {Document} doc The document.
-	 * @return {string} The address.
+	 * @param {string} script This file's address.
+	 * @return {string} The decoder's address.
 	 */
-	function decoderUrl( doc ) {
-		var box = doc && 'function' === typeof doc.querySelector ? doc.querySelector( '[data-site-pwa-scanner]' ) : null;
-		return box ? box.getAttribute( 'data-decoder' ) || '' : '';
+	function decoderUrl( script ) {
+		if ( 'string' !== typeof script || '' === script || 'function' !== typeof URL ) {
+			return '';
+		}
+		try {
+			var own = new URL( script );
+			if ( ! /\/assets\/js\/device(\.min)?\.js$/.test( own.pathname ) ) {
+				return '';
+			}
+			return new URL( '../../' + JSQR, own.origin + own.pathname ).href;
+		} catch {
+			return '';
+		}
 	}
 
 	/**
@@ -157,7 +176,7 @@
 				return !! nav.mediaDevices && 'function' === typeof nav.mediaDevices.getUserMedia;
 			},
 			qrReader: function () {
-				return 'function' === typeof env.BarcodeDetector || '' !== decoderUrl( doc );
+				return 'function' === typeof env.BarcodeDetector || ( 'string' === typeof env.decoder && '' !== env.decoder );
 			},
 			share: function () {
 				return 'function' === typeof nav.share || copy();
@@ -710,7 +729,7 @@
 		/**
 		 * The fallback decoder (#231), loaded once, on the first scan of a
 		 * browser without `BarcodeDetector` (an iPhone): the vendored jsQR the
-		 * scanner names in `data-decoder`.
+		 * address `env.decoder` carries, built from this file's own.
 		 *
 		 * @param {string} url The decoder's address.
 		 * @return {Promise<Function>} jsQR.
@@ -913,7 +932,7 @@
 								video.srcObject = media;
 								Promise.resolve( video.play() ).catch( function () {} );
 							}
-							return reader( formats, box.getAttribute( 'data-decoder' ) );
+							return reader( formats, env.decoder );
 						} )
 						.then( function ( read ) {
 							if ( ! read || settled ) {
@@ -964,7 +983,7 @@
 						return 'string' === typeof f;
 					} )
 					: [ 'qr_code' ];
-				return reader( formats, decoderUrl( env.document ) ).then( function ( read ) {
+				return reader( formats, env.decoder ).then( function ( read ) {
 					return { detect: read };
 				} );
 			} );
@@ -1924,7 +1943,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { decoderUrl: decoderUrl, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { decoderUrl: decoderUrl, JSQR: JSQR, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1936,6 +1955,7 @@
 	}
 	var owner = document.querySelector( 'meta[name="site-pwa-owner"]' );
 	var device = create( {
+		decoder: decoderUrl( document.currentScript ? document.currentScript.src : '' ),
 		owner: owner ? owner.getAttribute( 'content' ) || '' : '',
 		navigator: window.navigator,
 		document: document,

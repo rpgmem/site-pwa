@@ -4,7 +4,8 @@ import { createRequire } from 'node:module';
 const require = createRequire( import.meta.url );
 const { create, decoderUrl } = require( '../../assets/js/device.js' );
 
-const SCANNER = '<div data-site-pwa-scanner data-decoder="https://site.test/libs/js/jsqr-1.4.0.js" hidden></div>';
+const DECODER = 'https://site.test/wp-content/plugins/site-pwa/libs/js/jsqr-1.4.0.js';
+const SCANNER = '<div data-site-pwa-scanner hidden></div>';
 
 describe( 'qrReader (#251)', () => {
 	beforeEach( () => {
@@ -15,13 +16,20 @@ describe( 'qrReader (#251)', () => {
 		} );
 	} );
 
-	it( 'is supported with BarcodeDetector or with the decoder the page names', () => {
+	it( 'is supported with BarcodeDetector or with the decoder beside device.js', () => {
 		expect( create( { navigator: {}, document, BarcodeDetector: function () {} } ).supports( 'qrReader' ) ).toBe( true );
-		expect( create( { navigator: {}, document } ).supports( 'qrReader' ) ).toBe( true );
-		document.body.innerHTML = '';
+		expect( create( { navigator: {}, document, decoder: DECODER } ).supports( 'qrReader' ) ).toBe( true );
 		expect( create( { navigator: {}, document } ).supports( 'qrReader' ) ).toBe( false );
-		expect( decoderUrl( document ) ).toBe( '' );
+	} );
+
+	it( 'builds the decoder address from its own script, never from the page', () => {
+		expect( decoderUrl( 'https://site.test/wp-content/plugins/site-pwa/assets/js/device.min.js?ver=1.4.0' ) ).toBe( DECODER );
+		expect( decoderUrl( 'https://site.test/wp-content/plugins/site-pwa/assets/js/device.js' ) ).toBe( DECODER );
+		expect( decoderUrl( 'https://evil.test/x.js' ) ).toBe( '' );
+		expect( decoderUrl( 'javascript:alert(1)' ) ).toBe( '' );
+		expect( decoderUrl( '' ) ).toBe( '' );
 		expect( decoderUrl( null ) ).toBe( '' );
+		expect( decoderUrl( 'not a url' ) ).toBe( '' );
 	} );
 
 	it( 'hands over the native detector, which reads any source', async () => {
@@ -47,7 +55,7 @@ describe( 'qrReader (#251)', () => {
 	it( 'falls back to the decoder, loaded once, and reads a canvas or an image by its own size', async () => {
 		const jsQR = vi.fn().mockReturnValueOnce( null ).mockReturnValue( { data: 'T-2' } );
 		const load = vi.fn().mockResolvedValue( jsQR );
-		const app = create( { navigator: {}, document, load } );
+		const app = create( { navigator: {}, document, load, decoder: DECODER } );
 
 		const first = await app.qrReader();
 		const canvas = document.createElement( 'canvas' );
@@ -63,18 +71,18 @@ describe( 'qrReader (#251)', () => {
 
 		await app.qrReader();
 		expect( load ).toHaveBeenCalledTimes( 1 );
-		expect( load ).toHaveBeenCalledWith( 'https://site.test/libs/js/jsqr-1.4.0.js' );
+		expect( load ).toHaveBeenCalledWith( DECODER );
 	} );
 
 	it( 'answers null for a source with no size yet', async () => {
-		const app = create( { navigator: {}, document, load: vi.fn().mockResolvedValue( vi.fn() ) } );
+		const app = create( { navigator: {}, document, load: vi.fn().mockResolvedValue( vi.fn() ), decoder: DECODER } );
 		const result = await app.qrReader();
 		expect( await result.value.detect( { videoWidth: 0, videoHeight: 0 } ) ).toBeNull();
 	} );
 
 	it( 'answers unsupported for another format, failed when the decoder cannot load, and loads again after', async () => {
 		const load = vi.fn().mockRejectedValueOnce( new Error( 'offline' ) ).mockResolvedValue( vi.fn() );
-		const app = create( { navigator: {}, document, load } );
+		const app = create( { navigator: {}, document, load, decoder: DECODER } );
 		expect( await app.qrReader( { formats: [ 'ean_13', 4 ] } ) ).toEqual( { ok: false, error: 'unsupported' } );
 		expect( await app.qrReader() ).toEqual( { ok: false, error: 'failed' } );
 		expect( ( await app.qrReader() ).ok ).toBe( true );
