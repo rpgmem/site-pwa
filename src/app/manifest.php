@@ -66,6 +66,15 @@ final class Manifest {
 		if ( null !== $share ) {
 			$manifest['share_target'] = $share;
 		}
+		// The links and files a plugin's screen opens (#249).
+		$protocols = Handlers::protocols();
+		if ( array() !== $protocols ) {
+			$manifest['protocol_handlers'] = $protocols;
+		}
+		$files = Handlers::files();
+		if ( array() !== $files ) {
+			$manifest['file_handlers'] = $files;
+		}
 		if ( Scheme::AUTO !== $scheme ) {
 			$manifest['theme_color'] = $dark ? Frame::DARK_BAR : Identity::current()['accent'];
 		}

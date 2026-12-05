@@ -459,6 +459,28 @@ $shared = array_map(
 - The screen is gated like any other. A signed-out person goes through the sign-in and comes back with what was shared (each value cut at 2000 characters); a person who may not open the screen gets the app's "not available" page.
 - One screen receives: the manifest has one action, so the filter's last answer wins. The phone reads the manifest when the app is installed or refreshed, so a change shows there later.
 
+## Opening links and files
+
+The installed app can open a kind of link, or a kind of file, in one of your screens (#249):
+
+```php
+add_filter( 'site_pwa_protocol_handlers', static fn( array $handlers ): array => $handlers + array( 'web+myplugin' => 'my-screen' ) );
+add_filter( 'site_pwa_file_handlers', static fn( array $handlers ): array => $handlers + array( 'my-import' => array( 'text/csv' => array( '.csv' ) ) ) );
+```
+
+```js
+// On the screen named in site_pwa_file_handlers, once on load.
+SitePwa.openedFiles().then( ( result ) => {
+	if ( result.ok && result.value.files.length ) {
+		// result.value.files are the browser's File objects; nothing was uploaded.
+	}
+} );
+```
+
+- **Links.** The key is the protocol: `web+` followed by lowercase letters, or a scheme the HTML standard lets a site handle (`mailto`, `tel`, `sms`, `geo`, `webcal`…). A link such as `web+myplugin:abc` opens `/app/s/<id>/?link=web%2Bmyplugin%3Aabc`; read `$_GET['link']` as you read any request. A signed-out person goes through the sign-in and comes back with the link (cut at 2000 characters).
+- **Files.** The value is a MIME type with its extensions; a type with no valid extension is dropped. The system lists the app among those that open such a file, mostly on a computer with the app installed, and the screen opens at `/app/s/<id>/`. `SitePwa.openedFiles()` answers `unsupported` where the browser has no launch queue, and no files when the page was opened another way.
+- The id is a screen you registered with a `render` callback; anything else adds nothing. Merge with what the filter already holds, as above, so two plugins can each handle their own. The phone reads the manifest when the app is installed or refreshed, so a change shows there later.
+
 ## Read aloud
 
 A screen whose content is text to read, such as a notice, passes `'read_aloud' => true`. The app then prints a Read aloud button in the screen's header, as it does on a post or page. The button shows only on a device whose person turned it on under More → Preferences → Reading (it is off by default), and only where the browser has a voice in the site's language, or another voice of the same language. It uses the browser's own speech (`speechSynthesis`), so nothing is sent anywhere.
