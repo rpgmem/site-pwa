@@ -56,6 +56,13 @@
 	/** The widest picture the fallback decoder reads, in pixels. */
 	var SCAN_WIDTH = 640;
 
+	/** Where this device keeps the Notifications from screens switch (#261): `0` is off, absent is on. */
+	var NOTIFY_KEY = 'site-pwa-notify';
+
+	/** The longest title and body a local notification shows, in characters. */
+	var NOTIFY_TITLE_MAX = 80;
+	var NOTIFY_BODY_MAX = 240;
+
 	/** Where this device keeps the Location switch (#233): `0` is off, absent is on. */
 	var LOCATE_KEY = 'site-pwa-locate';
 
@@ -186,6 +193,9 @@
 			},
 			share: function () {
 				return 'function' === typeof nav.share || copy();
+			},
+			notify: function () {
+				return 'function' === typeof env.Notification;
 			},
 			speak: function () {
 				return !! env.speechSynthesis && 'function' === typeof env.speechSynthesis.speak && 'function' === typeof env.SpeechSynthesisUtterance;
@@ -773,6 +783,100 @@
 						// Nothing to stop.
 					}
 				}
+			} );
+		}
+
+		/**
+		 * A text made plain and cut, for a notification.
+		 *
+		 * @param {*}      value The text.
+		 * @param {number} max   The most characters.
+		 * @return {string} The plain text.
+		 */
+		function plainText( value, max ) {
+			if ( 'string' !== typeof value ) {
+				return '';
+			}
+			var text = value.replace( /<[^>]*>/g, '' ).replace( /\s+/g, ' ' ).trim();
+			return text.length > max ? text.slice( 0, max - 1 ).trimEnd() + '…' : text;
+		}
+
+		/**
+		 * An address on this site, or '' for anything else.
+		 *
+		 * @param {*} value The address.
+		 * @return {string} The absolute address.
+		 */
+		function sameSite( value ) {
+			var here = env.window && env.window.location ? env.window.location : null;
+			if ( 'string' !== typeof value || '' === value || ! here ) {
+				return '';
+			}
+			try {
+				var url = new URL( value, here.href );
+				return url.origin === here.origin && /^https?:$/.test( url.protocol ) ? url.href : '';
+			} catch {
+				return '';
+			}
+		}
+
+		/**
+		 * Show a notification from the page itself (#261), for a screen open
+		 * in the background: the person's consent is the browser's permission,
+		 * asked on the first call (so a call inside a tap counts), and the
+		 * Notifications from screens switch (More → Preferences) answers
+		 * `denied` without asking. It goes through the page's service worker
+		 * where there is one, because Android shows no `new Notification`.
+		 *
+		 * @param {Object} message `title`, and optionally `body`, `tag` and `url` (on this site).
+		 * @return {Promise<Object>} The contract's result, value null.
+		 */
+		function notify( message ) {
+			return run( 'notify', function () {
+				var given = message || {};
+				var title = plainText( given.title, NOTIFY_TITLE_MAX );
+				if ( '' === title ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				if ( switchedOff( NOTIFY_KEY ) ) {
+					throw refusal( ERRORS.DENIED );
+				}
+				var Note = env.Notification;
+				var asked = 'default' === Note.permission && 'function' === typeof Note.requestPermission
+					? Note.requestPermission()
+					: Note.permission;
+				var url = sameSite( given.url );
+				var options = { body: plainText( given.body, NOTIFY_BODY_MAX ), data: url ? { url: url } : {} };
+				if ( 'string' === typeof given.tag && '' !== given.tag ) {
+					options.tag = given.tag;
+				}
+				return Promise.resolve( asked ).then( function ( permission ) {
+					if ( 'granted' !== permission ) {
+						throw refusal( ERRORS.DENIED );
+					}
+					var workers = env.navigator && env.navigator.serviceWorker;
+					var found = workers && 'function' === typeof workers.getRegistration ? workers.getRegistration() : null;
+					return Promise.resolve( found ).catch( function () {
+						return null;
+					} ).then( function ( registration ) {
+						if ( registration && 'function' === typeof registration.showNotification ) {
+							return registration.showNotification( title, options );
+						}
+						var shown = new Note( title, options );
+						shown.onclick = function () {
+							shown.close();
+							if ( env.window && 'function' === typeof env.window.focus ) {
+								env.window.focus();
+							}
+							if ( url ) {
+								env.window.location.assign( url );
+							}
+						};
+						return null;
+					} ).then( function () {
+						return null;
+					} );
+				} );
 			} );
 		}
 
@@ -2164,6 +2268,7 @@
 			openedFiles: openedFiles,
 			speak: speak,
 			voice: voice,
+			notify: notify,
 			installed: function () {
 				return installed( env );
 			},
@@ -2171,7 +2276,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { decoderUrl: decoderUrl, JSQR: JSQR, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, SPEAK_WAIT: SPEAK_WAIT, SPEAK_RATE_MIN: SPEAK_RATE_MIN, SPEAK_RATE_MAX: SPEAK_RATE_MAX, pickVoice: pickVoice, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { decoderUrl: decoderUrl, JSQR: JSQR, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, NOTIFY_KEY: NOTIFY_KEY, NOTIFY_TITLE_MAX: NOTIFY_TITLE_MAX, NOTIFY_BODY_MAX: NOTIFY_BODY_MAX, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, SPEAK_WAIT: SPEAK_WAIT, SPEAK_RATE_MIN: SPEAK_RATE_MIN, SPEAK_RATE_MAX: SPEAK_RATE_MAX, pickVoice: pickVoice, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -2196,6 +2301,7 @@
 		matchMedia: 'function' === typeof window.matchMedia ? window.matchMedia.bind( window ) : null,
 		speechSynthesis: window.speechSynthesis,
 		SpeechSynthesisUtterance: window.SpeechSynthesisUtterance,
+		Notification: window.Notification,
 	} );
 	window.SitePwa = window.SitePwa || {};
 	window.SitePwa.api = device.api;
@@ -2220,4 +2326,5 @@
 	window.SitePwa.openedFiles = device.openedFiles;
 	window.SitePwa.speak = device.speak;
 	window.SitePwa.voice = device.voice;
+	window.SitePwa.notify = device.notify;
 }() );

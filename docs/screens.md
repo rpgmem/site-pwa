@@ -331,6 +331,25 @@ window.SitePwa && window.SitePwa.vibrate( [ 80, 40, 80 ] );
 - A phone without the Vibration API, an iPhone among them, answers `unsupported`; `supports( 'vibrate' )` says so beforehand. Never make vibration the only signal.
 - A pattern still running when the app goes out of sight is stopped.
 
+## Notifications from a screen
+
+A screen open in the background (an operator's queue, a long task) can draw the person's attention with a notification shown by the page itself (#261). This is not push: it works only while the page is open, and it arrives at once.
+
+```js
+window.SitePwa && window.SitePwa.notify( {
+	title: 'New ticket in your queue',     // Required; plain text, cut at 80 characters.
+	body: 'A023 · Enrolment',              // Optional; plain text, cut at 240.
+	tag: 'my-plugin-queue',                // Optional: a newer one with the same tag replaces it.
+	url: '/app/s/my-screen/',              // Optional: on this site; another host is dropped.
+} );
+```
+
+- The browser's permission is the person's consent. The first call asks for it, so make the first call inside a tap, such as the one that opens a shift. `denied` comes back when the person or the browser refuses.
+- Each person can turn notifications from screens off on their device under More → Preferences → This device. The helper then answers `denied` without asking, so a plugin never needs a switch of its own.
+- The notification goes through the page's service worker where there is one, because Android shows no page notification, and a tap opens `url`. Without a worker, the page shows it itself, and a click focuses the window and goes to `url`.
+- A browser without notifications answers `unsupported`, and `supports( 'notify' )` says so beforehand. Never make it the only signal: the screen still shows what changed.
+- Like push, it can show on a locked screen, so say only where to look.
+
 ## Scanning a code
 
 A screen that reads a QR code (a ticket, a certificate's verification link) asks the app for it (#231):

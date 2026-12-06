@@ -28,6 +28,7 @@
 
 	/** The switches of This device, read by device.js: `0` is off, absent is on. */
 	var VIBRATE_KEY = 'site-pwa-vibrate';
+	var NOTIFY_KEY = 'site-pwa-notify';
 	var LOCATE_KEY = 'site-pwa-locate';
 	var MOTION_KEY = 'site-pwa-motion';
 	var AUDIO_KEY = 'site-pwa-microphone';
@@ -352,6 +353,7 @@
 	}
 	[
 		[ '[data-site-pwa-vibrate-switch]', 'vibrate', VIBRATE_KEY ],
+		[ '[data-site-pwa-notify-switch]', 'notify', NOTIFY_KEY ],
 		[ '[data-site-pwa-locate-switch]', 'locate', LOCATE_KEY ],
 		[ '[data-site-pwa-motion-switch]', 'motion', MOTION_KEY ],
 		[ '[data-site-pwa-microphone-switch]', 'audioLevel', AUDIO_KEY ],
