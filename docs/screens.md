@@ -416,6 +416,23 @@ const result = await window.SitePwa.audioLevel( ( r ) => {
 - One screen listens at a time: a second call answers `failed` until the first stops. A refused microphone answers `denied`, a missing one `unsupported`.
 - Each person can turn it off under More → Preferences → This device → Microphone level; the helper then answers `denied` without asking. `supports( 'audioLevel' )` says beforehand whether the browser has a microphone API and Web Audio.
 
+## Speaking aloud
+
+A screen that announces something to a room (a ticket called at a desk, a check-in confirmed at a door) says it through the app (#259):
+
+```js
+const said = await window.SitePwa.speak( 'Ticket A023, desk 2', { interrupt: true } );
+if ( ! said.ok && 'denied' === said.error ) {
+	// No tap on this page yet: show "Tap to start", and speak again inside the tap.
+}
+```
+
+- `SitePwa.speak( text, options )` says the text in a voice of the page's language and resolves when it has been said, with `{ name, lang }` of the voice. `lang` asks for another language, `rate` takes 0.5 to 2, `volume` 0 to 1, and `interrupt: true` cuts off what was being said; otherwise a speech waits its turn.
+- The voice is one of the same region first, the device's default among them first, then any voice of the language. A device with none answers `unsupported`, and `SitePwa.voice( lang )` says beforehand which voice would speak (`{ name, lang, local }`), so a page can report a device that will not be heard. Never make speech the only signal.
+- A browser speaks only after the page has had a tap. Before one, the helper answers `denied` without asking it; a call made inside the tap then speaks at once, which unlocks the page for the rest of its life. A screen on a kiosk shows its own "tap to start" for this.
+- A speech cut short (another with `interrupt`, the page hidden or left) answers `cancelled`. Leaving the page or hiding it stops whatever is being said.
+- There is no Preferences switch: the helper announces what a screen chose to say aloud, and Read aloud (below) is the person's own switch for reading a screen to them.
+
 ## Picking a file
 
 A screen that takes a file (a photo of a document, a PDF) asks the app, from a tap (#239):
