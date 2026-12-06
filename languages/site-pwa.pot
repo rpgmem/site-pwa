@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.4.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-06 15:53+0000\n"
+"POT-Creation-Date: 2026-12-06 21:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1540,7 +1540,7 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
-#: src/push/dispatch.php:278
+#: src/push/dispatch.php:349
 msgid "Notifications work on this device."
 msgstr ""
 
@@ -1840,7 +1840,7 @@ msgid "Where every plugin and the site's theme still load: the app's sign-in and
 msgstr ""
 
 #: templates/docs/lean-app.php:18
-msgid "When to move a plugin to Loaded in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and stands pinned there, with a lock. Hide content, on each loaded plugin, keeps its styles, scripts and widgets out of the app while its code still runs."
+msgid "When to move a plugin to Loaded in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and stands pinned there, with a lock, and joins the list by itself, even when it gains its screens through a deploy that WordPress does not see as an update: the next visit to the dashboard notices it. Hide content, on each loaded plugin, keeps its styles, scripts and widgets out of the app while its code still runs."
 msgstr ""
 
 #: templates/docs/lean-app.php:19

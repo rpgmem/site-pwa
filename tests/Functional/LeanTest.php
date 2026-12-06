@@ -268,6 +268,7 @@ final class LeanTest extends WP_UnitTestCase {
 			'marked stale'    => array( 'version', '' ),
 			'another prefix'  => array( 'prefix', 'old-app' ),
 			'another home'    => array( 'home', '/elsewhere/' ),
+			'other hooks'     => array( 'hooks', 'd41d8cd98f00b204e9800998ecf8427e' ),
 		);
 	}
 
@@ -286,6 +287,44 @@ final class LeanTest extends WP_UnitTestCase {
 		$state = get_option( Lean::STATE_OPTION );
 		self::assertSame( Plugin::VERSION, $state['version'] );
 		self::assertContains( $this->self, $state['keep'] );
+	}
+
+	public function test_a_plugin_that_gains_or_loses_an_integration_refreshes_the_state(): void {
+		Lean::refresh();
+		$stale         = get_option( Lean::STATE_OPTION );
+		$stale['keep'] = array( 'marker/marker.php' );
+		update_option( Lean::STATE_OPTION, $stale );
+		$callback = static fn() => null;
+
+		// A deploy that bypasses the upgrader fires no event: only the hooks tell (#265).
+		add_action( 'site_pwa_lean_test_gained', $callback );
+		Lean::maybeRefresh();
+
+		$state = get_option( Lean::STATE_OPTION );
+		self::assertContains( $this->self, $state['keep'], 'a new site_pwa_* callback refreshes the kept list' );
+		self::assertSame( Lean::hooksSignature(), $state['hooks'] );
+
+		$state['keep'] = array( 'marker/marker.php' );
+		update_option( Lean::STATE_OPTION, $state );
+		remove_action( 'site_pwa_lean_test_gained', $callback );
+		Lean::maybeRefresh();
+
+		self::assertContains( $this->self, get_option( Lean::STATE_OPTION )['keep'], 'and so does a callback that went away' );
+	}
+
+	public function test_the_hooks_signature_reads_only_site_pwa_hooks(): void {
+		$before   = Lean::hooksSignature();
+		$callback = static fn() => null;
+
+		add_action( 'lean_test_unrelated_hook', $callback );
+		self::assertSame( $before, Lean::hooksSignature(), 'another hook changes nothing' );
+
+		add_action( 'site_pwa_lean_test_counted', $callback );
+		self::assertNotSame( $before, Lean::hooksSignature() );
+
+		remove_action( 'site_pwa_lean_test_counted', $callback );
+		self::assertSame( $before, Lean::hooksSignature(), 'an emptied hook counts as absent' );
+		remove_action( 'lean_test_unrelated_hook', $callback );
 	}
 
 	public function test_a_missing_state_is_refreshed(): void {
