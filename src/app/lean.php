@@ -343,7 +343,7 @@ final class Lean {
 		global $wp_filter;
 		$counts = array();
 		foreach ( (array) $wp_filter as $hook => $handlers ) {
-			if ( ! str_starts_with( (string) $hook, 'site_pwa_' ) || ! is_object( $handlers ) ) {
+			if ( ! str_starts_with( (string) $hook, 'site_pwa_' ) || ! $handlers instanceof \WP_Hook ) {
 				continue;
 			}
 			$count = 0;
