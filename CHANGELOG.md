@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **A notification from a screen, `SitePwa.notify()`** (#261). A screen open in the background can show a notification at once, through the page's service worker where there is one. The browser's permission is the consent, and a Notifications from screens switch in Preferences → This device turns it off for every plugin.
+
 ## [1.4.0] (2026-12-05) — `c65a0a2`
 
 ### Added

@@ -115,7 +115,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</section>
 
-	<?php // This device (#229, #233, #235, #237): more.js shows each switch, and the section, only where the phone can do it; device.js reads them. ?>
+	<?php // This device (#229, #233, #235, #237, #261): more.js shows each switch, and the section, only where the phone can do it; device.js reads them. ?>
 	<section class="site-pwa-section" aria-labelledby="site-pwa-pref-device" data-site-pwa-device-prefs hidden>
 		<div class="site-pwa-section-head"><h2 id="site-pwa-pref-device"><?php esc_html_e( 'This device', 'site-pwa' ); ?></h2></div>
 		<div class="site-pwa-panel site-pwa-preferences">
@@ -125,6 +125,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<span><?php esc_html_e( 'On this device only. Lets the app and the screens other plugins add vibrate the phone, for example when a code is read.', 'site-pwa' ); ?></span>
 				</span>
 				<input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked>
+			</label>
+			<label class="site-pwa-switch" hidden>
+				<span>
+					<strong><?php esc_html_e( 'Notifications from screens', 'site-pwa' ); ?></strong>
+					<span><?php esc_html_e( 'On this device only. Lets a screen open in the background show a notification, for example a new ticket in an operator\'s queue. The browser asks for permission the first time. While it is off, screens are told no without asking.', 'site-pwa' ); ?></span>
+				</span>
+				<input type="checkbox" role="switch" data-site-pwa-notify-switch checked>
 			</label>
 			<label class="site-pwa-switch" hidden>
 				<span>
