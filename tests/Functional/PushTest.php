@@ -43,7 +43,7 @@ final class PushTest extends WP_UnitTestCase {
 	/**
 	 * The posts the fake push service received.
 	 *
-	 * @var list<array{url: string, body: string}>
+	 * @var list<array{url: string, body: string, urgency: string}>
 	 */
 	private array $posted = array();
 
@@ -63,8 +63,9 @@ final class PushTest extends WP_UnitTestCase {
 			'pre_http_request',
 			function ( $pre, array $args, string $url ) {
 				$this->posted[] = array(
-					'url'  => $url,
-					'body' => (string) $args['body'],
+					'url'     => $url,
+					'body'    => (string) $args['body'],
+					'urgency' => (string) ( $args['headers']['Urgency'] ?? '' ),
 				);
 				return array(
 					'headers'  => array(),
@@ -86,6 +87,7 @@ final class PushTest extends WP_UnitTestCase {
 		delete_option( Settings::OPTION );
 		delete_option( Keys::OPTION );
 		wp_clear_scheduled_hook( Dispatch::CRON );
+		Dispatch::flush();
 		parent::tearDown();
 	}
 
@@ -286,6 +288,74 @@ final class PushTest extends WP_UnitTestCase {
 		$this->posted = array();
 		Dispatch::run( array( $ana ), array( 'title' => 'x' ), '' );
 		self::assertSame( array(), $this->posted, 'a queued message is not sent once push is off' );
+	}
+
+	public function test_an_urgent_message_for_a_few_accounts_skips_the_queue_and_goes_at_the_end_of_the_request(): void {
+		$this->types();
+		$ana = self::factory()->user->create();
+		$bia = self::factory()->user->create();
+		$this->subscribe( $ana, 'ana' );
+		$this->subscribe( $bia, 'bia' );
+		Types::set( $bia, 'calls', false );
+
+		do_action( Dispatch::ACTION, array( $ana, $bia ), array( 'title' => 'Your ticket was called', 'url' => '/app/', 'urgent' => true ), 'calls' );
+		do_action( Dispatch::ACTION, $ana, array( 'title' => 'Second call', 'urgent' => true ), 'calls' );
+		self::assertSame( array(), $this->posted, 'nothing is sent while the caller waits' );
+		self::assertSame( array(), self::cronArgs(), 'no cron event' );
+		self::assertSame( 2, Dispatch::pending() );
+		self::assertSame( PHP_INT_MAX, has_action( 'shutdown', array( Dispatch::class, 'flush' ) ), 'one shutdown callback, last' );
+
+		Dispatch::flush(); // What the shutdown hook runs; the whole hook would close PHPUnit's output buffer.
+		self::assertSame( array( self::FCM . 'ana', self::FCM . 'ana' ), array_column( $this->posted, 'url' ), 'Bia turned calls off' );
+		self::assertSame( array( 'high', 'high' ), array_column( $this->posted, 'urgency' ) );
+		self::assertSame( 0, Dispatch::pending() );
+		self::assertFalse( has_action( 'shutdown', array( Dispatch::class, 'flush' ) ) );
+		self::assertCount( 2, \SitePwa\Push\Inbox::all( $ana ), 'kept in the account\'s list like any other' );
+
+		$this->posted = array();
+		Dispatch::flush(); // What the shutdown hook runs; the whole hook would close PHPUnit's output buffer.
+		self::assertSame( array(), $this->posted, 'sent once' );
+	}
+
+	public function test_urgent_is_dropped_for_a_broadcast_and_for_anything_but_true(): void {
+		$ids = array();
+		for ( $i = 0; $i <= Dispatch::URGENT_MAX; $i++ ) {
+			$ids[] = self::factory()->user->create();
+		}
+		self::assertTrue( Dispatch::queue( $ids, array( 'title' => 'To everyone', 'urgent' => true ) ) );
+		self::assertSame( 0, Dispatch::pending(), 'too many accounts for the end of a request' );
+		$args = self::cronArgs();
+		self::assertCount( 1, $args );
+		self::assertArrayNotHasKey( 'urgent', $args[0][1], 'a queued broadcast is not urgent' );
+
+		self::assertArrayNotHasKey( 'urgent', (array) Dispatch::message( array( 'title' => 'x', 'urgent' => 'yes' ) ) );
+		self::assertArrayNotHasKey( 'urgent', (array) Dispatch::message( array( 'title' => 'x', 'urgent' => 1 ) ) );
+		self::assertTrue( Dispatch::message( array( 'title' => 'x', 'urgent' => true ) )['urgent'] ?? false );
+		self::assertStringNotContainsString( 'urgent', Dispatch::payload( (array) Dispatch::message( array( 'title' => 'x', 'urgent' => true ) ) ), 'the device never sees the mark' );
+
+		$ana = self::factory()->user->create();
+		$this->subscribe( $ana, 'ana' );
+		Dispatch::deliver( $ana, Dispatch::test() );
+		self::assertSame( 'normal', $this->posted[0]['urgency'] ?? '', 'an ordinary message keeps the normal urgency' );
+
+		$this->settings( false );
+		self::assertFalse( Dispatch::queue( $ana, array( 'title' => 'x', 'urgent' => true ) ), 'push off' );
+		self::assertSame( 0, Dispatch::pending() );
+	}
+
+	/**
+	 * The arguments of every queued delivery.
+	 *
+	 * @return list<array<int, mixed>>
+	 */
+	private static function cronArgs(): array {
+		$found = array();
+		foreach ( _get_cron_array() as $hooks ) {
+			foreach ( $hooks[ Dispatch::CRON ] ?? array() as $job ) {
+				$found[] = $job['args'];
+			}
+		}
+		return $found;
 	}
 
 	public function test_delivery_prunes_a_gone_device_and_skips_who_the_app_is_not_for(): void {
