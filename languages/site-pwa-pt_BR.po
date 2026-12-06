@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-06 15:52+0000\n"
+"POT-Creation-Date: 2026-12-06 21:42+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1539,7 +1539,7 @@ msgstr "iPhone"
 msgid "Computer"
 msgstr "Computador"
 
-#: src/push/dispatch.php:278
+#: src/push/dispatch.php:349
 msgid "Notifications work on this device."
 msgstr "As notificações funcionam neste aparelho."
 
@@ -1839,8 +1839,8 @@ msgid "Where every plugin and the site's theme still load: the app's sign-in and
 msgstr "Onde todos os plugins e o tema do site continuam carregando: nas páginas de login e de senha perdida do app, para que as proteções de login de um plugin de segurança (limite de tentativas, captcha, segundo fator) continuem funcionando; num post ou numa página aberta no app, para que os shortcodes funcionem; e em tudo fora do endereço do app, incluindo a API REST, o admin-ajax e o painel."
 
 #: templates/docs/lean-app.php:18
-msgid "When to move a plugin to Loaded in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and stands pinned there, with a lock. Hide content, on each loaded plugin, keeps its styles, scripts and widgets out of the app while its code still runs."
-msgstr "Quando mover um plugin para Carregam no app: quando uma tela do app usa um dos shortcodes dele, ou quando você quer um plugin de segurança ativo em toda requisição do app. Um plugin que adiciona telas ao app sempre carrega e fica fixo ali, com um cadeado. Ocultar conteúdo, em cada plugin carregado, tira do app os estilos, scripts e widgets dele, enquanto o código continua rodando."
+msgid "When to move a plugin to Loaded in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and stands pinned there, with a lock, and joins the list by itself, even when it gains its screens through a deploy that WordPress does not see as an update: the next visit to the dashboard notices it. Hide content, on each loaded plugin, keeps its styles, scripts and widgets out of the app while its code still runs."
+msgstr "Quando mover um plugin para Carregam no app: quando uma tela do app usa um dos shortcodes dele, ou quando você quer um plugin de segurança ativo em toda requisição do app. Um plugin que adiciona telas ao app sempre carrega e fica fixo ali, com um cadeado, e entra na lista sozinho, mesmo quando ganha as telas por uma implantação que o WordPress não vê como atualização: a próxima visita ao painel percebe. Ocultar conteúdo, em cada plugin carregado, tira do app os estilos, scripts e widgets dele, enquanto o código continua rodando."
 
 #: templates/docs/lean-app.php:19
 msgid "How it works: the choice must be made before any plugin loads, so Site PWA writes a small file, site-pwa-lean.php, into wp-content/mu-plugins. Site PWA keeps that file up to date, and removes it when it is deactivated or when Load only what the app needs (plugins and theme) is turned off. If the folder cannot be written, nothing breaks: the app loads every plugin, as before, and Diagnostics says so. To install the file by hand, ask the hosting to make wp-content/mu-plugins writable for the web server, then open this settings screen once."
@@ -2639,6 +2639,9 @@ msgstr "Ir para o site"
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#~ msgid "When to move a plugin to Loaded in the app: when a screen of the app uses one of its shortcodes, or when you want a security plugin active on every app request. A plugin that adds screens to the app always loads and stands pinned there, with a lock. Hide content, on each loaded plugin, keeps its styles, scripts and widgets out of the app while its code still runs."
+#~ msgstr "Quando mover um plugin para Carregam no app: quando uma tela do app usa um dos shortcodes dele, ou quando você quer um plugin de segurança ativo em toda requisição do app. Um plugin que adiciona telas ao app sempre carrega e fica fixo ali, com um cadeado. Ocultar conteúdo, em cada plugin carregado, tira do app os estilos, scripts e widgets dele, enquanto o código continua rodando."
 
 #~ msgid "Another plugin adds screens to the app through the site_pwa_register_screens action, feeds the home screen through site_pwa_home, and sends notifications through the site_pwa_push action, declaring their kinds with the site_pwa_push_types filter, and puts a count on the installed app's icon through site_pwa_badge. Each is an action or a filter, so the plugin needs no check that Site PWA is active."
 #~ msgstr "Outro plugin adiciona telas ao app pela ação site_pwa_register_screens, alimenta a tela de início por site_pwa_home, envia notificações pela ação site_pwa_push, declarando os tipos com o filtro site_pwa_push_types, e coloca uma contagem no ícone do app instalado por site_pwa_badge. Cada um é uma ação ou um filtro, então o plugin não precisa verificar se o Site PWA está ativo."
