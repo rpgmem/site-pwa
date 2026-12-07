@@ -310,19 +310,52 @@ final class Lean {
 
 	/**
 	 * Refresh the state when it is stale: missing, written by another version
-	 * of this plugin, marked by invalidate(), or naming another prefix or home
-	 * path. Otherwise one autoloaded read, so an admin request with nothing
-	 * to do neither walks the plugins nor reads the loader file (#208).
+	 * of this plugin, marked by invalidate(), naming another prefix or home
+	 * path, or taken from another set of `site_pwa_*` callbacks. Otherwise one
+	 * autoloaded read and a pass over the hook names, so an admin request with
+	 * nothing to do neither walks the plugins nor reads the loader file (#208).
+	 *
+	 * The hooks' signature catches what no event reports: an active plugin
+	 * that gains or loses an integration through a deploy that bypasses the
+	 * upgrader (rsync, git pull), which would otherwise stay out of the kept
+	 * list, its app screens "not available", until the settings were saved
+	 * (#265).
 	 */
 	public static function maybeRefresh(): void {
 		$stored = get_option( self::STATE_OPTION );
 		if ( is_array( $stored )
 			&& ( $stored['version'] ?? null ) === Plugin::VERSION
 			&& ( $stored['prefix'] ?? null ) === Routes::prefix()
-			&& ( $stored['home'] ?? null ) === self::homePath() ) {
+			&& ( $stored['home'] ?? null ) === self::homePath()
+			&& ( $stored['hooks'] ?? null ) === self::hooksSignature() ) {
 			return;
 		}
 		self::refresh();
+	}
+
+	/**
+	 * A signature of the callbacks on `site_pwa_*` hooks: each hook's name
+	 * with how many callbacks it holds, hashed. It reads `$wp_filter` only,
+	 * without Reflection, so it is cheap enough for every admin request; who
+	 * owns each callback is worked out by refresh(), when it changes.
+	 */
+	public static function hooksSignature(): string {
+		global $wp_filter;
+		$counts = array();
+		foreach ( (array) $wp_filter as $hook => $handlers ) {
+			if ( ! str_starts_with( (string) $hook, 'site_pwa_' ) || ! $handlers instanceof \WP_Hook ) {
+				continue;
+			}
+			$count = 0;
+			foreach ( $handlers->callbacks as $callbacks ) {
+				$count += count( $callbacks );
+			}
+			if ( $count > 0 ) {
+				$counts[ (string) $hook ] = $count;
+			}
+		}
+		ksort( $counts );
+		return md5( (string) wp_json_encode( $counts ) );
 	}
 
 	/**
@@ -355,6 +388,7 @@ final class Lean {
 			'home'    => self::homePath(),
 			'sw'      => Routes::SW_FILE,
 			'keep'    => Mute::protectedPlugins(),
+			'hooks'   => self::hooksSignature(),
 			'version' => Plugin::VERSION,
 		);
 		if ( get_option( self::STATE_OPTION ) !== $state ) {

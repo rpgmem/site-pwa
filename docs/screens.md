@@ -331,6 +331,25 @@ window.SitePwa && window.SitePwa.vibrate( [ 80, 40, 80 ] );
 - A phone without the Vibration API, an iPhone among them, answers `unsupported`; `supports( 'vibrate' )` says so beforehand. Never make vibration the only signal.
 - A pattern still running when the app goes out of sight is stopped.
 
+## Notifications from a screen
+
+A screen open in the background (an operator's queue, a long task) can draw the person's attention with a notification shown by the page itself (#261). This is not push: it works only while the page is open, and it arrives at once.
+
+```js
+window.SitePwa && window.SitePwa.notify( {
+	title: 'New ticket in your queue',     // Required; plain text, cut at 80 characters.
+	body: 'A023 · Enrolment',              // Optional; plain text, cut at 240.
+	tag: 'my-plugin-queue',                // Optional: a newer one with the same tag replaces it.
+	url: '/app/s/my-screen/',              // Optional: on this site; another host is dropped.
+} );
+```
+
+- The browser's permission is the person's consent. The first call asks for it, so make the first call inside a tap, such as the one that opens a shift. `denied` comes back when the person or the browser refuses.
+- Each person can turn notifications from screens off on their device under More → Preferences → This device. The helper then answers `denied` without asking, so a plugin never needs a switch of its own.
+- The notification goes through the page's service worker where there is one, because Android shows no page notification, and a tap opens `url`. Without a worker, the page shows it itself, and a click focuses the window and goes to `url`.
+- A browser without notifications answers `unsupported`, and `supports( 'notify' )` says so beforehand. Never make it the only signal: the screen still shows what changed.
+- Like push, it can show on a locked screen, so say only where to look.
+
 ## Scanning a code
 
 A screen that reads a QR code (a ticket, a certificate's verification link) asks the app for it (#231):
@@ -415,6 +434,23 @@ const result = await window.SitePwa.audioLevel( ( r ) => {
 - The microphone stops on `stop()`, when the app goes out of sight or the page is left, and when the browser ends the track; `onStop( reason )` receives `stopped`, `hidden` or `ended`. A screen that wants it back asks again once it is shown.
 - One screen listens at a time: a second call answers `failed` until the first stops. A refused microphone answers `denied`, a missing one `unsupported`.
 - Each person can turn it off under More → Preferences → This device → Microphone level; the helper then answers `denied` without asking. `supports( 'audioLevel' )` says beforehand whether the browser has a microphone API and Web Audio.
+
+## Speaking aloud
+
+A screen that announces something to a room (a ticket called at a desk, a check-in confirmed at a door) says it through the app (#259):
+
+```js
+const said = await window.SitePwa.speak( 'Ticket A023, desk 2', { interrupt: true } );
+if ( ! said.ok && 'denied' === said.error ) {
+	// No tap on this page yet: show "Tap to start", and speak again inside the tap.
+}
+```
+
+- `SitePwa.speak( text, options )` says the text in a voice of the page's language and resolves when it has been said, with `{ name, lang }` of the voice. `lang` asks for another language, `rate` takes 0.5 to 2, `volume` 0 to 1, and `interrupt: true` cuts off what was being said; otherwise a speech waits its turn.
+- The voice is one of the same region first, the device's default among them first, then any voice of the language. A device with none answers `unsupported`, and `SitePwa.voice( lang )` says beforehand which voice would speak (`{ name, lang, local }`), so a page can report a device that will not be heard. Never make speech the only signal.
+- A browser speaks only after the page has had a tap. Before one, the helper answers `denied` without asking it; a call made inside the tap then speaks at once, which unlocks the page for the rest of its life. A screen on a kiosk shows its own "tap to start" for this.
+- A speech cut short (another with `interrupt`, the page hidden or left) answers `cancelled`. Leaving the page or hiding it stops whatever is being said.
+- There is no Preferences switch: the helper announces what a screen chose to say aloud, and Read aloud (below) is the person's own switch for reading a screen to them.
 
 ## Picking a file
 
@@ -572,6 +608,7 @@ do_action(
 		'actions' => array(                          // Optional: up to two buttons, each opening a place on this site.
 			array( 'title' => __( 'Answer', 'my-plugin' ), 'url' => home_url( '/app/s/my-screen/?answer=1' ) ),
 		),
+		'urgent'  => true,                           // Optional: sent at the end of this request, not through WP-Cron (see below).
 	),
 	'my_calls'                                       // The kind, declared below.
 );
@@ -594,6 +631,7 @@ add_filter( 'site_pwa_push_types', static function ( array $types ): array {
 - **A picture is shown on a locked screen too** (#153). `image` must be on this site, absolute or starting with `/`; another host is dropped by the site and again by the worker, so a notification never loads anything from elsewhere. Send a public picture, never one of a person or a document. A browser that cannot show pictures ignores it.
 - **Up to two buttons** (#245). Each `actions` entry is a plain `title` (cut at 40 characters) and a `url` on this site; an entry without both is dropped, a third is ignored, and the message goes either way. A tap on a button opens its URL, anywhere else on the notification the message's own `url`, and both count as an opening. A browser that shows no buttons (iOS) shows the message alone, so a button is a second door, never the only way to act; the account's notification list keeps the message's `url` only. A button opens a screen: the action happens there, where the person sees what they confirm.
 - **Sending goes through WP-Cron,** so the call returns at once. An account receives it while the app is there for it (testers mode included) and while it wants that kind; a kind nobody declared is always sent.
+- **`urgent` skips the queue for a moment that is over in minutes** (#263), such as a person called to a desk. A message with `'urgent' => true` for at most five accounts (`Dispatch::URGENT_MAX`) is sent on `shutdown` of the same request, after the response is finished where the server allows it (PHP-FPM, LiteSpeed; elsewhere the request waits on the push services), and with the `high` urgency a phone saving battery delivers at once. For more accounts the mark is dropped and the message is queued as usual, so a broadcast never holds a request. Only `true` counts. A Site PWA that predates it ignores the key and queues the message.
 - **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
 - **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.
 

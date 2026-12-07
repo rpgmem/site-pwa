@@ -56,6 +56,13 @@
 	/** The widest picture the fallback decoder reads, in pixels. */
 	var SCAN_WIDTH = 640;
 
+	/** Where this device keeps the Notifications from screens switch (#261): `0` is off, absent is on. */
+	var NOTIFY_KEY = 'site-pwa-notify';
+
+	/** The longest title and body a local notification shows, in characters. */
+	var NOTIFY_TITLE_MAX = 80;
+	var NOTIFY_BODY_MAX = 240;
+
 	/** Where this device keeps the Location switch (#233): `0` is off, absent is on. */
 	var LOCATE_KEY = 'site-pwa-locate';
 
@@ -96,6 +103,12 @@
 
 	/** The name a kiosk keeps the screen lit by, and the class `<html>` carries while it runs (#243). */
 	var KIOSK = 'site-pwa-kiosk';
+
+	// How long speak() waits for a voice list a browser fills late, and the
+	// bounds of its rate.
+	var SPEAK_WAIT = 2000;
+	var SPEAK_RATE_MIN = 0.5;
+	var SPEAK_RATE_MAX = 2;
 
 	/** The orientations a kiosk locks to. */
 	var KIOSK_ORIENTATIONS = [ 'landscape', 'portrait' ];
@@ -181,6 +194,12 @@
 			share: function () {
 				return 'function' === typeof nav.share || copy();
 			},
+			notify: function () {
+				return 'function' === typeof env.Notification;
+			},
+			speak: function () {
+				return !! env.speechSynthesis && 'function' === typeof env.speechSynthesis.speak && 'function' === typeof env.SpeechSynthesisUtterance;
+			},
 			openedFiles: function () {
 				return !! env.window && !! env.window.launchQueue && 'function' === typeof env.window.launchQueue.setConsumer;
 			},
@@ -201,6 +220,50 @@
 				}
 			},
 		};
+	}
+
+	/**
+	 * A language tag in one shape: lower case, `-` between its parts.
+	 *
+	 * @param {string} tag A tag, such as `pt_BR` or `pt-BR`.
+	 * @return {string} The tag, such as `pt-br`.
+	 */
+	function langTag( tag ) {
+		return String( tag || '' ).replace( '_', '-' ).toLowerCase();
+	}
+
+	/**
+	 * The voice for a language (#259): one of the same region first, the
+	 * device's default among them first; then any voice of the language.
+	 * read-aloud.js picks the same way inside the frame.
+	 *
+	 * @param {Array}  voices The device's voices.
+	 * @param {string} lang   The language, such as `pt-BR`.
+	 * @return {SpeechSynthesisVoice|null} A voice, or null.
+	 */
+	function pickVoice( voices, lang ) {
+		var want = langTag( lang );
+		var base = want.split( '-' )[ 0 ];
+		if ( ! base ) {
+			return null;
+		}
+		var exact = [];
+		var near = [];
+		( voices || [] ).forEach( function ( voice ) {
+			var tag = langTag( voice && voice.lang );
+			if ( tag === want ) {
+				exact.push( voice );
+			} else if ( tag.split( '-' )[ 0 ] === base ) {
+				near.push( voice );
+			}
+		} );
+		var list = exact.length ? exact : near;
+		for ( var i = 0; i < list.length; i++ ) {
+			if ( list[ i ].default ) {
+				return list[ i ];
+			}
+		}
+		return list.length ? list[ 0 ] : null;
 	}
 
 	/**
@@ -720,6 +783,100 @@
 						// Nothing to stop.
 					}
 				}
+			} );
+		}
+
+		/**
+		 * A text made plain and cut, for a notification.
+		 *
+		 * @param {*}      value The text.
+		 * @param {number} max   The most characters.
+		 * @return {string} The plain text.
+		 */
+		function plainText( value, max ) {
+			if ( 'string' !== typeof value ) {
+				return '';
+			}
+			var text = value.replace( /<[^>]*>/g, '' ).replace( /\s+/g, ' ' ).trim();
+			return text.length > max ? text.slice( 0, max - 1 ).trimEnd() + '…' : text;
+		}
+
+		/**
+		 * An address on this site, or '' for anything else.
+		 *
+		 * @param {*} value The address.
+		 * @return {string} The absolute address.
+		 */
+		function sameSite( value ) {
+			var here = env.window && env.window.location ? env.window.location : null;
+			if ( 'string' !== typeof value || '' === value || ! here ) {
+				return '';
+			}
+			try {
+				var url = new URL( value, here.href );
+				return url.origin === here.origin && /^https?:$/.test( url.protocol ) ? url.href : '';
+			} catch {
+				return '';
+			}
+		}
+
+		/**
+		 * Show a notification from the page itself (#261), for a screen open
+		 * in the background: the person's consent is the browser's permission,
+		 * asked on the first call (so a call inside a tap counts), and the
+		 * Notifications from screens switch (More → Preferences) answers
+		 * `denied` without asking. It goes through the page's service worker
+		 * where there is one, because Android shows no `new Notification`.
+		 *
+		 * @param {Object} message `title`, and optionally `body`, `tag` and `url` (on this site).
+		 * @return {Promise<Object>} The contract's result, value null.
+		 */
+		function notify( message ) {
+			return run( 'notify', function () {
+				var given = message || {};
+				var title = plainText( given.title, NOTIFY_TITLE_MAX );
+				if ( '' === title ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				if ( switchedOff( NOTIFY_KEY ) ) {
+					throw refusal( ERRORS.DENIED );
+				}
+				var Note = env.Notification;
+				var asked = 'default' === Note.permission && 'function' === typeof Note.requestPermission
+					? Note.requestPermission()
+					: Note.permission;
+				var url = sameSite( given.url );
+				var options = { body: plainText( given.body, NOTIFY_BODY_MAX ), data: url ? { url: url } : {} };
+				if ( 'string' === typeof given.tag && '' !== given.tag ) {
+					options.tag = given.tag;
+				}
+				return Promise.resolve( asked ).then( function ( permission ) {
+					if ( 'granted' !== permission ) {
+						throw refusal( ERRORS.DENIED );
+					}
+					var workers = env.navigator && env.navigator.serviceWorker;
+					var found = workers && 'function' === typeof workers.getRegistration ? workers.getRegistration() : null;
+					return Promise.resolve( found ).catch( function () {
+						return null;
+					} ).then( function ( registration ) {
+						if ( registration && 'function' === typeof registration.showNotification ) {
+							return registration.showNotification( title, options );
+						}
+						var shown = new Note( title, options );
+						shown.onclick = function () {
+							shown.close();
+							if ( env.window && 'function' === typeof env.window.focus ) {
+								env.window.focus();
+							}
+							if ( url ) {
+								env.window.location.assign( url );
+							}
+						};
+						return null;
+					} ).then( function () {
+						return null;
+					} );
+				} );
 			} );
 		}
 
@@ -1689,6 +1846,179 @@
 
 		var opened = null;
 
+		var speaking = 0;
+
+		/**
+		 * Call `then` with the device's voices: at once when the list is in,
+		 * so a call made inside a tap still counts as that tap; otherwise
+		 * after the list arrives, or SPEAK_WAIT, whichever is first.
+		 *
+		 * @param {Function} then Given the voices.
+		 * @return {*} What `then` returns, or a Promise of it.
+		 */
+		function withVoices( then ) {
+			var engine = env.speechSynthesis;
+			var list = engine.getVoices() || [];
+			if ( list.length ) {
+				return then( list );
+			}
+			return new Promise( function ( resolve ) {
+				var done = false;
+				function finish() {
+					if ( ! done ) {
+						done = true;
+						resolve( engine.getVoices() || [] );
+					}
+				}
+				if ( 'function' === typeof engine.addEventListener ) {
+					engine.addEventListener( 'voiceschanged', finish );
+				}
+				setTimeout( finish, SPEAK_WAIT );
+			} ).then( then );
+		}
+
+		/**
+		 * The language asked for, or the page's.
+		 *
+		 * @param {*} lang A language tag.
+		 * @return {string} The tag.
+		 */
+		function speechLang( lang ) {
+			if ( 'string' === typeof lang && '' !== lang ) {
+				return lang;
+			}
+			var root = env.document && env.document.documentElement;
+			return ( root && root.lang ) || '';
+		}
+
+		/**
+		 * The voice `speak()` would use for a language (#259), so a page can
+		 * say whether this device will be heard.
+		 *
+		 * @param {string} [lang] The language; the page's by default.
+		 * @return {Promise<Object>} The contract's result, value `{ name, lang, local }`, or `unsupported` with no voice.
+		 */
+		function voice( lang ) {
+			return run( 'speak', function () {
+				return withVoices( function ( list ) {
+					var found = pickVoice( list, speechLang( lang ) );
+					if ( ! found ) {
+						throw refusal( ERRORS.UNSUPPORTED );
+					}
+					return { name: found.name, lang: found.lang, local: !! found.localService };
+				} );
+			} );
+		}
+
+		/**
+		 * Say a text aloud in a voice of the page's language (#259). It
+		 * resolves when the speech ends. A browser that has had no tap yet
+		 * refuses speech, so the helper answers `denied` without asking it;
+		 * the page asks again inside a tap, which unlocks it. A device with
+		 * no voice in the language answers `unsupported`, and a speech cut
+		 * short answers `cancelled`. Leaving the page stops it.
+		 *
+		 * @param {string} text    What to say.
+		 * @param {Object} options `lang`, `rate` (0.5–2), `volume` (0–1), and
+		 *                         `interrupt: true` to cut off what is being said.
+		 * @return {Promise<Object>} The contract's result, value `{ name, lang }` of the voice.
+		 */
+		function speak( text, options ) {
+			return run( 'speak', function () {
+				var opts = options || {};
+				var words = 'string' === typeof text || 'number' === typeof text ? String( text ).trim() : '';
+				if ( '' === words ) {
+					throw refusal( ERRORS.FAILED );
+				}
+				var activation = ( env.navigator || {} ).userActivation;
+				if ( activation && false === activation.hasBeenActive ) {
+					throw refusal( ERRORS.DENIED );
+				}
+				return withVoices( function ( list ) {
+					var found = pickVoice( list, speechLang( opts.lang ) );
+					if ( ! found ) {
+						throw refusal( ERRORS.UNSUPPORTED );
+					}
+					return say( words, found, opts );
+				} );
+			} );
+		}
+
+		/**
+		 * Hand one utterance to the engine.
+		 *
+		 * @param {string}               words The text.
+		 * @param {SpeechSynthesisVoice} found The voice.
+		 * @param {Object}               opts  speak()'s options.
+		 * @return {Promise<Object>} The voice, once it is said.
+		 */
+		function say( words, found, opts ) {
+			var engine = env.speechSynthesis;
+			var utterance = new env.SpeechSynthesisUtterance( words );
+			utterance.voice = found;
+			utterance.lang = found.lang;
+			if ( 'number' === typeof opts.rate && isFinite( opts.rate ) ) {
+				utterance.rate = Math.min( SPEAK_RATE_MAX, Math.max( SPEAK_RATE_MIN, opts.rate ) );
+			}
+			if ( 'number' === typeof opts.volume && isFinite( opts.volume ) ) {
+				utterance.volume = Math.min( 1, Math.max( 0, opts.volume ) );
+			}
+			return new Promise( function ( resolve, reject ) {
+				utterance.onend = function () {
+					speaking = Math.max( 0, speaking - 1 );
+					resolve( { name: found.name, lang: found.lang } );
+				};
+				utterance.onerror = function ( event ) {
+					speaking = Math.max( 0, speaking - 1 );
+					var reason = event && event.error;
+					if ( 'not-allowed' === reason ) {
+						reject( refusal( ERRORS.DENIED ) );
+					} else if ( 'interrupted' === reason || 'canceled' === reason ) {
+						reject( refusal( ERRORS.CANCELLED ) );
+					} else if ( 'language-unavailable' === reason || 'voice-unavailable' === reason ) {
+						reject( refusal( ERRORS.UNSUPPORTED ) );
+					} else {
+						reject( refusal( ERRORS.FAILED ) );
+					}
+				};
+				if ( true === opts.interrupt ) {
+					engine.cancel();
+				}
+				watch();
+				speaking++;
+				engine.speak( utterance );
+			} );
+		}
+
+		/**
+		 * Stop speaking when the page is left or hidden: a voice must not
+		 * outlive its page, nor speak to a hidden one. Bound on the first
+		 * speech, so a page that never speaks carries no listener.
+		 */
+		var watching = false;
+		function watch() {
+			if ( watching ) {
+				return;
+			}
+			watching = true;
+			function silence() {
+				if ( speaking > 0 ) {
+					speaking = 0;
+					env.speechSynthesis.cancel();
+				}
+			}
+			if ( env.window && 'function' === typeof env.window.addEventListener ) {
+				env.window.addEventListener( 'pagehide', silence );
+			}
+			if ( env.document && 'function' === typeof env.document.addEventListener ) {
+				env.document.addEventListener( 'visibilitychange', function () {
+					if ( 'hidden' === env.document.visibilityState ) {
+						silence();
+					}
+				} );
+			}
+		}
+
 		/**
 		 * The files the installed app was opened with (#249): a screen named
 		 * in `site_pwa_file_handlers` asks once, on load. The value is the
@@ -1936,6 +2266,9 @@
 			store: store,
 			kiosk: kiosk,
 			openedFiles: openedFiles,
+			speak: speak,
+			voice: voice,
+			notify: notify,
 			installed: function () {
 				return installed( env );
 			},
@@ -1943,7 +2276,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { decoderUrl: decoderUrl, JSQR: JSQR, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { decoderUrl: decoderUrl, JSQR: JSQR, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, NOTIFY_KEY: NOTIFY_KEY, NOTIFY_TITLE_MAX: NOTIFY_TITLE_MAX, NOTIFY_BODY_MAX: NOTIFY_BODY_MAX, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, SPEAK_WAIT: SPEAK_WAIT, SPEAK_RATE_MIN: SPEAK_RATE_MIN, SPEAK_RATE_MAX: SPEAK_RATE_MAX, pickVoice: pickVoice, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
@@ -1966,6 +2299,9 @@
 		AudioContext: window.AudioContext || window.webkitAudioContext,
 		DeviceOrientationEvent: window.DeviceOrientationEvent,
 		matchMedia: 'function' === typeof window.matchMedia ? window.matchMedia.bind( window ) : null,
+		speechSynthesis: window.speechSynthesis,
+		SpeechSynthesisUtterance: window.SpeechSynthesisUtterance,
+		Notification: window.Notification,
 	} );
 	window.SitePwa = window.SitePwa || {};
 	window.SitePwa.api = device.api;
@@ -1988,4 +2324,7 @@
 	window.SitePwa.store = device.store;
 	window.SitePwa.kiosk = device.kiosk;
 	window.SitePwa.openedFiles = device.openedFiles;
+	window.SitePwa.speak = device.speak;
+	window.SitePwa.voice = device.voice;
+	window.SitePwa.notify = device.notify;
 }() );
