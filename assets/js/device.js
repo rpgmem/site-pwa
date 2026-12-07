@@ -797,7 +797,9 @@
 			if ( 'string' !== typeof value ) {
 				return '';
 			}
-			var text = value.replace( /<[^>]*>/g, '' ).replace( /\s+/g, ' ' ).trim();
+			// Tags go, then any angle bracket left over, so a nested
+			// '<<b>script>' cannot leave a tag behind.
+			var text = value.replace( /<[^>]*>/g, '' ).replace( /[<>]/g, '' ).replace( /\s+/g, ' ' ).trim();
 			return text.length > max ? text.slice( 0, max - 1 ).trimEnd() + '…' : text;
 		}
 
