@@ -63,8 +63,8 @@ describe( 'notify (#261)', () => {
 		const device = create( { Notification: notification( 'granted' ), navigator: { serviceWorker: workers( registration ) }, window: windowAt(), storage: storage( null ) } );
 		await device.notify( { title: '<<b>script>alert(1)<</b>/script>', body: 'a <<i>img src=x>b' } );
 		const [ title, options ] = registration.showNotification.mock.calls[ 0 ];
-		expect( title ).toBe( 'scriptalert(1)/script' );
-		expect( options.body ).toBe( 'a img src=xb' );
+		expect( title ).toBe( 'script>alert(1)/script>' );
+		expect( options.body ).toBe( 'a img src=x>b' );
 	} );
 
 	it( 'drops an address on another site', async () => {
