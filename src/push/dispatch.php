@@ -31,7 +31,14 @@ use SitePwa\Settings;
  * on push services; each account receives it only while the app is there for
  * it (Access::allows()) and while it wants that kind (Types::wants()).
  *
- * @phpstan-type Message array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>}
+ * A message marked `urgent` for at most `URGENT_MAX` accounts skips the cron
+ * queue (#263): it is sent at the end of the same request, after the response
+ * has gone where the server allows it, and with the `high` urgency a phone
+ * saving battery still delivers at once. It is for a moment that is over in
+ * minutes, such as a person called to a desk; a larger audience is queued as
+ * usual and loses the mark, so no consumer can hold a request on a broadcast.
+ *
+ * @phpstan-type Message array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>, urgent?: true}
  */
 final class Dispatch {
 
@@ -59,6 +66,19 @@ final class Dispatch {
 	public const ACTION_TITLE_MAX = 40;
 
 	/**
+	 * The most accounts an urgent message goes to without the cron queue
+	 * (#263): a call reaches one person, or the few on one ticket.
+	 */
+	public const URGENT_MAX = 5;
+
+	/**
+	 * The urgent messages of this request, sent on `shutdown`.
+	 *
+	 * @var list<array{0: list<int>, 1: Message, 2: string}>
+	 */
+	private static array $urgent = array();
+
+	/**
 	 * Wire the action and the delivery.
 	 */
 	public static function register(): void {
@@ -76,12 +96,13 @@ final class Dispatch {
 	/**
 	 * A message as it is sent: plain title and body cut to length, a same-site
 	 * URL (the app's home otherwise), a tag, and the count for the app's icon
-	 * when the consumer gives one (`badge`, a whole number, #141), and up to
+	 * when the consumer gives one (`badge`, a whole number, #141), up to
 	 * `ACTIONS_MAX` buttons (`actions`, each a plain title and a same-site
-	 * URL, #245); null without a title.
+	 * URL, #245), and the `urgent` mark when it is exactly true (#263); null
+	 * without a title.
 	 *
 	 * @param mixed $message The consumer's message.
-	 * @return array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>}|null
+	 * @return array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>, urgent?: true}|null
 	 */
 	public static function message( $message ): ?array {
 		if ( ! is_array( $message ) ) {
@@ -108,6 +129,9 @@ final class Dispatch {
 		$actions = self::actions( $message['actions'] ?? null );
 		if ( array() !== $actions ) {
 			$sent['actions'] = $actions;
+		}
+		if ( true === ( $message['urgent'] ?? null ) ) {
+			$sent['urgent'] = true;
 		}
 		return $sent;
 	}
@@ -153,7 +177,8 @@ final class Dispatch {
 	}
 
 	/**
-	 * Queue a message for accounts.
+	 * Queue a message for accounts: on WP-Cron, or, when it is urgent and for
+	 * at most `URGENT_MAX` accounts, for the end of this request.
 	 *
 	 * @param mixed  $users   An account id or a list of them.
 	 * @param mixed  $message The message (see message()).
@@ -166,10 +191,55 @@ final class Dispatch {
 		if ( ! self::enabled() || array() === $ids || null === $sent ) {
 			return false;
 		}
+		$type = sanitize_key( (string) $type );
+		if ( isset( $sent['urgent'] ) ) {
+			if ( count( $ids ) <= self::URGENT_MAX ) {
+				if ( array() === self::$urgent ) {
+					// `shutdown` runs after WordPress has flushed its output
+					// buffers (priority 1); last, so every other callback that
+					// writes to the response has written.
+					add_action( 'shutdown', array( self::class, 'flush' ), PHP_INT_MAX );
+				}
+				self::$urgent[] = array( $ids, $sent, $type );
+				return true;
+			}
+			unset( $sent['urgent'] );
+		}
 		// The unique id keeps WordPress from dropping a second identical
 		// message within ten minutes as a duplicate event.
 		$sent['id'] = wp_generate_uuid4();
-		return true === wp_schedule_single_event( time(), self::CRON, array( $ids, $sent, sanitize_key( (string) $type ) ) );
+		return true === wp_schedule_single_event( time(), self::CRON, array( $ids, $sent, $type ) );
+	}
+
+	/**
+	 * Send this request's urgent messages (the `shutdown` callback). Where
+	 * the server can end the response first (PHP-FPM, LiteSpeed), the caller
+	 * has its answer before any push service is asked; elsewhere it waits on
+	 * them, as many as `URGENT_MAX` accounts' devices.
+	 */
+	public static function flush(): void {
+		$pending      = self::$urgent;
+		self::$urgent = array();
+		remove_action( 'shutdown', array( self::class, 'flush' ), PHP_INT_MAX );
+		if ( array() === $pending ) {
+			return;
+		}
+		ignore_user_abort( true );
+		if ( function_exists( 'fastcgi_finish_request' ) ) {
+			fastcgi_finish_request();
+		} elseif ( function_exists( 'litespeed_finish_request' ) ) {
+			litespeed_finish_request();
+		}
+		foreach ( $pending as $message ) {
+			self::run( $message[0], $message[1], $message[2] );
+		}
+	}
+
+	/**
+	 * How many urgent messages wait for the end of this request.
+	 */
+	public static function pending(): int {
+		return count( self::$urgent );
 	}
 
 	/**
@@ -222,8 +292,9 @@ final class Dispatch {
 		}
 		$payload  = self::payload( $message, $count ? Stats::openUrl( $type ) : '' );
 		$accepted = 0;
+		$urgency  = isset( $message['urgent'] ) ? 'high' : 'normal';
 		foreach ( Subscriptions::all( $user ) as $subscription ) {
-			$result = Sender::send( $subscription, $payload, 'normal' );
+			$result = Sender::send( $subscription, $payload, $urgency );
 			if ( $result['gone'] ) {
 				Subscriptions::remove( $user, $subscription['endpoint'] );
 			} elseif ( $result['status'] >= 200 && $result['status'] < 300 ) {
