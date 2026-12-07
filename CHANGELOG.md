@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **A notification from a screen, `SitePwa.notify()`** (#261). A screen open in the background can show a notification at once, through the page's service worker where there is one. The browser's permission is the consent, and a Notifications from screens switch in Preferences → This device turns it off for every plugin.
 - **An urgent push skips the cron queue** (#263). `site_pwa_push` with `'urgent' => true` for at most five accounts is sent at the end of the same request with the `high` urgency, so a person called to a desk is told in time; a larger audience is queued as before.
+- **Say a text aloud through the app** (#259). `SitePwa.speak()` speaks in a voice of the page's language, waits for a voice list filled late, answers `denied` before the first tap and `unsupported` with no voice, and stops when the page hides; `SitePwa.voice()` says which voice would speak.
 
 ### Fixed
 
@@ -35,7 +36,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Receive what other apps share** (#247). A plugin names one of its screens through `site_pwa_share_target`, and the installed app joins the phone's share sheet: that screen opens with the shared title, text and link, kept through the sign-in.
 - **Links and files the app opens** (#249). `site_pwa_protocol_handlers` and `site_pwa_file_handlers` name the screen that opens a kind of link or file; the link arrives in the address, kept through the sign-in, and the files through `SitePwa.openedFiles()`, never uploaded.
 - **The phone helpers work on a plugin's own page outside the app** (#251). `do_action( 'site_pwa_device' )` loads them with their dialogs on any page, whatever the app's access; `site_pwa_device_api` and `site_pwa_device_assets` answer the version and the files to keep offline, and `SitePwa.qrReader()` hands over the decoder alone.
-- **Say a text aloud through the app** (#259). `SitePwa.speak()` speaks in a voice of the page's language, waits for a voice list filled late, answers `denied` before the first tap and `unsupported` with no voice, and stops when the page hides; `SitePwa.voice()` says which voice would speak.
 
 ## [1.3.1] (2026-12-04) — `68dd834`
 
