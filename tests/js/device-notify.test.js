@@ -58,6 +58,15 @@ describe( 'notify (#261)', () => {
 		expect( Note.requestPermission ).not.toHaveBeenCalled();
 	} );
 
+	it( 'leaves no tag behind when tags are nested', async () => {
+		const registration = { showNotification: vi.fn( () => Promise.resolve() ) };
+		const device = create( { Notification: notification( 'granted' ), navigator: { serviceWorker: workers( registration ) }, window: windowAt(), storage: storage( null ) } );
+		await device.notify( { title: '<<b>script>alert(1)<</b>/script>', body: 'a <<i>img src=x>b' } );
+		const [ title, options ] = registration.showNotification.mock.calls[ 0 ];
+		expect( title ).toBe( 'scriptalert(1)/script' );
+		expect( options.body ).toBe( 'a img src=xb' );
+	} );
+
 	it( 'drops an address on another site', async () => {
 		const registration = { showNotification: vi.fn( () => Promise.resolve() ) };
 		const device = create( { Notification: notification( 'granted' ), navigator: { serviceWorker: workers( registration ) }, window: windowAt() } );
