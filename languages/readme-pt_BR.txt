@@ -65,5 +65,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.4.0 =
-Os plugins agora alcançam o celular pelo app: tela acesa, compartilhar e copiar, vibração, leitura com a câmera, localização, movimento, nível de som, arquivos, tela cheia e dados no aparelho, também nas próprias páginas fora do app. Detalhes no CHANGELOG.md.
+= 1.5.0 =
+Os plugins agora podem falar um texto com a voz do próprio celular, mostrar uma notificação de uma tela aberta em segundo plano e enviar um push urgente na hora; um plugin atualizado por deploy chega ao app enxuto sem salvar as configurações. Detalhes no CHANGELOG.md.
