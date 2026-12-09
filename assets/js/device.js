@@ -1000,6 +1000,27 @@
 		}
 
 		/**
+		 * The cameras the browser lists, by `deviceId`.
+		 *
+		 * @param {Object} media `navigator.mediaDevices`.
+		 * @return {Promise<string[]>} The ids, [] when the browser cannot list them.
+		 */
+		function cameras( media ) {
+			if ( 'function' !== typeof media.enumerateDevices ) {
+				return Promise.resolve( [] );
+			}
+			return Promise.resolve( media.enumerateDevices() ).then( function ( devices ) {
+				return ( devices || [] ).filter( function ( d ) {
+					return d && 'videoinput' === d.kind && d.deviceId;
+				} ).map( function ( d ) {
+					return d.deviceId;
+				} );
+			}, function () {
+				return [];
+			} );
+		}
+
+		/**
 		 * Open the camera that faces the way asked. `ideal` alone is only a
 		 * preference: a tablet that does not say which way its cameras face
 		 * gets its default one, often the front. So the track is checked, and
@@ -1054,7 +1075,10 @@
 		 *                         `hint`, a plain text shown under the camera,
 		 *                         and `facing`, `environment` (the back
 		 *                         camera, the default) or `user` (the front
-		 *                         one, for a totem facing the public).
+		 *                         one, for a totem facing the public), and
+		 *                         `switchable`, true to show a button that
+		 *                         turns to the device's next camera for
+		 *                         this scan (#284), off by default.
 		 * @return {Promise<Object>} The contract's result, value `{ text, format }`.
 		 */
 		function scan( options ) {
@@ -1075,8 +1099,12 @@
 				var video = box.querySelector( 'video' );
 				var hint = box.querySelector( '[data-scanner-hint]' );
 				var close = box.querySelector( '[data-scanner-close]' );
+				var turn = box.querySelector( '[data-scanner-switch]' );
+				var side = facingOf( options );
+				var media = env.navigator.mediaDevices;
 				var before = doc.activeElement;
 				var stream = null;
+				var turning = false;
 				var timer = null;
 				var settled = false;
 				var later = env.timer || setTimeout;
@@ -1119,6 +1147,10 @@
 						if ( close ) {
 							close.removeEventListener( 'click', cancel );
 						}
+						if ( turn ) {
+							turn.hidden = true;
+							turn.removeEventListener( 'click', other );
+						}
 						if ( before && 'function' === typeof before.focus ) {
 							before.focus();
 						}
@@ -1130,6 +1162,59 @@
 					}
 					function cancel() {
 						finish( refusal( ERRORS.CANCELLED ) );
+					}
+					function show( next ) {
+						stream = next;
+						if ( video ) {
+							video.srcObject = next;
+							Promise.resolve( video.play() ).catch( function () {} );
+						}
+					}
+					// The switch (#284): the next camera the browser lists, for
+					// this scan only, so the next one opens the side asked
+					// again; a camera that does not open is replaced by it.
+					function other() {
+						if ( turning || settled ) {
+							return;
+						}
+						turning = true;
+						var track = stream && 'function' === typeof stream.getVideoTracks ? stream.getVideoTracks()[ 0 ] : null;
+						var current = track && 'function' === typeof track.getSettings ? ( track.getSettings() || {} ).deviceId : '';
+						cameras( media ).then( function ( ids ) {
+							var next = ids[ ( ids.indexOf( current ) + 1 ) % ids.length ];
+							if ( ! next || next === current ) {
+								return null;
+							}
+							var old = stream;
+							if ( old && 'function' === typeof old.getTracks ) {
+								old.getTracks().forEach( function ( t ) {
+									t.stop();
+								} );
+							}
+							return media.getUserMedia( { video: { deviceId: { exact: next } }, audio: false } ).then( function ( fresh ) {
+								if ( settled ) {
+									fresh.getTracks().forEach( function ( t ) {
+										t.stop();
+									} );
+									return;
+								}
+								show( fresh );
+							}, function () {
+								return openCamera( media, side ).then( function ( back ) {
+									if ( settled ) {
+										back.getTracks().forEach( function ( t ) {
+											t.stop();
+										} );
+										return;
+									}
+									show( back );
+								} );
+							} );
+						} ).catch( function ( err ) {
+							finish( err );
+						} ).then( function () {
+							turning = false;
+						} );
 					}
 					function hidden() {
 						if ( 'hidden' === doc.visibilityState ) {
@@ -1149,21 +1234,26 @@
 
 					Promise.resolve()
 						.then( function () {
-							return openCamera( env.navigator.mediaDevices, facingOf( options ) );
+							return openCamera( media, side );
 						} )
-						.then( function ( media ) {
-							stream = media;
+						.then( function ( opened ) {
+							stream = opened;
 							if ( settled ) {
 								// Closed while the browser asked for the camera.
 								finish( refusal( ERRORS.CANCELLED ) );
-								media.getTracks().forEach( function ( track ) {
+								opened.getTracks().forEach( function ( track ) {
 									track.stop();
 								} );
 								return null;
 							}
-							if ( video ) {
-								video.srcObject = media;
-								Promise.resolve( video.play() ).catch( function () {} );
+							show( opened );
+							if ( turn && options && true === options.switchable ) {
+								cameras( media ).then( function ( ids ) {
+									if ( ids.length > 1 && ! settled ) {
+										turn.hidden = false;
+										turn.addEventListener( 'click', other );
+									}
+								} );
 							}
 							return reader( formats, env.decoder );
 						} )

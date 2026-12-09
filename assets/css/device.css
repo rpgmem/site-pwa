@@ -150,6 +150,33 @@
 	text-align: center;
 }
 
+/* The camera switch (#284): shown only where the device has two cameras. */
+.site-pwa-device .site-pwa-scanner-switch {
+	display: inline-flex;
+	position: absolute;
+	right: 16px;
+	bottom: 16px;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: rgb(0 0 0 / 55%);
+	color: #fff;
+	cursor: pointer;
+}
+
+.site-pwa-device .site-pwa-scanner-switch[hidden] {
+	display: none;
+}
+
+.site-pwa-device .site-pwa-scanner-switch .site-pwa-icon {
+	width: 26px;
+	height: 26px;
+}
+
 .site-pwa-device .site-pwa-actions {
 	display: flex;
 	flex-wrap: wrap;

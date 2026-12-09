@@ -9,6 +9,7 @@ const DIALOG = `
 	<div data-site-pwa-scanner data-hint="Point the camera at the code." hidden>
 		<button type="button" data-scanner-close>Close</button>
 		<video></video>
+		<button type="button" data-scanner-switch hidden>Switch</button>
 		<p data-scanner-hint></p>
 	</div>`;
 
@@ -274,5 +275,87 @@ describe( 'scan picks the camera facing the way asked', () => {
 
 		const old = vi.fn().mockResolvedValue( facing( { facingMode: 'user' } ).stream );
 		expect( await opened( { getUserMedia: old } ) ).toEqual( [ { facingMode: { ideal: 'environment' } } ], 'without enumerateDevices the first camera stays' );
+	} );
+} );
+
+describe( 'the camera switch (#284)', () => {
+	beforeEach( () => {
+		document.body.innerHTML = DIALOG;
+		Object.defineProperty( HTMLMediaElement.prototype, 'readyState', { configurable: true, get: () => 4 } );
+		HTMLMediaElement.prototype.play = () => Promise.resolve();
+	} );
+
+	function stream( id ) {
+		const track = { stop: vi.fn(), getSettings: () => ( { deviceId: id, facingMode: 'environment' } ) };
+		return { track, stream: { getTracks: () => [ track ], getVideoTracks: () => [ track ] } };
+	}
+
+	const settle = async () => {
+		for ( let i = 0; i < 8; i++ ) {
+			await flush();
+		}
+	};
+	const turn = () => box().querySelector( '[data-scanner-switch]' );
+	const TWO = [ { kind: 'videoinput', deviceId: 'a', label: '' }, { kind: 'videoinput', deviceId: 'b', label: '' } ];
+
+	async function scanning( getUserMedia, devices, options ) {
+		const run = device( { getUserMedia, detector: { detect: () => Promise.resolve( [] ) } } );
+		run.env.navigator.mediaDevices.enumerateDevices = vi.fn().mockResolvedValue( devices );
+		const pending = run.app.scan( options );
+		await settle();
+		return { ...run, pending };
+	}
+
+	async function close( pending ) {
+		box().querySelector( '[data-scanner-close]' ).click();
+		return pending;
+	}
+
+	it( 'stays hidden unless the screen asks for it, or with one camera', async () => {
+		const off = await scanning( vi.fn().mockResolvedValue( stream( 'a' ).stream ), TWO );
+		expect( turn().hidden ).toBe( true );
+		await close( off.pending );
+
+		const one = await scanning( vi.fn().mockResolvedValue( stream( 'a' ).stream ), [ TWO[ 0 ] ], { switchable: true } );
+		expect( turn().hidden ).toBe( true );
+		await close( one.pending );
+	} );
+
+	it( 'turns to the next camera for this scan only, and hides on close', async () => {
+		const first = stream( 'a' );
+		const second = stream( 'b' );
+		const getUserMedia = vi.fn().mockResolvedValueOnce( first.stream ).mockResolvedValueOnce( second.stream );
+		const run = await scanning( getUserMedia, TWO, { switchable: true } );
+		expect( turn().hidden ).toBe( false );
+
+		turn().click();
+		await settle();
+		expect( first.track.stop ).toHaveBeenCalled();
+		expect( getUserMedia ).toHaveBeenLastCalledWith( { video: { deviceId: { exact: 'b' } }, audio: false } );
+		expect( video().srcObject ).toBe( second.stream );
+
+		await close( run.pending );
+		expect( turn().hidden ).toBe( true );
+		expect( second.track.stop ).toHaveBeenCalled();
+
+		const again = await scanning( vi.fn().mockResolvedValue( stream( 'a' ).stream ), TWO, { switchable: true } );
+		expect( again.env.navigator.mediaDevices.getUserMedia.mock.calls[ 0 ][ 0 ].video ).toEqual( { facingMode: { ideal: 'environment' } } );
+		await close( again.pending );
+	} );
+
+	it( 'opens the side asked again when the next camera refuses, and ignores a second tap meanwhile', async () => {
+		const back = stream( 'a' );
+		const refusing = vi.fn()
+			.mockResolvedValueOnce( stream( 'a' ).stream )
+			.mockRejectedValueOnce( named( 'NotReadableError' ) )
+			.mockResolvedValueOnce( back.stream );
+		const run = await scanning( refusing, TWO, { switchable: true } );
+		turn().click();
+		turn().click();
+		await settle();
+		expect( refusing ).toHaveBeenCalledTimes( 3 );
+		expect( video().srcObject ).toBe( back.stream );
+		expect( box().hidden ).toBe( false );
+		expect( await close( run.pending ) ).toEqual( { ok: false, error: 'cancelled' } );
 	} );
 } );
