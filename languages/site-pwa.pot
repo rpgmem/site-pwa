@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Site PWA 1.4.0\n"
+"Project-Id-Version: Site PWA 1.5.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-06 21:42+0000\n"
+"POT-Creation-Date: 2026-12-09 14:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1997,7 +1997,7 @@ msgstr ""
 msgid "You are offline."
 msgstr ""
 
-#: templates/frame.php:88 templates/partial-device.php:42
+#: templates/frame.php:88 templates/partial-device.php:45
 msgid "Continue"
 msgstr ""
 
@@ -2218,19 +2218,23 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: templates/partial-device.php:34
-msgid "This screen needs to know where you are."
+#: templates/partial-device.php:31
+msgid "Switch camera"
 msgstr ""
 
 #: templates/partial-device.php:37
+msgid "This screen needs to know where you are."
+msgstr ""
+
+#: templates/partial-device.php:40
 msgid "Use your location"
 msgstr ""
 
-#: templates/partial-device.php:39
+#: templates/partial-device.php:42
 msgid "Your phone will ask next. The app keeps nothing; only this screen receives it."
 msgstr ""
 
-#: templates/partial-device.php:41 templates/partial-lock.php:36
+#: templates/partial-device.php:44 templates/partial-lock.php:36
 #: templates/screen-home.php:144 templates/screen-home.php:174
 #: templates/screen-home.php:184 templates/site-banner.php:24
 msgid "Not now"

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-06 21:42+0000\n"
+"POT-Creation-Date: 2026-12-09 14:52+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1996,7 +1996,7 @@ msgstr "O que esta tela mostra pode estar desatualizado."
 msgid "You are offline."
 msgstr "Você está sem conexão."
 
-#: templates/frame.php:88 templates/partial-device.php:42
+#: templates/frame.php:88 templates/partial-device.php:45
 msgid "Continue"
 msgstr "Continuar"
 
@@ -2217,19 +2217,23 @@ msgstr "Ler um código"
 msgid "Close"
 msgstr "Fechar"
 
-#: templates/partial-device.php:34
+#: templates/partial-device.php:31
+msgid "Switch camera"
+msgstr "Trocar câmera"
+
+#: templates/partial-device.php:37
 msgid "This screen needs to know where you are."
 msgstr "Esta tela precisa saber onde você está."
 
-#: templates/partial-device.php:37
+#: templates/partial-device.php:40
 msgid "Use your location"
 msgstr "Usar sua localização"
 
-#: templates/partial-device.php:39
+#: templates/partial-device.php:42
 msgid "Your phone will ask next. The app keeps nothing; only this screen receives it."
 msgstr "Em seguida, o celular vai perguntar. O aplicativo não guarda nada; só esta tela recebe a localização."
 
-#: templates/partial-device.php:41 templates/partial-lock.php:36
+#: templates/partial-device.php:44 templates/partial-lock.php:36
 #: templates/screen-home.php:144 templates/screen-home.php:174
 #: templates/screen-home.php:184 templates/site-banner.php:24
 msgid "Not now"

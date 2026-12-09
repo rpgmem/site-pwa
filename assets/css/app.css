@@ -523,6 +523,33 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	text-align: center;
 }
 
+/* The camera switch (#284): shown only where the device has two cameras. */
+.site-pwa-scanner-switch {
+	display: inline-flex;
+	position: absolute;
+	right: 16px;
+	bottom: 16px;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: rgb(0 0 0 / 55%);
+	color: #fff;
+	cursor: pointer;
+}
+
+.site-pwa-scanner-switch[hidden] {
+	display: none;
+}
+
+.site-pwa-scanner-switch .site-pwa-icon {
+	width: 26px;
+	height: 26px;
+}
+
 /* The next screen is loading (#149): a thin bar along the top edge. */
 .site-pwa-progress {
 	position: fixed;
