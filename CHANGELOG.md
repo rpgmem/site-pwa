@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`SitePwa.scan()` takes the camera's side** (#282). `facing: 'user'` asks for the front camera, for a totem facing the public; the default stays the rear one. A tablet that opens the other camera although one side was asked is corrected by the camera's name, then by the exact side.
+
 ## [1.5.0] (2026-12-07) — `30a51f5`
 
 ### Added
