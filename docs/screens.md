@@ -361,7 +361,7 @@ if ( result.ok ) {
 }
 ```
 
-- `SitePwa.scan( { formats, hint } )` opens the app's own camera dialog, translated, with the rear camera, and resolves `{ text, format }` with the first code it reads. `formats` defaults to `[ 'qr_code' ]`; `hint` replaces the sentence under the camera, as plain text.
+- `SitePwa.scan( { formats, hint, facing } )` opens the app's own camera dialog, translated, and resolves `{ text, format }` with the first code it reads. `formats` defaults to `[ 'qr_code' ]`; `hint` replaces the sentence under the camera, as plain text; `facing` is `environment` (the rear camera, the default) or `user` (the front one, for a totem facing the public). A browser that opens another camera than the one asked, as tablets that do not say which way their cameras face do, is corrected: the camera whose name says the side is opened instead, then the exact side is asked for, and the first camera stays only when nothing tells them apart.
 - It reads with the browser's `BarcodeDetector` where there is one. Elsewhere, an iPhone among them, the app loads its own decoder once, on the first scan (jsQR, shipped with the plugin, nothing fetched from another site), which reads QR codes only: another format answers `unsupported` there.
 - The person closing the dialog, pressing Escape or leaving the app answers `cancelled`; a refused camera answers `denied`; no camera answers `unsupported`; a scan asked while one is open answers `failed`. `supports( 'scan' )` says beforehand whether a camera can be asked for.
 - The camera stops on every exit, the screen stays on and the app does not reload onto a new release while the dialog is open, and a read vibrates the phone briefly, unless the person turned Vibration off.

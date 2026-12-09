@@ -53,6 +53,15 @@
 	/** How often the camera's picture is read while scanning, in milliseconds. */
 	var SCAN_EVERY = 200;
 
+	/**
+	 * What a camera's name says about the way it faces, in the words devices
+	 * use (English and Portuguese), for a browser that does not say it.
+	 */
+	var CAMERA_NAMES = {
+		environment: /back|rear|environment|traseira|traseiro/i,
+		user: /front|user|frontal|facetime|selfie/i,
+	};
+
 	/** The widest picture the fallback decoder reads, in pixels. */
 	var SCAN_WIDTH = 640;
 
@@ -980,13 +989,72 @@
 		}
 
 		/**
+		 * The camera a scan asks for, from its options: `user` or the default
+		 * `environment`.
+		 *
+		 * @param {Object} options The scan's options.
+		 * @return {string} A `facingMode`.
+		 */
+		function facingOf( options ) {
+			return options && 'user' === options.facing ? 'user' : 'environment';
+		}
+
+		/**
+		 * Open the camera that faces the way asked. `ideal` alone is only a
+		 * preference: a tablet that does not say which way its cameras face
+		 * gets its default one, often the front. So the track is checked, and
+		 * when it does not face the way asked, the camera whose name says so
+		 * (back, rear, front…) is opened instead, then the exact constraint is
+		 * tried; the first camera is kept when nothing tells them apart.
+		 *
+		 * @param {Object} media  `navigator.mediaDevices`.
+		 * @param {string} facing `environment` or `user`.
+		 * @return {Promise<MediaStream>} The stream.
+		 */
+		function openCamera( media, facing ) {
+			function open( video ) {
+				return media.getUserMedia( { video: video, audio: false } );
+			}
+			return open( { facingMode: { ideal: facing } } ).then( function ( first ) {
+				var track = first && 'function' === typeof first.getVideoTracks ? first.getVideoTracks()[ 0 ] : null;
+				var settings = track && 'function' === typeof track.getSettings ? track.getSettings() || {} : {};
+				if ( settings.facingMode === facing || 'function' !== typeof media.enumerateDevices ) {
+					return first;
+				}
+				return Promise.resolve( media.enumerateDevices() ).then( function ( devices ) {
+					var pick = ( devices || [] ).filter( function ( d ) {
+						return d && 'videoinput' === d.kind && d.deviceId && d.deviceId !== settings.deviceId && CAMERA_NAMES[ facing ].test( d.label || '' );
+					} )[ 0 ];
+					if ( ! pick && ! settings.facingMode ) {
+						// Cameras that say nothing of their side: none to prefer.
+						return first;
+					}
+					first.getTracks().forEach( function ( t ) {
+						t.stop();
+					} );
+					var again = pick ? open( { deviceId: { exact: pick.deviceId } } ) : Promise.reject( new Error( 'unnamed' ) );
+					return again.catch( function () {
+						return open( { facingMode: { exact: facing } } );
+					} ).catch( function () {
+						return open( { facingMode: { ideal: facing } } );
+					} );
+				}, function () {
+					return first;
+				} );
+			} );
+		}
+
+		/**
 		 * Read a code with the camera, in the dialog the frame prints
 		 * (`[data-site-pwa-scanner]`), hidden until a scan opens it. The camera
 		 * stops when a code is read, the person closes the dialog, or the app
 		 * goes out of sight.
 		 *
-		 * @param {Object} options `formats` (default `[ 'qr_code' ]`) and
-		 *                         `hint`, a plain text shown under the camera.
+		 * @param {Object} options `formats` (default `[ 'qr_code' ]`),
+		 *                         `hint`, a plain text shown under the camera,
+		 *                         and `facing`, `environment` (the back
+		 *                         camera, the default) or `user` (the front
+		 *                         one, for a totem facing the public).
 		 * @return {Promise<Object>} The contract's result, value `{ text, format }`.
 		 */
 		function scan( options ) {
@@ -1081,7 +1149,7 @@
 
 					Promise.resolve()
 						.then( function () {
-							return env.navigator.mediaDevices.getUserMedia( { video: { facingMode: { ideal: 'environment' } }, audio: false } );
+							return openCamera( env.navigator.mediaDevices, facingOf( options ) );
 						} )
 						.then( function ( media ) {
 							stream = media;
