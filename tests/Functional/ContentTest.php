@@ -339,7 +339,9 @@ final class ContentTest extends WP_UnitTestCase {
 		$body = $this->open( $id )['body'];
 
 		self::assertStringContainsString( 'href="' . esc_url( Content::url( $target ) ) . '">Agendar', $body );
-		self::assertStringContainsString( 'href="' . esc_url( $link ) . '" download', $body, 'A download link is left alone.' );
+		// The attributes' order is WordPress's to choose, and it changed with a release.
+		self::assertSame( 1, preg_match( '/<a\b([^>]*\bdownload\b[^>]*)>PDF</', $body, $download ), 'The download link is drawn.' );
+		self::assertStringContainsString( 'href="' . esc_url( $link ) . '"', $download[1], 'A download link is left alone.' );
 		self::assertStringContainsString( 'href="https://other.test/"', $body );
 	}
 
