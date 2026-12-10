@@ -149,4 +149,23 @@ final class ComponentStylesTest extends TestCase {
 		self::assertStringContainsString( 'var(--site-pwa-', $block );
 		self::assertDoesNotMatchRegularExpression( '/#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\(/i', $block, 'A colour in the components block is a literal, which no scheme or contrast can redefine.' );
 	}
+
+	public function test_hidden_hides_every_component_that_sets_display(): void {
+		$block = (string) preg_replace( '~/\*.*?\*/~s', '', self::block() );
+		preg_match_all( '/^\.(site-pwa-[a-z0-9-]+)\s*\{([^}]*)\}/m', $block, $rules, PREG_SET_ORDER );
+		$shown = array();
+		foreach ( $rules as $rule ) {
+			if ( preg_match( '/\bdisplay\s*:/', $rule[2] ) ) {
+				$shown[] = $rule[1];
+			}
+		}
+		self::assertContains( 'site-pwa-row', $shown, 'The scan found none of the components it must see.' );
+		foreach ( $shown as $class ) {
+			self::assertMatchesRegularExpression(
+				'/\.' . preg_quote( $class, '/' ) . '\[hidden\][^{]*\{[^}]*display:\s*none/',
+				$block,
+				".{$class} sets display, which outranks the hidden attribute; add .{$class}[hidden] to the rule that hides them."
+			);
+		}
+	}
 }

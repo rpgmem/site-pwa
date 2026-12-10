@@ -2570,4 +2570,29 @@ a.site-pwa-row:focus-visible {
 		transition: none;
 	}
 }
+
+/*
+ * Each component sets display, which outranks the browser's own rule for
+ * the hidden attribute; a screen that hides a row, a group or a tab with
+ * hidden (a search, an empty group) relies on this.
+ */
+.site-pwa-empty[hidden],
+.site-pwa-empty-icon[hidden],
+.site-pwa-datebox[hidden],
+.site-pwa-status[hidden],
+.site-pwa-count[hidden],
+.site-pwa-tabs[hidden],
+.site-pwa-hero[hidden],
+.site-pwa-hero-head[hidden],
+.site-pwa-stats[hidden],
+.site-pwa-stat[hidden],
+.site-pwa-search[hidden],
+.site-pwa-rows[hidden],
+.site-pwa-row[hidden],
+.site-pwa-row-tile[hidden],
+.site-pwa-row-body[hidden],
+.site-pwa-disclosure[hidden],
+.site-pwa-tabs > [hidden] {
+	display: none;
+}
 /* screen-components:end */
