@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`SitePwa.notify()` asks for permission only inside a tap** (#295). A call with no gesture while the permission was never asked answers `denied` without showing the prompt, which browsers treat as abusive and answer by muting the site's prompts.
+
 ## [1.6.0] (2026-12-10) — `fa13d15`
 
 ### Added

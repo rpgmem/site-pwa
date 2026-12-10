@@ -108,6 +108,22 @@ describe( 'notify (#261)', () => {
 		expect( blocked.requestPermission ).not.toHaveBeenCalled();
 	} );
 
+	it( 'asks only inside a tap, where the browser tells (#295)', async () => {
+		const idle = notification( 'default', 'granted' );
+		const away = create( { Notification: idle, navigator: { userActivation: { isActive: false, hasBeenActive: true } } } );
+		expect( await away.notify( { title: 'Hi' } ) ).toEqual( { ok: false, error: 'denied' } );
+		expect( idle.requestPermission ).not.toHaveBeenCalled();
+
+		const tapped = notification( 'default', 'granted' );
+		const inTap = create( { Notification: tapped, window: windowAt(), navigator: { userActivation: { isActive: true, hasBeenActive: true } } } );
+		expect( ( await inTap.notify( { title: 'Hi' } ) ).ok ).toBe( true );
+		expect( tapped.requestPermission ).toHaveBeenCalledTimes( 1 );
+
+		const granted = notification( 'granted' );
+		const later = create( { Notification: granted, window: windowAt(), navigator: { userActivation: { isActive: false, hasBeenActive: true } } } );
+		expect( ( await later.notify( { title: 'Hi' } ) ).ok ).toBe( true );
+	} );
+
 	it( 'answers denied without asking when the person turned it off', async () => {
 		const Note = notification( 'default', 'granted' );
 		const device = create( { Notification: Note, storage: storage( '0' ) } );
