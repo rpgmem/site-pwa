@@ -193,6 +193,7 @@
 	border-radius: var(--site-pwa-control-radius, 8px);
 	background: var(--site-pwa-accent, #1d5e8c);
 	border: 0;
+	box-shadow: inset 0 0 0 var(--site-pwa-line, 1px) var(--site-pwa-accent-edge, #1d5e8c);
 	color: var(--site-pwa-on-accent, #fff);
 	font: inherit;
 	font-weight: 600;
@@ -206,6 +207,7 @@
 
 .site-pwa-device .site-pwa-button-neutral {
 	background: var(--site-pwa-neutral-bg, #e9edf1);
+	box-shadow: none;
 	color: var(--site-pwa-text, #1b2430);
 }
 

@@ -32,6 +32,8 @@ final class HighContrastPaletteTest extends TestCase {
 		array( 'accent-text', 'bg' ),
 		array( 'accent-text', 'info-bg' ),
 		array( 'on-accent', 'accent' ),
+		array( 'accent-edge', 'surface' ),
+		array( 'accent-edge', 'bg' ),
 		array( 'success-text', 'success-bg' ),
 		array( 'warning-text', 'warning-bg' ),
 		array( 'danger-text', 'surface' ),
@@ -98,7 +100,7 @@ final class HighContrastPaletteTest extends TestCase {
 
 	public function test_the_light_palette_reaches_seven_to_one_with_the_fallback_and_any_accent(): void {
 		$tokens = self::block( 'html.site-pwa-contrast-high[data-site-pwa-scheme="light"] .site-pwa-app' );
-		foreach ( array( 'accent', 'accent-text' ) as $key ) {
+		foreach ( array( 'accent', 'accent-text', 'accent-edge' ) as $key ) {
 			self::assertMatchesRegularExpression( '/^var\(--site-pwa-accent-high, (#[0-9a-f]{6})\)$/', $tokens[ $key ], "the light {$key} is the site's accent at 7:1." );
 		}
 		preg_match( '/(#[0-9a-f]{6})/', $tokens['accent'], $fallback );
@@ -110,6 +112,7 @@ final class HighContrastPaletteTest extends TestCase {
 		foreach ( $cases as $name => $shade ) {
 			$tokens['accent']      = $shade;
 			$tokens['accent-text'] = $shade;
+			$tokens['accent-edge'] = $shade;
 			self::measure( $tokens, "Light high contrast ({$name})" );
 		}
 	}
