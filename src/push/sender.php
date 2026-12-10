@@ -62,10 +62,11 @@ final class Sender {
 	 * @param array<string, string> $subscription `endpoint`, `p256dh` and `auth`, the keys base64url.
 	 * @param string                $payload      The message (JSON).
 	 * @param string                $urgency      `very-low`, `low`, `normal` or `high`.
+	 * @param int                   $ttl          How long the push service keeps it for a device that is away, in seconds (#296).
 	 * @phpstan-param Subscription $subscription
 	 * @return array{status: int, gone: bool} The push service's status (0 when nothing was sent), and whether the subscription is gone.
 	 */
-	public static function send( array $subscription, string $payload, string $urgency = 'normal' ): array {
+	public static function send( array $subscription, string $payload, string $urgency = 'normal', int $ttl = self::TTL ): array {
 		$endpoint = $subscription['endpoint'];
 		$user_key = Ec::unb64url( $subscription['p256dh'] );
 		$auth     = Ec::unb64url( $subscription['auth'] );
@@ -94,7 +95,7 @@ final class Sender {
 					'Authorization'    => $vapid,
 					'Content-Encoding' => 'aes128gcm',
 					'Content-Type'     => 'application/octet-stream',
-					'TTL'              => (string) self::TTL,
+					'TTL'              => (string) max( 0, $ttl ),
 					'Urgency'          => in_array( $urgency, array( 'very-low', 'low', 'normal', 'high' ), true ) ? $urgency : 'normal',
 				),
 				'body'        => $body,

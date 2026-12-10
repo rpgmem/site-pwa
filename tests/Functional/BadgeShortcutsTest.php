@@ -25,7 +25,7 @@ final class BadgeShortcutsTest extends WP_UnitTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		update_option( Settings::OPTION, array( 'access' => 'everyone', 'push' => '1' ) );
+		update_option( Settings::OPTION, array( 'access' => 'everyone', 'push' => '1', 'quiet_hours' => '0' ) );
 		Screens::reset();
 		do_action( 'rest_api_init' );
 	}

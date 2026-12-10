@@ -32,8 +32,9 @@ final class PushStatsTest extends WP_UnitTestCase {
 		update_option(
 			Settings::OPTION,
 			array(
-				'access' => Access::EVERYONE,
-				'push'   => '1',
+				'access'      => Access::EVERYONE,
+				'push'        => '1',
+				'quiet_hours' => '0', // The clock must not hold these messages (#296).
 			)
 		);
 		$this->answer = 201;

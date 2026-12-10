@@ -95,9 +95,10 @@ final class PushTest extends WP_UnitTestCase {
 		update_option(
 			Settings::OPTION,
 			array(
-				'access'     => $access,
-				'push'       => $push ? '1' : '0',
-				'short_name' => 'Viva',
+				'access'      => $access,
+				'push'        => $push ? '1' : '0',
+				'quiet_hours' => '0', // The clock must not hold these messages (#296).
+				'short_name'  => 'Viva',
 			)
 		);
 	}

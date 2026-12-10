@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Quiet hours hold notifications at night** (#296). On by default, 22:00 to 07:00 in the site's time zone: a message waits for the end of the window, each account still gets one urgent message a night, and a message may carry `ttl`, past which it is dropped and which reaches the push service.
+
 ## [1.6.0] (2026-12-10) — `fa13d15`
 
 ### Added
