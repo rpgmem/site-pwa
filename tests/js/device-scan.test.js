@@ -9,6 +9,7 @@ const DIALOG = `
 	<div data-site-pwa-scanner data-hint="Point the camera at the code." hidden>
 		<button type="button" data-scanner-close>Close</button>
 		<video></video>
+		<button type="button" data-scanner-switch hidden>Switch</button>
 		<p data-scanner-hint></p>
 	</div>`;
 
@@ -190,5 +191,171 @@ describe( 'scan (#231)', () => {
 		await time.step();
 		expect( await pending ).toEqual( { ok: true, value: { text: 'X', format: 'ean_13' } } );
 		expect( detector.options ).toEqual( { formats: [ 'ean_13' ] } );
+	} );
+} );
+
+describe( 'scan picks the camera facing the way asked', () => {
+	beforeEach( () => {
+		document.body.innerHTML = DIALOG;
+		Object.defineProperty( HTMLMediaElement.prototype, 'readyState', { configurable: true, get: () => 4 } );
+		HTMLMediaElement.prototype.play = () => Promise.resolve();
+	} );
+
+	/** A stream whose one video track reports these settings. */
+	function facing( settings ) {
+		const track = { stop: vi.fn(), getSettings: () => settings };
+		return { track, stream: { getTracks: () => [ track ], getVideoTracks: () => [ track ] } };
+	}
+
+	/** Scan once with these cameras, closing the dialog when it opened. */
+	async function opened( { getUserMedia, devices, options } ) {
+		const { app, env } = device( { getUserMedia, detector: { detect: () => Promise.resolve( [] ) } } );
+		if ( undefined !== devices ) {
+			env.navigator.mediaDevices.enumerateDevices = 'function' === typeof devices ? devices : vi.fn().mockResolvedValue( devices );
+		}
+		const pending = app.scan( options );
+		for ( let i = 0; i < 6; i++ ) {
+			await flush();
+		}
+		box().querySelector( '[data-scanner-close]' ).click();
+		await pending;
+		return getUserMedia.mock.calls.map( ( call ) => call[ 0 ].video );
+	}
+
+	it( 'asks for the front camera when told, and keeps a camera that faces the way asked', async () => {
+		const front = facing( { facingMode: 'user', deviceId: 'f' } );
+		const asked = await opened( { getUserMedia: vi.fn().mockResolvedValue( front.stream ), devices: [], options: { facing: 'user' } } );
+		expect( asked ).toEqual( [ { facingMode: { ideal: 'user' } } ] );
+
+		const back = facing( { facingMode: 'environment', deviceId: 'b' } );
+		const odd = await opened( { getUserMedia: vi.fn().mockResolvedValue( back.stream ), devices: [], options: { facing: 'sideways' } } );
+		expect( odd ).toEqual( [ { facingMode: { ideal: 'environment' } } ], 'an unknown side reads as the back camera' );
+	} );
+
+	it( 'opens the camera named for the side when the browser opened another', async () => {
+		const front = facing( { facingMode: 'user', deviceId: 'f' } );
+		const back = facing( { facingMode: 'environment', deviceId: 'b' } );
+		const getUserMedia = vi.fn().mockResolvedValueOnce( front.stream ).mockResolvedValueOnce( back.stream );
+		const asked = await opened( {
+			getUserMedia,
+			devices: [
+				{ kind: 'audioinput', deviceId: 'm', label: 'Microphone' },
+				{ kind: 'videoinput', deviceId: 'f', label: 'camera2 1, facing front' },
+				{ kind: 'videoinput', deviceId: 'b', label: 'camera2 0, facing back' },
+			],
+		} );
+		expect( asked ).toEqual( [ { facingMode: { ideal: 'environment' } }, { deviceId: { exact: 'b' } } ] );
+		expect( front.track.stop ).toHaveBeenCalled();
+	} );
+
+	it( 'tries the exact side when no camera is named for it, and the ideal one after', async () => {
+		const front = facing( { facingMode: 'user', deviceId: 'f' } );
+		const unnamed = [ { kind: 'videoinput', deviceId: 'f', label: '' }, { kind: 'videoinput', deviceId: 'x', label: '' } ];
+		const exact = vi.fn().mockResolvedValueOnce( front.stream ).mockResolvedValueOnce( facing( { facingMode: 'environment' } ).stream );
+		expect( await opened( { getUserMedia: exact, devices: unnamed } ) ).toEqual( [ { facingMode: { ideal: 'environment' } }, { facingMode: { exact: 'environment' } } ] );
+
+		const refused = vi.fn()
+			.mockResolvedValueOnce( facing( { facingMode: 'user', deviceId: 'f' } ).stream )
+			.mockRejectedValueOnce( named( 'OverconstrainedError' ) )
+			.mockResolvedValueOnce( front.stream );
+		expect( await opened( { getUserMedia: refused, devices: unnamed } ) ).toEqual( [
+			{ facingMode: { ideal: 'environment' } },
+			{ facingMode: { exact: 'environment' } },
+			{ facingMode: { ideal: 'environment' } },
+		] );
+	} );
+
+	it( 'keeps the first camera when nothing tells the cameras apart', async () => {
+		const plain = facing( { deviceId: 'w' } );
+		const unnamed = vi.fn().mockResolvedValue( plain.stream );
+		expect( await opened( { getUserMedia: unnamed, devices: [ { kind: 'videoinput', deviceId: 'w', label: 'USB webcam' } ] } ) ).toEqual( [ { facingMode: { ideal: 'environment' } } ] );
+
+		const failing = vi.fn().mockResolvedValue( facing( { facingMode: 'user' } ).stream );
+		expect( await opened( { getUserMedia: failing, devices: vi.fn().mockRejectedValue( new Error( 'no' ) ) } ) ).toEqual( [ { facingMode: { ideal: 'environment' } } ] );
+
+		const old = vi.fn().mockResolvedValue( facing( { facingMode: 'user' } ).stream );
+		expect( await opened( { getUserMedia: old } ) ).toEqual( [ { facingMode: { ideal: 'environment' } } ], 'without enumerateDevices the first camera stays' );
+	} );
+} );
+
+describe( 'the camera switch (#284)', () => {
+	beforeEach( () => {
+		document.body.innerHTML = DIALOG;
+		Object.defineProperty( HTMLMediaElement.prototype, 'readyState', { configurable: true, get: () => 4 } );
+		HTMLMediaElement.prototype.play = () => Promise.resolve();
+	} );
+
+	function stream( id ) {
+		const track = { stop: vi.fn(), getSettings: () => ( { deviceId: id, facingMode: 'environment' } ) };
+		return { track, stream: { getTracks: () => [ track ], getVideoTracks: () => [ track ] } };
+	}
+
+	const settle = async () => {
+		for ( let i = 0; i < 8; i++ ) {
+			await flush();
+		}
+	};
+	const turn = () => box().querySelector( '[data-scanner-switch]' );
+	const TWO = [ { kind: 'videoinput', deviceId: 'a', label: '' }, { kind: 'videoinput', deviceId: 'b', label: '' } ];
+
+	async function scanning( getUserMedia, devices, options ) {
+		const run = device( { getUserMedia, detector: { detect: () => Promise.resolve( [] ) } } );
+		run.env.navigator.mediaDevices.enumerateDevices = vi.fn().mockResolvedValue( devices );
+		const pending = run.app.scan( options );
+		await settle();
+		return { ...run, pending };
+	}
+
+	async function close( pending ) {
+		box().querySelector( '[data-scanner-close]' ).click();
+		return pending;
+	}
+
+	it( 'stays hidden unless the screen asks for it, or with one camera', async () => {
+		const off = await scanning( vi.fn().mockResolvedValue( stream( 'a' ).stream ), TWO );
+		expect( turn().hidden ).toBe( true );
+		await close( off.pending );
+
+		const one = await scanning( vi.fn().mockResolvedValue( stream( 'a' ).stream ), [ TWO[ 0 ] ], { switchable: true } );
+		expect( turn().hidden ).toBe( true );
+		await close( one.pending );
+	} );
+
+	it( 'turns to the next camera for this scan only, and hides on close', async () => {
+		const first = stream( 'a' );
+		const second = stream( 'b' );
+		const getUserMedia = vi.fn().mockResolvedValueOnce( first.stream ).mockResolvedValueOnce( second.stream );
+		const run = await scanning( getUserMedia, TWO, { switchable: true } );
+		expect( turn().hidden ).toBe( false );
+
+		turn().click();
+		await settle();
+		expect( first.track.stop ).toHaveBeenCalled();
+		expect( getUserMedia ).toHaveBeenLastCalledWith( { video: { deviceId: { exact: 'b' } }, audio: false } );
+		expect( video().srcObject ).toBe( second.stream );
+
+		await close( run.pending );
+		expect( turn().hidden ).toBe( true );
+		expect( second.track.stop ).toHaveBeenCalled();
+
+		const again = await scanning( vi.fn().mockResolvedValue( stream( 'a' ).stream ), TWO, { switchable: true } );
+		expect( again.env.navigator.mediaDevices.getUserMedia.mock.calls[ 0 ][ 0 ].video ).toEqual( { facingMode: { ideal: 'environment' } } );
+		await close( again.pending );
+	} );
+
+	it( 'opens the side asked again when the next camera refuses, and ignores a second tap meanwhile', async () => {
+		const back = stream( 'a' );
+		const refusing = vi.fn()
+			.mockResolvedValueOnce( stream( 'a' ).stream )
+			.mockRejectedValueOnce( named( 'NotReadableError' ) )
+			.mockResolvedValueOnce( back.stream );
+		const run = await scanning( refusing, TWO, { switchable: true } );
+		turn().click();
+		turn().click();
+		await settle();
+		expect( refusing ).toHaveBeenCalledTimes( 3 );
+		expect( video().srcObject ).toBe( back.stream );
+		expect( box().hidden ).toBe( false );
+		expect( await close( run.pending ) ).toEqual( { ok: false, error: 'cancelled' } );
 	} );
 } );

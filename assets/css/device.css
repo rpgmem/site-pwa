@@ -150,6 +150,33 @@
 	text-align: center;
 }
 
+/* The camera switch (#284): shown only where the device has two cameras. */
+.site-pwa-device .site-pwa-scanner-switch {
+	display: inline-flex;
+	position: absolute;
+	right: 16px;
+	bottom: 16px;
+	align-items: center;
+	justify-content: center;
+	width: 52px;
+	height: 52px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: rgb(0 0 0 / 55%);
+	color: #fff;
+	cursor: pointer;
+}
+
+.site-pwa-device .site-pwa-scanner-switch[hidden] {
+	display: none;
+}
+
+.site-pwa-device .site-pwa-scanner-switch .site-pwa-icon {
+	width: 26px;
+	height: 26px;
+}
+
 .site-pwa-device .site-pwa-actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -166,6 +193,7 @@
 	border-radius: var(--site-pwa-control-radius, 8px);
 	background: var(--site-pwa-accent, #1d5e8c);
 	border: 0;
+	box-shadow: inset 0 0 0 var(--site-pwa-line, 1px) var(--site-pwa-accent-edge, #1d5e8c);
 	color: var(--site-pwa-on-accent, #fff);
 	font: inherit;
 	font-weight: 600;
@@ -179,6 +207,7 @@
 
 .site-pwa-device .site-pwa-button-neutral {
 	background: var(--site-pwa-neutral-bg, #e9edf1);
+	box-shadow: none;
 	color: var(--site-pwa-text, #1b2430);
 }
 

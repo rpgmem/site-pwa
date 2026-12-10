@@ -65,5 +65,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.5.0 =
-Os plugins agora podem falar um texto com a voz do próprio celular, mostrar uma notificação de uma tela aberta em segundo plano e enviar um push urgente na hora; um plugin atualizado por deploy chega ao app enxuto sem salvar as configurações. Detalhes no CHANGELOG.md.
+= 1.6.0 =
+Leia um código com a câmera frontal ou troque de câmera na janela de leitura, e desenhe telas com os componentes compartilhados do app: estados vazios, blocos de data, etiquetas de status, linhas e mais, seguindo o modo escuro e o alto contraste. Detalhes no CHANGELOG.md.

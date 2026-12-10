@@ -361,7 +361,7 @@ if ( result.ok ) {
 }
 ```
 
-- `SitePwa.scan( { formats, hint } )` opens the app's own camera dialog, translated, with the rear camera, and resolves `{ text, format }` with the first code it reads. `formats` defaults to `[ 'qr_code' ]`; `hint` replaces the sentence under the camera, as plain text.
+- `SitePwa.scan( { formats, hint, facing } )` opens the app's own camera dialog, translated, and resolves `{ text, format }` with the first code it reads. `formats` defaults to `[ 'qr_code' ]`; `hint` replaces the sentence under the camera, as plain text; `facing` is `environment` (the rear camera, the default) or `user` (the front one, for a totem facing the public). A browser that opens another camera than the one asked, as tablets that do not say which way their cameras face do, is corrected: the camera whose name says the side is opened instead, then the exact side is asked for, and the first camera stays only when nothing tells them apart. `switchable: true` shows a button in the dialog, only where the device has two cameras or more, that turns to the next camera for that scan alone; it is off by default, and the next scan opens the side asked again.
 - It reads with the browser's `BarcodeDetector` where there is one. Elsewhere, an iPhone among them, the app loads its own decoder once, on the first scan (jsQR, shipped with the plugin, nothing fetched from another site), which reads QR codes only: another format answers `unsupported` there.
 - The person closing the dialog, pressing Escape or leaving the app answers `cancelled`; a refused camera answers `denied`; no camera answers `unsupported`; a scan asked while one is open answers `failed`. `supports( 'scan' )` says beforehand whether a camera can be asked for.
 - The camera stops on every exit, the screen stays on and the app does not reload onto a new release while the dialog is open, and a read vibrates the phone briefly, unless the person turned Vibration off.
@@ -573,6 +573,100 @@ add_filter( 'site_pwa_contrast_root_classes', static fn( array $classes ): array
 ```
 
 The filter is new and additive: a consumer written for `$api` 1 keeps working without it.
+
+## Drawing a screen
+
+The app offers a set of components for the screens a plugin draws inside it (#286), so that every screen reads as one app and no consumer repeats the same CSS. They live in the app's stylesheet and are drawn with the `--site-pwa-*` tokens only, so light, dark and high contrast follow with nothing to do. Use them for anything generic; what only one screen needs stays in the plugin's own sheet. Something a screen fills with the accent takes `--site-pwa-accent-edge` as its edge, as the app's buttons and the highlight card do: the site's accent, darkened where needed to stand out at 3:1 from the light grounds, so a light accent still shows where it ends. The classes are new and additive: a consumer written for `$api` 1 keeps working without them, and a site running an older version of this plugin draws the markup unstyled, so a consumer that relies on them says which version it needs. Hide one with the `hidden` attribute, a row a search filtered out or a group left empty: each component that sets its own display yields to it (#292).
+
+**Section label**: a short uppercase heading over a group of cards.
+
+```html
+<h2 class="site-pwa-label">December 2026</h2>
+```
+
+**Empty state**: what a screen shows when it has nothing to list, with the one action that fills it.
+
+```html
+<div class="site-pwa-empty">
+	<span class="site-pwa-empty-icon" aria-hidden="true"><!-- an icon --></span>
+	<h2>Nothing booked</h2>
+	<p>Your bookings show here once you book a time.</p>
+	<a class="site-pwa-button" href="…">Book a time</a>
+</div>
+```
+
+**Tabs**: two to four views of one screen, each with an optional count. Mark the current one with `aria-selected="true"` (buttons in a `role="tablist"`) or `aria-current="page"` (links).
+
+```html
+<div class="site-pwa-tabs" role="tablist">
+	<button type="button" role="tab" aria-selected="true">My bookings</button>
+	<button type="button" role="tab" aria-selected="false">Book <span class="site-pwa-count">3</span></button>
+</div>
+```
+
+**Date block**: a day over a short month. `site-pwa-datebox-muted` draws a date that has passed.
+
+```html
+<span class="site-pwa-datebox"><span class="site-pwa-datebox-day">18</span><span class="site-pwa-datebox-month">Dec</span></span>
+```
+
+**Status**: a short label of a record's state. The plain class is neutral; `site-pwa-status-positive`, `site-pwa-status-accent` and `site-pwa-status-warning` give it a tone. A status must say its state in words: the colour only repeats it.
+
+```html
+<span class="site-pwa-status site-pwa-status-positive">Confirmed</span>
+```
+
+**Rows**: a list of cards, each with a leading tile or date block, a title, a line and a trailing item (a status, or an arrow when the row is a link). `site-pwa-row-tile-muted` and `site-pwa-row-done` draw a row that is over.
+
+```html
+<ul class="site-pwa-rows">
+	<li>
+		<a class="site-pwa-row" href="…">
+			<span class="site-pwa-datebox">…</span>
+			<span class="site-pwa-row-body">
+				<span class="site-pwa-row-title">Teachers' meeting</span>
+				<span class="site-pwa-row-line">09:00 · Room 4</span>
+			</span>
+			<span class="site-pwa-status site-pwa-status-positive">Confirmed</span>
+		</a>
+	</li>
+</ul>
+```
+
+A row whose leading item is an icon puts it in `<span class="site-pwa-row-tile">`.
+
+**Highlight**: one card in the accent colour for the thing the person most needs, such as the next booking. A date block, a status and `site-pwa-button` / `site-pwa-button-neutral` inside it take the card's colours. Use one per screen at most.
+
+```html
+<section class="site-pwa-hero">
+	<div class="site-pwa-hero-head"><span>Next booking</span><span class="site-pwa-status">Tomorrow</span></div>
+	<!-- a date block and the details -->
+	<div class="site-pwa-actions"><a class="site-pwa-button" href="…">Add to calendar</a><a class="site-pwa-button site-pwa-button-neutral" href="…">Details</a></div>
+</section>
+```
+
+**Collapsible**: a group the person opens on demand, such as what is already over, on `<details>`, so it works without a script.
+
+```html
+<details class="site-pwa-disclosure">
+	<summary><span>Already held</span><span class="site-pwa-count">4</span></summary>
+	<ul class="site-pwa-rows">…</ul>
+</details>
+```
+
+**Numbers**: a row of tiles, each a value over its label.
+
+```html
+<div class="site-pwa-stats">
+	<div class="site-pwa-stat"><span class="site-pwa-stat-value">12</span><span class="site-pwa-stat-label">Issued</span></div>
+</div>
+```
+
+**Search**: a field with a leading icon. The label stays for assistive technology.
+
+```html
+<label class="site-pwa-search"><!-- a search icon --><input type="search" aria-label="Search certificates" placeholder="Search certificates"></label>
+```
 
 ## The app's icon: shortcuts and a count
 

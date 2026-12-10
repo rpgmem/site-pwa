@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,5 +73,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.5.0 =
-Plugins can now speak a text aloud in the phone's own voice, show a notification from a screen open in the background and send an urgent push at once; a plugin updated by deploy reaches the lean app without saving the settings. Details in CHANGELOG.md.
+= 1.6.0 =
+Scan a code with the front camera or switch cameras in the scan dialog, and draw screens with the app\'s shared components: empty states, date blocks, status labels, rows and more, following dark and high contrast. Details in CHANGELOG.md.

@@ -53,6 +53,15 @@
 	/** How often the camera's picture is read while scanning, in milliseconds. */
 	var SCAN_EVERY = 200;
 
+	/**
+	 * What a camera's name says about the way it faces, in the words devices
+	 * use (English and Portuguese), for a browser that does not say it.
+	 */
+	var CAMERA_NAMES = {
+		environment: /back|rear|environment|traseira|traseiro/i,
+		user: /front|user|frontal|facetime|selfie/i,
+	};
+
 	/** The widest picture the fallback decoder reads, in pixels. */
 	var SCAN_WIDTH = 640;
 
@@ -980,13 +989,96 @@
 		}
 
 		/**
+		 * The camera a scan asks for, from its options: `user` or the default
+		 * `environment`.
+		 *
+		 * @param {Object} options The scan's options.
+		 * @return {string} A `facingMode`.
+		 */
+		function facingOf( options ) {
+			return options && 'user' === options.facing ? 'user' : 'environment';
+		}
+
+		/**
+		 * The cameras the browser lists, by `deviceId`.
+		 *
+		 * @param {Object} media `navigator.mediaDevices`.
+		 * @return {Promise<string[]>} The ids, [] when the browser cannot list them.
+		 */
+		function cameras( media ) {
+			if ( 'function' !== typeof media.enumerateDevices ) {
+				return Promise.resolve( [] );
+			}
+			return Promise.resolve( media.enumerateDevices() ).then( function ( devices ) {
+				return ( devices || [] ).filter( function ( d ) {
+					return d && 'videoinput' === d.kind && d.deviceId;
+				} ).map( function ( d ) {
+					return d.deviceId;
+				} );
+			}, function () {
+				return [];
+			} );
+		}
+
+		/**
+		 * Open the camera that faces the way asked. `ideal` alone is only a
+		 * preference: a tablet that does not say which way its cameras face
+		 * gets its default one, often the front. So the track is checked, and
+		 * when it does not face the way asked, the camera whose name says so
+		 * (back, rear, front…) is opened instead, then the exact constraint is
+		 * tried; the first camera is kept when nothing tells them apart.
+		 *
+		 * @param {Object} media  `navigator.mediaDevices`.
+		 * @param {string} facing `environment` or `user`.
+		 * @return {Promise<MediaStream>} The stream.
+		 */
+		function openCamera( media, facing ) {
+			function open( video ) {
+				return media.getUserMedia( { video: video, audio: false } );
+			}
+			return open( { facingMode: { ideal: facing } } ).then( function ( first ) {
+				var track = first && 'function' === typeof first.getVideoTracks ? first.getVideoTracks()[ 0 ] : null;
+				var settings = track && 'function' === typeof track.getSettings ? track.getSettings() || {} : {};
+				if ( settings.facingMode === facing || 'function' !== typeof media.enumerateDevices ) {
+					return first;
+				}
+				return Promise.resolve( media.enumerateDevices() ).then( function ( devices ) {
+					var pick = ( devices || [] ).filter( function ( d ) {
+						return d && 'videoinput' === d.kind && d.deviceId && d.deviceId !== settings.deviceId && CAMERA_NAMES[ facing ].test( d.label || '' );
+					} )[ 0 ];
+					if ( ! pick && ! settings.facingMode ) {
+						// Cameras that say nothing of their side: none to prefer.
+						return first;
+					}
+					first.getTracks().forEach( function ( t ) {
+						t.stop();
+					} );
+					var again = pick ? open( { deviceId: { exact: pick.deviceId } } ) : Promise.reject( new Error( 'unnamed' ) );
+					return again.catch( function () {
+						return open( { facingMode: { exact: facing } } );
+					} ).catch( function () {
+						return open( { facingMode: { ideal: facing } } );
+					} );
+				}, function () {
+					return first;
+				} );
+			} );
+		}
+
+		/**
 		 * Read a code with the camera, in the dialog the frame prints
 		 * (`[data-site-pwa-scanner]`), hidden until a scan opens it. The camera
 		 * stops when a code is read, the person closes the dialog, or the app
 		 * goes out of sight.
 		 *
-		 * @param {Object} options `formats` (default `[ 'qr_code' ]`) and
-		 *                         `hint`, a plain text shown under the camera.
+		 * @param {Object} options `formats` (default `[ 'qr_code' ]`),
+		 *                         `hint`, a plain text shown under the camera,
+		 *                         and `facing`, `environment` (the back
+		 *                         camera, the default) or `user` (the front
+		 *                         one, for a totem facing the public), and
+		 *                         `switchable`, true to show a button that
+		 *                         turns to the device's next camera for
+		 *                         this scan (#284), off by default.
 		 * @return {Promise<Object>} The contract's result, value `{ text, format }`.
 		 */
 		function scan( options ) {
@@ -1007,8 +1099,12 @@
 				var video = box.querySelector( 'video' );
 				var hint = box.querySelector( '[data-scanner-hint]' );
 				var close = box.querySelector( '[data-scanner-close]' );
+				var turn = box.querySelector( '[data-scanner-switch]' );
+				var side = facingOf( options );
+				var media = env.navigator.mediaDevices;
 				var before = doc.activeElement;
 				var stream = null;
+				var turning = false;
 				var timer = null;
 				var settled = false;
 				var later = env.timer || setTimeout;
@@ -1051,6 +1147,10 @@
 						if ( close ) {
 							close.removeEventListener( 'click', cancel );
 						}
+						if ( turn ) {
+							turn.hidden = true;
+							turn.removeEventListener( 'click', other );
+						}
 						if ( before && 'function' === typeof before.focus ) {
 							before.focus();
 						}
@@ -1062,6 +1162,59 @@
 					}
 					function cancel() {
 						finish( refusal( ERRORS.CANCELLED ) );
+					}
+					function show( next ) {
+						stream = next;
+						if ( video ) {
+							video.srcObject = next;
+							Promise.resolve( video.play() ).catch( function () {} );
+						}
+					}
+					// The switch (#284): the next camera the browser lists, for
+					// this scan only, so the next one opens the side asked
+					// again; a camera that does not open is replaced by it.
+					function other() {
+						if ( turning || settled ) {
+							return;
+						}
+						turning = true;
+						var track = stream && 'function' === typeof stream.getVideoTracks ? stream.getVideoTracks()[ 0 ] : null;
+						var current = track && 'function' === typeof track.getSettings ? ( track.getSettings() || {} ).deviceId : '';
+						cameras( media ).then( function ( ids ) {
+							var next = ids[ ( ids.indexOf( current ) + 1 ) % ids.length ];
+							if ( ! next || next === current ) {
+								return null;
+							}
+							var old = stream;
+							if ( old && 'function' === typeof old.getTracks ) {
+								old.getTracks().forEach( function ( t ) {
+									t.stop();
+								} );
+							}
+							return media.getUserMedia( { video: { deviceId: { exact: next } }, audio: false } ).then( function ( fresh ) {
+								if ( settled ) {
+									fresh.getTracks().forEach( function ( t ) {
+										t.stop();
+									} );
+									return;
+								}
+								show( fresh );
+							}, function () {
+								return openCamera( media, side ).then( function ( back ) {
+									if ( settled ) {
+										back.getTracks().forEach( function ( t ) {
+											t.stop();
+										} );
+										return;
+									}
+									show( back );
+								} );
+							} );
+						} ).catch( function ( err ) {
+							finish( err );
+						} ).then( function () {
+							turning = false;
+						} );
 					}
 					function hidden() {
 						if ( 'hidden' === doc.visibilityState ) {
@@ -1081,21 +1234,26 @@
 
 					Promise.resolve()
 						.then( function () {
-							return env.navigator.mediaDevices.getUserMedia( { video: { facingMode: { ideal: 'environment' } }, audio: false } );
+							return openCamera( media, side );
 						} )
-						.then( function ( media ) {
-							stream = media;
+						.then( function ( opened ) {
+							stream = opened;
 							if ( settled ) {
 								// Closed while the browser asked for the camera.
 								finish( refusal( ERRORS.CANCELLED ) );
-								media.getTracks().forEach( function ( track ) {
+								opened.getTracks().forEach( function ( track ) {
 									track.stop();
 								} );
 								return null;
 							}
-							if ( video ) {
-								video.srcObject = media;
-								Promise.resolve( video.play() ).catch( function () {} );
+							show( opened );
+							if ( turn && options && true === options.switchable ) {
+								cameras( media ).then( function ( ids ) {
+									if ( ids.length > 1 && ! settled ) {
+										turn.hidden = false;
+										turn.addEventListener( 'click', other );
+									}
+								} );
 							}
 							return reader( formats, env.decoder );
 						} )

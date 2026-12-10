@@ -123,6 +123,12 @@ final class Identity {
 	public const TEXT_CONTRAST = 4.5;
 
 	/**
+	 * The contrast an edge needs against what surrounds it (WCAG 1.4.11,
+	 * non-text contrast, #290).
+	 */
+	public const EDGE_CONTRAST = 3.0;
+
+	/**
 	 * The contrast the high-contrast palette needs (WCAG AAA, #160).
 	 */
 	public const HIGH_CONTRAST = 7.0;
@@ -135,14 +141,15 @@ final class Identity {
 	public static function css(): string {
 		$look = self::current();
 		return sprintf(
-			':root{--site-pwa-radius:%1$dpx;--site-pwa-control-radius:%2$dpx;--site-pwa-accent:%3$s;--site-pwa-on-accent:%4$s;--site-pwa-accent-text:%5$s;--site-pwa-info-bg:%6$s;--site-pwa-accent-high:%7$s}',
+			':root{--site-pwa-radius:%1$dpx;--site-pwa-control-radius:%2$dpx;--site-pwa-accent:%3$s;--site-pwa-on-accent:%4$s;--site-pwa-accent-text:%5$s;--site-pwa-info-bg:%6$s;--site-pwa-accent-high:%7$s;--site-pwa-accent-edge:%8$s}',
 			$look['radius'],
 			$look['control_radius'],
 			$look['accent'],
 			self::onAccent( $look['accent'] ),
 			self::accentText( $look['accent'] ),
 			self::tint( $look['accent'] ),
-			self::accentHigh( $look['accent'] )
+			self::accentHigh( $look['accent'] ),
+			self::accentEdge( $look['accent'] )
 		);
 	}
 
@@ -156,6 +163,18 @@ final class Identity {
 	 */
 	public static function accentText( string $hex ): string {
 		return self::shade( $hex, array( '#ffffff', self::PAGE_BACKGROUND, self::tint( $hex ) ), self::TEXT_CONTRAST );
+	}
+
+	/**
+	 * The accent as the edge of something filled with it (#290): the accent
+	 * itself when it stands out from the light grounds at 3:1, otherwise the
+	 * first darker shade of the same hue that does, so a light accent still
+	 * shows where a button or a card ends.
+	 *
+	 * @param string $hex `#rrggbb`.
+	 */
+	public static function accentEdge( string $hex ): string {
+		return self::shade( $hex, array( '#ffffff', self::PAGE_BACKGROUND ), self::EDGE_CONTRAST );
 	}
 
 	/**

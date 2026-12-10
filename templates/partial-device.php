@@ -28,6 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="site-pwa-scanner-view">
 		<video class="site-pwa-scanner-video" playsinline muted></video>
 		<span class="site-pwa-scanner-target" aria-hidden="true"></span>
+		<button type="button" class="site-pwa-scanner-switch" data-scanner-switch aria-label="<?php esc_attr_e( 'Switch camera', 'site-pwa' ); ?>" title="<?php esc_attr_e( 'Switch camera', 'site-pwa' ); ?>" hidden>
+			<?php echo Icons::svg( 'sync' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>
+		</button>
 	</div>
 	<p class="site-pwa-scanner-hint" role="status" data-scanner-hint></p>
 </div>
