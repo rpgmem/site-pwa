@@ -2318,7 +2318,7 @@ html.site-pwa-contrast-high .site-pwa-app .site-pwa-switch input:checked::after 
 	display: grid;
 	gap: 14px;
 	padding: 18px;
-	border: var(--site-pwa-line) solid var(--site-pwa-accent);
+	border: var(--site-pwa-line) solid transparent;
 	border-radius: var(--site-pwa-radius);
 	background: var(--site-pwa-accent);
 	color: var(--site-pwa-on-accent);
