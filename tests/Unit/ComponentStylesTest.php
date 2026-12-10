@@ -104,6 +104,39 @@ final class ComponentStylesTest extends TestCase {
 		self::assertSame( $block, $doc, 'docs/screens.md "Drawing a screen" and the components block of app.css name different classes.' );
 	}
 
+	/**
+	 * The class each selector of a stretch of CSS opens with: the component
+	 * a rule styles, as opposed to a descendant it reaches into.
+	 *
+	 * @param string $css CSS.
+	 * @return list<string>
+	 */
+	private static function rootClasses( string $css ): array {
+		$css = (string) preg_replace( '~/\*.*?\*/~s', '', $css );
+		$css = (string) preg_replace( '~\{[^{}]*\}~', ',', $css );
+		$roots = array();
+		foreach ( explode( ',', $css ) as $selector ) {
+			if ( preg_match( '/^[\s>+~]*(?:html[^\s]*\s+)?(?:\.site-pwa-app\s+)?\.(site-pwa-[a-z0-9-]+)/', $selector, $m ) ) {
+				$roots[] = $m[1];
+			}
+		}
+		$roots = array_values( array_unique( $roots ) );
+		sort( $roots );
+		return $roots;
+	}
+
+	public function test_no_component_reuses_a_class_the_sheet_already_styles(): void {
+		$css   = self::css();
+		$start = (int) strpos( $css, self::BEGIN );
+		$end   = (int) strpos( $css, self::END );
+		$block = self::rootClasses( self::block() );
+		$rest  = self::rootClasses( substr( $css, 0, $start ) . substr( $css, $end ) );
+
+		self::assertNotEmpty( $block, 'The components block opens no rule with a class: the scan read nothing.' );
+		self::assertContains( 'site-pwa-segmented', $rest, 'The scan outside the block must see the Preferences control.' );
+		self::assertSame( array(), array_values( array_intersect( $block, $rest ) ), 'A component styles a class the rest of app.css already styles; its rules would change that control too.' );
+	}
+
 	public function test_every_documented_class_exists_in_the_sheet(): void {
 		$all = self::cssClasses( self::css() );
 		foreach ( self::documented() as $class ) {

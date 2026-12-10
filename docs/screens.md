@@ -576,7 +576,7 @@ The filter is new and additive: a consumer written for `$api` 1 keeps working wi
 
 ## Drawing a screen
 
-The app offers a set of components for the screens a plugin draws inside it (#286), so that every screen reads as one app and no consumer repeats the same CSS. They live in the app's stylesheet and are drawn with the `--site-pwa-*` tokens only, so light, dark and high contrast follow with nothing to do. Use them for anything generic; what only one screen needs stays in the plugin's own sheet. The classes are new and additive: a consumer written for `$api` 1 keeps working without them, and a site running an older version of this plugin draws the markup unstyled, so a consumer that relies on them says which version it needs.
+The app offers a set of components for the screens a plugin draws inside it (#286), so that every screen reads as one app and no consumer repeats the same CSS. They live in the app's stylesheet and are drawn with the `--site-pwa-*` tokens only, so light, dark and high contrast follow with nothing to do. Use them for anything generic; what only one screen needs stays in the plugin's own sheet. Something a screen fills with the accent takes `--site-pwa-accent-edge` as its edge, as the app's buttons and the highlight card do: the site's accent, darkened where needed to stand out at 3:1 from the light grounds, so a light accent still shows where it ends. The classes are new and additive: a consumer written for `$api` 1 keeps working without them, and a site running an older version of this plugin draws the markup unstyled, so a consumer that relies on them says which version it needs.
 
 **Section label**: a short uppercase heading over a group of cards.
 
@@ -595,10 +595,10 @@ The app offers a set of components for the screens a plugin draws inside it (#28
 </div>
 ```
 
-**Segmented tabs**: two to four views of one screen, each with an optional count. Mark the current one with `aria-selected="true"` (buttons in a `role="tablist"`) or `aria-current="page"` (links).
+**Tabs**: two to four views of one screen, each with an optional count. Mark the current one with `aria-selected="true"` (buttons in a `role="tablist"`) or `aria-current="page"` (links).
 
 ```html
-<div class="site-pwa-segmented" role="tablist">
+<div class="site-pwa-tabs" role="tablist">
 	<button type="button" role="tab" aria-selected="true">My bookings</button>
 	<button type="button" role="tab" aria-selected="false">Book <span class="site-pwa-count">3</span></button>
 </div>
