@@ -40,8 +40,9 @@ final class NoticeSegmentsTest extends WP_UnitTestCase {
 		update_option(
 			Settings::OPTION,
 			array(
-				'access' => 'everyone',
-				'push'   => '1',
+				'access'      => 'everyone',
+				'push'        => '1',
+				'quiet_hours' => '0', // The clock must not hold these messages (#296).
 			)
 		);
 	}

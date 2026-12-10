@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, icon_ground: string, icon_scale: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, lean: bool, app_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int, analytics: bool, analytics_id: string, analytics_default: bool}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, icon_ground: string, icon_scale: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, lean: bool, app_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int, quiet_hours: bool, quiet_start: string, quiet_end: string, analytics: bool, analytics_id: string, analytics_default: bool}
  */
 final class Settings {
 
@@ -106,6 +106,9 @@ final class Settings {
 			'keep_app_sessions'    => false,
 			'push_news_categories' => array(),
 			'notices_per_day'      => self::NOTICES_PER_DAY,
+			'quiet_hours'          => true,
+			'quiet_start'          => Push\Quiet::START,
+			'quiet_end'            => Push\Quiet::END,
 			'analytics'            => false,
 			'analytics_id'         => '',
 			'analytics_default'    => false,
@@ -207,6 +210,9 @@ final class Settings {
 			// Empty sends nothing (#140).
 			'push_news_categories' => self::ids( $input['push_news_categories'] ?? array() ),
 			'notices_per_day'      => self::count( $input['notices_per_day'] ?? null, $defaults['notices_per_day'], self::NOTICES_PER_DAY_MIN, self::NOTICES_PER_DAY_MAX ),
+			'quiet_hours'          => array_key_exists( 'quiet_hours', $input ) ? ! empty( $input['quiet_hours'] ) : $defaults['quiet_hours'],
+			'quiet_start'          => self::time( $input['quiet_start'] ?? null, $defaults['quiet_start'] ),
+			'quiet_end'            => self::time( $input['quiet_end'] ?? null, $defaults['quiet_end'] ),
 			// Off until an administrator turns it on (#216); the ID is kept
 			// only in GA4's shape, so it can be printed into an attribute.
 			'analytics'            => array_key_exists( 'analytics', $input ) ? ! empty( $input['analytics'] ) : $defaults['analytics'],
@@ -353,6 +359,16 @@ final class Settings {
 			return $fallback;
 		}
 		return max( $min, min( $max, (int) $value ) );
+	}
+
+	/**
+	 * A time of day as `HH:MM`, or the fallback.
+	 *
+	 * @param mixed  $value    Raw value.
+	 * @param string $fallback When the value is not a time.
+	 */
+	private static function time( $value, string $fallback ): string {
+		return is_string( $value ) && 1 === preg_match( '/^(?:[01]\d|2[0-3]):[0-5]\d$/', $value ) ? $value : $fallback;
 	}
 
 	/**

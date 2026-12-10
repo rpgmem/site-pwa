@@ -703,6 +703,7 @@ do_action(
 			array( 'title' => __( 'Answer', 'my-plugin' ), 'url' => home_url( '/app/s/my-screen/?answer=1' ) ),
 		),
 		'urgent'  => true,                           // Optional: sent at the end of this request, not through WP-Cron (see below).
+		'ttl'     => 10 * MINUTE_IN_SECONDS,         // Optional: how long it is worth sending; past it, it is dropped (see below).
 	),
 	'my_calls'                                       // The kind, declared below.
 );
@@ -726,6 +727,7 @@ add_filter( 'site_pwa_push_types', static function ( array $types ): array {
 - **Up to two buttons** (#245). Each `actions` entry is a plain `title` (cut at 40 characters) and a `url` on this site; an entry without both is dropped, a third is ignored, and the message goes either way. A tap on a button opens its URL, anywhere else on the notification the message's own `url`, and both count as an opening. A browser that shows no buttons (iOS) shows the message alone, so a button is a second door, never the only way to act; the account's notification list keeps the message's `url` only. A button opens a screen: the action happens there, where the person sees what they confirm.
 - **Sending goes through WP-Cron,** so the call returns at once. An account receives it while the app is there for it (testers mode included) and while it wants that kind; a kind nobody declared is always sent.
 - **`urgent` skips the queue for a moment that is over in minutes** (#263), such as a person called to a desk. A message with `'urgent' => true` for at most five accounts (`Dispatch::URGENT_MAX`) is sent on `shutdown` of the same request, after the response is finished where the server allows it (PHP-FPM, LiteSpeed; elsewhere the request waits on the push services), and with the `high` urgency a phone saving battery delivers at once. For more accounts the mark is dropped and the message is queued as usual, so a broadcast never holds a request. Only `true` counts. A Site PWA that predates it ignores the key and queues the message.
+- **Quiet hours hold messages at night, and `ttl` says when one stops mattering** (#296). With the `quiet_hours` setting on (the default, 22:00 to 07:00 in the site's time zone), a message queued inside the window is scheduled for its end instead of now. An `urgent` one still goes at once, but only the first of the night for each account (`Quiet::takeUrgent()`); the rest lose the mark and wait. `ttl`, a whole number of seconds up to `Dispatch::TTL_MAX`, is how long the message is worth sending: one still waiting when it passes is dropped, kept nowhere, and the push service receives the time left as its `TTL` header, so a phone that was off does not show it late either. Without `ttl` a message waits however long the window lasts and the push service keeps it a day. A Site PWA that predates it ignores the key.
 - **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
 - **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.
 

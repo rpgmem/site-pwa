@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Site PWA 1.5.0\n"
+"Project-Id-Version: Site PWA 1.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-09 14:52+0000\n"
+"POT-Creation-Date: 2026-12-10 21:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -136,7 +136,7 @@ msgid "Sorry, you are not allowed to run the diagnostics."
 msgstr ""
 
 #: src/admin/diagnostics.php:450 src/admin/documentation.php:81
-#: src/admin/settings-page.php:1014
+#: src/admin/settings-page.php:1030
 msgid "Diagnostics"
 msgstr ""
 
@@ -191,31 +191,31 @@ msgid "General and access"
 msgstr ""
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:267 src/admin/settings-page.php:984
+#: src/admin/settings-page.php:267 src/admin/settings-page.php:1000
 msgid "Invite links"
 msgstr ""
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:989
+#: src/admin/documentation.php:56 src/admin/settings-page.php:1005
 msgid "Design"
 msgstr ""
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:994
+#: src/admin/documentation.php:61 src/admin/settings-page.php:1010
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr ""
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:999
+#: src/admin/documentation.php:66 src/admin/settings-page.php:1015
 msgid "News and pages"
 msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
-#: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
+#: src/admin/settings-page.php:812 src/admin/settings-page.php:1020
 #: src/app/frame.php:778 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:162
 msgid "Notifications"
 msgstr ""
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:1009
+#: src/admin/documentation.php:76 src/admin/settings-page.php:1025
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr ""
@@ -949,7 +949,7 @@ msgstr ""
 msgid "Banner sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:642 src/settings.php:257
+#: src/admin/settings-page.php:642 src/settings.php:263
 msgid "Faster in the app."
 msgstr ""
 
@@ -961,7 +961,7 @@ msgstr ""
 msgid "Install page sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:649 src/settings.php:265
+#: src/admin/settings-page.php:649 src/settings.php:271
 msgid "Open it faster, straight from your home screen."
 msgstr ""
 
@@ -969,7 +969,7 @@ msgstr ""
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr ""
 
-#: src/admin/settings-page.php:654 src/admin/settings-page.php:905
+#: src/admin/settings-page.php:654 src/admin/settings-page.php:921
 msgid "Install page"
 msgstr ""
 
@@ -1143,51 +1143,71 @@ msgstr ""
 msgid "Tools → App notice"
 msgstr ""
 
-#: src/admin/settings-page.php:890
+#: src/admin/settings-page.php:872
+msgid "Quiet hours"
+msgstr ""
+
+#: src/admin/settings-page.php:878
+msgid "Hold notifications at night"
+msgstr ""
+
+#: src/admin/settings-page.php:881
+msgid "From"
+msgstr ""
+
+#: src/admin/settings-page.php:882
+msgid "to"
+msgstr ""
+
+#: src/admin/settings-page.php:884
+msgid "In the site's time zone. A notification sent in these hours waits until they end; one that has lost its worth by then is dropped. Each person still receives one urgent notification a night, such as being called to a desk; a second one waits with the rest."
+msgstr ""
+
+#: src/admin/settings-page.php:906
 msgid "Save"
 msgstr ""
 
-#: src/admin/settings-page.php:891
+#: src/admin/settings-page.php:907
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr ""
 
-#: src/admin/settings-page.php:894
+#: src/admin/settings-page.php:910
 msgid "Save Changes"
 msgstr ""
 
-#: src/admin/settings-page.php:898
+#: src/admin/settings-page.php:914
 msgid "Quick Navigation"
 msgstr ""
 
-#: src/admin/settings-page.php:902
+#: src/admin/settings-page.php:918
 msgid "The app"
 msgstr ""
 
-#: src/admin/settings-page.php:904
+#: src/admin/settings-page.php:920
 msgid "The app is on at"
 msgstr ""
 
-#: src/admin/settings-page.php:907
+#: src/admin/settings-page.php:923
 msgid "The app is off. Choose who can use it under General."
 msgstr ""
 
-#: src/admin/settings-page.php:979
+#: src/admin/settings-page.php:995
 msgid "General"
 msgstr ""
 
-#: src/admin/settings-page.php:1019
+#: src/admin/settings-page.php:1035
 msgid "Documentation"
 msgstr ""
 
-#: src/admin/settings-page.php:1082
+#: src/admin/settings-page.php:1098
 msgid "Off"
 msgstr ""
 
-#: src/admin/settings-page.php:1083
+#: src/admin/settings-page.php:1099
 msgid "Testers only"
 msgstr ""
 
-#: src/admin/settings-page.php:1084
+#: src/admin/settings-page.php:1100
 msgid "Everyone"
 msgstr ""
 
@@ -1540,7 +1560,7 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
-#: src/push/dispatch.php:349
+#: src/push/dispatch.php:388
 msgid "Notifications work on this device."
 msgstr ""
 
@@ -1904,6 +1924,10 @@ msgid "Each plugin's groups are a picker of two columns: Available, with a filte
 msgstr ""
 
 #: templates/docs/notifications.php:24
+msgid "Quiet hours hold notifications at night, from 22:00 to 07:00 in the site's time zone unless the times are changed: whatever is sent in those hours waits until they end, and one that has lost its worth by then, such as a call to a desk, is dropped. Each person still receives one urgent notification a night; a second one waits with the rest. The test notice is never held."
+msgstr ""
+
+#: templates/docs/notifications.php:25
 msgid "Administrators may send notices, and any role given the site_pwa_send_notices capability. Notices a day sets how many may go out on one day, scheduled ones included. The screen lists the last 50 notices with who sent them and to how many people, never who those people are. In the app it is the Notices kind, which each person can turn off, and every notice stays in More → Notifications."
 msgstr ""
 

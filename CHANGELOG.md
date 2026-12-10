@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Quiet hours hold notifications at night** (#296). On by default, 22:00 to 07:00 in the site's time zone: a message waits for the end of the window, each account still gets one urgent message a night, and a message may carry `ttl`, past which it is dropped and which reaches the push service.
+
 ### Fixed
 
 - **`SitePwa.notify()` asks for permission only inside a tap** (#295). A call with no gesture while the permission was never asked answers `denied` without showing the prompt, which browsers treat as abusive and answer by muting the site's prompts.

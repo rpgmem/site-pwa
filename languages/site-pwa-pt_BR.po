@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-09 14:52+0000\n"
+"POT-Creation-Date: 2026-12-10 21:43+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -135,7 +135,7 @@ msgid "Sorry, you are not allowed to run the diagnostics."
 msgstr "Você não tem permissão para executar o diagnóstico."
 
 #: src/admin/diagnostics.php:450 src/admin/documentation.php:81
-#: src/admin/settings-page.php:1014
+#: src/admin/settings-page.php:1030
 msgid "Diagnostics"
 msgstr "Diagnóstico"
 
@@ -190,31 +190,31 @@ msgid "General and access"
 msgstr "Geral e acesso"
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:267 src/admin/settings-page.php:984
+#: src/admin/settings-page.php:267 src/admin/settings-page.php:1000
 msgid "Invite links"
 msgstr "Links de convite"
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:989
+#: src/admin/documentation.php:56 src/admin/settings-page.php:1005
 msgid "Design"
 msgstr "Design"
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:994
+#: src/admin/documentation.php:61 src/admin/settings-page.php:1010
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr "Instalar"
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:999
+#: src/admin/documentation.php:66 src/admin/settings-page.php:1015
 msgid "News and pages"
 msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
-#: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
+#: src/admin/settings-page.php:812 src/admin/settings-page.php:1020
 #: src/app/frame.php:778 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:162
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:1009
+#: src/admin/documentation.php:76 src/admin/settings-page.php:1025
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr "Uso do app"
@@ -948,7 +948,7 @@ msgstr "Só em celulares e tablets, e nunca dentro do app instalado. O banner le
 msgid "Banner sentence"
 msgstr "Frase do banner"
 
-#: src/admin/settings-page.php:642 src/settings.php:257
+#: src/admin/settings-page.php:642 src/settings.php:263
 msgid "Faster in the app."
 msgstr "Mais rápido no app."
 
@@ -960,7 +960,7 @@ msgstr "Ao lado do nome, no banner do site. Vazio usa o texto padrão."
 msgid "Install page sentence"
 msgstr "Frase da página de instalação"
 
-#: src/admin/settings-page.php:649 src/settings.php:265
+#: src/admin/settings-page.php:649 src/settings.php:271
 msgid "Open it faster, straight from your home screen."
 msgstr "Acesse mais rápido, direto da tela inicial do celular."
 
@@ -968,7 +968,7 @@ msgstr "Acesse mais rápido, direto da tela inicial do celular."
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr "Sob o nome, no alto da página de instalação. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:654 src/admin/settings-page.php:905
+#: src/admin/settings-page.php:654 src/admin/settings-page.php:921
 msgid "Install page"
 msgstr "Página de instalação"
 
@@ -1142,51 +1142,71 @@ msgstr "Quantos avisos podem sair de %s em um dia, incluindo os agendados. Quem 
 msgid "Tools → App notice"
 msgstr "Ferramentas → Aviso do app"
 
-#: src/admin/settings-page.php:890
+#: src/admin/settings-page.php:872
+msgid "Quiet hours"
+msgstr "Horário silencioso"
+
+#: src/admin/settings-page.php:878
+msgid "Hold notifications at night"
+msgstr "Segurar as notificações à noite"
+
+#: src/admin/settings-page.php:881
+msgid "From"
+msgstr "Das"
+
+#: src/admin/settings-page.php:882
+msgid "to"
+msgstr "às"
+
+#: src/admin/settings-page.php:884
+msgid "In the site's time zone. A notification sent in these hours waits until they end; one that has lost its worth by then is dropped. Each person still receives one urgent notification a night, such as being called to a desk; a second one waits with the rest."
+msgstr "No fuso horário do site. Uma notificação enviada nesse horário espera até ele terminar; a que perdeu a validade até lá é descartada. Cada pessoa ainda recebe uma notificação urgente por noite, como ser chamada a um guichê; uma segunda espera com as demais."
+
+#: src/admin/settings-page.php:906
 msgid "Save"
 msgstr "Salvar"
 
-#: src/admin/settings-page.php:891
+#: src/admin/settings-page.php:907
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr "Salva todas as abas do formulário de uma vez; trocar de aba mantém o que você digitou."
 
-#: src/admin/settings-page.php:894
+#: src/admin/settings-page.php:910
 msgid "Save Changes"
 msgstr "Salvar alterações"
 
-#: src/admin/settings-page.php:898
+#: src/admin/settings-page.php:914
 msgid "Quick Navigation"
 msgstr "Navegação Rápida"
 
-#: src/admin/settings-page.php:902
+#: src/admin/settings-page.php:918
 msgid "The app"
 msgstr "O app"
 
-#: src/admin/settings-page.php:904
+#: src/admin/settings-page.php:920
 msgid "The app is on at"
 msgstr "O app está ligado em"
 
-#: src/admin/settings-page.php:907
+#: src/admin/settings-page.php:923
 msgid "The app is off. Choose who can use it under General."
 msgstr "O app está desligado. Escolha quem pode usá-lo em Geral."
 
-#: src/admin/settings-page.php:979
+#: src/admin/settings-page.php:995
 msgid "General"
 msgstr "Geral"
 
-#: src/admin/settings-page.php:1019
+#: src/admin/settings-page.php:1035
 msgid "Documentation"
 msgstr "Documentação"
 
-#: src/admin/settings-page.php:1082
+#: src/admin/settings-page.php:1098
 msgid "Off"
 msgstr "Desligado"
 
-#: src/admin/settings-page.php:1083
+#: src/admin/settings-page.php:1099
 msgid "Testers only"
 msgstr "Somente testadores"
 
-#: src/admin/settings-page.php:1084
+#: src/admin/settings-page.php:1100
 msgid "Everyone"
 msgstr "Aberto a todos"
 
@@ -1539,7 +1559,7 @@ msgstr "iPhone"
 msgid "Computer"
 msgstr "Computador"
 
-#: src/push/dispatch.php:349
+#: src/push/dispatch.php:388
 msgid "Notifications work on this device."
 msgstr "As notificações funcionam neste aparelho."
 
@@ -1903,6 +1923,10 @@ msgid "Each plugin's groups are a picker of two columns: Available, with a filte
 msgstr "Os grupos de cada plugin aparecem num seletor de duas colunas: Disponível, com um filtro, e Selecionado. Clique nos grupos para marcá-los e mova-os com as setas, ou dê um duplo clique em um deles. Um grupo dentro de outro vai junto com ele, e o plugin pode mostrar a cor de cada grupo e quantas pessoas ele reúne."
 
 #: templates/docs/notifications.php:24
+msgid "Quiet hours hold notifications at night, from 22:00 to 07:00 in the site's time zone unless the times are changed: whatever is sent in those hours waits until they end, and one that has lost its worth by then, such as a call to a desk, is dropped. Each person still receives one urgent notification a night; a second one waits with the rest. The test notice is never held."
+msgstr "O horário silencioso segura as notificações à noite, das 22:00 às 07:00 no fuso horário do site, a menos que os horários sejam alterados: o que for enviado nesse horário espera até ele terminar, e o que perder a validade até lá, como uma chamada a um guichê, é descartado. Cada pessoa ainda recebe uma notificação urgente por noite; uma segunda espera com as demais. O aviso de teste nunca é segurado."
+
+#: templates/docs/notifications.php:25
 msgid "Administrators may send notices, and any role given the site_pwa_send_notices capability. Notices a day sets how many may go out on one day, scheduled ones included. The screen lists the last 50 notices with who sent them and to how many people, never who those people are. In the app it is the Notices kind, which each person can turn off, and every notice stays in More → Notifications."
 msgstr "Administradores podem enviar avisos, assim como qualquer perfil que receba a capacidade site_pwa_send_notices. Avisos por dia define quantos podem sair em um dia, incluindo os agendados. A tela lista os últimos 50 avisos com quem os enviou e para quantas pessoas, nunca quem são essas pessoas. No app é o tipo Avisos, que cada pessoa pode desligar, e todo aviso fica em Mais → Notificações."
 
