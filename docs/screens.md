@@ -344,7 +344,7 @@ window.SitePwa && window.SitePwa.notify( {
 } );
 ```
 
-- The browser's permission is the person's consent. The first call asks for it, so make the first call inside a tap, such as the one that opens a shift. `denied` comes back when the person or the browser refuses.
+- The browser's permission is the person's consent. Only a call made inside a tap asks for it (#295), such as the one that opens a shift; a call made with no tap while the permission was never asked answers `denied` without asking, because a prompt nobody asked for makes the browser mute the whole site's prompts. Once granted, any call shows. `denied` comes back when the person or the browser refuses.
 - Each person can turn notifications from screens off on their device under More → Preferences → This device. The helper then answers `denied` without asking, so a plugin never needs a switch of its own.
 - The notification goes through the page's service worker where there is one, because Android shows no page notification, and a tap opens `url`. Without a worker, the page shows it itself, and a click focuses the window and goes to `url`.
 - A browser without notifications answers `unsupported`, and `supports( 'notify' )` says so beforehand. Never make it the only signal: the screen still shows what changed.
