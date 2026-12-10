@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **`SitePwa.scan()` takes the camera's side** (#282). `facing: 'user'` asks for the front camera, for a totem facing the public; the default stays the rear one. A tablet that opens the other camera although one side was asked is corrected by the camera's name, then by the exact side.
 - **The camera dialog can switch cameras** (#284). `SitePwa.scan( { switchable: true } )` shows a button, only on a device with two cameras or more, that turns to the next one for that scan; it is off by default, and the next scan opens the side asked again.
+- **Shared components for the screens plugins draw** (#286). An empty state, a date block, status labels, rows, a highlight card, a collapsible group, segmented tabs, number tiles, a search field and a section label, drawn with the app's tokens so dark and high contrast follow; `docs/screens.md` "Drawing a screen" shows the markup.
 
 ## [1.5.0] (2026-12-07) — `30a51f5`
 
