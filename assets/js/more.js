@@ -26,7 +26,7 @@
 	var SIZES = [ '100', '115', '130', '150' ];
 	var READ_KEY = 'site-pwa-read-aloud';
 
-	/** The switches of This device, read by device.js: `0` is off, absent is on. */
+	/** The switches of Permissions (and Notifications from screens), read by device.js: `0` is off, absent is on. */
 	var VIBRATE_KEY = 'site-pwa-vibrate';
 	var NOTIFY_KEY = 'site-pwa-notify';
 	var LOCATE_KEY = 'site-pwa-locate';
@@ -185,7 +185,7 @@
 	}
 
 	/**
-	 * A switch of This device (#229, #233): on unless this device stored
+	 * A switch of Permissions or Notifications from screens (#229, #233): on unless this device stored
 	 * `0`, read by device.js. The switch, and its section, show only where
 	 * the phone can do what it turns off, so an iPhone gets no Vibration.
 	 *
@@ -201,12 +201,14 @@
 			return false;
 		}
 		var row = input.closest( 'label' );
-		var section = input.closest( '[data-site-pwa-device-prefs]' );
+		// Every group around the switch, the Notifications section included where it holds only this one (#299).
+		var group = input.closest( '[data-site-pwa-device-prefs]' );
 		if ( row ) {
 			row.hidden = false;
 		}
-		if ( section ) {
-			section.hidden = false;
+		while ( group ) {
+			group.hidden = false;
+			group = group.parentElement ? group.parentElement.closest( '[data-site-pwa-device-prefs]' ) : null;
 		}
 		try {
 			input.checked = ! storage || '0' !== storage.getItem( key );

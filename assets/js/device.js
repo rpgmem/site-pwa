@@ -741,7 +741,7 @@
 
 		/**
 		 * Whether the person turned a helper off on this device, under
-		 * More → Preferences → This device.
+		 * More → Preferences → Permissions.
 		 *
 		 * @param {string} key The switch's storage key.
 		 * @return {boolean} Whether it is off.

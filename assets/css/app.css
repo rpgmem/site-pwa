@@ -1281,6 +1281,14 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 /* A block inside a Preferences section (#131): the app's push panel and
    the blocks plugins add with `parent`, each under its own heading. */
+/* One line under a section's heading, said once for every switch in it (#299). */
+.site-pwa-section-note {
+	margin: -4px 0 0;
+	padding: 0 4px;
+	color: var(--site-pwa-muted);
+	font-size: max(13px, 0.8125rem);
+}
+
 .site-pwa-pref-block {
 	margin: 4px 0 -4px;
 	padding: 0 4px;

@@ -270,7 +270,7 @@ describe( 'Usage statistics (#216)', () => {
 	} );
 } );
 
-describe( 'the switches of This device (#229, #233)', () => {
+describe( 'the switches of Permissions (#229, #233, #299)', () => {
 	const { initDeviceSwitch } = require( '../../assets/js/more.js' );
 	const app = ( ...can ) => ( { supports: ( name ) => can.includes( name ) } );
 
@@ -310,6 +310,16 @@ describe( 'the switches of This device (#229, #233)', () => {
 		expect( buzz.closest( 'label' ).hidden ).toBe( true );
 		expect( where.closest( 'label' ).hidden ).toBe( false );
 		expect( where.closest( 'section' ).hidden ).toBe( false );
+	} );
+
+	it( 'shows every group around the switch, as the Notifications section holding only it (#299)', () => {
+		document.body.innerHTML = '<section data-site-pwa-device-prefs hidden><h2>Notifications</h2>'
+			+ '<div data-site-pwa-device-prefs hidden><label hidden><input type="checkbox" role="switch" data-site-pwa-notify-switch checked></label></div>'
+			+ '</section>';
+		const ask = document.querySelector( '[data-site-pwa-notify-switch]' );
+		expect( initDeviceSwitch( ask, store(), app( 'notify' ), 'notify', 'site-pwa-notify' ) ).toBe( true );
+		expect( ask.closest( 'div' ).hidden ).toBe( false );
+		expect( ask.closest( 'section' ).hidden ).toBe( false );
 	} );
 
 	it( 'is on by default, stores 0 when turned off and forgets it when turned on', () => {
