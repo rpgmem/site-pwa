@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - **`SitePwa.notify()` asks for permission only inside a tap** (#295). A call with no gesture while the permission was never asked answers `denied` without showing the prompt, which browsers treat as abusive and answer by muting the site's prompts.
+- **Screens align text to the start edge; a post's body is justified** (#301). Another plugin's stylesheet could justify the app's interface text, as on Preferences; a post or page now reads justified with hyphenation, except a block aligned in the editor.
 
 ## [1.6.0] (2026-12-10) — `fa13d15`
 
