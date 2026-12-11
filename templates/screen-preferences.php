@@ -3,10 +3,11 @@
  * Preferences, reached from More: the appearance on this device and the
  * screen lock, kept on the device by more.js and lock.js; then Reading, the
  * text size, the contrast (#160) and the Read aloud switch, kept on the
- * device by more.js; then This device, the Vibration (#229), Location
- * (#233), Motion sensors (#235) and Microphone level (#237) switches, each shown only where the phone can do it; then one Notifications section, the push panel first
- * and the blocks plugins add
- * to it after; then the sections other plugins add through
+ * device by more.js; then Permissions, the Vibration (#229), Location
+ * (#233), Motion sensors (#235) and Microphone level (#237) switches, each
+ * shown only where the phone can do it; then one Notifications section
+ * (#299): the app's notifications, the Notifications from screens switch
+ * (#261) and the blocks plugins add to it; then the sections other plugins add through
  * `site_pwa_preference_sections`, each with the blocks that name it (#131);
  * last, Privacy, the usage statistics switch, while statistics are on (#216).
  *
@@ -115,55 +116,52 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 	</section>
 
-	<?php // This device (#229, #233, #235, #237, #261): more.js shows each switch, and the section, only where the phone can do it; device.js reads them. ?>
+	<?php // Permissions (#229, #233, #235, #237, #299): more.js shows each switch, and the section, only where the phone can do it; device.js reads them. ?>
 	<section class="site-pwa-section" aria-labelledby="site-pwa-pref-device" data-site-pwa-device-prefs hidden>
-		<div class="site-pwa-section-head"><h2 id="site-pwa-pref-device"><?php esc_html_e( 'This device', 'site-pwa' ); ?></h2></div>
+		<div class="site-pwa-section-head"><h2 id="site-pwa-pref-device"><?php esc_html_e( 'Permissions', 'site-pwa' ); ?></h2></div>
+		<p class="site-pwa-section-note"><?php esc_html_e( 'On this device only. While a switch is off, the screens that ask are told no.', 'site-pwa' ); ?></p>
 		<div class="site-pwa-panel site-pwa-preferences">
 			<label class="site-pwa-switch" hidden>
 				<span>
 					<strong><?php esc_html_e( 'Vibration', 'site-pwa' ); ?></strong>
-					<span><?php esc_html_e( 'On this device only. Lets the app and the screens other plugins add vibrate the phone, for example when a code is read.', 'site-pwa' ); ?></span>
+					<span><?php esc_html_e( 'Lets the app and the screens other plugins add vibrate the phone, for example when a code is read.', 'site-pwa' ); ?></span>
 				</span>
 				<input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked>
 			</label>
 			<label class="site-pwa-switch" hidden>
 				<span>
-					<strong><?php esc_html_e( 'Notifications from screens', 'site-pwa' ); ?></strong>
-					<span><?php esc_html_e( 'On this device only. Lets a screen open in the background show a notification, for example a new ticket in an operator\'s queue. The browser asks for permission the first time. While it is off, screens are told no without asking.', 'site-pwa' ); ?></span>
-				</span>
-				<input type="checkbox" role="switch" data-site-pwa-notify-switch checked>
-			</label>
-			<label class="site-pwa-switch" hidden>
-				<span>
 					<strong><?php esc_html_e( 'Location', 'site-pwa' ); ?></strong>
-					<span><?php esc_html_e( 'On this device only. Lets the screens that need it ask for this phone\'s location, after saying why. While it is off, they are told no without asking.', 'site-pwa' ); ?></span>
+					<span><?php esc_html_e( 'Lets the screens that need it ask for this phone\'s location, after saying why.', 'site-pwa' ); ?></span>
 				</span>
 				<input type="checkbox" role="switch" data-site-pwa-locate-switch checked>
 			</label>
 			<label class="site-pwa-switch" hidden>
 				<span>
 					<strong><?php esc_html_e( 'Motion sensors', 'site-pwa' ); ?></strong>
-					<span><?php esc_html_e( 'On this device only. Lets the screens that need it read how this phone moves or tilts, for example to shake it. While it is off, they are told no without asking.', 'site-pwa' ); ?></span>
+					<span><?php esc_html_e( 'Lets the screens that need it read how this phone moves or tilts, for example to shake it.', 'site-pwa' ); ?></span>
 				</span>
 				<input type="checkbox" role="switch" data-site-pwa-motion-switch checked>
 			</label>
 			<label class="site-pwa-switch" hidden>
 				<span>
 					<strong><?php esc_html_e( 'Microphone level', 'site-pwa' ); ?></strong>
-					<span><?php esc_html_e( 'On this device only. Lets the screens that need it measure how loud it is around this phone. The app reads only the level: nothing is recorded or sent. While it is off, they are told no without asking.', 'site-pwa' ); ?></span>
+					<span><?php esc_html_e( 'Lets the screens that need it measure how loud it is around this phone. The app reads only the level: nothing is recorded or sent.', 'site-pwa' ); ?></span>
 				</span>
 				<input type="checkbox" role="switch" data-site-pwa-microphone-switch checked>
 			</label>
 		</div>
 	</section>
 
-	<?php if ( Dispatch::enabled() || array() !== $site_pwa['pref_sections']['notifications'] ) : ?>
-		<section class="site-pwa-section" aria-labelledby="site-pwa-pref-notifications">
-			<div class="site-pwa-section-head"><h2 id="site-pwa-pref-notifications"><?php esc_html_e( 'Notifications', 'site-pwa' ); ?></h2></div>
-	<?php endif; ?>
+	<?php
+	// One Notifications section (#299): the app's notifications, the screens' switch, then the blocks plugins add.
+	// With neither push nor a block, it holds only the screens' switch, so more.js shows it where that switch shows.
+	$site_pwa_notifications_fixed = Dispatch::enabled() || array() !== $site_pwa['pref_sections']['notifications'];
+	?>
+	<section class="site-pwa-section" aria-labelledby="site-pwa-pref-notifications"<?php echo $site_pwa_notifications_fixed ? '' : ' data-site-pwa-device-prefs hidden'; ?>>
+		<div class="site-pwa-section-head"><h2 id="site-pwa-pref-notifications"><?php esc_html_e( 'Notifications', 'site-pwa' ); ?></h2></div>
 	<?php if ( Dispatch::enabled() ) : ?>
-		<?php // Notifications on this device (#117): push.js shows the one state that fits the browser. ?>
-			<h3 class="site-pwa-pref-block" id="site-pwa-pref-push"><?php esc_html_e( 'On this device', 'site-pwa' ); ?></h3>
+		<?php // The app's notifications on this device (#117): push.js shows the one state that fits the browser. ?>
+			<h3 class="site-pwa-pref-block" id="site-pwa-pref-push"><?php esc_html_e( 'App notifications', 'site-pwa' ); ?></h3>
 			<?php /* translators: %d: a number of devices, two or more */ ?>
 			<div class="site-pwa-panel site-pwa-preferences site-pwa-push" data-site-pwa-push data-key="<?php echo esc_attr( Keys::publicKey() ); ?>" data-rest="<?php echo esc_url( rest_url( 'site-pwa/v1/push/' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-sent-none="<?php esc_attr_e( 'The test reached no device. Turn notifications off and on again.', 'site-pwa' ); ?>" data-sent-one="<?php esc_attr_e( 'Test sent. It should appear in a moment.', 'site-pwa' ); ?>" data-sent-many="<?php echo esc_attr( __( 'Test sent to %d devices.', 'site-pwa' ) ); ?>" data-failed="<?php esc_attr_e( 'That did not work. Check the connection and try again.', 'site-pwa' ); ?>" data-saved="<?php esc_attr_e( 'Saved.', 'site-pwa' ); ?>">
 				<p class="site-pwa-muted" data-push-state="wait"><?php esc_html_e( 'Checking this device…', 'site-pwa' ); ?></p>
@@ -198,15 +196,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<p class="site-pwa-lock-status" role="status" aria-live="polite" data-push-status></p>
 			</div>
 	<?php endif; ?>
-	<?php if ( Dispatch::enabled() || array() !== $site_pwa['pref_sections']['notifications'] ) : ?>
+		<?php // Notifications from screens (#261): more.js shows it, with its heading, only where the browser can show one. ?>
+		<div data-site-pwa-device-prefs hidden>
+			<h3 class="site-pwa-pref-block" id="site-pwa-pref-screens"><?php esc_html_e( 'Notifications from screens', 'site-pwa' ); ?></h3>
+			<div class="site-pwa-panel site-pwa-preferences">
+				<label class="site-pwa-switch" hidden>
+					<span>
+						<strong><?php esc_html_e( 'Allow', 'site-pwa' ); ?></strong>
+						<span><?php esc_html_e( 'On this device only. Lets a screen open in the background show a notification, for example a new ticket in an operator\'s queue. The browser asks for permission the first time; while this is off, screens are told no.', 'site-pwa' ); ?></span>
+					</span>
+					<input type="checkbox" role="switch" data-site-pwa-notify-switch checked>
+				</label>
+			</div>
+		</div>
 			<?php foreach ( $site_pwa['pref_sections']['notifications'] as $site_pwa_block ) : ?>
 				<h3 class="site-pwa-pref-block" id="site-pwa-pref-<?php echo esc_attr( $site_pwa_block['id'] ); ?>"><?php echo esc_html( $site_pwa_block['label'] ); ?></h3>
 				<div class="site-pwa-panel site-pwa-preferences site-pwa-pref-section">
 					<?php echo $site_pwa_block['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a registered plugin's own markup, as a screen's render. ?>
 				</div>
 			<?php endforeach; ?>
-		</section>
-	<?php endif; ?>
+	</section>
 
 	<?php foreach ( $site_pwa['pref_sections']['sections'] as $site_pwa_entry ) : ?>
 		<?php $site_pwa_section = $site_pwa_entry['section']; ?>
