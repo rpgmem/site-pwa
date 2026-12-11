@@ -312,6 +312,15 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	outline: none;
 }
 
+/* A screen is interface text, so it starts at the start edge (#301). The
+   frame lets other plugins' stylesheets in, and one that justifies bare
+   paragraphs would otherwise reach the app: the class beats a bare element
+   selector, and `:where()` keeps it from beating a consumer's own class. */
+.site-pwa-main,
+.site-pwa-main :where(p, li, dd, dt, label, figcaption, h1, h2, h3, h4, h5, h6) {
+	text-align: start;
+}
+
 .site-pwa-title {
 	margin: 0 0 16px;
 	font-size: max(28px, 1.75rem);
@@ -842,6 +851,14 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 .site-pwa-content > * {
 	max-width: 100%;
+}
+
+/* A post's body is reading text: justified, with hyphenation in the site's
+   language so a phone-width line keeps even gaps (#301). A block the author
+   aligned in the editor keeps its own alignment. */
+.site-pwa-content :where(p, li):not([class*="has-text-align-"]) {
+	text-align: justify;
+	hyphens: auto;
 }
 
 .site-pwa-content img,
