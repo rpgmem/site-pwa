@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,5 +73,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.6.0 =
-Scan a code with the front camera or switch cameras in the scan dialog, and draw screens with the app\'s shared components: empty states, date blocks, status labels, rows and more, following dark and high contrast. Details in CHANGELOG.md.
+= 1.7.0 =
+Quiet hours hold notifications at night (one urgent message still goes), notifications from screens ask for permission only on a tap, and the app no longer zooms on its own on iOS. Details in CHANGELOG.md.
