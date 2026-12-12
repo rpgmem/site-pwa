@@ -600,11 +600,32 @@ final class FrameTest extends WP_UnitTestCase {
 		// more.js shows the section only where the phone can vibrate (#229).
 		self::assertStringContainsString( '<section class="site-pwa-section" aria-labelledby="site-pwa-pref-device" data-site-pwa-device-prefs hidden>', $html );
 		self::assertStringContainsString( '<input type="checkbox" role="switch" data-site-pwa-vibrate-switch checked>', $html, 'on in the markup: vibration is on until this device turns it off' );
-		self::assertLessThan( strpos( $html, 'site-pwa-pref-device' ), strpos( $html, 'site-pwa-pref-reading' ), 'This device comes after Reading' );
+		self::assertLessThan( strpos( $html, 'site-pwa-pref-device' ), strpos( $html, 'site-pwa-pref-reading' ), 'Permissions comes after Reading' );
 		$device = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' );
 		$more   = (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/more.js' );
 		self::assertStringContainsString( "VIBRATE_KEY = 'site-pwa-vibrate'", $device );
 		self::assertStringContainsString( "VIBRATE_KEY = 'site-pwa-vibrate'", $more, 'the switch and the helper read the same key' );
+	}
+
+	public function test_preferences_name_this_device_once_and_keep_the_screens_switch_in_notifications(): void {
+		$html = $this->screen( 'preferences' );
+		// #299: the section is Permissions, and no heading is named after this device.
+		self::assertStringContainsString( '<h2 id="site-pwa-pref-device">Permissions</h2>', $html );
+		self::assertStringContainsString( '<p class="site-pwa-section-note">On this device only. While a switch is off, the screens that ask are told no.</p>', $html );
+		self::assertStringNotContainsString( '>This device<', $html );
+		self::assertStringNotContainsString( '>On this device<', $html );
+		self::assertSame( 1, substr_count( $html, 'On this device only. Lets' ), 'only the screens switch repeats the note, being outside Permissions' );
+
+		// The screens switch sits in Notifications, in a group more.js shows.
+		$section = (int) strpos( $html, 'id="site-pwa-pref-notifications"' );
+		$group   = (int) strpos( $html, '<div data-site-pwa-device-prefs hidden>' );
+		$notify  = (int) strpos( $html, 'data-site-pwa-notify-switch' );
+		self::assertGreaterThan( 0, $section );
+		self::assertGreaterThan( $section, $group );
+		self::assertGreaterThan( $group, $notify );
+		self::assertLessThan( $section, (int) strpos( $html, 'data-site-pwa-locate-switch' ), 'the permissions come before Notifications' );
+		// With no push and no plugin block, the section holds only the switch, so it waits for more.js too.
+		self::assertMatchesRegularExpression( '/<section class="site-pwa-section" aria-labelledby="site-pwa-pref-notifications" data-site-pwa-device-prefs hidden>/', $html );
 	}
 
 	public function test_preferences_prints_the_location_switch_hidden_and_on(): void {

@@ -192,7 +192,8 @@ final class Inbox {
 	}
 
 	/**
-	 * Erase an account's notices and the mark of what was read.
+	 * Erase an account's notices, the mark of what was read and the night
+	 * its urgent message was spent (#296).
 	 *
 	 * @param string $email The account's email.
 	 * @return array{items_removed: bool, items_retained: bool, messages: list<string>, done: bool}
@@ -204,6 +205,8 @@ final class Inbox {
 			$removed = array() !== self::all( (int) $user->ID );
 			delete_user_meta( (int) $user->ID, self::META );
 			delete_user_meta( (int) $user->ID, self::SEEN );
+			// The night its urgent message was spent (#296).
+			delete_user_meta( (int) $user->ID, Quiet::META );
 		}
 		return array(
 			'items_removed'  => $removed,

@@ -312,6 +312,33 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	outline: none;
 }
 
+/* A screen is interface text, so it starts at the start edge (#301). The
+   frame lets other plugins' stylesheets in, and one that justifies bare
+   paragraphs would otherwise reach the app: the class beats a bare element
+   selector, and `:where()` keeps it from beating a consumer's own class. */
+.site-pwa-main,
+.site-pwa-main :where(p, li, dd, dt, label, figcaption, h1, h2, h3, h4, h5, h6) {
+	text-align: start;
+}
+
+/* Zoom stays the person's (#303). A double tap on a control no longer zooms
+   the page, while pinch zoom and scrolling keep working. */
+html {
+	touch-action: manipulation;
+}
+
+/* A field under 16px makes Safari on iOS zoom in on focus and stay zoomed,
+   so a field on a screen never goes below it (#303). Two classes outrank a
+   consumer's single class or element-plus-class size; `:where()` adds
+   nothing more, and the controls drawn as boxes keep their own size. */
+.site-pwa-app .site-pwa-main :where(
+	input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]),
+	select,
+	textarea
+) {
+	font-size: max(16px, 1rem);
+}
+
 .site-pwa-title {
 	margin: 0 0 16px;
 	font-size: max(28px, 1.75rem);
@@ -844,6 +871,14 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 	max-width: 100%;
 }
 
+/* A post's body is reading text: justified, with hyphenation in the site's
+   language so a phone-width line keeps even gaps (#301). A block the author
+   aligned in the editor keeps its own alignment. */
+.site-pwa-content :where(p, li):not([class*="has-text-align-"]) {
+	text-align: justify;
+	hyphens: auto;
+}
+
 .site-pwa-content img,
 .site-pwa-content video,
 .site-pwa-content iframe {
@@ -1281,6 +1316,14 @@ html:not([data-site-pwa-scheme="light"]) .site-pwa-scheme-dark .site-pwa-header-
 
 /* A block inside a Preferences section (#131): the app's push panel and
    the blocks plugins add with `parent`, each under its own heading. */
+/* One line under a section's heading, said once for every switch in it (#299). */
+.site-pwa-section-note {
+	margin: -4px 0 0;
+	padding: 0 4px;
+	color: var(--site-pwa-muted);
+	font-size: max(13px, 0.8125rem);
+}
+
 .site-pwa-pref-block {
 	margin: 4px 0 -4px;
 	padding: 0 4px;

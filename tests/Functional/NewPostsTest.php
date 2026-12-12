@@ -53,6 +53,7 @@ final class NewPostsTest extends WP_UnitTestCase {
 			array(
 				'access'               => 'everyone',
 				'push'                 => $push ? '1' : '0',
+				'quiet_hours'          => '0', // The clock must not hold these messages (#296).
 				'push_news_categories' => array_map( 'strval', $categories ),
 			)
 		);

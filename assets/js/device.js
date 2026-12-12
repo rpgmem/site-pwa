@@ -741,7 +741,7 @@
 
 		/**
 		 * Whether the person turned a helper off on this device, under
-		 * More → Preferences → This device.
+		 * More → Preferences → Permissions.
 		 *
 		 * @param {string} key The switch's storage key.
 		 * @return {boolean} Whether it is off.
@@ -840,7 +840,9 @@
 		/**
 		 * Show a notification from the page itself (#261), for a screen open
 		 * in the background: the person's consent is the browser's permission,
-		 * asked on the first call (so a call inside a tap counts), and the
+		 * asked on the first call made inside a tap (#295). Without a gesture it
+		 * answers `denied` without asking, because a prompt nobody asked for
+		 * makes the browser treat the whole site's prompts as abusive. The
 		 * Notifications from screens switch (More → Preferences) answers
 		 * `denied` without asking. It goes through the page's service worker
 		 * where there is one, because Android shows no `new Notification`.
@@ -859,9 +861,12 @@
 					throw refusal( ERRORS.DENIED );
 				}
 				var Note = env.Notification;
-				var asked = 'default' === Note.permission && 'function' === typeof Note.requestPermission
-					? Note.requestPermission()
-					: Note.permission;
+				var ask = 'default' === Note.permission && 'function' === typeof Note.requestPermission;
+				var activation = ( env.navigator || {} ).userActivation;
+				if ( ask && activation && ! activation.isActive ) {
+					throw refusal( ERRORS.DENIED );
+				}
+				var asked = ask ? Note.requestPermission() : Note.permission;
 				var url = sameSite( given.url );
 				var options = { body: plainText( given.body, NOTIFY_BODY_MAX ), data: url ? { url: url } : {} };
 				if ( 'string' === typeof given.tag && '' !== given.tag ) {

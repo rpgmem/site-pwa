@@ -43,6 +43,8 @@ delete_metadata( 'user', 0, 'site_pwa_push_types', '', true );
 // The notices kept for More → Notifications, and when it was last opened (#145).
 delete_metadata( 'user', 0, 'site_pwa_inbox', '', true );
 delete_metadata( 'user', 0, 'site_pwa_inbox_seen', '', true );
+// The night each account's urgent message was spent in quiet hours (#296).
+delete_metadata( 'user', 0, 'site_pwa_urgent_night', '', true );
 // The mark of a post already announced (#140).
 delete_post_meta_by_key( '_site_pwa_announced' );
 delete_site_transient( 'site_pwa_github_update' );

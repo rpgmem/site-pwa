@@ -95,9 +95,10 @@ final class PushTest extends WP_UnitTestCase {
 		update_option(
 			Settings::OPTION,
 			array(
-				'access'     => $access,
-				'push'       => $push ? '1' : '0',
-				'short_name' => 'Viva',
+				'access'      => $access,
+				'push'        => $push ? '1' : '0',
+				'quiet_hours' => '0', // The clock must not hold these messages (#296).
+				'short_name'  => 'Viva',
 			)
 		);
 	}
@@ -428,6 +429,9 @@ final class PushTest extends WP_UnitTestCase {
 		self::assertMatchesRegularExpression( '/data-push-type="calls"\s+checked/', $html );
 		self::assertDoesNotMatchRegularExpression( '/data-push-type="news"\s+checked/', $html );
 		self::assertStringContainsString( 'Emails keep arriving either way.', $html );
+		self::assertStringContainsString( '<h3 class="site-pwa-pref-block" id="site-pwa-pref-push">App notifications</h3>', $html );
+		self::assertStringContainsString( '<section class="site-pwa-section" aria-labelledby="site-pwa-pref-notifications">', $html, 'with push on, the section shows by itself' );
+		self::assertLessThan( strpos( $html, 'data-site-pwa-notify-switch' ), strpos( $html, 'data-site-pwa-push' ), 'the app notifications come before the screens switch (#299)' );
 
 		$this->settings( false );
 		self::assertStringNotContainsString( 'data-site-pwa-push', Frame::render( 'preferences' ) );

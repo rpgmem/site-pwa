@@ -38,7 +38,12 @@ use SitePwa\Settings;
  * minutes, such as a person called to a desk; a larger audience is queued as
  * usual and loses the mark, so no consumer can hold a request on a broadcast.
  *
- * @phpstan-type Message array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>, urgent?: true}
+ * During quiet hours (#296, {@see Quiet}) a message waits for the end of the
+ * window; only the first urgent message of the night for each account goes
+ * at once. A message may carry `ttl`, the seconds it is worth sending: one
+ * held past it is dropped, and the push service is told to drop it too.
+ *
+ * @phpstan-type Message array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>, urgent?: true, ttl?: int}
  */
 final class Dispatch {
 
@@ -72,6 +77,12 @@ final class Dispatch {
 	public const URGENT_MAX = 5;
 
 	/**
+	 * The longest `ttl` a message may carry, in seconds: about what push
+	 * services keep a message for (#296).
+	 */
+	public const TTL_MAX = 28 * DAY_IN_SECONDS;
+
+	/**
 	 * The urgent messages of this request, sent on `shutdown`.
 	 *
 	 * @var list<array{0: list<int>, 1: Message, 2: string}>
@@ -98,11 +109,12 @@ final class Dispatch {
 	 * URL (the app's home otherwise), a tag, and the count for the app's icon
 	 * when the consumer gives one (`badge`, a whole number, #141), up to
 	 * `ACTIONS_MAX` buttons (`actions`, each a plain title and a same-site
-	 * URL, #245), and the `urgent` mark when it is exactly true (#263); null
-	 * without a title.
+	 * URL, #245), the `urgent` mark when it is exactly true (#263), and the
+	 * `ttl` in seconds when it is a positive whole number, up to `TTL_MAX`
+	 * (#296); null without a title.
 	 *
 	 * @param mixed $message The consumer's message.
-	 * @return array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>, urgent?: true}|null
+	 * @return array{title: string, body: string, url: string, tag: string, image?: string, badge?: int, actions?: list<array{title: string, url: string}>, urgent?: true, ttl?: int}|null
 	 */
 	public static function message( $message ): ?array {
 		if ( ! is_array( $message ) ) {
@@ -132,6 +144,9 @@ final class Dispatch {
 		}
 		if ( true === ( $message['urgent'] ?? null ) ) {
 			$sent['urgent'] = true;
+		}
+		if ( is_int( $message['ttl'] ?? null ) && $message['ttl'] > 0 ) {
+			$sent['ttl'] = min( $message['ttl'], self::TTL_MAX );
 		}
 		return $sent;
 	}
@@ -191,24 +206,38 @@ final class Dispatch {
 		if ( ! self::enabled() || array() === $ids || null === $sent ) {
 			return false;
 		}
-		$type = sanitize_key( (string) $type );
+		$type  = sanitize_key( (string) $type );
+		$now   = time();
+		$quiet = Quiet::active( $now );
+		if ( isset( $sent['ttl'] ) ) {
+			// Kept as a moment: run() drops the message once it has passed.
+			$sent['expires'] = $now + $sent['ttl'];
+		}
 		if ( isset( $sent['urgent'] ) ) {
 			if ( count( $ids ) <= self::URGENT_MAX ) {
-				if ( array() === self::$urgent ) {
-					// `shutdown` runs after WordPress has flushed its output
-					// buffers (priority 1); last, so every other callback that
-					// writes to the response has written.
-					add_action( 'shutdown', array( self::class, 'flush' ), PHP_INT_MAX );
+				// During quiet hours each account has one urgent message a
+				// night (#296); the others wait with everything else.
+				$now_ids = $quiet ? array_values( array_filter( $ids, static fn( int $id ): bool => Quiet::takeUrgent( $id, $now ) ) ) : $ids;
+				if ( array() !== $now_ids ) {
+					if ( array() === self::$urgent ) {
+						// `shutdown` runs after WordPress has flushed its output
+						// buffers (priority 1); last, so every other callback that
+						// writes to the response has written.
+						add_action( 'shutdown', array( self::class, 'flush' ), PHP_INT_MAX );
+					}
+					self::$urgent[] = array( $now_ids, $sent, $type );
 				}
-				self::$urgent[] = array( $ids, $sent, $type );
-				return true;
+				$ids = array_values( array_diff( $ids, $now_ids ) );
+				if ( array() === $ids ) {
+					return true;
+				}
 			}
 			unset( $sent['urgent'] );
 		}
 		// The unique id keeps WordPress from dropping a second identical
 		// message within ten minutes as a duplicate event.
 		$sent['id'] = wp_generate_uuid4();
-		return true === wp_schedule_single_event( time(), self::CRON, array( $ids, $sent, $type ) );
+		return true === wp_schedule_single_event( $quiet ? Quiet::endsAt( $now ) : $now, self::CRON, array( $ids, $sent, $type ) );
 	}
 
 	/**
@@ -250,9 +279,19 @@ final class Dispatch {
 	 * @param string $type    Its kind.
 	 */
 	public static function run( $users, $message = array(), $type = '' ): void {
-		$sent = self::message( $message );
+		$expires = is_array( $message ) && is_int( $message['expires'] ?? null ) ? $message['expires'] : 0;
+		$sent    = self::message( $message );
 		if ( null === $sent || ! self::enabled() ) {
 			return;
+		}
+		if ( $expires > 0 ) {
+			// A message held past its worth is never sent (#296); one still
+			// worth sending tells the push service how long it has left.
+			$left = $expires - time();
+			if ( $left <= 0 ) {
+				return;
+			}
+			$sent['ttl'] = min( $left, self::TTL_MAX );
 		}
 		foreach ( (array) $users as $user ) {
 			// Kept for the account's list first (#145), so a notice reaches
@@ -294,7 +333,7 @@ final class Dispatch {
 		$accepted = 0;
 		$urgency  = isset( $message['urgent'] ) ? 'high' : 'normal';
 		foreach ( Subscriptions::all( $user ) as $subscription ) {
-			$result = Sender::send( $subscription, $payload, $urgency );
+			$result = Sender::send( $subscription, $payload, $urgency, $message['ttl'] ?? Sender::TTL );
 			if ( $result['gone'] ) {
 				Subscriptions::remove( $user, $subscription['endpoint'] );
 			} elseif ( $result['status'] >= 200 && $result['status'] < 300 ) {

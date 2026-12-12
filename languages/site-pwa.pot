@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Site PWA 1.5.0\n"
+"Project-Id-Version: Site PWA 1.6.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-09 14:52+0000\n"
+"POT-Creation-Date: 2026-12-11 09:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -136,7 +136,7 @@ msgid "Sorry, you are not allowed to run the diagnostics."
 msgstr ""
 
 #: src/admin/diagnostics.php:450 src/admin/documentation.php:81
-#: src/admin/settings-page.php:1014
+#: src/admin/settings-page.php:1030
 msgid "Diagnostics"
 msgstr ""
 
@@ -191,31 +191,31 @@ msgid "General and access"
 msgstr ""
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:267 src/admin/settings-page.php:984
+#: src/admin/settings-page.php:267 src/admin/settings-page.php:1000
 msgid "Invite links"
 msgstr ""
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:989
+#: src/admin/documentation.php:56 src/admin/settings-page.php:1005
 msgid "Design"
 msgstr ""
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:994
+#: src/admin/documentation.php:61 src/admin/settings-page.php:1010
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr ""
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:999
+#: src/admin/documentation.php:66 src/admin/settings-page.php:1015
 msgid "News and pages"
 msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:809
-#: src/admin/settings-page.php:812 src/admin/settings-page.php:1004
+#: src/admin/settings-page.php:812 src/admin/settings-page.php:1020
 #: src/app/frame.php:778 templates/screen-more.php:44
-#: templates/screen-notifications.php:19 templates/screen-preferences.php:162
+#: templates/screen-notifications.php:19 templates/screen-preferences.php:161
 msgid "Notifications"
 msgstr ""
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:1009
+#: src/admin/documentation.php:76 src/admin/settings-page.php:1025
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr ""
@@ -236,7 +236,7 @@ msgstr ""
 msgid "Other plugins"
 msgstr ""
 
-#: src/admin/documentation.php:106 templates/screen-preferences.php:230
+#: src/admin/documentation.php:106 templates/screen-preferences.php:239
 msgid "Privacy"
 msgstr ""
 
@@ -949,7 +949,7 @@ msgstr ""
 msgid "Banner sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:642 src/settings.php:257
+#: src/admin/settings-page.php:642 src/settings.php:263
 msgid "Faster in the app."
 msgstr ""
 
@@ -961,7 +961,7 @@ msgstr ""
 msgid "Install page sentence"
 msgstr ""
 
-#: src/admin/settings-page.php:649 src/settings.php:265
+#: src/admin/settings-page.php:649 src/settings.php:271
 msgid "Open it faster, straight from your home screen."
 msgstr ""
 
@@ -969,7 +969,7 @@ msgstr ""
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr ""
 
-#: src/admin/settings-page.php:654 src/admin/settings-page.php:905
+#: src/admin/settings-page.php:654 src/admin/settings-page.php:921
 msgid "Install page"
 msgstr ""
 
@@ -1143,51 +1143,71 @@ msgstr ""
 msgid "Tools → App notice"
 msgstr ""
 
-#: src/admin/settings-page.php:890
+#: src/admin/settings-page.php:872
+msgid "Quiet hours"
+msgstr ""
+
+#: src/admin/settings-page.php:878
+msgid "Hold notifications at night"
+msgstr ""
+
+#: src/admin/settings-page.php:881
+msgid "From"
+msgstr ""
+
+#: src/admin/settings-page.php:882
+msgid "to"
+msgstr ""
+
+#: src/admin/settings-page.php:884
+msgid "In the site's time zone. A notification sent in these hours waits until they end; one that has lost its worth by then is dropped. Each person still receives one urgent notification a night, such as being called to a desk; a second one waits with the rest."
+msgstr ""
+
+#: src/admin/settings-page.php:906
 msgid "Save"
 msgstr ""
 
-#: src/admin/settings-page.php:891
+#: src/admin/settings-page.php:907
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr ""
 
-#: src/admin/settings-page.php:894
+#: src/admin/settings-page.php:910
 msgid "Save Changes"
 msgstr ""
 
-#: src/admin/settings-page.php:898
+#: src/admin/settings-page.php:914
 msgid "Quick Navigation"
 msgstr ""
 
-#: src/admin/settings-page.php:902
+#: src/admin/settings-page.php:918
 msgid "The app"
 msgstr ""
 
-#: src/admin/settings-page.php:904
+#: src/admin/settings-page.php:920
 msgid "The app is on at"
 msgstr ""
 
-#: src/admin/settings-page.php:907
+#: src/admin/settings-page.php:923
 msgid "The app is off. Choose who can use it under General."
 msgstr ""
 
-#: src/admin/settings-page.php:979
+#: src/admin/settings-page.php:995
 msgid "General"
 msgstr ""
 
-#: src/admin/settings-page.php:1019
+#: src/admin/settings-page.php:1035
 msgid "Documentation"
 msgstr ""
 
-#: src/admin/settings-page.php:1082
+#: src/admin/settings-page.php:1098
 msgid "Off"
 msgstr ""
 
-#: src/admin/settings-page.php:1083
+#: src/admin/settings-page.php:1099
 msgid "Testers only"
 msgstr ""
 
-#: src/admin/settings-page.php:1084
+#: src/admin/settings-page.php:1100
 msgid "Everyone"
 msgstr ""
 
@@ -1420,7 +1440,7 @@ msgid "More"
 msgstr ""
 
 #: src/app/frame.php:774 templates/screen-more.php:36
-#: templates/screen-preferences.php:30 templates/screen-preferences.php:32
+#: templates/screen-preferences.php:31 templates/screen-preferences.php:33
 msgid "Preferences"
 msgstr ""
 
@@ -1477,7 +1497,7 @@ msgstr ""
 msgid "The app no longer locks on this phone."
 msgstr ""
 
-#: src/app/lock.php:118 templates/screen-preferences.php:57
+#: src/app/lock.php:118 templates/screen-preferences.php:58
 msgid "Required for your account: it cannot be turned off."
 msgstr ""
 
@@ -1507,8 +1527,8 @@ msgstr ""
 msgid "Always dark"
 msgstr ""
 
-#: src/app/screens.php:277 templates/screen-preferences.php:43
-#: templates/screen-preferences.php:98
+#: src/app/screens.php:277 templates/screen-preferences.php:44
+#: templates/screen-preferences.php:99
 msgid "Automatic"
 msgstr ""
 
@@ -1540,7 +1560,7 @@ msgstr ""
 msgid "Computer"
 msgstr ""
 
-#: src/push/dispatch.php:349
+#: src/push/dispatch.php:388
 msgid "Notifications work on this device."
 msgstr ""
 
@@ -1571,7 +1591,7 @@ msgid "Role: %s"
 msgstr ""
 
 #: src/push/subscriptions.php:54 src/push/subscriptions.php:68
-#: src/push/subscriptions.php:89
+#: src/push/subscriptions.php:89 templates/screen-preferences.php:164
 msgid "App notifications"
 msgstr ""
 
@@ -1776,30 +1796,26 @@ msgid "Under More → Preferences → Reading, each person chooses the text size
 msgstr ""
 
 #: templates/docs/how-it-works.php:19
-msgid "Under More → Preferences → This device, a Vibration switch, on by default, lets each person stop the app and the screens other plugins add from vibrating their phone. It shows only on a phone that can vibrate, so not on an iPhone, and the choice stays on the phone."
+msgid "Under More → Preferences → Permissions, a Vibration switch, on by default, lets each person stop the app and the screens other plugins add from vibrating their phone. It shows only on a phone that can vibrate, so not on an iPhone, and the choice stays on the phone."
 msgstr ""
 
 #: templates/docs/how-it-works.php:20
-msgid "The same section has Notifications from screens, on by default: it lets a screen open in the background, such as an operator's queue, show a notification. The browser asks for permission the first time, and the switch shows only where the browser can show notifications."
-msgstr ""
-
-#: templates/docs/how-it-works.php:21
 msgid "A screen that needs the phone's location first says why in the app's own words, and only then lets the phone ask. The Location switch in the same section, on by default, makes the app answer no to every screen without asking. The app keeps no position and sends none to the site; a screen that uses one says so itself."
 msgstr ""
 
-#: templates/docs/how-it-works.php:22
+#: templates/docs/how-it-works.php:21
 msgid "The Motion sensors switch in the same section, on by default, does the same for the screens that read how the phone moves or tilts: off, they are told no without asking. On an iPhone the phone asks once for every screen."
 msgstr ""
 
-#: templates/docs/how-it-works.php:23
+#: templates/docs/how-it-works.php:22
 msgid "The Microphone level switch does the same for the screens that measure how loud it is around the phone. They receive the level only: the app records nothing, keeps nothing and sends nothing, and the microphone stops as soon as the app goes out of sight."
 msgstr ""
 
-#: templates/docs/how-it-works.php:24
+#: templates/docs/how-it-works.php:23
 msgid "The same section offers the contrast: Automatic follows the phone's own \"Increase contrast\" setting, High draws black on white, or white on black in the dark theme, with thicker borders and a marked focus, and Normal keeps the usual colours. The site's accent stays, darkened until it reads at 7:1. It stays on the phone too, and the pages shown without a connection or while the site is down follow it, with the text size and the appearance."
 msgstr ""
 
-#: templates/docs/how-it-works.php:25
+#: templates/docs/how-it-works.php:24
 msgid "On a phone that supports it, a long press on the installed app's icon offers shortcuts to the screens in the bottom bar that anyone signed in may open, then News; and the icon can show a count of what is waiting, which other plugins provide."
 msgstr ""
 
@@ -1876,7 +1892,7 @@ msgid "On an iPhone, notifications need the app installed on the home screen. Se
 msgstr ""
 
 #: templates/docs/notifications.php:17
-msgid "In the app, More → Preferences shows one Notifications section: On this device first, where each person turns notifications on, sends a test and picks the kinds, then the blocks other plugins add to it, such as their e-mail options."
+msgid "In the app, More → Preferences shows one Notifications section: App notifications first, where each person turns notifications on for this device, sends a test and picks the kinds; then Notifications from screens, on by default, which lets a screen open in the background, such as an operator's queue, show a notification (the browser asks for permission the first time, and the switch shows only where the browser can show one); then the blocks other plugins add, such as their e-mail options."
 msgstr ""
 
 #: templates/docs/notifications.php:18
@@ -1904,6 +1920,10 @@ msgid "Each plugin's groups are a picker of two columns: Available, with a filte
 msgstr ""
 
 #: templates/docs/notifications.php:24
+msgid "Quiet hours hold notifications at night, from 22:00 to 07:00 in the site's time zone unless the times are changed: whatever is sent in those hours waits until they end, and one that has lost its worth by then, such as a call to a desk, is dropped. Each person still receives one urgent notification a night; a second one waits with the rest. The test notice is never held."
+msgstr ""
+
+#: templates/docs/notifications.php:25
 msgid "Administrators may send notices, and any role given the site_pwa_send_notices capability. Notices a day sets how many may go out on one day, scheduled ones included. The screen lists the last 50 notices with who sent them and to how many people, never who those people are. In the app it is the Notices kind, which each person can turn off, and every notice stays in More → Notifications."
 msgstr ""
 
@@ -2345,7 +2365,7 @@ msgstr ""
 msgid "Tap Share in Safari’s toolbar."
 msgstr ""
 
-#: templates/screen-home.php:173 templates/screen-preferences.php:168
+#: templates/screen-home.php:173 templates/screen-preferences.php:166
 msgid "That did not work. Check the connection and try again."
 msgstr ""
 
@@ -2435,189 +2455,193 @@ msgstr ""
 msgid "Share"
 msgstr ""
 
-#: templates/screen-preferences.php:36
+#: templates/screen-preferences.php:37
 msgid "Appearance"
 msgstr ""
 
-#: templates/screen-preferences.php:37
+#: templates/screen-preferences.php:38
 msgid "On this device only. Automatic follows the phone."
 msgstr ""
 
-#: templates/screen-preferences.php:44
+#: templates/screen-preferences.php:45
 msgid "Dark"
 msgstr ""
 
-#: templates/screen-preferences.php:45
+#: templates/screen-preferences.php:46
 msgid "Light"
 msgstr ""
 
-#: templates/screen-preferences.php:55
+#: templates/screen-preferences.php:56
 msgid "Lock with the phone's screen lock"
 msgstr ""
 
-#: templates/screen-preferences.php:56
+#: templates/screen-preferences.php:57
 msgid "Fingerprint, face or the phone's PIN when the app opens, and when it comes back after a few seconds away."
 msgstr ""
 
-#: templates/screen-preferences.php:67
+#: templates/screen-preferences.php:68
 msgid "Reading"
 msgstr ""
 
-#: templates/screen-preferences.php:71
+#: templates/screen-preferences.php:72
 msgid "Text size"
 msgstr ""
 
-#: templates/screen-preferences.php:72
+#: templates/screen-preferences.php:73
 msgid "On this device only. It also applies to the screens other plugins add."
 msgstr ""
 
-#: templates/screen-preferences.php:78 templates/screen-preferences.php:100
+#: templates/screen-preferences.php:79 templates/screen-preferences.php:101
 msgid "Normal"
 msgstr ""
 
-#: templates/screen-preferences.php:79
+#: templates/screen-preferences.php:80
 msgid "Large"
 msgstr ""
 
-#: templates/screen-preferences.php:80
+#: templates/screen-preferences.php:81
 msgid "Larger"
 msgstr ""
 
-#: templates/screen-preferences.php:81
+#: templates/screen-preferences.php:82
 msgid "Largest"
 msgstr ""
 
-#: templates/screen-preferences.php:91
+#: templates/screen-preferences.php:92
 msgid "Contrast"
 msgstr ""
 
-#: templates/screen-preferences.php:92
+#: templates/screen-preferences.php:93
 msgid "On this device only. High draws black on white, or white on black in the dark theme, with thicker borders. Automatic follows the phone's own setting."
 msgstr ""
 
-#: templates/screen-preferences.php:99
+#: templates/screen-preferences.php:100
 msgid "High"
 msgstr ""
 
-#: templates/screen-preferences.php:110
+#: templates/screen-preferences.php:111
 msgid "Read aloud button"
 msgstr ""
 
-#: templates/screen-preferences.php:111
+#: templates/screen-preferences.php:112
 msgid "On this device only. Shows a button that reads posts and pages aloud with the phone's own voice, when it has one in the site's language."
 msgstr ""
 
-#: templates/screen-preferences.php:120
-msgid "This device"
+#: templates/screen-preferences.php:121
+msgid "Permissions"
 msgstr ""
 
-#: templates/screen-preferences.php:124
+#: templates/screen-preferences.php:122
+msgid "On this device only. While a switch is off, the screens that ask are told no."
+msgstr ""
+
+#: templates/screen-preferences.php:126
 msgid "Vibration"
 msgstr ""
 
-#: templates/screen-preferences.php:125
-msgid "On this device only. Lets the app and the screens other plugins add vibrate the phone, for example when a code is read."
+#: templates/screen-preferences.php:127
+msgid "Lets the app and the screens other plugins add vibrate the phone, for example when a code is read."
 msgstr ""
 
-#: templates/screen-preferences.php:131
-msgid "Notifications from screens"
-msgstr ""
-
-#: templates/screen-preferences.php:132
-msgid "On this device only. Lets a screen open in the background show a notification, for example a new ticket in an operator's queue. The browser asks for permission the first time. While it is off, screens are told no without asking."
-msgstr ""
-
-#: templates/screen-preferences.php:138
+#: templates/screen-preferences.php:133
 msgid "Location"
 msgstr ""
 
-#: templates/screen-preferences.php:139
-msgid "On this device only. Lets the screens that need it ask for this phone's location, after saying why. While it is off, they are told no without asking."
+#: templates/screen-preferences.php:134
+msgid "Lets the screens that need it ask for this phone's location, after saying why."
 msgstr ""
 
-#: templates/screen-preferences.php:145
+#: templates/screen-preferences.php:140
 msgid "Motion sensors"
 msgstr ""
 
-#: templates/screen-preferences.php:146
-msgid "On this device only. Lets the screens that need it read how this phone moves or tilts, for example to shake it. While it is off, they are told no without asking."
+#: templates/screen-preferences.php:141
+msgid "Lets the screens that need it read how this phone moves or tilts, for example to shake it."
 msgstr ""
 
-#: templates/screen-preferences.php:152
+#: templates/screen-preferences.php:147
 msgid "Microphone level"
 msgstr ""
 
-#: templates/screen-preferences.php:153
-msgid "On this device only. Lets the screens that need it measure how loud it is around this phone. The app reads only the level: nothing is recorded or sent. While it is off, they are told no without asking."
+#: templates/screen-preferences.php:148
+msgid "Lets the screens that need it measure how loud it is around this phone. The app reads only the level: nothing is recorded or sent."
 msgstr ""
 
 #: templates/screen-preferences.php:166
-msgid "On this device"
-msgstr ""
-
-#: templates/screen-preferences.php:168
 msgid "Saved."
 msgstr ""
 
-#: templates/screen-preferences.php:168
+#: templates/screen-preferences.php:166
 #, php-format
 msgid "Test sent to %d devices."
 msgstr ""
 
-#: templates/screen-preferences.php:168
+#: templates/screen-preferences.php:166
 msgid "Test sent. It should appear in a moment."
 msgstr ""
 
 #. translators: %d: a number of devices, two or more
-#: templates/screen-preferences.php:168
+#: templates/screen-preferences.php:166
 msgid "The test reached no device. Turn notifications off and on again."
 msgstr ""
 
-#: templates/screen-preferences.php:169
+#: templates/screen-preferences.php:167
 msgid "Checking this device…"
 msgstr ""
 
-#: templates/screen-preferences.php:170
+#: templates/screen-preferences.php:168
 msgid "This browser cannot receive notifications from the app."
 msgstr ""
 
-#: templates/screen-preferences.php:171
+#: templates/screen-preferences.php:169
 msgid "On an iPhone, notifications need the app on the home screen. Install it, open it from there, then turn them on here."
 msgstr ""
 
-#: templates/screen-preferences.php:172
+#: templates/screen-preferences.php:170
 msgid "Notifications are blocked for this site in the browser's settings. Allow them there, then come back."
 msgstr ""
 
-#: templates/screen-preferences.php:174
+#: templates/screen-preferences.php:172
 msgid "Get a notice on this device when something needs you. Emails keep arriving either way."
 msgstr ""
 
-#: templates/screen-preferences.php:177
+#: templates/screen-preferences.php:175
 msgid "Turn on notifications"
 msgstr ""
 
-#: templates/screen-preferences.php:181
+#: templates/screen-preferences.php:179
 msgid "Emails keep arriving either way."
 msgstr ""
 
-#: templates/screen-preferences.php:181
+#: templates/screen-preferences.php:179
 msgid "On for this device."
 msgstr ""
 
-#: templates/screen-preferences.php:183
+#: templates/screen-preferences.php:181
 msgid "Send a test"
 msgstr ""
 
-#: templates/screen-preferences.php:184
+#: templates/screen-preferences.php:182
 msgid "Turn off"
 msgstr ""
 
-#: templates/screen-preferences.php:234
+#: templates/screen-preferences.php:201
+msgid "Notifications from screens"
+msgstr ""
+
+#: templates/screen-preferences.php:205
+msgid "Allow"
+msgstr ""
+
+#: templates/screen-preferences.php:206
+msgid "On this device only. Lets a screen open in the background show a notification, for example a new ticket in an operator's queue. The browser asks for permission the first time; while this is off, screens are told no."
+msgstr ""
+
+#: templates/screen-preferences.php:243
 msgid "Share usage statistics"
 msgstr ""
 
-#: templates/screen-preferences.php:235
+#: templates/screen-preferences.php:244
 msgid "On this device only. Lets the site count which app screens are opened, with Google Analytics. Nothing that identifies you is sent, and while it is off nothing is sent to Google at all. A change applies from the next screen."
 msgstr ""
 

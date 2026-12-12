@@ -868,6 +868,22 @@ final class SettingsPage {
 									<p class="description"><?php echo esc_html( sprintf( __( 'How many notices may go out from %s on one day, scheduled ones included. Whoever holds the site_pwa_send_notices capability sends them; administrators hold it.', 'site-pwa' ), __( 'Tools → App notice', 'site-pwa' ) ) ); ?></p>
 								</td>
 							</tr>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Quiet hours', 'site-pwa' ); ?></th>
+								<td>
+									<input type="hidden" name="<?php echo esc_attr( $field( 'quiet_hours' ) ); ?>" value="0">
+									<label class="site-pwa-toggle">
+										<input type="checkbox" role="switch" name="<?php echo esc_attr( $field( 'quiet_hours' ) ); ?>" value="1" <?php checked( $settings['quiet_hours'] ); ?>>
+										<span class="site-pwa-toggle-track" aria-hidden="true"></span>
+										<span><?php esc_html_e( 'Hold notifications at night', 'site-pwa' ); ?></span>
+									</label>
+									<p>
+										<label><?php esc_html_e( 'From', 'site-pwa' ); ?> <input type="time" name="<?php echo esc_attr( $field( 'quiet_start' ) ); ?>" value="<?php echo esc_attr( $settings['quiet_start'] ); ?>"></label>
+										<label><?php esc_html_e( 'to', 'site-pwa' ); ?> <input type="time" name="<?php echo esc_attr( $field( 'quiet_end' ) ); ?>" value="<?php echo esc_attr( $settings['quiet_end'] ); ?>"></label>
+									</p>
+									<p class="description"><?php esc_html_e( 'In the site\'s time zone. A notification sent in these hours waits until they end; one that has lost its worth by then is dropped. Each person still receives one urgent notification a night, such as being called to a desk; a second one waits with the rest.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
 							</table>
 						</div>
 					</div>

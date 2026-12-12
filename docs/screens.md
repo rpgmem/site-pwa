@@ -327,7 +327,7 @@ window.SitePwa && window.SitePwa.vibrate( [ 80, 40, 80 ] );
 ```
 
 - `SitePwa.vibrate( pattern )` takes a number or a list of milliseconds (on, off, on…), at most 10 steps, each held to 5 seconds; anything else answers `failed`.
-- Each person can turn vibration off on their phone under More → Preferences → This device; the helper then answers `denied` and does nothing, so a plugin never needs a switch of its own. The browser also answers `denied` before the person has touched the page.
+- Each person can turn vibration off on their phone under More → Preferences → Permissions; the helper then answers `denied` and does nothing, so a plugin never needs a switch of its own. The browser also answers `denied` before the person has touched the page.
 - A phone without the Vibration API, an iPhone among them, answers `unsupported`; `supports( 'vibrate' )` says so beforehand. Never make vibration the only signal.
 - A pattern still running when the app goes out of sight is stopped.
 
@@ -344,8 +344,8 @@ window.SitePwa && window.SitePwa.notify( {
 } );
 ```
 
-- The browser's permission is the person's consent. The first call asks for it, so make the first call inside a tap, such as the one that opens a shift. `denied` comes back when the person or the browser refuses.
-- Each person can turn notifications from screens off on their device under More → Preferences → This device. The helper then answers `denied` without asking, so a plugin never needs a switch of its own.
+- The browser's permission is the person's consent. Only a call made inside a tap asks for it (#295), such as the one that opens a shift; a call made with no tap while the permission was never asked answers `denied` without asking, because a prompt nobody asked for makes the browser mute the whole site's prompts. Once granted, any call shows. `denied` comes back when the person or the browser refuses.
+- Each person can turn notifications from screens off on their device under More → Preferences → Notifications → Notifications from screens. The helper then answers `denied` without asking, so a plugin never needs a switch of its own.
 - The notification goes through the page's service worker where there is one, because Android shows no page notification, and a tap opens `url`. Without a worker, the page shows it itself, and a click focuses the window and goes to `url`.
 - A browser without notifications answers `unsupported`, and `supports( 'notify' )` says so beforehand. Never make it the only signal: the screen still shows what changed.
 - Like push, it can show on a locked screen, so say only where to look.
@@ -393,7 +393,7 @@ if ( result.ok ) {
 
 - While the browser has yet to ask, the app first shows its own explanation with `reason` (plain text; the app has a default), Continue and Not now; the browser's question comes only after Continue. Not now, Escape or leaving the app answers `cancelled` and the browser never asks. Once the person allowed it, there is no explanation; once the site is blocked, the browser is not asked again.
 - `accuracy: 'high'` asks for the GPS; `timeout` (default 15 seconds, at most 60) and `maxAge` (a cached position up to 60 seconds old by default) are in milliseconds.
-- A blocked site or a refusal answers `denied`; so does Location turned off under More → Preferences → This device, without asking anything, so a plugin never needs a switch of its own. No position in time answers `failed`; a call while one is open, `failed`. `supports( 'locate' )` says beforehand whether the browser has geolocation.
+- A blocked site or a refusal answers `denied`; so does Location turned off under More → Preferences → Permissions, without asking anything, so a plugin never needs a switch of its own. No position in time answers `failed`; a call while one is open, `failed`. `supports( 'locate' )` says beforehand whether the browser has geolocation.
 - The app says why in its own notice (blocked for the site, off in Preferences, not found), the same words on every screen; pass `notice: false` to say it yourself.
 - The app sends the position nowhere. What the screen does with it is the screen's, and so is the privacy notice for it.
 
@@ -415,7 +415,7 @@ button.addEventListener( 'click', async () => {
 - `SitePwa.motion( listener, { orientation, every } )` hands each reading to `listener`: motion `{ x, y, z, at }` (acceleration with gravity, m/s²), or with `orientation: true` the tilt `{ alpha, beta, gamma, absolute, at }` in degrees. A value the device does not give is `null`. At most one reading every `every` milliseconds (default 100, at least 16).
 - On an iPhone the app asks once for every plugin: calls made while the question is open share it, and a yes holds for the page. A refusal, or a call made outside a tap, answers `denied`, and the next call asks again.
 - The result's value is `{ stop }`; every listener also goes when the page is left (`pagehide`).
-- Each person can turn the sensors off under More → Preferences → This device → Motion sensors; the helper then answers `denied` without asking. `supports( 'motion' )` says whether the browser has motion events; a computer may have them and never send a reading.
+- Each person can turn the sensors off under More → Preferences → Permissions → Motion sensors; the helper then answers `denied` without asking. `supports( 'motion' )` says whether the browser has motion events; a computer may have them and never send a reading.
 - An error thrown by `listener` stays inside it and does not stop the readings.
 
 ## Sound level
@@ -433,7 +433,7 @@ const result = await window.SitePwa.audioLevel( ( r ) => {
 - One level every `every` milliseconds (default 100, at least 50).
 - The microphone stops on `stop()`, when the app goes out of sight or the page is left, and when the browser ends the track; `onStop( reason )` receives `stopped`, `hidden` or `ended`. A screen that wants it back asks again once it is shown.
 - One screen listens at a time: a second call answers `failed` until the first stops. A refused microphone answers `denied`, a missing one `unsupported`.
-- Each person can turn it off under More → Preferences → This device → Microphone level; the helper then answers `denied` without asking. `supports( 'audioLevel' )` says beforehand whether the browser has a microphone API and Web Audio.
+- Each person can turn it off under More → Preferences → Permissions → Microphone level; the helper then answers `denied` without asking. `supports( 'audioLevel' )` says beforehand whether the browser has a microphone API and Web Audio.
 
 ## Speaking aloud
 
@@ -703,6 +703,7 @@ do_action(
 			array( 'title' => __( 'Answer', 'my-plugin' ), 'url' => home_url( '/app/s/my-screen/?answer=1' ) ),
 		),
 		'urgent'  => true,                           // Optional: sent at the end of this request, not through WP-Cron (see below).
+		'ttl'     => 10 * MINUTE_IN_SECONDS,         // Optional: how long it is worth sending; past it, it is dropped (see below).
 	),
 	'my_calls'                                       // The kind, declared below.
 );
@@ -726,6 +727,7 @@ add_filter( 'site_pwa_push_types', static function ( array $types ): array {
 - **Up to two buttons** (#245). Each `actions` entry is a plain `title` (cut at 40 characters) and a `url` on this site; an entry without both is dropped, a third is ignored, and the message goes either way. A tap on a button opens its URL, anywhere else on the notification the message's own `url`, and both count as an opening. A browser that shows no buttons (iOS) shows the message alone, so a button is a second door, never the only way to act; the account's notification list keeps the message's `url` only. A button opens a screen: the action happens there, where the person sees what they confirm.
 - **Sending goes through WP-Cron,** so the call returns at once. An account receives it while the app is there for it (testers mode included) and while it wants that kind; a kind nobody declared is always sent.
 - **`urgent` skips the queue for a moment that is over in minutes** (#263), such as a person called to a desk. A message with `'urgent' => true` for at most five accounts (`Dispatch::URGENT_MAX`) is sent on `shutdown` of the same request, after the response is finished where the server allows it (PHP-FPM, LiteSpeed; elsewhere the request waits on the push services), and with the `high` urgency a phone saving battery delivers at once. For more accounts the mark is dropped and the message is queued as usual, so a broadcast never holds a request. Only `true` counts. A Site PWA that predates it ignores the key and queues the message.
+- **Quiet hours hold messages at night, and `ttl` says when one stops mattering** (#296). With the `quiet_hours` setting on (the default, 22:00 to 07:00 in the site's time zone), a message queued inside the window is scheduled for its end instead of now. An `urgent` one still goes at once, but only the first of the night for each account (`Quiet::takeUrgent()`); the rest lose the mark and wait. `ttl`, a whole number of seconds up to `Dispatch::TTL_MAX`, is how long the message is worth sending: one still waiting when it passes is dropped, kept nowhere, and the push service receives the time left as its `TTL` header, so a phone that was off does not show it late either. Without `ttl` a message waits however long the window lasts and the push service keeps it a day. A Site PWA that predates it ignores the key.
 - **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
 - **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.
 

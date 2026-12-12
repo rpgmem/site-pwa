@@ -55,8 +55,9 @@ final class NoticesTest extends WP_UnitTestCase {
 			Settings::OPTION,
 			array_merge(
 				array(
-					'access' => 'everyone',
-					'push'   => '1',
+					'access'      => 'everyone',
+					'push'        => '1',
+					'quiet_hours' => '0', // The clock must not hold these messages (#296).
 				),
 				$extra
 			)

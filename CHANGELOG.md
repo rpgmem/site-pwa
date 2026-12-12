@@ -5,7 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.6.0] (2026-12-10)
+## [1.7.0] (2026-12-12)
+
+### Added
+
+- **Quiet hours hold notifications at night** (#296). On by default, 22:00 to 07:00 in the site's time zone: a message waits for the end of the window, each account still gets one urgent message a night, and a message may carry `ttl`, past which it is dropped and which reaches the push service.
+
+### Changed
+
+- **Preferences name this device once** (#299). The section This device is now Permissions, with one note under its heading instead of the same sentence in every switch; the push block is App notifications, and Notifications from screens moved into the Notifications section. Stored choices are kept.
+
+### Fixed
+
+- **`SitePwa.notify()` asks for permission only inside a tap** (#295). A call with no gesture while the permission was never asked answers `denied` without showing the prompt, which browsers treat as abusive and answer by muting the site's prompts.
+- **Screens align text to the start edge; a post's body is justified** (#301). Another plugin's stylesheet could justify the app's interface text, as on Preferences; a post or page now reads justified with hyphenation, except a block aligned in the editor.
+- **The app no longer zooms on its own** (#303). A form field on a screen is at least 16px, so Safari on iOS does not zoom in on focus and stay there, and a double tap no longer zooms; pinch zoom stays.
+
+## [1.6.0] (2026-12-10) — `fa13d15`
 
 ### Added
 
