@@ -163,10 +163,12 @@ describe( 'Reading (#159)', () => {
 		odd.name = 's';
 		odd.value = '999';
 		group.appendChild( odd );
-		initSize( group, memory(), document.documentElement );
+		const sizes = memory();
+		initSize( group, sizes, document.documentElement );
 		odd.checked = true;
 		odd.dispatchEvent( new Event( 'change' ) );
 		expect( document.documentElement.className ).toBe( '' );
+		expect( sizes.data.size ).toBe( 0 );
 
 		const input = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
 		input.checked = true;

@@ -104,6 +104,15 @@ describe( 'push.js', () => {
 		expect( shown( later ) ).toBe( 'off' );
 	} );
 
+	it( 'shows a subscription as on when the site cannot take it back on a visit', async () => {
+		const root = card();
+		const env = browser( { subscription: true } );
+		env.fetch.mockImplementation( () => Promise.reject( new TypeError( 'Failed to fetch' ) ) );
+		expect( await init( root, env.win ) ).toBe( 'on' );
+		await flush();
+		expect( shown( root ) ).toBe( 'on' );
+	} );
+
 	it( 'syncs an existing subscription, tests, saves a kind and turns off', async () => {
 		const root = card();
 		const env = browser( { subscription: true } );
@@ -174,11 +183,13 @@ describe( 'push.js', () => {
 		expect( root.querySelector( '[data-push-status]' ).textContent ).toBe( 'failed' );
 		expect( shown( root ) ).toBe( 'off' );
 
+		root.querySelector( '[data-push-status]' ).textContent = '';
 		root.querySelector( '[data-push-off]' ).click();
 		await flush();
 		await flush();
 		expect( shown( root ) ).toBe( 'off' );
 		expect( env.fetch ).not.toHaveBeenCalled();
+		expect( root.querySelector( '[data-push-status]' ).textContent ).not.toBe( 'failed' );
 
 		const held = card();
 		const subscribed = browser( { subscription: true } );
