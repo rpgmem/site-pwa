@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.8.0] (2026-12-13)
+
 ### Added
 
 - **Chrome's richer install dialog gets a description and screenshots** (#308). The Install tab sets a description, the site's tagline by default, and up to eight screenshots from the Media Library; the manifest carries them with their size, type, form factor and label, leaving out any image Chrome would not show.

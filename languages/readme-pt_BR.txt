@@ -65,5 +65,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.6.0 =
-Leia um código com a câmera frontal ou troque de câmera na janela de leitura, e desenhe telas com os componentes compartilhados do app: estados vazios, blocos de data, etiquetas de status, linhas e mais, seguindo o modo escuro e o alto contraste. Detalhes no CHANGELOG.md.
+= 1.8.0 =
+A janela de instalação do Chrome pode mostrar uma descrição e capturas de tela, abrir o app no computador reaproveita a janela aberta, os atalhos levam o ícone da tela e o iOS mostra avisos mesmo sem o worker. Detalhes no CHANGELOG.md.
