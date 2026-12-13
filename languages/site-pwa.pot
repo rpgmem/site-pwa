@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-13 13:46+0000\n"
+"POT-Creation-Date: 2026-12-13 13:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1020,7 +1020,7 @@ msgid "Up to %1$d PNG, JPEG or WebP images of the app, in the order chosen; to r
 msgstr ""
 
 #: src/admin/settings-page.php:727 src/app/frame.php:776
-#: src/app/manifest.php:250 src/push/new-posts.php:62
+#: src/app/manifest.php:255 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
 msgid "News"
@@ -1863,6 +1863,10 @@ msgstr ""
 
 #: templates/docs/how-it-works.php:25
 msgid "Each shortcut shows its screen's icon on the app's accent colour. The site draws these pictures itself, in the background, the first time it needs them; until they are ready, a shortcut shows the app's icon."
+msgstr ""
+
+#: templates/docs/how-it-works.php:26
+msgid "On a computer, a shortcut, a link, a shared item or a file that opens the app uses the app's window when one is already open, the way a tapped notification does, instead of opening another."
 msgstr ""
 
 #: templates/docs/install.php:14
