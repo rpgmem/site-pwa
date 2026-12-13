@@ -140,4 +140,13 @@ describe( 'push.js invite (#143)', () => {
 		expect( await enable( env.win, 'r/', 'n', 'BAEC' ) ).toBe( 'on' );
 		expect( env.pushManager.subscribe ).not.toHaveBeenCalled();
 	} );
+
+	it( 'stays hidden when storage refuses to be read', () => {
+		const refusing = { getItem: () => {
+			throw new Error( 'refused' );
+		}, setItem: () => {
+			throw new Error( 'refused' );
+		} };
+		expect( invite( card(), browser().win, refusing, refusing, NOW ) ).toBe( false );
+	} );
 } );

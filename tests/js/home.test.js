@@ -49,4 +49,10 @@ describe( 'home.js', () => {
 		document.querySelector( '[data-dismiss]' ).click();
 		expect( document.querySelector( '[data-banner]' ).hidden ).toBe( true );
 	} );
+
+	it( 'leaves a banner without a Dismiss button showing', () => {
+		document.body.innerHTML = '<div data-banner="fixed"><span>Always here</span></div>';
+		init( document, memory() );
+		expect( banner( 'fixed' ).hidden ).toBe( false );
+	} );
 } );
