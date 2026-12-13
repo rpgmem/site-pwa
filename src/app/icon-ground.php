@@ -122,10 +122,11 @@ final class IconGround {
 	}
 
 	/**
-	 * Draw the set, from the cron event.
+	 * Draw the set and the shortcuts' pictures, from the cron event.
 	 */
 	public static function onChange(): void {
 		self::refresh();
+		ShortcutIcons::refresh();
 	}
 
 	/**
@@ -383,7 +384,8 @@ final class IconGround {
 	 */
 	private static function prune( string $hash ): void {
 		foreach ( (array) glob( self::folder()['path'] . '/*' ) as $file ) {
-			if ( is_string( $file ) && false === strpos( basename( $file ), $hash ) ) {
+			// The shortcuts' pictures are pruned by ShortcutIcons (#311).
+			if ( is_string( $file ) && false === strpos( basename( $file ), $hash ) && ! str_starts_with( basename( $file ), ShortcutIcons::PREFIX ) ) {
 				wp_delete_file( $file );
 			}
 		}

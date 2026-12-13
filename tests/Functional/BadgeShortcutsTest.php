@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace SitePwa\Tests\Functional;
 
 use SitePwa\App\Badge;
+use SitePwa\App\IconGround;
 use SitePwa\App\Manifest;
+use SitePwa\App\ShortcutIcons;
 use SitePwa\App\Routes;
 use SitePwa\App\Screens;
 use SitePwa\Push\Dispatch;
@@ -25,6 +27,11 @@ final class BadgeShortcutsTest extends WP_UnitTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		// The shortcuts' pictures (#311) are ShortcutIconsTest's subject; none
+		// here, whatever an earlier test drew.
+		foreach ( (array) glob( IconGround::folder()['path'] . '/' . ShortcutIcons::PREFIX . '*' ) as $file ) {
+			unlink( (string) $file );
+		}
 		update_option( Settings::OPTION, array( 'access' => 'everyone', 'push' => '1', 'quiet_hours' => '0' ) );
 		Screens::reset();
 		do_action( 'rest_api_init' );

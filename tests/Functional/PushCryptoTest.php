@@ -7,6 +7,7 @@ namespace SitePwa\Tests\Functional;
 use Jose\Component\Core\JWK;
 use Minishlink\WebPush\ContentEncoding;
 use Minishlink\WebPush\Encryption as Reference;
+use SitePwa\Push\Dispatch;
 use SitePwa\Push\Ec;
 use SitePwa\Push\Encryption;
 use SitePwa\Push\Keys;
@@ -93,7 +94,7 @@ final class PushCryptoTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_body_is_byte_identical_to_the_reference_library(): void {
-		foreach ( array( '{"title":"Hi"}', str_repeat( 'é', 300 ), '', str_repeat( 'x', Encryption::MAX_PAYLOAD ) ) as $payload ) {
+		foreach ( array( '{"title":"Hi"}', Dispatch::payload( (array) Dispatch::message( array( 'title' => 'Hi', 'badge' => 2, 'actions' => array( array( 'title' => 'Go', 'url' => '/app/' ) ) ) ), 'https://x.test/o' ), str_repeat( 'é', 300 ), '', str_repeat( 'x', Encryption::MAX_PAYLOAD ) ) as $payload ) {
 			$browser = Ec::generate();
 			$auth    = random_bytes( 16 );
 			$local   = Ec::generate()['private'];

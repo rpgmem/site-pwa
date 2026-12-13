@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { ACTIONS_MAX, notification, target, picture, counted } = require( '../../assets/js/sw.js' );
+const { ACTIONS_MAX, notification, declared, received, target, picture, counted } = require( '../../assets/js/sw.js' );
 
 const config = { origin: 'https://example.org', appPath: '/app/', name: 'Viva', icon: 'https://example.org/icon.png' };
 
@@ -152,5 +152,55 @@ describe( 'the worker\'s push events', () => {
 		listeners.notificationclick( { notification: { close: vi.fn(), data: { url: '/app/', open: 'https://example.org/o' } }, waitUntil: ( p ) => ( done = p ) } );
 		await done;
 		expect( fetch ).toHaveBeenCalledWith( 'https://example.org/o', expect.objectContaining( { method: 'POST' } ) );
+	} );
+} );
+
+describe( 'declarative push messages (#309)', () => {
+	const proposed = {
+		title: 'Call',
+		body: 'Open the app.',
+		navigate: 'https://example.org/app/s/calls/',
+		tag: 'call',
+		icon: 'https://example.org/i.png',
+		image: 'https://example.org/p.jpg',
+		actions: [ { action: 'a0', title: 'Confirm', navigate: '/app/s/calls/?confirm=1' } ],
+		data: { open: 'https://example.org/wp-json/site-pwa/v1/push/opened?s=1', badge: 3 },
+	};
+
+	it( 'reads the payload where the browser hands it over', () => {
+		const text = JSON.stringify( { title: 'Call' } );
+		expect( received( { data: { text: () => text }, notification: proposed } ) ).toBe( text );
+	} );
+
+	it( 'shows Safari\'s proposed notification as the site\'s own message', () => {
+		const shown = notification( received( { data: null, notification: proposed } ), config );
+		expect( shown.title ).toBe( 'Call' );
+		expect( shown.badge ).toBe( 3 );
+		expect( shown.options ).toEqual( {
+			body: 'Open the app.',
+			icon: 'https://example.org/i.png',
+			badge: config.icon,
+			tag: 'call',
+			image: 'https://example.org/p.jpg',
+			actions: [ { action: 'a0', title: 'Confirm' } ],
+			data: {
+				url: 'https://example.org/app/s/calls/',
+				actions: { a0: 'https://example.org/app/s/calls/?confirm=1' },
+				open: 'https://example.org/wp-json/site-pwa/v1/push/opened?s=1',
+			},
+		} );
+	} );
+
+	it( 'keeps the site\'s rules for a proposed notification from elsewhere', () => {
+		const shown = notification( JSON.stringify( declared( { title: '', navigate: 'https://evil.example.com/', image: 'https://evil.example.com/p.jpg', actions: [ null ], data: 'x' } ) ), config );
+		expect( shown.title ).toBe( 'Viva' );
+		expect( shown.options.data ).toEqual( { url: 'https://example.org/app/' } );
+		expect( shown.options.image ).toBeUndefined();
+		expect( shown.badge ).toBeNull();
+	} );
+
+	it( 'shows the app\'s name for an event with neither', () => {
+		expect( received( {} ) ).toBe( '' );
+		expect( notification( received( {} ), config ).title ).toBe( 'Viva' );
 	} );
 } );

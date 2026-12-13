@@ -16,7 +16,7 @@ namespace SitePwa;
  * plugin gets no manifest and no service worker by surprise. "On" is either
  * for the testers only or for everyone (`access`, #105).
  *
- * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, icon_ground: string, icon_scale: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, lean: bool, app_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int, quiet_hours: bool, quiet_start: string, quiet_end: string, analytics: bool, analytics_id: string, analytics_default: bool}
+ * @phpstan-type SettingsShape array{enabled: bool, access: string, testers: list<int>, invites: bool, replace_confirmed: bool, name: string, short_name: string, theme_color: string, background_color: string, identity_source: string, color_scheme: string, icon_source: string, icon_id: int, icon_maskable: bool, icon_ground: string, icon_scale: int, site_banner: bool, site_banner_guests: bool, banner_text: string, install_text: string, news_categories: list<int>, news_tags: list<int>, news_home_count: int, news_per_page: int, news_sticky_first: bool, news_show_date: bool, news_show_category: bool, muted_plugins: list<string>, lean: bool, app_plugins: list<string>, push: bool, app_pages: array<int, bool>, nav_center: string, keep_app_sessions: bool, push_news_categories: list<int>, notices_per_day: int, quiet_hours: bool, quiet_start: string, quiet_end: string, analytics: bool, analytics_id: string, analytics_default: bool, description: string, screenshots: list<int>}
  */
 final class Settings {
 
@@ -61,6 +61,16 @@ final class Settings {
 	 * The longest sentence under the name on the install page.
 	 */
 	public const INSTALL_TEXT_MAX = 120;
+
+	/**
+	 * The longest app description the install dialog shows (#308).
+	 */
+	public const DESCRIPTION_MAX = 300;
+
+	/**
+	 * The most screenshots the install dialog's carousel shows (#308).
+	 */
+	public const SCREENSHOTS_MAX = 8;
 
 	/**
 	 * The defaults, the site's name included.
@@ -112,6 +122,8 @@ final class Settings {
 			'analytics'            => false,
 			'analytics_id'         => '',
 			'analytics_default'    => false,
+			'description'          => '',
+			'screenshots'          => array(),
 		);
 	}
 
@@ -220,6 +232,12 @@ final class Settings {
 			// What a device that never chose does (#216): off unless the
 			// administrator decides otherwise.
 			'analytics_default'    => array_key_exists( 'analytics_default', $input ) ? ! empty( $input['analytics_default'] ) : $defaults['analytics_default'],
+			// Empty falls back to the site's tagline, read through
+			// App\Manifest::description() (#308).
+			'description'          => self::sentence( $input['description'] ?? '', self::DESCRIPTION_MAX ),
+			// Media Library images in the order the carousel shows them; one
+			// that is gone or unfit is left out when the manifest is built.
+			'screenshots'          => array_slice( self::ids( $input['screenshots'] ?? array() ), 0, self::SCREENSHOTS_MAX ),
 		);
 	}
 

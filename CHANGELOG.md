@@ -5,7 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.7.0] (2026-12-12)
+## [1.8.0] (2026-12-13)
+
+### Added
+
+- **Chrome's richer install dialog gets a description and screenshots** (#308). The Install tab sets a description, the site's tagline by default, and up to eight screenshots from the Media Library; the manifest carries them with their size, type, form factor and label, leaving out any image Chrome would not show.
+- **A launch on a computer reuses the app's open window** (#310). The manifest's `launch_handler` navigates the open window to a shortcut, a link, a shared item or a file, as a notification tap already did, instead of opening another; the page that loads still reads its own launch.
+- **iOS shows notices even when the app's worker was evicted** (#309). Every push also carries Safari's declarative shape (`web_push` 8030, a `notification` with `navigate`, buttons and the icon's count), marked `mutable`, so the worker still builds the notice wherever it runs and other browsers behave as before.
+- **Each home-screen shortcut shows its screen's icon** (#311). The site draws the registry's icon on the app's accent at 96 px with GD, through a small SVG rasterizer of its own, once per drawing and colour, in the icon folder; until it is drawn, or without GD, the shortcut keeps the app's icon.
+
+### Changed
+
+- **Icons follow Free Form Certificate's redrawn set** (rpgmem/ffcertificate#3252). The wrench, QR corners, modules, pattern, `replicate-down`, `promote` and `cookie` are redrawn, and six priority-group icons join the registry.
+
+## [1.7.0] (2026-12-12) — `e7ebf3c`
 
 ### Added
 

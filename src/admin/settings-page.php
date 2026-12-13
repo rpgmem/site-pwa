@@ -16,11 +16,13 @@ use SitePwa\App\IconGround;
 use SitePwa\App\Icons;
 use SitePwa\App\Identity;
 use SitePwa\App\Lean;
+use SitePwa\App\Manifest;
 use SitePwa\App\Mute;
 use SitePwa\App\Scheme;
 use SitePwa\App\Screens;
 use SitePwa\App\Routes;
 use SitePwa\App\Sessions;
+use SitePwa\App\ShortcutIcons;
 use SitePwa\Plugin;
 use SitePwa\Settings;
 
@@ -89,6 +91,9 @@ final class SettingsPage {
 			array(
 				'title'  => __( 'Choose the app icon', 'site-pwa' ),
 				'button' => __( 'Use this image', 'site-pwa' ),
+				// The install dialog's screenshots (#308).
+				'shots'  => __( 'Choose screenshots of the app', 'site-pwa' ),
+				'add'    => __( 'Add these screenshots', 'site-pwa' ),
 			)
 		);
 	}
@@ -166,6 +171,7 @@ final class SettingsPage {
 		// A set of icon pictures a plugin update or a moved upload left
 		// missing is drawn here, where a wait is expected (#164).
 		IconGround::refresh();
+		ShortcutIcons::refresh();
 		$settings  = Settings::get();
 		$conflicts = Conflicts::active();
 		$field     = static fn( string $key ): string => Settings::OPTION . '[' . $key . ']';
@@ -655,6 +661,62 @@ final class SettingsPage {
 								<td>
 									<p><a href="<?php echo esc_url( Routes::url( 'install' ) ); ?>"><?php echo esc_html( Routes::url( 'install' ) ); ?></a></p>
 									<p class="description"><?php esc_html_e( 'Public, no login. The banner leads here, and the address can go on a poster, a QR code or an e-mail. It uses the app\'s name, icon and colours, and shows the install button, the iPhone steps or "Open the app" for each browser.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							</table>
+						</div>
+						<div class="card" id="site-pwa-card-install-dialog">
+							<h2><?php echo Icons::svg( 'image-plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Install dialog', 'site-pwa' ); ?></span></h2>
+							<p><?php esc_html_e( 'Chrome on Android shows these in a larger install dialog: the description under the name, and the screenshots in a carousel. Without them it shows the name and the icon alone.', 'site-pwa' ); ?></p>
+							<table class="form-table" role="presentation">
+							<tr>
+								<th scope="row"><label for="site-pwa-description"><?php esc_html_e( 'Description', 'site-pwa' ); ?></label></th>
+								<td>
+									<textarea class="large-text" rows="2" id="site-pwa-description" name="<?php echo esc_attr( $field( 'description' ) ); ?>" maxlength="<?php echo esc_attr( (string) Settings::DESCRIPTION_MAX ); ?>" placeholder="<?php echo esc_attr( wp_strip_all_tags( (string) get_bloginfo( 'description' ) ) ); ?>"><?php echo esc_textarea( $settings['description'] ); ?></textarea>
+									<p class="description"><?php esc_html_e( 'What the app is for, in a sentence or two. Empty uses the site\'s tagline, from Settings → General.', 'site-pwa' ); ?></p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><?php esc_html_e( 'Screenshots', 'site-pwa' ); ?></th>
+								<td>
+									<div class="site-pwa-shots" data-site-pwa-shots data-max="<?php echo esc_attr( (string) Settings::SCREENSHOTS_MAX ); ?>">
+										<ul class="site-pwa-shots-list" data-site-pwa-shots-list>
+											<?php foreach ( $settings['screenshots'] as $site_pwa_shot ) : ?>
+												<?php
+												$site_pwa_shot_url = (string) wp_get_attachment_image_url( $site_pwa_shot, 'medium' );
+												if ( '' === $site_pwa_shot_url ) {
+													continue;
+												}
+												?>
+												<li data-site-pwa-shot>
+													<input type="hidden" name="<?php echo esc_attr( $field( 'screenshots' ) ); ?>[]" value="<?php echo esc_attr( (string) $site_pwa_shot ); ?>">
+													<img src="<?php echo esc_url( $site_pwa_shot_url ); ?>" alt="">
+													<button type="button" class="site-pwa-btn site-pwa-btn-danger site-pwa-btn-icon" data-site-pwa-shot-remove aria-label="<?php esc_attr_e( 'Remove this screenshot', 'site-pwa' ); ?>" title="<?php esc_attr_e( 'Remove this screenshot', 'site-pwa' ); ?>"><?php echo Icons::svg( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></button>
+												</li>
+											<?php endforeach; ?>
+										</ul>
+										<template data-site-pwa-shot-template>
+											<li data-site-pwa-shot>
+												<input type="hidden" name="<?php echo esc_attr( $field( 'screenshots' ) ); ?>[]" value="">
+												<img src="" alt="">
+												<button type="button" class="site-pwa-btn site-pwa-btn-danger site-pwa-btn-icon" data-site-pwa-shot-remove aria-label="<?php esc_attr_e( 'Remove this screenshot', 'site-pwa' ); ?>" title="<?php esc_attr_e( 'Remove this screenshot', 'site-pwa' ); ?>"><?php echo Icons::svg( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?></button>
+											</li>
+										</template>
+										<button type="button" class="site-pwa-btn site-pwa-btn-create" data-site-pwa-shots-add><?php echo Icons::svg( 'plus' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?><span><?php esc_html_e( 'Add screenshots', 'site-pwa' ); ?></span></button>
+									</div>
+									<p class="description">
+										<?php
+										echo esc_html(
+											sprintf(
+												/* translators: 1: most screenshots, 2: shortest side in px, 3: longest side in px */
+												__( 'Up to %1$d PNG, JPEG or WebP images of the app, in the order chosen; to reorder, remove and add again. A taller image is shown as a phone screen and a wider one as a computer\'s. Each side must be between %2$d and %3$d px, and the long side at most 2.3 times the short one; an image outside that, or stored on another site, is left out. The image\'s alternative text, or its title, describes it to a screen reader.', 'site-pwa' ),
+												Settings::SCREENSHOTS_MAX,
+												Manifest::SCREENSHOT_MIN,
+												Manifest::SCREENSHOT_MAX
+											)
+										);
+										?>
+									</p>
 								</td>
 							</tr>
 							</table>

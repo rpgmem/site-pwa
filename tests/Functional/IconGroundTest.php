@@ -8,6 +8,7 @@ use SitePwa\Admin\Diagnostics;
 use SitePwa\App\AppIcon;
 use SitePwa\App\IconGround;
 use SitePwa\App\Manifest;
+use SitePwa\App\ShortcutIcons;
 use SitePwa\Plugin;
 use SitePwa\Settings;
 use WP_UnitTestCase;
@@ -162,8 +163,8 @@ final class IconGroundTest extends WP_UnitTestCase {
 		$new = (string) IconGround::maskable();
 		self::assertNotSame( $old, $new );
 		self::assertFileDoesNotExist( IconGround::folder()['path'] . '/' . basename( $old ) );
-		$files = (array) glob( IconGround::folder()['path'] . '/*' );
-		self::assertCount( count( IconGround::DEVICES ) + 3, $files, 'one set: icon, touch, startup images and the marker' );
+		$files = array_filter( (array) glob( IconGround::folder()['path'] . '/*' ), static fn( $file ): bool => ! str_starts_with( basename( (string) $file ), ShortcutIcons::PREFIX ) );
+		self::assertCount( count( IconGround::DEVICES ) + 3, $files, 'one set: icon, touch, startup images and the marker, beside the shortcuts\' pictures (#311)' );
 
 		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_ground_on' => '0', 'icon_ground' => '#00ff00' ) );
 		self::assertSame( '', Settings::get()['icon_ground'] );
