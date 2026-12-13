@@ -148,6 +148,47 @@
 	}
 
 	/**
+	 * A declarative push message (#309) in the worker's own shape. Safari
+	 * hands a `mutable` one to the worker as `event.notification`, with no
+	 * `event.data`: where it opens is `navigate`, each button opens its own,
+	 * and the tap report and the count ride in `data`.
+	 *
+	 * @param {Object} shown The proposed notification.
+	 * @return {Object} The message as the site's JSON would carry it.
+	 */
+	function declared( shown ) {
+		var extra = shown.data && 'object' === typeof shown.data ? shown.data : {};
+		var actions = Array.isArray( shown.actions ) ? shown.actions : [];
+		return {
+			title: shown.title,
+			body: shown.body,
+			url: shown.navigate,
+			tag: shown.tag,
+			icon: shown.icon,
+			image: shown.image,
+			actions: actions.map( function ( action ) {
+				return { title: action && action.title, url: action && action.navigate };
+			} ),
+			open: extra.open,
+			badge: extra.badge,
+		};
+	}
+
+	/**
+	 * A push event's message as text: the payload where the browser hands it
+	 * over, the declarative notification where it does not (#309).
+	 *
+	 * @param {Object} event The push event.
+	 * @return {string} The message, '' for none.
+	 */
+	function received( event ) {
+		if ( event.data ) {
+			return event.data.text();
+		}
+		return event.notification ? JSON.stringify( declared( event.notification ) ) : '';
+	}
+
+	/**
 	 * Show a push's count on the app's icon (#141), or clear it at zero; a
 	 * push without one, or a browser without the Badging API, leaves it.
 	 *
@@ -255,7 +296,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { ACTIONS_MAX: ACTIONS_MAX, route: route, speculative: speculative, notification: notification, target: target, picture: picture, badge: badge, down: down, counted: counted, retried: retried, marked: marked };
+		module.exports = { ACTIONS_MAX: ACTIONS_MAX, route: route, speculative: speculative, notification: notification, declared: declared, received: received, target: target, picture: picture, badge: badge, down: down, counted: counted, retried: retried, marked: marked };
 	}
 
 	var config = scope && scope.SITE_PWA_CONFIG;
@@ -299,7 +340,7 @@
 	} );
 
 	scope.addEventListener( 'push', function ( event ) {
-		var shown = notification( event.data ? event.data.text() : '', config );
+		var shown = notification( received( event ), config );
 		event.waitUntil( Promise.all( [
 			scope.registration.showNotification( shown.title, shown.options ),
 			badge( scope.navigator, shown.badge ),

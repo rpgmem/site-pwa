@@ -12,6 +12,7 @@ use SitePwa\App\Routes;
 use SitePwa\App\ServiceWorker;
 use SitePwa\Push\Dispatch;
 use SitePwa\Push\Ec;
+use SitePwa\Push\Encryption;
 use SitePwa\Push\Keys;
 use SitePwa\Push\Subscriptions;
 use SitePwa\Push\Types;
@@ -256,6 +257,64 @@ final class PushTest extends WP_UnitTestCase {
 		self::assertSame( $sent['actions'], Dispatch::message( $sent )['actions'] ?? null, 'the cron, which cleans the message again, keeps them' );
 		self::assertArrayNotHasKey( 'actions', (array) Dispatch::message( array( 'title' => 'x', 'actions' => 'nope' ) ) );
 		self::assertArrayNotHasKey( 'actions', (array) Dispatch::message( array( 'title' => 'x', 'actions' => array( array( 'title' => 'Off', 'url' => '//evil.example.com/' ) ) ) ), 'no valid button, no key, the message still goes' );
+	}
+
+	public function test_a_message_also_travels_as_a_declarative_push_message(): void {
+		$sent = (array) Dispatch::message(
+			array(
+				'title'   => 'Call',
+				'body'    => 'Open the app.',
+				'url'     => '/app/s/calls/',
+				'tag'     => 'call',
+				'image'   => '/p.jpg',
+				'badge'   => 3,
+				'actions' => array( array( 'title' => 'Confirm', 'url' => '/app/s/calls/?confirm=1' ) ),
+			)
+		);
+		$payload = json_decode( Dispatch::payload( $sent, 'https://x.test/o' ), true );
+
+		self::assertSame( 'Call', $payload['title'], 'the worker\'s fields stay for every other browser' );
+		self::assertSame( home_url( '/app/s/calls/' ), $payload['url'] );
+		self::assertSame( 8030, $payload['web_push'] );
+		self::assertTrue( $payload['mutable'], 'the worker stays in charge where it runs' );
+		self::assertSame(
+			array(
+				'title'     => 'Call',
+				'body'      => 'Open the app.',
+				'navigate'  => home_url( '/app/s/calls/' ),
+				'icon'      => $payload['icon'],
+				'tag'       => 'call',
+				'image'     => home_url( '/p.jpg' ),
+				'app_badge' => '3',
+				'actions'   => array(
+					array(
+						'action'   => 'a0',
+						'title'    => 'Confirm',
+						'navigate' => home_url( '/app/s/calls/?confirm=1' ),
+					),
+				),
+				'data'      => array(
+					'badge' => 3,
+					'open'  => 'https://x.test/o',
+				),
+			),
+			$payload['notification']
+		);
+
+		$plain = json_decode( Dispatch::payload( (array) Dispatch::message( array( 'title' => 'x' ) ) ), true )['notification'];
+		self::assertSame( array( 'title', 'body', 'navigate', 'icon' ), array_keys( $plain ), 'no tag, picture, count, buttons or data when the message has none' );
+
+		$long  = (array) Dispatch::message(
+			array(
+				'title'   => str_repeat( '€', Dispatch::TITLE_MAX ),
+				'body'    => str_repeat( '€', Dispatch::BODY_MAX ),
+				'url'     => '/app/s/' . str_repeat( 'a', 600 ) . '/',
+				'actions' => array( array( 'title' => 'x', 'url' => '/app/' . str_repeat( 'b', 600 ) ) ),
+			)
+		);
+		$alone = Dispatch::payload( $long );
+		self::assertLessThanOrEqual( Encryption::MAX_PAYLOAD, strlen( $alone ) );
+		self::assertArrayNotHasKey( 'web_push', json_decode( $alone, true ), 'two shapes that do not fit leave the worker\'s alone' );
 	}
 
 	public function test_the_action_queues_and_the_cron_delivers_to_those_who_want_it(): void {
