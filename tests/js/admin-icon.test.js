@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { init, mask } = require( '../../assets/js/admin-icon.js' );
+const { init, mask, shots } = require( '../../assets/js/admin-icon.js' );
 
 function fakeFrame( picked ) {
 	const handlers = {};
@@ -139,6 +139,75 @@ describe( 'admin-icon.js', () => {
 			expect( box().getAttribute( 'data-mode' ) ).toBe( 'legacy' );
 			expect( box().style.getPropertyValue( '--site-pwa-icon-ground' ) ).toBe( '' );
 			expect( box().style.getPropertyValue( '--site-pwa-icon-scale' ) ).toBe( '60' );
+		} );
+	} );
+
+	describe( 'screenshots (#308)', () => {
+		function multiFrame( picked ) {
+			const handlers = {};
+			const media = {
+				open: vi.fn( () => handlers.select && handlers.select() ),
+				on: ( name, fn ) => {
+					handlers[ name ] = fn;
+				},
+				state: () => ( { get: () => ( { toJSON: () => picked } ) } ),
+			};
+			return vi.fn( () => media );
+		}
+
+		const ids = () => [ ...document.querySelectorAll( '[data-site-pwa-shots-list] input' ) ].map( ( input ) => input.value );
+		const root = () => document.querySelector( '[data-site-pwa-shots]' );
+		const add = () => document.querySelector( '[data-site-pwa-shots-add]' );
+
+		beforeEach( () => {
+			document.body.innerHTML = `
+				<div data-site-pwa-shots data-max="3">
+					<ul data-site-pwa-shots-list>
+						<li data-site-pwa-shot><input type="hidden" name="s[screenshots][]" value="5"><img src="https://x.test/5.png" alt=""><button type="button" data-site-pwa-shot-remove><svg></svg></button></li>
+					</ul>
+					<template data-site-pwa-shot-template><li data-site-pwa-shot><input type="hidden" name="s[screenshots][]" value=""><img src="" alt=""><button type="button" data-site-pwa-shot-remove><svg></svg></button></li></template>
+					<button type="button" data-site-pwa-shots-add>Add</button>
+				</div>`;
+		} );
+
+		it( 'appends each picked image once, in order, with its medium size', () => {
+			const frame = multiFrame( [
+				{ id: 5, url: 'https://x.test/5.png' },
+				{ id: 8, url: 'https://x.test/8.png', sizes: { medium: { url: 'https://x.test/8-300.png' } } },
+			] );
+			shots( root(), frame, { shots: 'T', add: 'B' } );
+			add().click();
+
+			expect( frame ).toHaveBeenCalledWith( { title: 'T', button: { text: 'B' }, library: { type: 'image' }, multiple: true } );
+			expect( ids() ).toEqual( [ '5', '8' ] );
+			expect( document.querySelectorAll( '[data-site-pwa-shots-list] img' )[ 1 ].src ).toBe( 'https://x.test/8-300.png' );
+		} );
+
+		it( 'stops at the maximum and disables Add until one is removed', () => {
+			const frame = multiFrame( [ 6, 7, 9 ].map( ( id ) => ( { id, url: `https://x.test/${ id }.png` } ) ) );
+			shots( root(), frame, {} );
+			add().click();
+			expect( ids() ).toEqual( [ '5', '6', '7' ] );
+			expect( add().disabled ).toBe( true );
+
+			document.querySelector( '[data-site-pwa-shot-remove] svg' ).dispatchEvent( new MouseEvent( 'click', { bubbles: true } ) );
+			expect( ids() ).toEqual( [ '6', '7' ] );
+			expect( add().disabled ).toBe( false );
+		} );
+
+		it( 'opens one frame however often Add is pressed', () => {
+			const frame = multiFrame( [] );
+			shots( root(), frame, {} );
+			add().click();
+			add().click();
+			expect( frame ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'does nothing on a list missing its parts', () => {
+			document.body.innerHTML = '<div data-site-pwa-shots></div>';
+			const frame = multiFrame( [] );
+			shots( root(), frame, {} );
+			expect( frame ).not.toHaveBeenCalled();
 		} );
 	} );
 } );
