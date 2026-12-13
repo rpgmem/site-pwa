@@ -131,13 +131,13 @@ These run in CI on every PR and on pushes to `main` and `develop`:
 
 **The contract with Free Form Certificate is checked with both plugins running** (rpgmem/ffcertificate#2875). `ffc-integration.yml` installs a throwaway WordPress with this checkout beside Free Form Certificate's `develop` and runs that repository's `.github/scripts/site-pwa-integration-check.php --write`, which asks this plugin's own classes what the consumer gave them: the `$api` each consumer speaks against `Screens::API_VERSION` and `Home::API_VERSION`, the screens registered for an administrator with none refused, the `ffc` look sources, and the dark root class. The check belongs to the consumer, which knows what it registers, and Free Form Certificate's CI runs the same file against this repository's `develop`. It runs on pull requests, on `develop`, daily and on demand, and is **not** a required check: a red run can be the other repository. A change that raises `$api` or renames anything a consumer reads turns it red, which is the point: raise `$api` only as `docs/screens.md` says, and keep the old shape working until the consumer ships.
 
+**The service worker is checked in a real browser** (#322). `browser-smoke.yml` installs a throwaway WordPress with the app on, serves it with PHP's built-in server (`.github/scripts/browser-smoke/router.php` stands in for the rewrite) and runs `.github/scripts/browser-smoke/smoke.mjs` in Chromium: the worker registers at the site root from `/site-pwa-sw.js`, precaches the offline page and shows it for an app page with the connection off, answers an app page through itself online, and leaves a page outside the app and the REST API to the browser, online and offline. Vitest proves the worker's decisions; this proves what only a browser does with them. It runs on pull requests and on `develop`, and is **not** a required check until it has a clean record; making it required is a change to the ruleset and to this paragraph together. A new kind of request the worker handles gets a check here as well as a case in `route()`. Locally, with a WordPress served the same way: `SITE_PWA_CHROMIUM=<chrome binary> node .github/scripts/browser-smoke/smoke.mjs http://127.0.0.1:8890`.
+
 Two guards read the code rather than test it:
 - `ReadmeUpgradeNoticeTest`: the Upgrade Notice holds one entry, for the Stable tag, at most 300 characters, pointing at `CHANGELOG.md`, and the updater's own parser returns it.
 - `SuppressionTest`: every `phpcs:ignore` or `phpcs:disable` names a sniff and gives a reason after `--`; a `@phpstan-ignore` names an identifier with a reason, and the `-line` forms are refused.
 
 A browser script under test is loaded so that V8 attributes coverage to its file, never through `new Function()`. A script that exports what it tests (`module.exports` behind a `typeof module` guard) is `require()`d through `createRequire`; one that only runs for its effects is read and run with `vm.runInThisContext()` under its real file name.
-
-There is no deploy to the testes site yet: the plugin has nothing to see there until the app shell lands, and the deploy workflow arrives with it.
 
 Locally:
 
