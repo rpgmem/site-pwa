@@ -671,7 +671,7 @@ A row whose leading item is an icon puts it in `<span class="site-pwa-row-tile">
 
 ## The app's icon: shortcuts and a count
 
-**Shortcuts** (#141). A long press on the installed app's icon offers the registered `nav` screens anyone signed in may open, by `position`, then News, four at most. One manifest serves every visitor and the browser fetches it without the person's cookies, so a screen whose `capability` is not `read`, or one a person must complete first, is never a shortcut; Home is not one either, because the icon opens it. There is nothing to register: a `nav` screen is a shortcut when it fits.
+**Shortcuts** (#141). A long press on the installed app's icon offers the registered `nav` screens anyone signed in may open, by `position`, then News, four at most. One manifest serves every visitor and the browser fetches it without the person's cookies, so a screen whose `capability` is not `read`, or one a person must complete first, is never a shortcut; Home is not one either, because the icon opens it. There is nothing to register: a `nav` screen is a shortcut when it fits. Each shortcut shows the screen's `icon` on the app's accent (#311), a 96 px picture the site draws once in the background; until then, or on a site without GD, it shows the app's icon.
 
 **A count on the icon** (#141). Hook `site_pwa_badge` and put your count under your own key; the app shows the sum, 999 at most, and clears the icon at zero:
 

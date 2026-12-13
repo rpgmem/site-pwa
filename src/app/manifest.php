@@ -186,9 +186,51 @@ final class Manifest {
 	 * scope would be ignored by the browser. Home is not listed: the icon
 	 * itself opens it.
 	 *
-	 * @return list<array{name: string, short_name: string, url: string}>
+	 * Each carries its screen's icon, drawn on the app's accent (#311), once
+	 * the picture is on disk; until then, or on a site without GD, it goes
+	 * without one and the browser shows the app's icon.
+	 *
+	 * @return list<array{name: string, short_name: string, url: string, icons?: list<array{src: string, sizes: string, type: string}>}>
 	 */
 	public static function shortcuts(): array {
+		$shortcuts = array();
+		foreach ( self::shortcutTargets() as $target ) {
+			$shortcut = array(
+				'name'       => $target['name'],
+				'short_name' => $target['name'],
+				'url'        => $target['url'],
+			);
+			$picture  = ShortcutIcons::url( $target['icon'] );
+			if ( null !== $picture ) {
+				$shortcut['icons'] = array(
+					array(
+						'src'   => $picture,
+						'sizes' => ShortcutIcons::SIZE . 'x' . ShortcutIcons::SIZE,
+						'type'  => 'image/png',
+					),
+				);
+			}
+			$shortcuts[] = $shortcut;
+		}
+		return $shortcuts;
+	}
+
+	/**
+	 * The icons the shortcuts show, which ShortcutIcons draws.
+	 *
+	 * @return list<string>
+	 */
+	public static function shortcutIcons(): array {
+		return array_values( array_unique( array_column( self::shortcutTargets(), 'icon' ) ) );
+	}
+
+	/**
+	 * What the shortcuts open: each screen's label, address and icon, then
+	 * News, `SHORTCUTS` at most.
+	 *
+	 * @return list<array{name: string, url: string, icon: string}>
+	 */
+	private static function shortcutTargets(): array {
 		$scope   = Routes::url( 'home' );
 		$screens = array_filter(
 			Screens::all(),
@@ -198,30 +240,23 @@ final class Manifest {
 			$screens,
 			static fn( array $a, array $b ): int => array( $a['position'], $a['label'] ) <=> array( $b['position'], $b['label'] )
 		);
-		$shortcuts = array();
+		$targets = array();
 		foreach ( $screens as $screen ) {
 			$url = Screens::link( $screen );
 			if ( str_starts_with( $url, $scope ) ) {
-				$shortcuts[] = self::shortcut( $screen['label'], $url );
+				$targets[] = array(
+					'name' => $screen['label'],
+					'url'  => $url,
+					'icon' => $screen['icon'],
+				);
 			}
 		}
-		$shortcuts[] = self::shortcut( __( 'News', 'site-pwa' ), Routes::url( 'news' ) );
-		return array_slice( $shortcuts, 0, self::SHORTCUTS );
-	}
-
-	/**
-	 * One shortcut.
-	 *
-	 * @param string $name Its name.
-	 * @param string $url  Where it opens.
-	 * @return array{name: string, short_name: string, url: string}
-	 */
-	private static function shortcut( string $name, string $url ): array {
-		return array(
-			'name'       => $name,
-			'short_name' => $name,
-			'url'        => $url,
+		$targets[] = array(
+			'name' => __( 'News', 'site-pwa' ),
+			'url'  => Routes::url( 'news' ),
+			'icon' => 'news',
 		);
+		return array_slice( $targets, 0, self::SHORTCUTS );
 	}
 
 	/**
