@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-13 13:31+0000\n"
+"POT-Creation-Date: 2026-12-13 13:38+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1019,7 +1019,7 @@ msgid "Up to %1$d PNG, JPEG or WebP images of the app, in the order chosen; to r
 msgstr "Até %1$d imagens PNG, JPEG ou WebP do app, na ordem escolhida; para reordenar, remova e adicione de novo. Uma imagem mais alta aparece como tela de celular, e uma mais larga como tela de computador. Cada lado deve ter entre %2$d e %3$d px, e o lado maior no máximo 2,3 vezes o menor; uma imagem fora disso, ou guardada em outro site, fica de fora. O texto alternativo da imagem, ou o título, a descreve para um leitor de tela."
 
 #: src/admin/settings-page.php:725 src/app/frame.php:776
-#: src/app/manifest.php:203 src/push/new-posts.php:62
+#: src/app/manifest.php:208 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
 msgid "News"
@@ -1859,6 +1859,10 @@ msgstr "A mesma seção oferece o contraste: Automático segue a configuração 
 #: templates/docs/how-it-works.php:24
 msgid "On a phone that supports it, a long press on the installed app's icon offers shortcuts to the screens in the bottom bar that anyone signed in may open, then News; and the icon can show a count of what is waiting, which other plugins provide."
 msgstr "Num celular compatível, um toque longo no ícone do app instalado oferece atalhos para as telas da barra inferior que qualquer pessoa conectada pode abrir, e depois Notícias; e o ícone pode mostrar uma contagem do que está pendente, fornecida por outros plugins."
+
+#: templates/docs/how-it-works.php:25
+msgid "On a computer, a shortcut, a link, a shared item or a file that opens the app uses the app's window when one is already open, the way a tapped notification does, instead of opening another."
+msgstr "No computador, um atalho, um link, um item compartilhado ou um arquivo que abre o aplicativo usa a janela dele quando já há uma aberta, como faz o toque numa notificação, em vez de abrir outra."
 
 #: templates/docs/install.php:14
 msgid "The site banner invites people to install the app from the site's own pages, on phones and tablets only and never inside the installed app. It can also be shown to visitors who are not signed in, who then sign in inside the app. Someone who closes it does not see it again on that device for 30 days."

@@ -60,6 +60,11 @@ final class Manifest {
 			'start_url'            => $home,
 			'scope'                => $home,
 			'display'              => 'standalone',
+			// A launch on desktop (a shortcut, a link, a shared item, a file)
+			// reuses the app's open window, as a notification tap does, instead of
+			// opening another (#310). The window is navigated to the launch's
+			// address, so the page that loads reads its own launch queue.
+			'launch_handler'       => array( 'client_mode' => array( 'navigate-existing', 'auto' ) ),
 			'background_color'     => $dark ? Frame::DARK_BAR : $settings['background_color'],
 			'lang'                 => (string) get_bloginfo( 'language' ),
 			'dir'                  => is_rtl() ? 'rtl' : 'ltr',
