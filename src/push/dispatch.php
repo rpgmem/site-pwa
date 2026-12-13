@@ -350,6 +350,14 @@ final class Dispatch {
 	 * What a device receives: the message as JSON, with the app's icon and,
 	 * for a counted message, the address a tap reports to (#142).
 	 *
+	 * The same message also travels as a declarative push message (#309):
+	 * `web_push` 8030 and a `notification` the browser shows by itself when
+	 * no service worker wakes, which is Safari's case on iOS. `mutable` keeps
+	 * the worker in charge wherever it runs, so the buttons, the count and
+	 * the tap report behave as before. Browsers without declarative push
+	 * ignore those keys and read the rest. A message whose two shapes do not
+	 * fit in one push keeps the worker's shape alone.
+	 *
 	 * @param array<string, int|string> $message A message from message().
 	 * @param string                    $open    Stats::openUrl(), or ''.
 	 * @phpstan-param Message $message
@@ -374,6 +382,62 @@ final class Dispatch {
 		if ( '' !== $open ) {
 			$data['open'] = $open;
 		}
+		$both = self::json( $data + self::declarative( $data ) );
+		return strlen( $both ) <= Encryption::MAX_PAYLOAD ? $both : self::json( $data );
+	}
+
+	/**
+	 * The declarative keys of a message (#309), in the shape WebKit reads:
+	 * `navigate` is where a tap opens, each button opens its own `navigate`,
+	 * the icon's count is `app_badge` and what only the worker uses (the tap
+	 * report and the count as a number) rides in `data`.
+	 *
+	 * @param array<string, mixed> $data The worker's shape, from payload().
+	 * @return array{web_push: int, mutable: true, notification: array<string, mixed>}
+	 */
+	private static function declarative( array $data ): array {
+		$notification = array(
+			'title'    => $data['title'],
+			'body'     => $data['body'],
+			'navigate' => $data['url'],
+			'icon'     => $data['icon'],
+		);
+		if ( '' !== $data['tag'] ) {
+			$notification['tag'] = $data['tag'];
+		}
+		if ( isset( $data['image'] ) ) {
+			$notification['image'] = $data['image'];
+		}
+		if ( isset( $data['badge'] ) ) {
+			$notification['app_badge'] = (string) $data['badge'];
+		}
+		if ( isset( $data['actions'] ) && is_array( $data['actions'] ) ) {
+			$notification['actions'] = array();
+			foreach ( array_values( $data['actions'] ) as $i => $action ) {
+				$notification['actions'][] = array(
+					'action'   => 'a' . $i,
+					'title'    => $action['title'],
+					'navigate' => $action['url'],
+				);
+			}
+		}
+		$worker = array_intersect_key( $data, array_flip( array( 'open', 'badge' ) ) );
+		if ( array() !== $worker ) {
+			$notification['data'] = $worker;
+		}
+		return array(
+			'web_push'     => 8030,
+			'mutable'      => true,
+			'notification' => $notification,
+		);
+	}
+
+	/**
+	 * A payload as JSON, unescaped so it stays short.
+	 *
+	 * @param array<string, mixed> $data The payload.
+	 */
+	private static function json( array $data ): string {
 		return (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 	}
 
