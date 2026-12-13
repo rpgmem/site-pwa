@@ -22,6 +22,7 @@ use SitePwa\App\Scheme;
 use SitePwa\App\Screens;
 use SitePwa\App\Routes;
 use SitePwa\App\Sessions;
+use SitePwa\App\ShortcutIcons;
 use SitePwa\Plugin;
 use SitePwa\Settings;
 
@@ -170,6 +171,7 @@ final class SettingsPage {
 		// A set of icon pictures a plugin update or a moved upload left
 		// missing is drawn here, where a wait is expected (#164).
 		IconGround::refresh();
+		ShortcutIcons::refresh();
 		$settings  = Settings::get();
 		$conflicts = Conflicts::active();
 		$field     = static fn( string $key ): string => Settings::OPTION . '[' . $key . ']';
