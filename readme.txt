@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.1.5
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,5 +73,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.7.0 =
-Quiet hours hold notifications at night (one urgent message still goes), notifications from screens ask for permission only on a tap, and the app no longer zooms on its own on iOS. Details in CHANGELOG.md.
+= 1.8.0 =
+Chrome's install dialog can show a description and screenshots, a launch on a computer reuses the open window, home-screen shortcuts carry their screen's icon, and iOS shows notices even when the worker was evicted. Details in CHANGELOG.md.
