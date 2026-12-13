@@ -162,4 +162,32 @@ describe( 'push.js', () => {
 		await flush();
 		expect( root.querySelector( '[data-push-status]' ).textContent ).toBe( 'one' );
 	} );
+
+	it( 'says when turning on or off fails, and turns off a device that holds nothing', async () => {
+		const root = card();
+		const env = browser();
+		await init( root, env.win );
+		env.pushManager.subscribe.mockImplementation( () => Promise.reject( new Error( 'refused' ) ) );
+		root.querySelector( '[data-push-on]' ).click();
+		await flush();
+		await flush();
+		expect( root.querySelector( '[data-push-status]' ).textContent ).toBe( 'failed' );
+		expect( shown( root ) ).toBe( 'off' );
+
+		root.querySelector( '[data-push-off]' ).click();
+		await flush();
+		await flush();
+		expect( shown( root ) ).toBe( 'off' );
+		expect( env.fetch ).not.toHaveBeenCalled();
+
+		const held = card();
+		const subscribed = browser( { subscription: true } );
+		await init( held, subscribed.win );
+		subscribed.made.unsubscribe.mockImplementation( () => Promise.reject( new Error( 'gone' ) ) );
+		held.querySelector( '[data-push-off]' ).click();
+		await flush();
+		await flush();
+		expect( held.querySelector( '[data-push-status]' ).textContent ).toBe( 'failed' );
+		expect( shown( held ) ).toBe( 'on' );
+	} );
 } );

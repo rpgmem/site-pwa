@@ -156,6 +156,26 @@ describe( 'Reading (#159)', () => {
 		expect( again.checked ).toBe( true );
 	} );
 
+	it( 'ignores a step that is not offered, and reads the switch as off when storage throws', () => {
+		const group = document.querySelector( '[data-site-pwa-text-size]' );
+		const odd = document.createElement( 'input' );
+		odd.type = 'radio';
+		odd.name = 's';
+		odd.value = '999';
+		group.appendChild( odd );
+		initSize( group, memory(), document.documentElement );
+		odd.checked = true;
+		odd.dispatchEvent( new Event( 'change' ) );
+		expect( document.documentElement.className ).toBe( '' );
+
+		const input = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
+		input.checked = true;
+		initReadAloud( input, { getItem: () => {
+			throw new Error( 'refused' );
+		} } );
+		expect( input.checked ).toBe( false );
+	} );
+
 	it( 'turns the switch back off when storage refuses it', () => {
 		const input = document.querySelector( '[data-site-pwa-read-aloud-switch]' );
 		initReadAloud( input, null );
@@ -338,6 +358,15 @@ describe( 'the switches of Permissions (#229, #233, #299)', () => {
 		const again = markup().buzz;
 		initDeviceSwitch( again, store( { 'site-pwa-vibrate': '0' } ), app( 'vibrate' ), 'vibrate', 'site-pwa-vibrate' );
 		expect( again.checked ).toBe( false );
+	} );
+
+	it( 'falls back to on when storage throws on reading', () => {
+		const { buzz } = markup();
+		buzz.checked = false;
+		initDeviceSwitch( buzz, { getItem: () => {
+			throw new Error( 'refused' );
+		} }, app( 'vibrate' ), 'vibrate', 'site-pwa-vibrate' );
+		expect( buzz.checked ).toBe( true );
 	} );
 
 	it( 'falls back to on when storage refuses', () => {
