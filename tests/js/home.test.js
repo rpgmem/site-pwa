@@ -32,6 +32,14 @@ describe( 'home.js', () => {
 		expect( storage.data.has( 'site-pwa-banner:ffc:attendance:42' ) ).toBe( true );
 	} );
 
+	it( 'shows every banner when storage cannot be read', () => {
+		init( document, { getItem: () => {
+			throw new Error( 'refused' );
+		}, setItem: () => {} } );
+		expect( banner( 'ffc:attendance:42' ).hidden ).toBe( false );
+		expect( banner( 'ffc:attendance:43' ).hidden ).toBe( false );
+	} );
+
 	it( 'keeps a dismissed banner hidden on the next visit', () => {
 		init( document, memory( { 'site-pwa-banner:ffc:attendance:43': '1' } ) );
 		expect( banner( 'ffc:attendance:43' ).hidden ).toBe( true );
