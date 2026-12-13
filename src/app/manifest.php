@@ -23,6 +23,21 @@ final class Manifest {
 	public const SHORTCUTS = 4;
 
 	/**
+	 * The image types a screenshot may be (#308).
+	 */
+	public const SCREENSHOT_TYPES = array( 'image/png', 'image/jpeg', 'image/webp' );
+
+	/**
+	 * Chrome's bounds for a screenshot it shows: each side between these, in
+	 * px, and the long side at most SCREENSHOT_RATIO times the short one.
+	 */
+	public const SCREENSHOT_MIN = 320;
+
+	public const SCREENSHOT_MAX = 3840;
+
+	public const SCREENSHOT_RATIO = 2.3;
+
+	/**
 	 * The manifest, as an array for `wp_json_encode()`.
 	 *
 	 * @return array<string, mixed>
@@ -75,10 +90,84 @@ final class Manifest {
 		if ( array() !== $files ) {
 			$manifest['file_handlers'] = $files;
 		}
+		// Chrome's richer install dialog on a phone (#308): the description
+		// and a carousel of the app's screens. Left out when there is none.
+		$description = self::description();
+		if ( '' !== $description ) {
+			$manifest['description'] = $description;
+		}
+		$screenshots = self::screenshots();
+		if ( array() !== $screenshots ) {
+			$manifest['screenshots'] = $screenshots;
+		}
 		if ( Scheme::AUTO !== $scheme ) {
 			$manifest['theme_color'] = $dark ? Frame::DARK_BAR : Identity::current()['accent'];
 		}
 		return $manifest;
+	}
+
+	/**
+	 * What the install dialog says about the app (#308): the description set
+	 * on the Install tab, or the site's tagline.
+	 */
+	public static function description(): string {
+		$own = Settings::get()['description'];
+		if ( '' !== $own ) {
+			return $own;
+		}
+		// WordPress stores the tagline escaped; the manifest is JSON, not HTML.
+		$tagline = html_entity_decode( (string) get_bloginfo( 'description' ), ENT_QUOTES, 'UTF-8' );
+		return mb_substr( trim( wp_strip_all_tags( $tagline, true ) ), 0, Settings::DESCRIPTION_MAX );
+	}
+
+	/**
+	 * The screenshots the install dialog shows (#308), from the Media
+	 * Library images chosen on the Install tab, in their order.
+	 *
+	 * An image the browser would not show is left out: one that is gone, of
+	 * another type, on another site, or outside Chrome's bounds. A taller
+	 * image is a phone screen (`narrow`), a wider one a computer's (`wide`).
+	 * The label is the image's alternative text, or its title.
+	 *
+	 * @return list<array{src: string, sizes: string, type: string, form_factor: string, label: string}>
+	 */
+	public static function screenshots(): array {
+		$shots = array();
+		foreach ( Settings::get()['screenshots'] as $id ) {
+			$type = (string) get_post_mime_type( $id );
+			$full = wp_attachment_is_image( $id ) ? wp_get_attachment_image_src( $id, 'full' ) : false;
+			if ( ! is_array( $full ) || ! in_array( $type, self::SCREENSHOT_TYPES, true ) ) {
+				continue;
+			}
+			$src    = Screens::sameSite( $full[0] );
+			$width  = (int) $full[1];
+			$height = (int) $full[2];
+			if ( '' === $src || ! self::fits( $width, $height ) ) {
+				continue;
+			}
+			$label   = trim( wp_strip_all_tags( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) );
+			$label   = '' !== $label ? $label : trim( wp_strip_all_tags( get_the_title( $id ) ) );
+			$shots[] = array(
+				'src'         => $src,
+				'sizes'       => $width . 'x' . $height,
+				'type'        => $type,
+				'form_factor' => $width > $height ? 'wide' : 'narrow',
+				'label'       => $label,
+			);
+		}
+		return $shots;
+	}
+
+	/**
+	 * Whether a screenshot's sides are inside Chrome's bounds.
+	 *
+	 * @param int $width  Width in px.
+	 * @param int $height Height in px.
+	 */
+	public static function fits( int $width, int $height ): bool {
+		$short = min( $width, $height );
+		$long  = max( $width, $height );
+		return $short >= self::SCREENSHOT_MIN && $long <= self::SCREENSHOT_MAX && $long <= $short * self::SCREENSHOT_RATIO;
 	}
 
 	/**

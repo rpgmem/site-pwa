@@ -1196,3 +1196,32 @@ a.site-pwa-btn {
 .site-pwa-transfer-item[aria-selected="true"] .site-pwa-transfer-note {
 	color: inherit;
 }
+
+/* The install dialog's screenshots (#308): a row of thumbnails, each with its remove button. */
+.site-pwa-shots-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.site-pwa-shots-list li {
+	position: relative;
+	margin: 0;
+}
+
+.site-pwa-shots-list img {
+	display: block;
+	max-width: 120px;
+	max-height: 160px;
+	border: 1px solid var(--site-pwa-admin-border);
+	border-radius: 8px;
+}
+
+.site-pwa-shots-list [data-site-pwa-shot-remove] {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+}
