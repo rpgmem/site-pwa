@@ -86,3 +86,49 @@ describe( 'openedFiles (#249)', () => {
 		expect( await device( window ).openedFiles() ).toEqual( { ok: false, error: 'failed' } );
 	} );
 } );
+
+describe( 'openedFiles when a launch reuses a window (#310)', () => {
+	/** A queue that keeps the consumer, as the browser's does, and launches later. */
+	function reused() {
+		let consumer = null;
+		return {
+			window: { launchQueue: { setConsumer: vi.fn( ( given ) => {
+				consumer = given;
+			} ) } },
+			launch: ( params ) => consumer( params ),
+		};
+	}
+
+	it( 'reads a launch that reaches the page after the consumer is set', async () => {
+		const a = new File( [ 'a' ], 'a.csv', { type: 'text/csv' } );
+		const queue = reused();
+		const c = clock();
+		const d = device( queue.window, c );
+		const answer = d.openedFiles();
+		await Promise.resolve();
+		queue.launch( { targetURL: 'https://example.org/app/s/import/', files: [ { getFile: () => Promise.resolve( a ) } ] } );
+		expect( await answer ).toEqual( { ok: true, value: { files: [ a ] } } );
+		expect( c.clearTimer ).toHaveBeenCalledWith( 1 );
+	} );
+
+	it( 'answers a launch without files, as a shortcut or a link brings, with none', async () => {
+		const queue = reused();
+		const d = device( queue.window );
+		const answer = d.openedFiles();
+		await Promise.resolve();
+		queue.launch( { targetURL: 'https://example.org/app/s/import/?link=web%2Bx%3A1' } );
+		expect( await answer ).toEqual( { ok: true, value: { files: [] } } );
+	} );
+
+	it( 'keeps its first answer when a second launch reaches the same page', async () => {
+		const a = new File( [ 'a' ], 'a.csv', { type: 'text/csv' } );
+		const b = new File( [ 'b' ], 'b.csv', { type: 'text/csv' } );
+		const queue = reused();
+		const d = device( queue.window );
+		const answer = d.openedFiles();
+		await Promise.resolve();
+		queue.launch( { files: [ { getFile: () => Promise.resolve( a ) } ] } );
+		queue.launch( { files: [ { getFile: () => Promise.resolve( b ) } ] } );
+		expect( ( await answer ).value.files ).toEqual( [ a ] );
+	} );
+} );

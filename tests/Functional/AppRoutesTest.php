@@ -81,6 +81,7 @@ final class AppRoutesTest extends WP_UnitTestCase {
 		self::assertSame( home_url( '/app/' ), $manifest['start_url'] );
 		self::assertSame( home_url( '/app/' ), $manifest['scope'] );
 		self::assertSame( 'standalone', $manifest['display'] );
+		self::assertSame( array( 'client_mode' => array( 'navigate-existing', 'auto' ) ), $manifest['launch_handler'], 'a launch reuses the open window (#310)' );
 		self::assertSame( array( array( 'platform' => 'webapp', 'url' => Routes::url( 'manifest' ) ) ), $manifest['related_applications'], 'names itself, so the install page can tell it is installed (#34)' );
 		self::assertArrayNotHasKey( 'prefer_related_applications', $manifest );
 	}

@@ -550,6 +550,7 @@ SitePwa.openedFiles().then( ( result ) => {
 
 - **Links.** The key is the protocol: `web+` followed by lowercase letters, or a scheme the HTML standard lets a site handle (`mailto`, `tel`, `sms`, `geo`, `webcal`…). A link such as `web+myplugin:abc` opens `/app/s/<id>/?link=web%2Bmyplugin%3Aabc`; read `$_GET['link']` as you read any request. A signed-out person goes through the sign-in and comes back with the link (cut at 2000 characters).
 - **Files.** The value is a MIME type with its extensions; a type with no valid extension is dropped. The system lists the app among those that open such a file, mostly on a computer with the app installed, and the screen opens at `/app/s/<id>/`. `SitePwa.openedFiles()` answers `unsupported` where the browser has no launch queue, and no files when the page was opened another way.
+- **An open window is reused** (#310). The manifest's `launch_handler` is `navigate-existing`, so on a computer a launch (a shortcut, a link, a shared item, a file) navigates the app's open window to the screen rather than opening another. The page that loads reads its own launch, so `openedFiles()` and the `?link=` and share parameters work the same either way.
 - The id is a screen you registered with a `render` callback; anything else adds nothing. Merge with what the filter already holds, as above, so two plugins can each handle their own. The phone reads the manifest when the app is installed or refreshed, so a change shows there later.
 
 ## Read aloud
