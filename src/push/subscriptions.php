@@ -82,7 +82,7 @@ final class Subscriptions {
 	public static function export( string $email ): array {
 		$user = get_user_by( 'email', $email );
 		$data = array();
-		if ( $user instanceof \WP_User ) {
+		if ( $user instanceof \WP_User && $user->ID > 0 ) {
 			foreach ( self::all( (int) $user->ID ) as $i => $item ) {
 				$data[] = array(
 					'group_id'    => 'site-pwa-push',
@@ -189,6 +189,9 @@ final class Subscriptions {
 	 * @return bool Whether one was there.
 	 */
 	public static function remove( int $user, string $endpoint ): bool {
+		if ( $user < 1 ) {
+			return false;
+		}
 		$list = self::all( $user );
 		$kept = array_values( array_filter( $list, static fn( array $item ): bool => $item['endpoint'] !== $endpoint ) );
 		if ( count( $kept ) === count( $list ) ) {

@@ -158,7 +158,7 @@ final class Inbox {
 	public static function export( string $email ): array {
 		$user = get_user_by( 'email', $email );
 		$data = array();
-		if ( $user instanceof \WP_User ) {
+		if ( $user instanceof \WP_User && $user->ID > 0 ) {
 			foreach ( self::all( (int) $user->ID ) as $i => $entry ) {
 				$data[] = array(
 					'group_id'    => 'site-pwa-inbox',
