@@ -408,6 +408,13 @@ final class FrameTest extends WP_UnitTestCase {
 		self::assertFalse( wp_style_is( Login::HANDLE, 'enqueued' ) );
 	}
 
+	public function test_the_login_body_carries_the_plugins_class_only_while_the_app_is_on(): void {
+		self::assertSame( array( 'login', Login::BODY_CLASS ), Login::bodyClass( array( 'login' ) ) );
+
+		update_option( Settings::OPTION, array( 'enabled' => false ) );
+		self::assertSame( array( 'login' ), Login::bodyClass( array( 'login' ) ) );
+	}
+
 	public function test_the_login_logo_points_back_to_the_app_only_when_reached_from_it(): void {
 		self::assertSame( 'https://wordpress.org/', Login::headerUrl( 'https://wordpress.org/' ) );
 		self::assertSame( 'Powered by WordPress', Login::headerText( 'Powered by WordPress' ) );
