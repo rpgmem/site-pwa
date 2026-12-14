@@ -17,7 +17,7 @@ use SitePwa\App\Frame;
  *
  * @covers \SitePwa\App\Frame
  */
-final class VendoredLibsTest extends TestCase {
+final class VendoredBundleInventoryTest extends TestCase {
 
 	/**
 	 * Every file in `libs/js/`, with the SHA-256 of the upstream file it is
