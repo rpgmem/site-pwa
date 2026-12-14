@@ -28,6 +28,12 @@ final class Login {
 	public const HANDLE = 'site-pwa-login';
 
 	/**
+	 * The class the login page's body carries while the app is on, which
+	 * every rule of login.css is anchored to instead of WordPress's `.login`.
+	 */
+	public const BODY_CLASS = 'site-pwa-login';
+
+	/**
 	 * How many days a login from the app keeps the person signed in when
 	 * "Keep me signed in on this device" is ticked (#72), before the
 	 * `site_pwa_session_days` filter.
@@ -39,6 +45,9 @@ final class Login {
 	 */
 	public static function register(): void {
 		add_action( 'login_enqueue_scripts', array( self::class, 'enqueue' ) );
+		// The one filter on the login body's classes; the default priority,
+		// since the class only adds to what WordPress and others put there.
+		add_filter( 'login_body_class', array( self::class, 'bodyClass' ) );
 		add_filter( 'login_headerurl', array( self::class, 'headerUrl' ) );
 		add_filter( 'login_headertext', array( self::class, 'headerText' ) );
 		add_filter( 'login_message', array( self::class, 'message' ) );
@@ -93,6 +102,21 @@ final class Login {
 				Identity::accentText( $look['accent'] )
 			)
 		);
+	}
+
+	/**
+	 * Mark the login page's body while the app is on, the same gate as the
+	 * styles, so login.css restyles a page of the plugin's own class and
+	 * never WordPress's `.login` alone.
+	 *
+	 * @param array<int|string, string> $classes The body classes.
+	 * @return array<int|string, string>
+	 */
+	public static function bodyClass( array $classes ): array {
+		if ( Settings::enabled() ) {
+			$classes[] = self::BODY_CLASS;
+		}
+		return $classes;
 	}
 
 	/**

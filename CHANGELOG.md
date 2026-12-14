@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The stylesheets are held to Free Form Certificate's rules** (#336). Every selector carries the plugin's prefix (the login's now hang on a class of its own), every colour is a token, and what stays inline is listed with its reason. Unit and functional suites also run in reverse order in CI.
+
+### Fixed
+
+- **The settings screen's primary button is readable in dark mode** (#336). It drew white text on the dark theme's light blue, about 2.4:1; it now takes Free Form Certificate's dark text for that pair.
+
 ## [1.8.0] (2026-12-13) — `29fe7b6`
 
 ### Added
