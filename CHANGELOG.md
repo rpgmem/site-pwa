@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - **The settings screen's primary button is readable in dark mode** (#336). It drew white text on the dark theme's light blue, about 2.4:1; it now takes Free Form Certificate's dark text for that pair.
+- **The release zip carries only the plugin** (#339). `SECURITY.md` no longer ships, as in Free Form Certificate, and `DistributionRootTest` holds the zip's root to a list, so a file committed at the root fails until it is listed or excluded.
 
 ## [1.8.0] (2026-12-13) — `29fe7b6`
 
