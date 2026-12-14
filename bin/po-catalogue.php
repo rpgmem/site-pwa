@@ -82,7 +82,7 @@ final class PoCatalogue {
 				continue;
 			}
 			if ( null !== $field && 1 === preg_match( '/^"(.*)"$/s', $trimmed, $m ) ) {
-				$fields[ $field ] = ( $fields[ $field ] ?? '' ) . stripcslashes( $m[1] );
+				$fields[ $field ] .= stripcslashes( $m[1] );
 			}
 		}
 		self::push( $entries, $fields, $fuzzy );
