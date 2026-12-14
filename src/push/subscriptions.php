@@ -82,7 +82,7 @@ final class Subscriptions {
 	public static function export( string $email ): array {
 		$user = get_user_by( 'email', $email );
 		$data = array();
-		if ( $user instanceof \WP_User && $user->ID > 0 ) {
+		if ( $user instanceof \WP_User ) {
 			foreach ( self::all( (int) $user->ID ) as $i => $item ) {
 				$data[] = array(
 					'group_id'    => 'site-pwa-push',
@@ -116,10 +116,11 @@ final class Subscriptions {
 	public static function erase( string $email ): array {
 		$user    = get_user_by( 'email', $email );
 		$removed = false;
-		if ( $user instanceof \WP_User ) {
-			$removed = array() !== self::all( (int) $user->ID ) || '' !== get_user_meta( (int) $user->ID, Types::META, true );
-			delete_user_meta( (int) $user->ID, self::META );
-			delete_user_meta( (int) $user->ID, Types::META );
+		$id      = $user instanceof \WP_User ? (int) $user->ID : 0;
+		if ( $id > 0 ) {
+			$removed = array() !== self::all( $id ) || '' !== get_user_meta( $id, Types::META, true );
+			delete_user_meta( $id, self::META );
+			delete_user_meta( $id, Types::META );
 		}
 		return array(
 			'items_removed'  => $removed,

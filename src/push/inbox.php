@@ -158,7 +158,7 @@ final class Inbox {
 	public static function export( string $email ): array {
 		$user = get_user_by( 'email', $email );
 		$data = array();
-		if ( $user instanceof \WP_User && $user->ID > 0 ) {
+		if ( $user instanceof \WP_User ) {
 			foreach ( self::all( (int) $user->ID ) as $i => $entry ) {
 				$data[] = array(
 					'group_id'    => 'site-pwa-inbox',
@@ -201,12 +201,13 @@ final class Inbox {
 	public static function erase( string $email ): array {
 		$user    = get_user_by( 'email', $email );
 		$removed = false;
-		if ( $user instanceof \WP_User ) {
-			$removed = array() !== self::all( (int) $user->ID );
-			delete_user_meta( (int) $user->ID, self::META );
-			delete_user_meta( (int) $user->ID, self::SEEN );
+		$id      = $user instanceof \WP_User ? (int) $user->ID : 0;
+		if ( $id > 0 ) {
+			$removed = array() !== self::all( $id );
+			delete_user_meta( $id, self::META );
+			delete_user_meta( $id, self::SEEN );
 			// The night its urgent message was spent (#296).
-			delete_user_meta( (int) $user->ID, Quiet::META );
+			delete_user_meta( $id, Quiet::META );
 		}
 		return array(
 			'items_removed'  => $removed,
