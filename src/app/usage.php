@@ -349,7 +349,7 @@ final class Usage {
 	public static function erase( string $email ): array {
 		$user    = get_user_by( 'email', $email );
 		$removed = false;
-		if ( $user instanceof WP_User && null !== self::last( (int) $user->ID ) ) {
+		if ( $user instanceof WP_User && $user->ID > 0 && null !== self::last( (int) $user->ID ) ) {
 			delete_user_meta( (int) $user->ID, self::META_AT );
 			delete_user_meta( (int) $user->ID, self::META_PLATFORM );
 			$removed = true;

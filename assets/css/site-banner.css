@@ -9,6 +9,10 @@
 	--site-pwa-accent: #1d5e8c;
 	--site-pwa-on-accent: #fff;
 	--site-pwa-accent-text: #1d5e8c;
+	--site-pwa-surface: #fff;
+	--site-pwa-text: #1b2430;
+	--site-pwa-muted: #4a5563;
+	--site-pwa-banner-shadow: rgb(0 0 0 / 18%);
 
 	position: fixed;
 	inset: auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;
@@ -21,9 +25,9 @@
 	margin: 0 auto;
 	padding: 10px 10px 10px 12px;
 	border-radius: 14px;
-	background: #fff;
-	box-shadow: 0 4px 24px rgb(0 0 0 / 18%);
-	color: #1b2430;
+	background: var(--site-pwa-surface);
+	box-shadow: 0 4px 24px var(--site-pwa-banner-shadow);
+	color: var(--site-pwa-text);
 	font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -48,7 +52,7 @@
 }
 
 .site-pwa-site-banner p span {
-	color: #4a5563;
+	color: var(--site-pwa-muted);
 	font-size: 13px;
 }
 
@@ -74,7 +78,7 @@
 	border: 0;
 	border-radius: 8px;
 	background: transparent;
-	color: #4a5563;
+	color: var(--site-pwa-muted);
 	cursor: pointer;
 }
 
@@ -91,13 +95,9 @@
 
 @media (prefers-color-scheme: dark) {
 	.site-pwa-site-banner {
-		background: #1a232d;
-		color: #e8edf2;
-	}
-
-	.site-pwa-site-banner p span,
-	.site-pwa-site-banner-close {
-		color: #a9b4c0;
+		--site-pwa-surface: #1a232d;
+		--site-pwa-text: #e8edf2;
+		--site-pwa-muted: #a9b4c0;
 	}
 }
 

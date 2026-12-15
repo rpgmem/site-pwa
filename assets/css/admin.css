@@ -25,6 +25,9 @@
 	--site-pwa-admin-danger-text: #8a2424;
 	--site-pwa-admin-danger-border: #d63638;
 	--site-pwa-admin-halo: rgb(34 113 177 / 18%);
+	--site-pwa-admin-on-primary: #fff;
+	--site-pwa-admin-knob-shadow: rgb(0 0 0 / 25%);
+	--site-pwa-admin-icon-ground: #fff;
 	--site-pwa-admin-primary-hover: #135e96;
 	--site-pwa-admin-primary-light: #e7f3ff;
 	--site-pwa-admin-bg-alt: #f6f7f7;
@@ -148,7 +151,7 @@
 .site-pwa-steps-stop:has(input:checked) .site-pwa-steps-mark::after {
 	width: 20px;
 	height: 20px;
-	box-shadow: inset 0 0 0 5px var(--site-pwa-admin-primary), 0 1px 2px rgb(0 0 0 / 25%);
+	box-shadow: inset 0 0 0 5px var(--site-pwa-admin-primary), 0 1px 2px var(--site-pwa-admin-knob-shadow);
 }
 
 .site-pwa-steps-stop:has(input:checked) .site-pwa-steps-label {
@@ -337,7 +340,7 @@ a.site-pwa-btn {
 	height: 16px;
 	border-radius: 50%;
 	background: var(--site-pwa-admin-card);
-	box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+	box-shadow: 0 1px 2px var(--site-pwa-admin-knob-shadow);
 	transition: transform 0.15s ease;
 }
 
@@ -441,7 +444,7 @@ a.site-pwa-btn {
 	overflow: hidden;
 	border: 1px solid var(--site-pwa-admin-border-light);
 	border-radius: 50%;
-	background: #fff;
+	background: var(--site-pwa-admin-icon-ground);
 }
 
 .site-pwa-icon-mask[data-mode="ground"] {
@@ -754,14 +757,14 @@ a.site-pwa-btn {
 .site-pwa-btn-primary {
 	border-color: var(--site-pwa-admin-primary);
 	background: var(--site-pwa-admin-primary);
-	color: #fff;
+	color: var(--site-pwa-admin-on-primary);
 }
 
 .site-pwa-btn-primary:hover,
 .site-pwa-btn-primary:focus {
 	border-color: var(--site-pwa-admin-primary-hover);
 	background: var(--site-pwa-admin-primary-hover);
-	color: #fff;
+	color: var(--site-pwa-admin-on-primary);
 }
 
 @media screen and (max-width: 1100px) {
@@ -853,12 +856,12 @@ a.site-pwa-btn {
 .site-pwa-doc-contents a:focus {
 	border-color: var(--site-pwa-admin-primary);
 	background: var(--site-pwa-admin-primary);
-	color: #fff;
+	color: var(--site-pwa-admin-on-primary);
 }
 
 .site-pwa-doc-contents a:hover .site-pwa-icon,
 .site-pwa-doc-contents a:focus .site-pwa-icon {
-	color: #fff;
+	color: var(--site-pwa-admin-on-primary);
 }
 
 .site-pwa-doc-search-empty {
@@ -876,12 +879,15 @@ a.site-pwa-btn {
    tokens, and nothing but colour. assets/js/admin-dark.js puts the class on
    <html>, on this screen only. */
 :root.site-pwa-admin-dark {
+	--site-pwa-admin-page-bg: #1d2327;
+	--site-pwa-admin-page-text: #e7e8ea;
+
 	color-scheme: dark;
 }
 
 :root.site-pwa-admin-dark body.wp-admin {
-	background-color: #1d2327;
-	color: #e7e8ea;
+	background-color: var(--site-pwa-admin-page-bg);
+	color: var(--site-pwa-admin-page-text);
 }
 
 :root.site-pwa-admin-dark .site-pwa-admin {
@@ -907,6 +913,8 @@ a.site-pwa-btn {
 	--site-pwa-admin-danger-text: #ef9a9a;
 	--site-pwa-admin-danger-border: #e88080;
 	--site-pwa-admin-halo: rgb(93 171 222 / 22%);
+	--site-pwa-admin-on-primary: #213c4e;
+	--site-pwa-admin-knob-shadow: rgb(0 0 0 / 50%);
 }
 
 :root.site-pwa-admin-dark .site-pwa-admin h1,

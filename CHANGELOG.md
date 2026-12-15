@@ -5,7 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.8.0] (2026-12-13)
+## [1.8.1] (2026-12-15)
+
+### Changed
+
+- **The stylesheets are held to Free Form Certificate's rules** (#336). Every selector carries the plugin's prefix (the login's now hang on a class of its own), every colour is a token, and what stays inline is listed with its reason. Unit and functional suites also run in reverse order in CI.
+- **A template nothing loads fails the build** (#341). `TemplateLoaderTest`, Free Form Certificate's guard, holds every file under `templates/` to a loader, so a template whose last caller left no longer ships unnoticed.
+
+### Fixed
+
+- **The settings screen's primary button is readable in dark mode** (#336). It drew white text on the dark theme's light blue, about 2.4:1; it now takes Free Form Certificate's dark text for that pair.
+- **The release zip carries only the plugin** (#339). `SECURITY.md` no longer ships, as in Free Form Certificate, and `DistributionRootTest` holds the zip's root to a list, so a file committed at the root fails until it is listed or excluded.
+
+## [1.8.0] (2026-12-13) — `29fe7b6`
 
 ### Added
 

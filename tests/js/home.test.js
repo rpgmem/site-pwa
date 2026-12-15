@@ -32,6 +32,14 @@ describe( 'home.js', () => {
 		expect( storage.data.has( 'site-pwa-banner:ffc:attendance:42' ) ).toBe( true );
 	} );
 
+	it( 'shows every banner when storage cannot be read', () => {
+		init( document, { getItem: () => {
+			throw new Error( 'refused' );
+		}, setItem: () => {} } );
+		expect( banner( 'ffc:attendance:42' ).hidden ).toBe( false );
+		expect( banner( 'ffc:attendance:43' ).hidden ).toBe( false );
+	} );
+
 	it( 'keeps a dismissed banner hidden on the next visit', () => {
 		init( document, memory( { 'site-pwa-banner:ffc:attendance:43': '1' } ) );
 		expect( banner( 'ffc:attendance:43' ).hidden ).toBe( true );
@@ -48,5 +56,11 @@ describe( 'home.js', () => {
 		init( document, refusing );
 		document.querySelector( '[data-dismiss]' ).click();
 		expect( document.querySelector( '[data-banner]' ).hidden ).toBe( true );
+	} );
+
+	it( 'leaves a banner without a Dismiss button showing', () => {
+		document.body.innerHTML = '<div data-banner="fixed"><span>Always here</span></div>';
+		init( document, memory() );
+		expect( banner( 'fixed' ).hidden ).toBe( false );
 	} );
 } );
