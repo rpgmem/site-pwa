@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.8.1] (2026-12-15)
+
 ### Changed
 
 - **The stylesheets are held to Free Form Certificate's rules** (#336). Every selector carries the plugin's prefix (the login's now hang on a class of its own), every colour is a token, and what stays inline is listed with its reason. Unit and functional suites also run in reverse order in CI.
