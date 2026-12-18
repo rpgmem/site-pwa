@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-13 13:48+0000\n"
+"POT-Creation-Date: 2026-12-18 22:40+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -1542,17 +1542,17 @@ msgstr "O app não trava mais neste celular."
 msgid "Required for your account: it cannot be turned off."
 msgstr "Obrigatória para a sua conta: não pode ser desativada."
 
-#: src/app/login.php:147 templates/login.php:62
+#: src/app/login.php:171 templates/login.php:62
 msgid "Forgot your password?"
 msgstr "Esqueceu a senha?"
 
 #. translators: %s: the app's name
-#: src/app/login.php:170 templates/login.php:25
+#: src/app/login.php:194 templates/login.php:25
 #, php-format
 msgid "Sign in to %s"
 msgstr "Entrar em %s"
 
-#: src/app/login.php:187 templates/login.php:54
+#: src/app/login.php:211 templates/login.php:54
 msgid "Keep me signed in on this device"
 msgstr "Manter conectado neste aparelho"
 
@@ -1749,6 +1749,10 @@ msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which
 msgstr "Uma tela compartilha um link com window.SitePwa.share( { title, url } ), que abre a folha de compartilhamento do celular ou, onde o navegador não tem uma, copia o link e avisa, e copia um texto com window.SitePwa.copy( text ), que mostra o aviso Copiado do aplicativo."
 
 #: templates/docs/developers.php:32
+msgid "The site_pwa_ffc_active filter decides whether Free Form Certificate counts as active, which hands it this screen's dark mode; it follows whether that plugin is loaded."
+msgstr "O filtro site_pwa_ffc_active decide se o Free Form Certificate conta como ativo, o que entrega a ele o modo escuro desta tela; segue se aquele plugin está carregado."
+
+#: templates/docs/developers.php:33
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr "O contrato completo, com exemplos, está em docs/screens.md, no repositório do plugin."
 

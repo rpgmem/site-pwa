@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Site PWA 1.7.0\n"
+"Project-Id-Version: Site PWA 1.8.1\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-13 13:48+0000\n"
+"POT-Creation-Date: 2026-12-18 22:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1543,17 +1543,17 @@ msgstr ""
 msgid "Required for your account: it cannot be turned off."
 msgstr ""
 
-#: src/app/login.php:147 templates/login.php:62
+#: src/app/login.php:171 templates/login.php:62
 msgid "Forgot your password?"
 msgstr ""
 
 #. translators: %s: the app's name
-#: src/app/login.php:170 templates/login.php:25
+#: src/app/login.php:194 templates/login.php:25
 #, php-format
 msgid "Sign in to %s"
 msgstr ""
 
-#: src/app/login.php:187 templates/login.php:54
+#: src/app/login.php:211 templates/login.php:54
 msgid "Keep me signed in on this device"
 msgstr ""
 
@@ -1750,6 +1750,10 @@ msgid "A screen shares a link with window.SitePwa.share( { title, url } ), which
 msgstr ""
 
 #: templates/docs/developers.php:32
+msgid "The site_pwa_ffc_active filter decides whether Free Form Certificate counts as active, which hands it this screen's dark mode; it follows whether that plugin is loaded."
+msgstr ""
+
+#: templates/docs/developers.php:33
 msgid "The full contract, with examples, is in docs/screens.md in the plugin's repository."
 msgstr ""
 
