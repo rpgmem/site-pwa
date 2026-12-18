@@ -37,7 +37,7 @@ final class Theme {
 	 * The mode: FFC's while it is active, off otherwise.
 	 */
 	public static function mode(): string {
-		if ( ! defined( 'FFC_VERSION' ) ) {
+		if ( ! Plugin::ffcActive() ) {
 			return 'off';
 		}
 		$settings = get_option( 'ffc_settings', array() );

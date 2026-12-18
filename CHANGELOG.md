@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Free Form Certificate's presence is read in one place** (#346). `Plugin::ffcActive()` answers it, through the new `site_pwa_ffc_active` filter, for the settings screen's dark mode; its tests check both cases in one process, so none runs in a process of its own.
+
 ## [1.8.1] (2026-12-15) — `698f3c9`
 
 ### Changed
