@@ -65,5 +65,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.8.1 =
-O botão principal da tela de configurações fica legível no modo escuro, e o zip de versão leva só o plugin. Nada muda no aplicativo. Detalhes no CHANGELOG.md.
+= 1.8.2 =
+A voz de uma tela não fica mais muda com o mecanismo travado: speak() retoma o mecanismo pausado, tenta de novo uma fala que não começa e prefere uma voz do aparelho. Detalhes no CHANGELOG.md.
