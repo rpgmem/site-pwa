@@ -116,6 +116,9 @@
 	// How long speak() waits for a voice list a browser fills late, and the
 	// bounds of its rate.
 	var SPEAK_WAIT = 2000;
+	// How long an utterance may take to start before the queue is taken as
+	// stuck, reset and the utterance given once more (#348).
+	var SPEAK_START_WAIT = 4000;
 	var SPEAK_RATE_MIN = 0.5;
 	var SPEAK_RATE_MAX = 2;
 
@@ -242,8 +245,9 @@
 	}
 
 	/**
-	 * The voice for a language (#259): one of the same region first, the
-	 * device's default among them first; then any voice of the language.
+	 * The voice for a language (#259): one of the same region first, then
+	 * any voice of the language; within them a voice on the device before
+	 * one served over the network, and the device's default first (#348).
 	 * read-aloud.js picks the same way inside the frame.
 	 *
 	 * @param {Array}  voices The device's voices.
@@ -267,12 +271,19 @@
 			}
 		} );
 		var list = exact.length ? exact : near;
-		for ( var i = 0; i < list.length; i++ ) {
-			if ( list[ i ].default ) {
-				return list[ i ];
+		var best = null;
+		var rank = 4;
+		list.forEach( function ( voice ) {
+			// A network voice (`localService` false) is the one that goes
+			// silent without an error (#348): the device's own voices first.
+			var local = false !== voice.localService;
+			var score = ( local ? 0 : 2 ) + ( voice.default ? 0 : 1 );
+			if ( score < rank ) {
+				best = voice;
+				rank = score;
 			}
-		}
-		return list.length ? list[ 0 ] : null;
+		} );
+		return best;
 	}
 
 	/**
@@ -2116,7 +2127,40 @@
 		}
 
 		/**
-		 * Hand one utterance to the engine.
+		 * Ready the engine for an utterance (#348). A paused engine is
+		 * resumed. With `interrupt`, an engine that has something speaking or
+		 * queued is cancelled, which also clears a queue Chrome left stuck
+		 * saying it speaks with nothing coming out. An idle engine is never
+		 * cancelled. Without `interrupt` the utterance queues behind what is
+		 * said.
+		 *
+		 * @param {SpeechSynthesis} engine    The engine.
+		 * @param {boolean}         interrupt Whether this utterance replaces what is said.
+		 * @return {string} `cancelled` (the utterance waits a task), `queued` (it waits its turn) or `idle`.
+		 */
+		function prepare( engine, interrupt ) {
+			var busy = !! ( engine.speaking || engine.pending );
+			if ( engine.paused && 'function' === typeof engine.resume ) {
+				engine.resume();
+			}
+			if ( busy && interrupt ) {
+				engine.cancel();
+				return 'cancelled';
+			}
+			return busy ? 'queued' : 'idle';
+		}
+
+		/**
+		 * Hand one utterance to the engine, and watch that it starts.
+		 *
+		 * An utterance that should start at once (nothing ahead of it) and has
+		 * not started within SPEAK_START_WAIT ms is cancelled and given once
+		 * more (#348); a second silence rejects with `failed`, so a caller can
+		 * say the device did not speak. One queued behind another speech is
+		 * not watched, since its wait is that speech's length. After a
+		 * cancel the utterance goes out on the next task, because Chrome drops
+		 * one queued in the same task as the cancel. Without a cancel it goes
+		 * out at once, so a call inside a tap still unlocks speech.
 		 *
 		 * @param {string}               words The text.
 		 * @param {SpeechSynthesisVoice} found The voice.
@@ -2125,39 +2169,78 @@
 		 */
 		function say( words, found, opts ) {
 			var engine = env.speechSynthesis;
-			var utterance = new env.SpeechSynthesisUtterance( words );
-			utterance.voice = found;
-			utterance.lang = found.lang;
-			if ( 'number' === typeof opts.rate && isFinite( opts.rate ) ) {
-				utterance.rate = Math.min( SPEAK_RATE_MAX, Math.max( SPEAK_RATE_MIN, opts.rate ) );
-			}
-			if ( 'number' === typeof opts.volume && isFinite( opts.volume ) ) {
-				utterance.volume = Math.min( 1, Math.max( 0, opts.volume ) );
-			}
 			return new Promise( function ( resolve, reject ) {
-				utterance.onend = function () {
-					speaking = Math.max( 0, speaking - 1 );
-					resolve( { name: found.name, lang: found.lang } );
-				};
-				utterance.onerror = function ( event ) {
-					speaking = Math.max( 0, speaking - 1 );
-					var reason = event && event.error;
-					if ( 'not-allowed' === reason ) {
-						reject( refusal( ERRORS.DENIED ) );
-					} else if ( 'interrupted' === reason || 'canceled' === reason ) {
-						reject( refusal( ERRORS.CANCELLED ) );
-					} else if ( 'language-unavailable' === reason || 'voice-unavailable' === reason ) {
-						reject( refusal( ERRORS.UNSUPPORTED ) );
-					} else {
-						reject( refusal( ERRORS.FAILED ) );
+				var tries = 0;
+				function attempt() {
+					tries++;
+					var utterance = new env.SpeechSynthesisUtterance( words );
+					utterance.voice = found;
+					utterance.lang = found.lang;
+					if ( 'number' === typeof opts.rate && isFinite( opts.rate ) ) {
+						utterance.rate = Math.min( SPEAK_RATE_MAX, Math.max( SPEAK_RATE_MIN, opts.rate ) );
 					}
-				};
-				if ( true === opts.interrupt ) {
-					engine.cancel();
+					if ( 'number' === typeof opts.volume && isFinite( opts.volume ) ) {
+						utterance.volume = Math.min( 1, Math.max( 0, opts.volume ) );
+					}
+					var settled = false;
+					var timer = null;
+					function settle() {
+						if ( settled ) {
+							return false;
+						}
+						settled = true;
+						clearTimeout( timer );
+						speaking = Math.max( 0, speaking - 1 );
+						return true;
+					}
+					utterance.onstart = function () {
+						clearTimeout( timer );
+					};
+					utterance.onend = function () {
+						if ( settle() ) {
+							resolve( { name: found.name, lang: found.lang } );
+						}
+					};
+					utterance.onerror = function ( event ) {
+						if ( ! settle() ) {
+							return;
+						}
+						var reason = event && event.error;
+						if ( 'not-allowed' === reason ) {
+							reject( refusal( ERRORS.DENIED ) );
+						} else if ( 'interrupted' === reason || 'canceled' === reason ) {
+							reject( refusal( ERRORS.CANCELLED ) );
+						} else if ( 'language-unavailable' === reason || 'voice-unavailable' === reason ) {
+							reject( refusal( ERRORS.UNSUPPORTED ) );
+						} else {
+							reject( refusal( ERRORS.FAILED ) );
+						}
+					};
+					// A try again needs no cancel here: the silence was cancelled.
+					var ready = prepare( engine, true === opts.interrupt );
+					function go() {
+						watch();
+						speaking++;
+						timer = 'queued' === ready ? null : setTimeout( function () {
+							if ( ! settle() ) {
+								return;
+							}
+							engine.cancel();
+							if ( tries < 2 ) {
+								setTimeout( attempt, 0 );
+							} else {
+								reject( refusal( ERRORS.FAILED ) );
+							}
+						}, SPEAK_START_WAIT );
+						engine.speak( utterance );
+					}
+					if ( 'cancelled' === ready ) {
+						setTimeout( go, 0 );
+					} else {
+						go();
+					}
 				}
-				watch();
-				speaking++;
-				engine.speak( utterance );
+				attempt();
 			} );
 		}
 
@@ -2447,7 +2530,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { decoderUrl: decoderUrl, JSQR: JSQR, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, NOTIFY_KEY: NOTIFY_KEY, NOTIFY_TITLE_MAX: NOTIFY_TITLE_MAX, NOTIFY_BODY_MAX: NOTIFY_BODY_MAX, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, SPEAK_WAIT: SPEAK_WAIT, SPEAK_RATE_MIN: SPEAK_RATE_MIN, SPEAK_RATE_MAX: SPEAK_RATE_MAX, pickVoice: pickVoice, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
+		module.exports = { decoderUrl: decoderUrl, JSQR: JSQR, API: API, ERRORS: ERRORS, NOTICE: NOTICE, SCAN_EVERY: SCAN_EVERY, VIBRATE_KEY: VIBRATE_KEY, NOTIFY_KEY: NOTIFY_KEY, NOTIFY_TITLE_MAX: NOTIFY_TITLE_MAX, NOTIFY_BODY_MAX: NOTIFY_BODY_MAX, LOCATE_KEY: LOCATE_KEY, MOTION_KEY: MOTION_KEY, MOTION_EVERY: MOTION_EVERY, AUDIO_KEY: AUDIO_KEY, AUDIO_EVERY: AUDIO_EVERY, PICK_SETTLE: PICK_SETTLE, OPEN_SETTLE: OPEN_SETTLE, STORE_PREFIX: STORE_PREFIX, KIOSK: KIOSK, SPEAK_WAIT: SPEAK_WAIT, SPEAK_START_WAIT: SPEAK_START_WAIT, SPEAK_RATE_MIN: SPEAK_RATE_MIN, SPEAK_RATE_MAX: SPEAK_RATE_MAX, pickVoice: pickVoice, STORE_VALUE_MAX: STORE_VALUE_MAX, STORE_KEY_MAX: STORE_KEY_MAX, prune: prune, LOCATE_TIMEOUT: LOCATE_TIMEOUT, LOCATE_TIMEOUT_MAX: LOCATE_TIMEOUT_MAX, pattern: pattern, LEAVING: LEAVING, installed: installed, selectionCopy: selectionCopy, notice: notice, ok: ok, fail: fail, code: code, holders: holders, awake: awake, create: create };
 		return;
 	}
 
