@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { create, pickVoice, SPEAK_WAIT, SPEAK_RATE_MIN, SPEAK_RATE_MAX } = require( '../../assets/js/device.js' );
+const { create, pickVoice, SPEAK_WAIT, SPEAK_START_WAIT, SPEAK_RATE_MIN, SPEAK_RATE_MAX } = require( '../../assets/js/device.js' );
 
 const PT_PT = { name: 'Joana', lang: 'pt-PT', default: false, localService: true };
 const PT_BR = { name: 'Luciana', lang: 'pt-BR', default: false, localService: false };
@@ -21,21 +21,37 @@ class Utterance {
  * utterance as the test says.
  *
  * @param {Array}  voices  The voices, or a list filled later.
- * @param {Object} [outcome] `{ error }` to fail every utterance; `hold: true` to leave it running.
+ * It reports `speaking` while an utterance of its own is unfinished, and
+ * starts each one it is given unless `silent` says how many to swallow
+ * without a sound, as Chrome does with a stuck queue (#348).
+ *
+ * @param {Array}  voices  The voices, or a list filled later.
+ * @param {Object} [outcome] `{ error }` to fail every utterance; `hold: true` to leave it running; `silent: n` to never start the first n.
  * @return {Object} The engine.
  */
 function engine( voices, outcome ) {
 	const listeners = {};
 	const said = [];
+	let swallow = ( outcome && outcome.silent ) || 0;
 	const fake = {
 		voices,
 		said,
+		stuck: false,
+		paused: false,
+		get speaking() {
+			return fake.stuck || said.some( ( u ) => ! u.done );
+		},
+		pending: false,
+		resume: vi.fn( () => {
+			fake.paused = false;
+		} ),
 		getVoices: () => fake.voices,
 		addEventListener: ( type, fn ) => {
 			listeners[ type ] = fn;
 		},
 		fire: ( type ) => listeners[ type ] && listeners[ type ](),
 		cancel: vi.fn( () => {
+			fake.stuck = false;
 			said.filter( ( u ) => ! u.done ).forEach( ( u ) => {
 				u.done = true;
 				u.onerror( { error: 'interrupted' } );
@@ -43,6 +59,17 @@ function engine( voices, outcome ) {
 		} ),
 		speak: vi.fn( ( utterance ) => {
 			said.push( utterance );
+			if ( swallow > 0 ) {
+				swallow--;
+				return;
+			}
+			// An utterance behind an unfinished one waits its turn.
+			if ( said.slice( 0, -1 ).some( ( u ) => ! u.done ) ) {
+				return;
+			}
+			if ( utterance.onstart ) {
+				utterance.onstart();
+			}
 			if ( outcome && outcome.hold ) {
 				return;
 			}
@@ -109,6 +136,69 @@ describe( 'pickVoice (#259)', () => {
 		expect( pickVoice( [ EN ], 'pt-BR' ) ).toBeNull();
 		expect( pickVoice( [ EN ], '' ) ).toBeNull();
 		expect( pickVoice( null, 'pt' ) ).toBeNull();
+	} );
+
+	it( 'takes a voice on the device before one served over the network (#348)', () => {
+		const google = { name: 'Google português do Brasil', lang: 'pt-BR', default: true, localService: false };
+		const maria = { name: 'Microsoft Maria', lang: 'pt-BR', default: false, localService: true };
+		expect( pickVoice( [ google, maria ], 'pt-BR' ) ).toBe( maria );
+		expect( pickVoice( [ google, PT_BR ], 'pt-BR' ) ).toBe( google );
+		expect( pickVoice( [ PT_BR, { name: 'Safari', lang: 'pt-BR' } ], 'pt-BR' ).name ).toBe( 'Safari' );
+	} );
+} );
+
+describe( 'speak keeps a stuck engine from going silent (#348)', () => {
+	it( 'speaks at once on an idle engine and never cancels it', async () => {
+		const speech = engine( [ PT_BR ] );
+		const said = device( speech ).speak( 'Senha A024', { interrupt: true } );
+		await Promise.resolve();
+		await Promise.resolve();
+		expect( speech.said ).toHaveLength( 1 );
+		expect( speech.cancel ).not.toHaveBeenCalled();
+		expect( ( await said ).ok ).toBe( true );
+	} );
+
+	it( 'resets a queue left speaking with nothing of ours, then speaks on the next task', async () => {
+		const speech = engine( [ PT_BR ] );
+		speech.stuck = true;
+		speech.paused = true;
+		const said = device( speech ).speak( 'Senha A025', { interrupt: true } );
+		expect( ( await said ).ok ).toBe( true );
+		expect( speech.cancel ).toHaveBeenCalledTimes( 1 );
+		expect( speech.resume ).toHaveBeenCalledTimes( 1 );
+		expect( speech.said ).toHaveLength( 1 );
+	} );
+
+	it( 'gives an utterance that never starts one more try, then says it failed', async () => {
+		vi.useFakeTimers();
+		const once = engine( [ PT_BR ], { silent: 1 } );
+		const retried = device( once ).speak( 'Senha A026', { interrupt: true } );
+		await vi.advanceTimersByTimeAsync( SPEAK_START_WAIT - 1 );
+		expect( once.said ).toHaveLength( 1 );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( once.cancel ).toHaveBeenCalledTimes( 1 );
+		// The try again goes out on the task after the cancel.
+		expect( once.said ).toHaveLength( 1 );
+		await vi.advanceTimersByTimeAsync( 1 );
+		expect( once.said ).toHaveLength( 2 );
+		expect( await retried ).toEqual( { ok: true, value: { name: 'Luciana', lang: 'pt-BR' } } );
+
+		const never = engine( [ PT_BR ], { silent: 2 } );
+		const silent = device( never ).speak( 'Senha A027', { interrupt: true } );
+		await vi.advanceTimersByTimeAsync( 2 * SPEAK_START_WAIT + 1 );
+		expect( await silent ).toEqual( { ok: false, error: 'failed' } );
+		expect( never.said ).toHaveLength( 2 );
+	} );
+
+	it( 'does not watch an utterance queued behind another speech', async () => {
+		vi.useFakeTimers();
+		const speech = engine( [ PT_BR ], { hold: true } );
+		const d = device( speech );
+		d.speak( 'Um texto longo' );
+		d.speak( 'Senha A028' );
+		await vi.advanceTimersByTimeAsync( 3 * SPEAK_START_WAIT );
+		expect( speech.cancel ).not.toHaveBeenCalled();
+		expect( speech.said ).toHaveLength( 2 );
 	} );
 } );
 
@@ -206,6 +296,9 @@ describe( 'speak (#259)', () => {
 
 		expect( speech.cancel ).toHaveBeenCalledTimes( 1 );
 		expect( await first ).toEqual( { ok: false, error: 'cancelled' } );
+		// Chrome drops an utterance queued in the task of a cancel (#348).
+		expect( speech.said ).toHaveLength( 1 );
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
 		expect( speech.said ).toHaveLength( 2 );
 	} );
 

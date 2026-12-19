@@ -15,6 +15,13 @@ use WP_UnitTestCase;
  */
 final class AdminThemeTest extends WP_UnitTestCase {
 
+	protected function setUp(): void {
+		parent::setUp();
+		// Free Form Certificate's presence is a filter here, so both cases run in one process.
+		remove_all_filters( 'site_pwa_ffc_active' );
+		add_filter( 'site_pwa_ffc_active', '__return_false' );
+	}
+
 	protected function tearDown(): void {
 		wp_dequeue_script( Theme::HANDLE );
 		wp_deregister_script( Theme::HANDLE );
@@ -23,7 +30,6 @@ final class AdminThemeTest extends WP_UnitTestCase {
 	}
 
 	public function test_without_free_form_certificate_the_screen_stays_light(): void {
-		self::assertFalse( defined( 'FFC_VERSION' ), 'this process must not carry FFC' );
 		update_option( 'ffc_settings', array( 'dark_mode' => 'on' ) );
 		self::assertSame( 'off', Theme::mode() );
 		Theme::enqueue();
@@ -39,13 +45,8 @@ final class AdminThemeTest extends WP_UnitTestCase {
 		);
 	}
 
-	/**
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 */
 	public function test_with_free_form_certificate_its_mode_is_followed(): void {
-		// Run apart: FFC_VERSION, once defined, would stay defined for every later test.
-		define( 'FFC_VERSION', '7.0.1' );
+		add_filter( 'site_pwa_ffc_active', '__return_true', 20 );
 		foreach ( array( 'on', 'auto', 'off' ) as $mode ) {
 			update_option( 'ffc_settings', array( 'dark_mode' => $mode ) );
 			self::assertSame( $mode, Theme::mode() );

@@ -49,8 +49,9 @@
 	}
 
 	/**
-	 * The voice for a language: one of the same region first, the device's
-	 * default among them first; then any voice of the same language.
+	 * The voice for a language: one of the same region first, then any
+	 * voice of the language; within them a voice on the device before one
+	 * served over the network, and the device's default first (#348).
 	 *
 	 * @param {Array}  voices The device's voices.
 	 * @param {string} lang   The site's language, such as `pt-BR`.
@@ -73,12 +74,19 @@
 			}
 		} );
 		var list = exact.length ? exact : near;
-		for ( var i = 0; i < list.length; i++ ) {
-			if ( list[ i ].default ) {
-				return list[ i ];
+		var best = null;
+		var rank = 4;
+		list.forEach( function ( voice ) {
+			// A network voice (`localService` false) is the one that goes
+			// silent without an error (#348): the device's own voices first.
+			var local = false !== voice.localService;
+			var score = ( local ? 0 : 2 ) + ( voice.default ? 0 : 1 );
+			if ( score < rank ) {
+				best = voice;
+				rank = score;
 			}
-		}
-		return list.length ? list[ 0 ] : null;
+		} );
+		return best;
 	}
 
 	/**
