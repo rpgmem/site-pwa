@@ -97,6 +97,12 @@ describe( 'pickVoice() (#159)', () => {
 		expect( pickVoice( [], 'pt-BR' ) ).toBe( null );
 		expect( pickVoice( [ pt ], '' ) ).toBe( null );
 	} );
+
+	it( 'takes a voice on the device before one served over the network (#348)', () => {
+		const google = { name: 'Google', lang: 'pt-BR', default: true, localService: false };
+		const maria = { name: 'Maria', lang: 'pt-BR', default: false, localService: true };
+		expect( pickVoice( [ google, maria ], 'pt-BR' ) ).toBe( maria );
+} );
 } );
 
 describe( 'voices() (#159)', () => {
