@@ -363,14 +363,31 @@ final class Routes {
 	 * The app route of the current request, or '' outside the app.
 	 */
 	public static function current(): string {
-		return (string) get_query_var( self::QUERY_VAR );
+		return self::queryVar( self::QUERY_VAR );
 	}
 
 	/**
 	 * The screen id of a `screen` request, or ''.
 	 */
 	public static function screen(): string {
-		return (string) get_query_var( self::SCREEN_VAR );
+		return self::queryVar( self::SCREEN_VAR );
+	}
+
+	/**
+	 * A query var of the main query, or '' before the main query exists.
+	 *
+	 * `get_query_var()` calls a method on the `$wp_query` global, which is
+	 * null when code runs before WordPress creates it: a session opened by
+	 * WP-CLI in its default context, or a sign-in on `plugins_loaded`, reaches
+	 * Sessions::mark() there (#355). No main query is no app request.
+	 *
+	 * @param string $name The query var.
+	 */
+	private static function queryVar( string $name ): string {
+		if ( ! ( $GLOBALS['wp_query'] ?? null ) instanceof \WP_Query ) {
+			return '';
+		}
+		return (string) get_query_var( $name );
 	}
 
 	/**

@@ -26,13 +26,15 @@ final class SessionsTest extends WP_UnitTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		// A test may take the main query away (#355); every test starts with it.
+		$GLOBALS['wp_query'] = $GLOBALS['wp_the_query'];
+		set_query_var( Routes::QUERY_VAR, '' );
 		update_option( Settings::OPTION, array( 'access' => 'everyone' ) );
 		$this->user = new \WP_User( self::factory()->user->create() );
 		wp_set_current_user( $this->user->ID );
 	}
 
 	protected function tearDown(): void {
-		set_query_var( Routes::QUERY_VAR, '' );
 		unset( $_COOKIE[ LOGGED_IN_COOKIE ], $_REQUEST['redirect_to'] );
 		delete_option( Settings::OPTION );
 		delete_option( 'active_plugins' );
@@ -77,6 +79,28 @@ final class SessionsTest extends WP_UnitTestCase {
 		$this->signIn();
 		unset( $_REQUEST['redirect_to'] );
 		self::assertTrue( Sessions::fromApp() );
+	}
+
+	/**
+	 * A session opened before the main query exists (WP-CLI in its default
+	 * admin context, a plugin signing someone in on `plugins_loaded`) is not
+	 * the app's, and opening it must not fail (#355).
+	 */
+	public function test_a_session_opened_before_the_main_query_is_not_marked_and_does_not_fail(): void {
+		$GLOBALS['wp_query'] = null;
+
+		self::assertSame( '', Routes::current(), 'no main query is no app route' );
+		self::assertSame( '', Routes::screen(), 'and no screen' );
+		$this->signIn();
+		self::assertFalse( Sessions::fromApp() );
+	}
+
+	public function test_the_wordpress_login_returning_to_the_app_marks_its_session_before_the_main_query(): void {
+		$GLOBALS['wp_query']     = null;
+		$_REQUEST['redirect_to'] = Routes::url( 'home' );
+		$this->signIn();
+		unset( $_REQUEST['redirect_to'] );
+		self::assertTrue( Sessions::fromApp(), 'Login::fromApp() reads no query var' );
 	}
 
 	public function test_no_cookie_or_no_user_is_never_an_app_session(): void {
