@@ -153,7 +153,7 @@ Guards that read the code rather than test it:
 
 A browser script under test is loaded so that V8 attributes coverage to its file, never through `new Function()`. A script that exports what it tests (`module.exports` behind a `typeof module` guard) is `require()`d through `createRequire`; one that only runs for its effects is read and run with `vm.runInThisContext()` under its real file name.
 
-Locally:
+**The full suites run in CI, not locally.** Before a push, run the tests you touched (`--filter`), the guards the touched paths name, PHPStan and PHPCS on the touched files, and the JS tests and lints when a script or a sheet changed. CI runs every suite in its declared order and reversed, and gates the merge, so a whole local run adds minutes and no evidence; run one only to reproduce a failure CI reported, with the same command. The commands, locally:
 
 ```bash
 composer install && npm ci
