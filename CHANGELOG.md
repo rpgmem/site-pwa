@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The skip link is the app's first link** (#353). It came after the hidden lock screen's sign-out link, so a tool reading the page did not take it for a skip link. The browser smoke now runs axe-core on the app's pages, light and dark, and fails on a serious or critical finding.
+
 ## [1.8.2] (2026-12-19) — `421d2ed`
 
 ### Changed

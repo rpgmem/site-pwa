@@ -4,9 +4,10 @@ name: Browser smoke
 # decisions as pure functions; this job proves what only a browser shows: the
 # registration at the site root, the precached offline page standing in for
 # an app page when the connection drops, and a page outside the app left to
-# the browser. It installs a throwaway WordPress, serves it with PHP's
-# built-in server and runs `.github/scripts/browser-smoke/smoke.mjs` in
-# Chromium.
+# the browser. It also runs axe-core on the app's pages in the light and the
+# dark scheme and fails on a serious or critical finding (#353). It installs a
+# throwaway WordPress, serves it with PHP's built-in server and runs
+# `.github/scripts/browser-smoke/smoke.mjs` in Chromium.
 #
 # It is not a required check until it has a clean record: a browser job can
 # fail for reasons of its own (a download, a Chromium change), and a required

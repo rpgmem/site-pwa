@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "4.14.1",
     "clean-css-cli": "^5.6.3",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
