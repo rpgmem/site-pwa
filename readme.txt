@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,5 +73,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.8.2 =
-A screen's voice no longer goes silent on a stuck engine: speak() resumes a paused engine, retries an utterance that does not start and prefers a voice on the device. Details in CHANGELOG.md.
+= 1.8.3 =
+The skip link is the app's first link again, and a session opened before WordPress's main query (as WP-CLI does) is still marked as an app session instead of failing. Details in CHANGELOG.md.
