@@ -65,5 +65,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.8.2 =
-A voz de uma tela não fica mais muda com o mecanismo travado: speak() retoma o mecanismo pausado, tenta de novo uma fala que não começa e prefere uma voz do aparelho. Detalhes no CHANGELOG.md.
+= 1.8.3 =
+O link para pular ao conteúdo volta a ser o primeiro link do aplicativo, e uma sessão aberta antes da consulta principal do WordPress (como faz o WP-CLI) continua marcada como sessão do aplicativo em vez de falhar. Detalhes no CHANGELOG.md.

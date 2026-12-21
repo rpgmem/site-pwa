@@ -62,12 +62,18 @@ final class FrameTest extends WP_UnitTestCase {
 
 	public function test_the_skip_link_comes_before_the_header_and_the_navigation_after_the_content(): void {
 		$html = $this->screen( 'home' );
+		$body = strpos( $html, '<body' );
 		$skip = strpos( $html, 'site-pwa-skip' );
+		$lock = strpos( $html, 'data-site-pwa-lock="overlay"' );
 		$head = strpos( $html, '<header' );
 		$main = strpos( $html, '<main' );
 		$nav  = strpos( $html, '<nav' );
 
 		self::assertTrue( $skip < $head && $head < $main && $main < $nav, 'Focus order: skip link, header, content, navigation.' );
+		// The first link of the frame's own markup: a link before it (the hidden
+		// lock's sign-out) keeps axe-core from reading it as a skip link (#353).
+		self::assertNotFalse( $lock );
+		self::assertTrue( $body < $skip && $skip < $lock, 'The skip link comes before the lock screen.' );
 	}
 
 	public function test_the_home_screen_opens_on_the_accent_band_with_a_greeting_and_the_name(): void {
