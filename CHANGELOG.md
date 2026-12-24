@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Agent sessions follow the PR workflow from skills** (#366). The `ship`, `steward` and `i18n-string` skills and the `pre-push-check` agent, adapted from Free Form Certificate; `CLAUDE.md` names each, and a guard holds them to their declared names and models.
 
+### Fixed
+
+- **Uninstall clears the push sends still waiting** (#364). `site_pwa_push_send` events, held for quiet hours or split batches, outlived the plugin; a new `Fresh install` job activates, seeds and uninstalls on a real database, and fails on anything of the plugin's left behind.
+
 ## [1.8.3] (2026-12-21) — `c7326db`
 
 ### Fixed

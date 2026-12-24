@@ -308,3 +308,101 @@ jobs:
 
       - name: Run PHPCS
         run: vendor/bin/phpcs --report=full --colors
+
+  fresh-install:
+    # Activate into an empty database, seed, uninstall, and prove nothing of
+    # the plugin's is left (#364): the unit guard compares lists, this runs
+    # uninstall.php against a real database.
+    name: Fresh install (PHP 8.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      # The MariaDB the browser smoke pins, like the hosts the plugin runs on.
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: fake-db-password
+          MARIADB_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: site-pwa
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, zip, gd
+          coverage: none
+
+      - name: Install WP-CLI
+        run: |
+          for attempt in 1 2 3; do
+            if curl -fsSL --connect-timeout 20 -o wp-cli.phar \
+              https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::could not download the wp-cli phar after 3 attempts"
+              exit 1
+            fi
+            echo "::warning::wp-cli download attempt $attempt failed; retrying in 10s"
+            sleep 10
+          done
+          chmod +x wp-cli.phar
+          sudo mv wp-cli.phar /usr/local/bin/wp
+
+      - name: Install a throwaway WordPress
+        run: |
+          for attempt in 1 2 3; do
+            rm -rf "$HOME/wp"
+            if wp core download --path="$HOME/wp"; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo "::error::could not download WordPress core after 3 attempts"
+              exit 1
+            fi
+            echo "::warning::WordPress download attempt $attempt failed; retrying in 10s"
+            sleep 10
+          done
+          wp config create --path="$HOME/wp" \
+            --dbname=wordpress --dbuser=root --dbpass=fake-db-password --dbhost=127.0.0.1
+          wp core install --path="$HOME/wp" \
+            --url=http://localhost --title="Site PWA fresh install" \
+            --admin_user=admin --admin_password=fake-admin-password \
+            --admin_email=ci@example.invalid --skip-email
+
+      - name: Activate the plugin into an empty database
+        # A copy, never a link: the uninstall step deletes the plugin's folder.
+        run: |
+          mkdir -p "$HOME/wp/wp-content/plugins/site-pwa"
+          rsync -a --exclude '.git' --exclude 'node_modules' --exclude 'vendor' site-pwa/ "$HOME/wp/wp-content/plugins/site-pwa/"
+          wp plugin activate site-pwa --path="$HOME/wp"
+
+      - name: Check what the activation created
+        run: php site-pwa/.github/scripts/fresh-install-check.php "$HOME/wp" activate
+
+      - name: Seed the site and check what it carries
+        run: |
+          php site-pwa/.github/scripts/screenshots/seed.php "$HOME/wp/wp-load.php"
+          php site-pwa/.github/scripts/fresh-install-check.php "$HOME/wp" seeded
+
+      - name: Deactivate and plant the residue
+        run: |
+          wp plugin deactivate site-pwa --path="$HOME/wp"
+          php site-pwa/.github/scripts/fresh-install-check.php "$HOME/wp" plant
+
+      - name: Delete the plugin
+        run: wp plugin uninstall site-pwa --path="$HOME/wp"
+
+      - name: Check nothing was left behind
+        # The checkout, not the deleted copy: the same file.
+        run: php site-pwa/.github/scripts/fresh-install-check.php "$HOME/wp" uninstall
