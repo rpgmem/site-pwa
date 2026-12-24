@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.9.0] (2026-12-24)
+
 ### Added
 
 - **An Android APK for devices without Google Play** (#362). The Android app tab lists each APK's package and fingerprint, publishes them at `/.well-known/assetlinks.json`, and hands out a Bubblewrap `twa-manifest.json` built from the app's manifest; Diagnostics fetches the file.
