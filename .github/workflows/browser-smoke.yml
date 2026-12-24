@@ -118,6 +118,8 @@ jobs:
           exit 1
       - name: Run the smoke
         working-directory: site-pwa
+        env:
+          SITE_PWA_SMOKE_PASS: fake-admin-password
         run: node .github/scripts/browser-smoke/smoke.mjs http://127.0.0.1:8890
       - name: Server log
         if: failure()
