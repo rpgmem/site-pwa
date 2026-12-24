@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **An Android APK for devices without Google Play** (#362). The Android app tab lists each APK's package and fingerprint, publishes them at `/.well-known/assetlinks.json`, and hands out a Bubblewrap `twa-manifest.json` built from the app's manifest; Diagnostics fetches the file.
+
 ### Changed
 
 - **Contributors find the conventions, and more checks hold them** (#363). `CONTRIBUTING.md` and a Code of Conduct, a dependency review on every pull request, a weekly random-order test alarm, and two guards: no Portuguese comment or source string, and every test or CI credential starts with `fake-`.

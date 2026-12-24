@@ -72,6 +72,11 @@ final class Documentation {
 				'icon'  => 'bell',
 				'tab'   => 'notifications',
 			),
+			'android'       => array(
+				'title' => __( 'Android app (APK)', 'site-pwa' ),
+				'icon'  => 'package',
+				'tab'   => AndroidAppsPanel::TAB,
+			),
 			'usage'         => array(
 				'title' => __( 'App usage', 'site-pwa' ),
 				'icon'  => 'user',

@@ -24,6 +24,7 @@ if ( is_file( $site_pwa_loader ) && str_contains( (string) file_get_contents( $s
 	wp_delete_file( $site_pwa_loader );
 }
 delete_option( 'site_pwa_invites' );
+delete_option( 'site_pwa_android_apps' );
 delete_option( 'site_pwa_vapid' );
 // The sent and opened counts (#142).
 delete_option( 'site_pwa_push_stats' );

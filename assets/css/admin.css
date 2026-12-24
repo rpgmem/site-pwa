@@ -399,6 +399,31 @@ a.site-pwa-btn {
 	font-size: 12px;
 }
 
+/* Android apps (#362). */
+.site-pwa-android-new p {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0 0 12px;
+}
+
+.site-pwa-android-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.site-pwa-android-actions form {
+	margin: 0;
+}
+
+.site-pwa-android-fingerprint {
+	display: block;
+	font-size: 11px;
+	word-break: break-all;
+}
+
 .site-pwa-pill-active {
 	border-color: var(--site-pwa-admin-success-border);
 	background: var(--site-pwa-admin-success-bg);
