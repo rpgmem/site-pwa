@@ -78,6 +78,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			Admin\SettingsPage::register();
 			Admin\InvitesPanel::register();
+			Admin\AndroidAppsPanel::register();
 			Admin\UsagePanel::register();
 			Admin\PushTest::register();
 			Admin\Diagnostics::register();

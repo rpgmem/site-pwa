@@ -953,6 +953,9 @@ final class SettingsPage {
 					<?php self::openPanel( 'invites', $site_pwa_tab ); ?>
 						<?php InvitesPanel::render( Access::TESTERS === $settings['access'], $settings['invites'] ); ?>
 					</div>
+					<?php self::openPanel( AndroidAppsPanel::TAB, $site_pwa_tab ); ?>
+						<?php AndroidAppsPanel::render(); ?>
+					</div>
 					<?php self::openPanel( self::TAB_USAGE, $site_pwa_tab ); ?>
 						<?php UsagePanel::render(); ?>
 					</div>
@@ -1053,47 +1056,52 @@ final class SettingsPage {
 	 */
 	public static function tabs(): array {
 		return array(
-			self::TAB_SETTINGS => array(
+			self::TAB_SETTINGS    => array(
 				'label' => __( 'General', 'site-pwa' ),
 				'icon'  => 'settings',
 				'form'  => true,
 			),
-			'invites'          => array(
+			'invites'             => array(
 				'label' => __( 'Invite links', 'site-pwa' ),
 				'icon'  => 'link',
 				'form'  => false,
 			),
-			'design'           => array(
+			'design'              => array(
 				'label' => __( 'Design', 'site-pwa' ),
 				'icon'  => 'palette',
 				'form'  => true,
 			),
-			'install'          => array(
+			'install'             => array(
 				'label' => __( 'Install', 'site-pwa' ),
 				'icon'  => 'download',
 				'form'  => true,
 			),
-			'news'             => array(
+			'news'                => array(
 				'label' => __( 'News and pages', 'site-pwa' ),
 				'icon'  => 'news',
 				'form'  => true,
 			),
-			'notifications'    => array(
+			'notifications'       => array(
 				'label' => __( 'Notifications', 'site-pwa' ),
 				'icon'  => 'bell',
 				'form'  => true,
 			),
-			self::TAB_USAGE    => array(
+			AndroidAppsPanel::TAB => array(
+				'label' => __( 'Android app', 'site-pwa' ),
+				'icon'  => 'package',
+				'form'  => false,
+			),
+			self::TAB_USAGE       => array(
 				'label' => __( 'App usage', 'site-pwa' ),
 				'icon'  => 'user',
 				'form'  => false,
 			),
-			Diagnostics::TAB   => array(
+			Diagnostics::TAB      => array(
 				'label' => __( 'Diagnostics', 'site-pwa' ),
 				'icon'  => 'gauge',
 				'form'  => false,
 			),
-			Documentation::TAB => array(
+			Documentation::TAB    => array(
 				'label' => __( 'Documentation', 'site-pwa' ),
 				'icon'  => 'book',
 				'form'  => false,

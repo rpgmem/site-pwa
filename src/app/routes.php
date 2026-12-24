@@ -41,7 +41,7 @@ final class Routes {
 	 * Bumped whenever the rules change, so an install that updated without
 	 * an activation still gets them: a GitHub update runs no activation hook.
 	 */
-	public const REVISION = 10;
+	public const REVISION = 11;
 
 	/**
 	 * Option holding the rules revision last flushed. Deleted by uninstall.php.
@@ -91,6 +91,9 @@ final class Routes {
 	public static function addRules(): void {
 		$prefix = self::prefix();
 		add_rewrite_rule( '^' . preg_quote( self::SW_FILE, '/' ) . '$', 'index.php?' . self::QUERY_VAR . '=sw', 'top' );
+		// The Android apps this origin trusts (#362), at the exact path
+		// Android's verifier reads: it follows no redirect.
+		add_rewrite_rule( '^' . preg_quote( AssetLinks::PATH, '/' ) . '$', 'index.php?' . self::QUERY_VAR . '=assetlinks', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/manifest\.webmanifest$', 'index.php?' . self::QUERY_VAR . '=manifest', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/offline/?$', 'index.php?' . self::QUERY_VAR . '=offline', 'top' );
 		add_rewrite_rule( '^' . $prefix . '/unavailable/?$', 'index.php?' . self::QUERY_VAR . '=unavailable', 'top' );
@@ -187,6 +190,12 @@ final class Routes {
 				),
 				'body'    => Settings::enabled() ? ServiceWorker::script() : ServiceWorker::retirement(),
 			);
+		}
+
+		// Published whether or not the app is on: it names an APK's
+		// signature and nothing about the site's people (#362).
+		if ( 'assetlinks' === $route ) {
+			return AssetLinks::response();
 		}
 
 		if ( ! in_array( $route, self::ROUTES, true ) || ! Settings::enabled() ) {

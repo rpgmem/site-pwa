@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-18 22:40+0000\n"
+"POT-Creation-Date: 2026-12-24 18:26+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -16,167 +16,293 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Domain: site-pwa\n"
 
-#: src/admin/diagnostics.php:96
+#: src/admin/android-apps-panel.php:148
+msgid "App saved. With a fingerprint, the published file now names it."
+msgstr "App salvo. Com uma impressão digital, o arquivo publicado passa a citá-lo."
+
+#: src/admin/android-apps-panel.php:149
+msgid "App removed. Its APK opens with an address bar from the next check Android makes."
+msgstr "App removido. O APK dele passa a abrir com barra de endereço na próxima verificação do Android."
+
+#: src/admin/android-apps-panel.php:150
+msgid "That app is not listed."
+msgstr "Esse app não está na lista."
+
+#: src/admin/android-apps-panel.php:151
+msgid "Nothing was saved: the package name is not valid. Use the form com.example.app: two or more parts separated by dots, each starting with a letter."
+msgstr "Nada foi salvo: o nome do pacote não é válido. Use o formato com.exemplo.app: duas ou mais partes separadas por pontos, cada uma começando com uma letra."
+
+#: src/admin/android-apps-panel.php:152
+msgid "Nothing was saved: a fingerprint is not valid. Paste the SHA-256 fingerprint as 32 pairs of hexadecimal digits separated by colons, at most five per app."
+msgstr "Nada foi salvo: uma impressão digital não é válida. Cole a impressão digital SHA-256 como 32 pares de dígitos hexadecimais separados por dois-pontos, no máximo cinco por app."
+
+#: src/admin/android-apps-panel.php:153
+msgid "Nothing was saved: the start page must be a path on this site, such as /app/, or left empty."
+msgstr "Nada foi salvo: a página inicial deve ser um caminho deste site, como /app/, ou ficar vazia."
+
+#: src/admin/android-apps-panel.php:154
+msgid "Nothing was saved: the list is full. Remove an app first."
+msgstr "Nada foi salvo: a lista está cheia. Remova um app antes."
+
+#: src/admin/android-apps-panel.php:170 src/admin/documentation.php:76
+msgid "Android app (APK)"
+msgstr "App Android (APK)"
+
+#: src/admin/android-apps-panel.php:171
+msgid "For phones and tablets without Google Play, such as a locked kiosk, where installing from the browser only makes a shortcut. Build an APK with Bubblewrap from the file below, then list it here: the site publishes which APKs it trusts, and the APK opens full screen with no address bar."
+msgstr "Para celulares e tablets sem Google Play, como um totem bloqueado, onde instalar pelo navegador só cria um atalho. Gere um APK com o Bubblewrap a partir do arquivo abaixo e cadastre-o aqui: o site publica em quais APKs confia, e o APK abre em tela cheia, sem barra de endereço."
+
+#: src/admin/android-apps-panel.php:176
+msgid "WordPress is installed in a subdirectory, so the plugin cannot answer at the root of the address, where Android looks. Place the file there by hand, with the content shown under Apps."
+msgstr "O WordPress está instalado em um subdiretório, então o plugin não consegue responder na raiz do endereço, onde o Android procura. Coloque o arquivo lá manualmente, com o conteúdo mostrado em Apps."
+
+#: src/admin/android-apps-panel.php:183 src/admin/android-apps-panel.php:217
+msgid "Package name"
+msgstr "Nome do pacote"
+
+#: src/admin/android-apps-panel.php:187 src/admin/android-apps-panel.php:218
+msgid "SHA-256 fingerprints"
+msgstr "Impressões digitais SHA-256"
+
+#: src/admin/android-apps-panel.php:189
+msgid "One per line. Leave it empty until the APK is built, then save the app again with the fingerprint that bubblewrap fingerprint generateAssetLinks prints. An app without one is not published."
+msgstr "Uma por linha. Deixe vazio até gerar o APK e depois salve o app de novo com a impressão digital que o bubblewrap fingerprint generateAssetLinks mostra. Um app sem ela não é publicado."
+
+#: src/admin/android-apps-panel.php:192 src/admin/android-apps-panel.php:219
+msgid "Start page"
+msgstr "Página inicial"
+
+#: src/admin/android-apps-panel.php:194
+msgid "Optional: a page of this site the APK opens on, such as a kiosk screen. Empty opens the app's home."
+msgstr "Opcional: uma página deste site em que o APK abre, como a tela de um totem. Vazio abre o início do app."
+
+#: src/admin/android-apps-panel.php:199
+msgid "Save app"
+msgstr "Salvar app"
+
+#: src/admin/android-apps-panel.php:206
+msgid "Apps"
+msgstr "Apps"
+
+#: src/admin/android-apps-panel.php:208
+msgid "No apps yet, so the site publishes no file."
+msgstr "Nenhum app ainda, então o site não publica nenhum arquivo."
+
+#: src/admin/android-apps-panel.php:211
+msgid "Published at"
+msgstr "Publicado em"
+
+#: src/admin/android-apps-panel.php:220
+msgid "Actions"
+msgstr "Ações"
+
+#: src/admin/android-apps-panel.php:231
+msgid "Content of assetlinks.json"
+msgstr "Conteúdo do assetlinks.json"
+
+#: src/admin/android-apps-panel.php:251
+msgid "Not published: add the fingerprint"
+msgstr "Não publicado: falta a impressão digital"
+
+#: src/admin/android-apps-panel.php:260
+msgid "Download Bubblewrap configuration"
+msgstr "Baixar configuração do Bubblewrap"
+
+#: src/admin/android-apps-panel.php:261
+msgid "Remove"
+msgstr "Remover"
+
+#: src/admin/android-apps-panel.php:304
+msgid "Sorry, you are not allowed to manage the Android apps."
+msgstr "Você não tem permissão para gerenciar os apps Android."
+
+#: src/admin/diagnostics.php:99
 msgid "The app is on"
 msgstr "O app está ligado"
 
-#: src/admin/diagnostics.php:98
+#: src/admin/diagnostics.php:101
 msgid "The app is off, so nothing below reaches anyone. Choose who can use it under General."
 msgstr "O app está desligado, então nada abaixo chega a ninguém. Escolha quem pode usá-lo em Geral."
 
-#: src/admin/diagnostics.php:112
+#: src/admin/diagnostics.php:115
 msgid "The site is served over HTTPS"
 msgstr "O site é servido por HTTPS"
 
-#: src/admin/diagnostics.php:114
+#: src/admin/diagnostics.php:117
 msgid "Browsers install an app and run its service worker only over HTTPS. Change the site's address under Settings → General to https://."
 msgstr "Os navegadores só instalam um app e executam o service worker dele por HTTPS. Mude o endereço do site em Configurações → Geral para https://."
 
-#: src/admin/diagnostics.php:125
+#: src/admin/diagnostics.php:128
 msgid "The app's addresses work"
 msgstr "Os endereços do app funcionam"
 
-#: src/admin/diagnostics.php:127
+#: src/admin/diagnostics.php:130
 msgid "The site uses plain permalinks, so /app/ and the worker cannot be reached. Choose any other structure under Settings → Permalinks."
 msgstr "O site usa links permanentes simples, então /app/ e o worker não podem ser acessados. Escolha qualquer outra estrutura em Configurações → Links permanentes."
 
-#: src/admin/diagnostics.php:136
+#: src/admin/diagnostics.php:139
 msgid "The app's address rules are not in place. Open Settings → Permalinks and save it once without changes."
 msgstr "As regras de endereço do app não estão ativas. Abra Configurações → Links permanentes e salve uma vez, sem alterar nada."
 
-#: src/admin/diagnostics.php:147
+#: src/admin/diagnostics.php:150
 msgid "No other plugin takes the service worker"
 msgstr "Nenhum outro plugin ocupa o service worker"
 
 #. translators: %s: plugin names, comma separated
-#: src/admin/diagnostics.php:151
+#: src/admin/diagnostics.php:154
 #, php-format
 msgid "Active and registering its own service worker: %s. The app stays off until it is replaced; see Other plugins in the documentation."
 msgstr "Ativo e registrando o próprio service worker: %s. O app fica desligado até que ele seja substituído; veja Outros plugins na documentação."
 
 #. translators: %s: plugin names, comma separated
-#: src/admin/diagnostics.php:159
+#: src/admin/diagnostics.php:162
 #, php-format
 msgid "Handled: %s (forced sign-out, under General → Other plugins)."
 msgstr "Tratado: %s (logout forçado, em Geral → Outros plugins)."
 
-#: src/admin/diagnostics.php:170
+#: src/admin/diagnostics.php:173
 msgid "The manifest answers"
 msgstr "O manifesto responde"
 
-#: src/admin/diagnostics.php:178
+#: src/admin/diagnostics.php:181
 msgid "The manifest answered, but not as the app's JSON with a 512 px icon. A cache or optimisation plugin may be rewriting it; exclude /app/manifest.webmanifest from it."
 msgstr "O manifesto respondeu, mas não como o JSON do app com um ícone de 512 px. Um plugin de cache ou otimização pode estar reescrevendo-o; exclua /app/manifest.webmanifest dele."
 
-#: src/admin/diagnostics.php:190
+#: src/admin/diagnostics.php:193
 msgid "The service worker answers"
 msgstr "O service worker responde"
 
-#: src/admin/diagnostics.php:198
+#: src/admin/diagnostics.php:201
 msgid "The worker answered, but not as the app's JavaScript allowed at the site root. A cache or optimisation plugin may be rewriting it; exclude it from that plugin."
 msgstr "O worker respondeu, mas não como o JavaScript do app permitido na raiz do site. Um plugin de cache ou otimização pode estar reescrevendo-o; exclua-o desse plugin."
 
-#: src/admin/diagnostics.php:213
+#: src/admin/diagnostics.php:217
+msgid "The Android apps' file answers"
+msgstr "O arquivo dos apps Android responde"
+
+#: src/admin/diagnostics.php:219
+msgid "WordPress is installed in a subdirectory, so it cannot answer at the root of the address, where Android looks. Place the file there by hand; the Android app tab shows its content."
+msgstr "O WordPress está instalado em um subdiretório, então não consegue responder na raiz do endereço, onde o Android procura. Coloque o arquivo lá manualmente; a aba App Android mostra o conteúdo."
+
+#: src/admin/diagnostics.php:222
+msgid "The site uses plain permalinks, so the file cannot be reached. Choose any other structure under Settings → Permalinks."
+msgstr "O site usa links permanentes simples, então o arquivo não pode ser acessado. Escolha qualquer outra estrutura em Configurações → Links permanentes."
+
+#: src/admin/diagnostics.php:225 src/admin/diagnostics.php:551
+msgid "Use the button below to fetch it."
+msgstr "Use o botão abaixo para consultá-lo."
+
+#: src/admin/diagnostics.php:231
+msgid "An answer came, but not the apps listed on the Android app tab. A cache, or a file the host keeps under /.well-known/, is served instead; clear the cache or remove that file."
+msgstr "Veio uma resposta, mas não com os apps cadastrados na aba App Android. Um cache, ou um arquivo que a hospedagem mantém em /.well-known/, é servido no lugar; limpe o cache ou remova esse arquivo."
+
+#. translators: %s: an HTTP status code
+#: src/admin/diagnostics.php:235
+#, php-format
+msgid "It answered with a redirect (HTTP %s), and Android follows none: the APK would open with an address bar. A redirect from www, to https or to a trailing slash is the usual cause; serve the file at this exact address."
+msgstr "Respondeu com um redirecionamento (HTTP %s), e o Android não segue nenhum: o APK abriria com barra de endereço. A causa comum é um redirecionamento de www, para https ou para uma barra no final; sirva o arquivo neste endereço exato."
+
+#: src/admin/diagnostics.php:238
+msgid "It answered with HTTP 404. The host may answer /.well-known/ itself before WordPress runs; ask it to pass that address to WordPress, or save Settings → Permalinks once."
+msgstr "Respondeu com HTTP 404. A hospedagem pode responder /.well-known/ por conta própria antes do WordPress; peça que repasse esse endereço ao WordPress, ou salve Configurações → Links permanentes uma vez."
+
+#: src/admin/diagnostics.php:253
 msgid "The server can draw the app's icon pictures"
 msgstr "O servidor consegue desenhar as imagens do ícone do app"
 
-#: src/admin/diagnostics.php:215
+#: src/admin/diagnostics.php:255
 msgid "PHP's GD image library is missing, so the site draws no icon background and no iPhone startup image: the app still installs with the icon as it is. Ask the host to enable it."
 msgstr "Falta a biblioteca de imagens GD do PHP, então o site não desenha o fundo do ícone nem as telas de abertura do iPhone: o app continua sendo instalado com o ícone como está. Peça à hospedagem para ativá-la."
 
-#: src/admin/diagnostics.php:226
+#: src/admin/diagnostics.php:266
 msgid "The app loads only the plugins and the theme it needs"
 msgstr "O app carrega só os plugins e o tema de que precisa"
 
-#: src/admin/diagnostics.php:228
+#: src/admin/diagnostics.php:268
 msgid "Load only what the app needs (plugins and theme) is off, so the app loads every plugin and the site's theme."
 msgstr "Carregar só o que o app precisa (plugins e tema) está desligado, então o app carrega todos os plugins e o tema do site."
 
 #. translators: %s: the file name in wp-content/mu-plugins.
-#: src/admin/diagnostics.php:240
+#: src/admin/diagnostics.php:280
 #, php-format
 msgid "Another file named %s is in wp-content/mu-plugins, so Site PWA did not replace it and the app loads every plugin and the site's theme. Rename or remove that file, then open this screen again."
 msgstr "Já existe outro arquivo chamado %s em wp-content/mu-plugins, então o Site PWA não o substituiu e o app carrega todos os plugins e o tema do site. Renomeie ou remova esse arquivo e abra esta tela de novo."
 
 #. translators: %s: the file name in wp-content/mu-plugins.
-#: src/admin/diagnostics.php:242
+#: src/admin/diagnostics.php:282
 #, php-format
 msgid "Site PWA could not write %s into wp-content/mu-plugins, so the app loads every plugin and the site's theme and is slower than it needs to be. Ask the host to make that folder writable for the web server, then open this screen again."
 msgstr "O Site PWA não conseguiu gravar %s em wp-content/mu-plugins, então o app carrega todos os plugins e o tema do site e fica mais lento do que precisa. Peça à hospedagem que permita ao servidor web gravar nessa pasta e abra esta tela de novo."
 
-#: src/admin/diagnostics.php:252
+#: src/admin/diagnostics.php:292
 msgid "The server can encrypt notifications"
 msgstr "O servidor consegue criptografar notificações"
 
-#: src/admin/diagnostics.php:254 src/admin/diagnostics.php:276
+#: src/admin/diagnostics.php:294 src/admin/diagnostics.php:316
 msgid "Notifications are off."
 msgstr "As notificações estão desligadas."
 
-#: src/admin/diagnostics.php:262
+#: src/admin/diagnostics.php:302
 msgid "PHP's OpenSSL extension is missing or lacks the P-256 curve, so no notification can be sent. Ask the host to enable it."
 msgstr "A extensão OpenSSL do PHP está ausente ou não tem a curva P-256, então nenhuma notificação pode ser enviada. Peça à hospedagem para habilitá-la."
 
-#: src/admin/diagnostics.php:274
+#: src/admin/diagnostics.php:314
 msgid "Scheduled tasks run (WP-Cron)"
 msgstr "As tarefas agendadas rodam (WP-Cron)"
 
 #. translators: %d: minutes
-#: src/admin/diagnostics.php:287
+#: src/admin/diagnostics.php:327
 #, php-format
 msgid "Notifications queued %d minutes ago have not been sent, so WP-Cron is not running. If DISABLE_WP_CRON is set, the server must call wp-cron.php every few minutes."
 msgstr "Notificações enfileiradas há %d minutos não foram enviadas, então o WP-Cron não está rodando. Se DISABLE_WP_CRON estiver definido, o servidor precisa chamar wp-cron.php a cada poucos minutos."
 
-#: src/admin/diagnostics.php:294
+#: src/admin/diagnostics.php:334
 msgid "DISABLE_WP_CRON is set, so notifications are sent only when the server calls wp-cron.php. Make sure a scheduled task on the server does, every few minutes."
 msgstr "DISABLE_WP_CRON está definido, então as notificações só são enviadas quando o servidor chama wp-cron.php. Confirme que uma tarefa agendada no servidor faz isso a cada poucos minutos."
 
-#: src/admin/diagnostics.php:412
+#: src/admin/diagnostics.php:468
 msgid "Sorry, you are not allowed to run the diagnostics."
 msgstr "Você não tem permissão para executar o diagnóstico."
 
-#: src/admin/diagnostics.php:450 src/admin/documentation.php:81
-#: src/admin/settings-page.php:1092
+#: src/admin/diagnostics.php:506 src/admin/documentation.php:86
+#: src/admin/settings-page.php:1100
 msgid "Diagnostics"
 msgstr "Diagnóstico"
 
-#: src/admin/diagnostics.php:451
+#: src/admin/diagnostics.php:507
 msgid "What the app needs from the site and the server. The two fetches ask this site for the manifest and the worker, as a phone would; nothing is sent anywhere else."
 msgstr "O que o app precisa do site e do servidor. As duas consultas pedem a este site o manifesto e o worker, como um celular faria; nada é enviado a nenhum outro lugar."
 
-#: src/admin/diagnostics.php:467
+#: src/admin/diagnostics.php:523
 msgid "Fetch the manifest and the worker"
 msgstr "Consultar o manifesto e o worker"
 
-#: src/admin/diagnostics.php:482
+#: src/admin/diagnostics.php:538
 msgid "OK"
 msgstr "OK"
 
-#: src/admin/diagnostics.php:483
+#: src/admin/diagnostics.php:539
 msgid "Warning"
 msgstr "Atenção"
 
-#: src/admin/diagnostics.php:484
+#: src/admin/diagnostics.php:540
 msgid "Problem"
 msgstr "Problema"
 
-#: src/admin/diagnostics.php:485
+#: src/admin/diagnostics.php:541
 msgid "Not checked"
 msgstr "Não verificado"
 
-#: src/admin/diagnostics.php:495
-msgid "Use the button below to fetch it."
-msgstr "Use o botão abaixo para consultá-lo."
-
-#: src/admin/diagnostics.php:496
+#: src/admin/diagnostics.php:552
 msgid "The app is off."
 msgstr "O app está desligado."
 
-#: src/admin/diagnostics.php:506
+#: src/admin/diagnostics.php:562
 msgid "The site could not reach itself. A firewall or the host may block requests from the server to its own address; Tools → Site Health shows the same problem as a failed loopback request."
 msgstr "O site não conseguiu acessar a si mesmo. Um firewall ou a hospedagem pode bloquear requisições do servidor ao próprio endereço; Ferramentas → Saúde do site mostra o mesmo problema como uma requisição de loopback com falha."
 
 #. translators: %s: an HTTP status code
-#: src/admin/diagnostics.php:509
+#: src/admin/diagnostics.php:565
 #, php-format
 msgid "It answered with HTTP %s instead of the app's file. A security or cache plugin may be blocking it, or the address rules need saving under Settings → Permalinks."
 msgstr "Respondeu com HTTP %s em vez do arquivo do app. Um plugin de segurança ou de cache pode estar bloqueando, ou as regras de endereço precisam ser salvas em Configurações → Links permanentes."
@@ -190,96 +316,96 @@ msgid "General and access"
 msgstr "Geral e acesso"
 
 #: src/admin/documentation.php:51 src/admin/invites-panel.php:104
-#: src/admin/settings-page.php:273 src/admin/settings-page.php:1062
+#: src/admin/settings-page.php:273 src/admin/settings-page.php:1065
 msgid "Invite links"
 msgstr "Links de convite"
 
-#: src/admin/documentation.php:56 src/admin/settings-page.php:1067
+#: src/admin/documentation.php:56 src/admin/settings-page.php:1070
 msgid "Design"
 msgstr "Design"
 
-#: src/admin/documentation.php:61 src/admin/settings-page.php:1072
+#: src/admin/documentation.php:61 src/admin/settings-page.php:1075
 #: templates/site-banner.php:23
 msgid "Install"
 msgstr "Instalar"
 
-#: src/admin/documentation.php:66 src/admin/settings-page.php:1077
+#: src/admin/documentation.php:66 src/admin/settings-page.php:1080
 msgid "News and pages"
 msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:871
-#: src/admin/settings-page.php:874 src/admin/settings-page.php:1082
+#: src/admin/settings-page.php:874 src/admin/settings-page.php:1085
 #: src/app/frame.php:778 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:161
 msgid "Notifications"
 msgstr "Notificações"
 
-#: src/admin/documentation.php:76 src/admin/settings-page.php:1087
+#: src/admin/documentation.php:81 src/admin/settings-page.php:1095
 #: src/app/usage.php:286 src/app/usage.php:300 src/app/usage.php:325
 msgid "App usage"
 msgstr "Uso do app"
 
-#: src/admin/documentation.php:86
+#: src/admin/documentation.php:91
 msgid "Hosting, caches and the server"
 msgstr "Hospedagem, cache e servidor"
 
-#: src/admin/documentation.php:91 src/admin/settings-page.php:301
+#: src/admin/documentation.php:96 src/admin/settings-page.php:301
 msgid "Lean app"
 msgstr "App enxuto"
 
-#: src/admin/documentation.php:96 src/admin/settings-page.php:396
+#: src/admin/documentation.php:101 src/admin/settings-page.php:396
 msgid "Statistics"
 msgstr "Estatísticas"
 
-#: src/admin/documentation.php:101 src/admin/settings-page.php:287
+#: src/admin/documentation.php:106 src/admin/settings-page.php:287
 msgid "Other plugins"
 msgstr "Outros plugins"
 
-#: src/admin/documentation.php:106 templates/screen-preferences.php:239
+#: src/admin/documentation.php:111 templates/screen-preferences.php:239
 msgid "Privacy"
 msgstr "Privacidade"
 
-#: src/admin/documentation.php:111
+#: src/admin/documentation.php:116
 msgid "For developers"
 msgstr "Para desenvolvedores"
 
-#: src/admin/documentation.php:144
+#: src/admin/documentation.php:149
 msgid "Open this tab"
 msgstr "Abrir esta aba"
 
-#: src/admin/documentation.php:169
+#: src/admin/documentation.php:174
 msgid "Complete Plugin Documentation"
 msgstr "Documentação Completa do Plugin"
 
-#: src/admin/documentation.php:170
+#: src/admin/documentation.php:175
 msgid "This plugin turns the site into an app people install on their phone or computer, with screens other plugins add and notifications sent from the site."
 msgstr "Este plugin transforma o site num app que as pessoas instalam no celular ou no computador, com telas que outros plugins adicionam e notificações enviadas pelo site."
 
 #. translators: %s: plugin author's name, linked to the author's page.
-#: src/admin/documentation.php:174
+#: src/admin/documentation.php:179
 #, php-format
 msgid "Developed by %s."
 msgstr "Desenvolvido por %s."
 
 #. translators: %s: link to the plugin's source repository.
-#: src/admin/documentation.php:180
+#: src/admin/documentation.php:185
 #, php-format
 msgid "Source code and issue tracker: %s"
 msgstr "Código-fonte e relato de problemas: %s"
 
-#: src/admin/documentation.php:184
+#: src/admin/documentation.php:189
 msgid "Free software under the GPLv3 or later, made in Brazil: free of charge forever, with no paid edition, locked feature or subscription."
 msgstr "Software livre sob a licença GPLv3 ou posterior, feito no Brasil: gratuito para sempre, sem versão paga, recurso bloqueado ou assinatura."
 
-#: src/admin/documentation.php:197
+#: src/admin/documentation.php:202
 msgid "Search documentation…"
 msgstr "Pesquisar na documentação…"
 
-#: src/admin/documentation.php:198
+#: src/admin/documentation.php:203
 msgid "Search documentation"
 msgstr "Pesquisar na documentação"
 
-#: src/admin/documentation.php:210
+#: src/admin/documentation.php:215
 msgid "No topic matches this search."
 msgstr "Nenhum tópico corresponde a esta pesquisa."
 
@@ -976,7 +1102,7 @@ msgstr "Acesse mais rápido, direto da tela inicial do celular."
 msgid "Under the name at the top of the install page. Empty uses the default text."
 msgstr "Sob o nome, no alto da página de instalação. Vazio usa o texto padrão."
 
-#: src/admin/settings-page.php:660 src/admin/settings-page.php:983
+#: src/admin/settings-page.php:660 src/admin/settings-page.php:986
 msgid "Install page"
 msgstr "Página de instalação"
 
@@ -1204,51 +1330,55 @@ msgstr "às"
 msgid "In the site's time zone. A notification sent in these hours waits until they end; one that has lost its worth by then is dropped. Each person still receives one urgent notification a night, such as being called to a desk; a second one waits with the rest."
 msgstr "No fuso horário do site. Uma notificação enviada nesse horário espera até ele terminar; a que perdeu a validade até lá é descartada. Cada pessoa ainda recebe uma notificação urgente por noite, como ser chamada a um guichê; uma segunda espera com as demais."
 
-#: src/admin/settings-page.php:968
+#: src/admin/settings-page.php:971
 msgid "Save"
 msgstr "Salvar"
 
-#: src/admin/settings-page.php:969
+#: src/admin/settings-page.php:972
 msgid "Saves every tab of the form at once; switching tabs keeps what you typed."
 msgstr "Salva todas as abas do formulário de uma vez; trocar de aba mantém o que você digitou."
 
-#: src/admin/settings-page.php:972
+#: src/admin/settings-page.php:975
 msgid "Save Changes"
 msgstr "Salvar alterações"
 
-#: src/admin/settings-page.php:976
+#: src/admin/settings-page.php:979
 msgid "Quick Navigation"
 msgstr "Navegação Rápida"
 
-#: src/admin/settings-page.php:980
+#: src/admin/settings-page.php:983
 msgid "The app"
 msgstr "O app"
 
-#: src/admin/settings-page.php:982
+#: src/admin/settings-page.php:985
 msgid "The app is on at"
 msgstr "O app está ligado em"
 
-#: src/admin/settings-page.php:985
+#: src/admin/settings-page.php:988
 msgid "The app is off. Choose who can use it under General."
 msgstr "O app está desligado. Escolha quem pode usá-lo em Geral."
 
-#: src/admin/settings-page.php:1057
+#: src/admin/settings-page.php:1060
 msgid "General"
 msgstr "Geral"
 
-#: src/admin/settings-page.php:1097
+#: src/admin/settings-page.php:1090
+msgid "Android app"
+msgstr "App Android"
+
+#: src/admin/settings-page.php:1105
 msgid "Documentation"
 msgstr "Documentação"
 
-#: src/admin/settings-page.php:1160
+#: src/admin/settings-page.php:1168
 msgid "Off"
 msgstr "Desligado"
 
-#: src/admin/settings-page.php:1161
+#: src/admin/settings-page.php:1169
 msgid "Testers only"
 msgstr "Somente testadores"
 
-#: src/admin/settings-page.php:1162
+#: src/admin/settings-page.php:1170
 msgid "Everyone"
 msgstr "Aberto a todos"
 
@@ -1648,6 +1778,60 @@ msgstr "Serviço de push"
 msgid "Update package integrity check (SHA-256) failed. Installation aborted."
 msgstr "A verificação de integridade do pacote de atualização (SHA-256) falhou. Instalação cancelada."
 
+#: templates/docs/android.php:14
+msgid "On a phone or tablet without Google Play, such as a locked kiosk, Chrome cannot install the app as a real package: Install app only makes a shortcut, and a kiosk launcher has nothing to lock to. An APK built with Bubblewrap is that package. It opens the app full screen, with no address bar, as long as the site says it trusts the APK."
+msgstr "Em um celular ou tablet sem Google Play, como um totem bloqueado, o Chrome não consegue instalar o app como um pacote de verdade: Instalar app só cria um atalho, e um launcher de quiosque não tem em que se travar. Um APK gerado com o Bubblewrap é esse pacote. Ele abre o app em tela cheia, sem barra de endereço, desde que o site diga que confia no APK."
+
+#: templates/docs/android.php:15
+msgid "The Android app tab is where the site says it. Each app has a package name, the SHA-256 fingerprint of the key that signed it, and optionally a start page of this site, such as a kiosk screen. The site publishes them at /.well-known/assetlinks.json, the address Android checks. While no app is listed, that address does not exist."
+msgstr "A aba App Android é onde o site diz isso. Cada app tem um nome de pacote, a impressão digital SHA-256 da chave que o assinou e, opcionalmente, uma página inicial deste site, como a tela de um totem. O site os publica em /.well-known/assetlinks.json, o endereço que o Android verifica. Enquanto nenhum app estiver cadastrado, esse endereço não existe."
+
+#: templates/docs/android.php:16
+msgid "Building the APK"
+msgstr "Gerando o APK"
+
+#: templates/docs/android.php:18
+msgid "Save the app on the Android app tab with its package name and no fingerprint yet, then use Download Bubblewrap configuration. The file is filled from the app's manifest: its name, colours, icons and start page."
+msgstr "Salve o app na aba App Android com o nome do pacote, ainda sem impressão digital, e use Baixar configuração do Bubblewrap. O arquivo vem preenchido com o manifesto do app: nome, cores, ícones e página inicial."
+
+#. translators: %s: a Bubblewrap version number
+#: templates/docs/android.php:22
+#, php-format
+msgid "On a computer with Node.js, install Bubblewrap (checked with version %s), rename the file to twa-manifest.json in an empty folder, and run bubblewrap build there. On the first run it offers to install a JDK and the Android tools, and to create the signing key."
+msgstr "Em um computador com Node.js, instale o Bubblewrap (verificado com a versão %s), renomeie o arquivo para twa-manifest.json em uma pasta vazia e rode bubblewrap build nela. Na primeira vez ele oferece instalar um JDK e as ferramentas do Android, e criar a chave de assinatura."
+
+#: templates/docs/android.php:25
+msgid "Run bubblewrap fingerprint generateAssetLinks in the same folder. Save the app again with the fingerprint it prints: only then does the site publish it."
+msgstr "Rode bubblewrap fingerprint generateAssetLinks na mesma pasta. Salve o app de novo com a impressão digital que ele mostra: só então o site o publica."
+
+#: templates/docs/android.php:26
+msgid "Install the APK with adb install, or copy it to the device. Use the Diagnostics tab to check that the file answers."
+msgstr "Instale o APK com adb install, ou copie-o para o aparelho. Use a aba Diagnóstico para conferir se o arquivo responde."
+
+#: templates/docs/android.php:28
+msgid "Without installing anything, PWABuilder (pwabuilder.com, Android, Other Android) builds the same kind of APK from the manifest's address; list its package name and fingerprint here the same way."
+msgstr "Sem instalar nada, o PWABuilder (pwabuilder.com, Android, Other Android) gera o mesmo tipo de APK a partir do endereço do manifesto; cadastre aqui o nome do pacote e a impressão digital da mesma forma."
+
+#: templates/docs/android.php:29
+msgid "What to keep in mind"
+msgstr "O que levar em conta"
+
+#: templates/docs/android.php:31
+msgid "An APK belongs to one address. The testing site and the production site each need their own, with their own package name."
+msgstr "Um APK pertence a um endereço. O site de testes e o de produção precisam cada um do seu, com nome de pacote próprio."
+
+#: templates/docs/android.php:32
+msgid "Keep the signing key and its password safe and never on the web server. Without the key the APK cannot be updated: a new one has to be installed in its place on every device."
+msgstr "Guarde a chave de assinatura e a senha dela em lugar seguro, nunca no servidor do site. Sem a chave o APK não pode ser atualizado: será preciso instalar um novo no lugar dele em cada aparelho."
+
+#: templates/docs/android.php:33
+msgid "Raise appVersionCode in the file before each new build, so Android accepts it as an update."
+msgstr "Aumente o appVersionCode no arquivo antes de cada novo build, para o Android aceitá-lo como atualização."
+
+#: templates/docs/android.php:34
+msgid "Android follows no redirect to the file. The site must be reached at the address set under Settings → General, WordPress must be installed at the root of that address, and permalinks must not be plain."
+msgstr "O Android não segue redirecionamento até o arquivo. O site precisa ser acessado pelo endereço definido em Configurações → Geral, o WordPress precisa estar instalado na raiz desse endereço, e os links permanentes não podem ser simples."
+
 #: templates/docs/design.php:14
 msgid "The name shows at the top of the install page, in the browser's install dialog and on the offline page. The short name, up to 12 characters, shows under the icon on the home screen."
 msgstr "O nome aparece no topo da página de instalação, na janela de instalação do navegador e na página offline. O nome curto, de até 12 caracteres, aparece sob o ícone na tela de início."
@@ -2036,7 +2220,7 @@ msgstr "Por pessoa, o site guarda só a data do último acesso e o tipo de apare
 msgid "With notifications on, Notifications sent and opened shows, for the last 7, 30 and 90 days and then per kind over 30 days, how many people's phones received a notice and how many tapped it. Only these totals are kept, per day, for 90 days: never who received or opened what. A tap is counted once, through an address the site signs into each notice, so it cannot be inflated by hand. The test notice is not counted."
 msgstr "Com as notificações ligadas, Notificações enviadas e abertas mostra, nos últimos 7, 30 e 90 dias e depois por tipo em 30 dias, quantos celulares de pessoas receberam um aviso e quantos tocaram nele. Só esses totais são guardados, por dia, por 90 dias: nunca quem recebeu ou abriu o quê. Um toque é contado uma vez, por um endereço que o site assina em cada aviso, então não pode ser inflado à mão. A notificação de teste não é contada."
 
-#: templates/frame.php:28
+#: templates/frame.php:25
 msgid "Skip to content"
 msgstr "Pular para o conteúdo"
 
