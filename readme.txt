@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 1.8.3
+Stable tag: 1.9.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,5 +73,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.8.3 =
-The skip link is the app's first link again, and a session opened before WordPress's main query (as WP-CLI does) is still marked as an app session instead of failing. Details in CHANGELOG.md.
+= 1.9.0 =
+A new Android app tab publishes /.well-known/assetlinks.json and a Bubblewrap configuration, so an APK runs the app full screen on devices without Google Play. Uninstall clears waiting push sends. Details in CHANGELOG.md.
