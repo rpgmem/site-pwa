@@ -36,7 +36,7 @@ jobs:
       mariadb:
         image: mariadb:11.8
         env:
-          MARIADB_ROOT_PASSWORD: root
+          MARIADB_ROOT_PASSWORD: fake-db-password
           MARIADB_DATABASE: wordpress
         ports:
           - 3306:3306
@@ -93,10 +93,10 @@ jobs:
             sleep 10
           done
           wp config create --path="$HOME/wp" \
-            --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
+            --dbname=wordpress --dbuser=root --dbpass=fake-db-password --dbhost=127.0.0.1
           wp core install --path="$HOME/wp" \
             --url=http://127.0.0.1:8890 --title="Site PWA browser smoke" \
-            --admin_user=admin --admin_password=admin \
+            --admin_user=admin --admin_password=fake-admin-password \
             --admin_email=ci@example.invalid --skip-email
           mkdir -p "$HOME/wp/wp-content/plugins/site-pwa"
           rsync -a --exclude '.git' --exclude 'node_modules' site-pwa/ "$HOME/wp/wp-content/plugins/site-pwa/"
@@ -118,6 +118,8 @@ jobs:
           exit 1
       - name: Run the smoke
         working-directory: site-pwa
+        env:
+          SITE_PWA_SMOKE_PASS: fake-admin-password
         run: node .github/scripts/browser-smoke/smoke.mjs http://127.0.0.1:8890
       - name: Server log
         if: failure()

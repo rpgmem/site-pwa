@@ -13,6 +13,7 @@ use SitePwa\App\Conflicts;
 use SitePwa\App\IconGround;
 use SitePwa\App\Icons;
 use SitePwa\App\Lean;
+use SitePwa\App\AssetLinks;
 use SitePwa\App\Routes;
 use SitePwa\App\Sessions;
 use SitePwa\Push\Dispatch;
@@ -69,8 +70,8 @@ final class Diagnostics {
 	 * @return list<array{id: string, label: string, status: string, detail: string}>
 	 */
 	public static function checks(): array {
-		$reach = self::reported();
-		return array(
+		$reach  = self::reported();
+		$checks = array(
 			self::access(),
 			self::https(),
 			self::permalinks(),
@@ -79,9 +80,11 @@ final class Diagnostics {
 			self::lean(),
 			self::manifest( $reach['manifest'] ?? null ),
 			self::worker( $reach['worker'] ?? null ),
+			self::assetLinks( $reach['assetlinks'] ?? null ),
 			self::openssl(),
 			self::cron(),
 		);
+		return array_values( array_filter( $checks ) );
 	}
 
 	/**
@@ -201,6 +204,43 @@ final class Diagnostics {
 	}
 
 	/**
+	 * The Android apps' file (#362), as the last on-demand fetch found it;
+	 * null, and not listed, while no app is published.
+	 *
+	 * @param string|null $result `ok`, `invalid`, an HTTP status, `0` for no answer, or null when not fetched.
+	 * @return array{id: string, label: string, status: string, detail: string}|null
+	 */
+	public static function assetLinks( ?string $result ): ?array {
+		if ( array() === AssetLinks::statements() ) {
+			return null;
+		}
+		$label = __( 'The Android apps\' file answers', 'site-pwa' );
+		if ( ! AssetLinks::atRoot() ) {
+			return self::line( 'assetlinks', $label, self::FAIL, __( 'WordPress is installed in a subdirectory, so it cannot answer at the root of the address, where Android looks. Place the file there by hand; the Android app tab shows its content.', 'site-pwa' ) );
+		}
+		if ( '' === (string) get_option( 'permalink_structure' ) ) {
+			return self::line( 'assetlinks', $label, self::FAIL, __( 'The site uses plain permalinks, so the file cannot be reached. Choose any other structure under Settings → Permalinks.', 'site-pwa' ) );
+		}
+		if ( null === $result ) {
+			return self::line( 'assetlinks', $label, self::SKIP, __( 'Use the button below to fetch it.', 'site-pwa' ) );
+		}
+		if ( 'ok' === $result ) {
+			return self::line( 'assetlinks', $label, self::PASS, '' );
+		}
+		if ( 'invalid' === $result ) {
+			return self::line( 'assetlinks', $label, self::FAIL, __( 'An answer came, but not the apps listed on the Android app tab. A cache, or a file the host keeps under /.well-known/, is served instead; clear the cache or remove that file.', 'site-pwa' ) );
+		}
+		if ( 1 === preg_match( '/^3\d\d$/', $result ) ) {
+			/* translators: %s: an HTTP status code */
+			return self::line( 'assetlinks', $label, self::FAIL, sprintf( __( 'It answered with a redirect (HTTP %s), and Android follows none: the APK would open with an address bar. A redirect from www, to https or to a trailing slash is the usual cause; serve the file at this exact address.', 'site-pwa' ), $result ) );
+		}
+		if ( '404' === $result ) {
+			return self::line( 'assetlinks', $label, self::FAIL, __( 'It answered with HTTP 404. The host may answer /.well-known/ itself before WordPress runs; ask it to pass that address to WordPress, or save Settings → Permalinks once.', 'site-pwa' ) );
+		}
+		return self::line( 'assetlinks', $label, self::FAIL, self::unreached( $result ) );
+	}
+
+	/**
 	 * Whether PHP can draw the icon's background and the iOS startup images (#164).
 	 *
 	 * @param bool|null $available Whether GD is there; asked when null.
@@ -313,9 +353,10 @@ final class Diagnostics {
 	}
 
 	/**
-	 * Fetch the manifest and the worker from this site, as a browser would.
+	 * Fetch the manifest and the worker from this site, as a browser would,
+	 * and the Android apps' file while any app is listed.
 	 *
-	 * @return array{manifest: string, worker: string}
+	 * @return array<string, string>
 	 */
 	public static function reach(): array {
 		$args     = array(
@@ -326,10 +367,14 @@ final class Diagnostics {
 		);
 		$manifest = wp_safe_remote_get( Routes::url( 'manifest' ), $args );
 		$worker   = wp_safe_remote_get( Routes::url( 'sw' ), $args );
-		return array(
+		$results  = array(
 			'manifest' => self::verdict( $manifest, array( self::class, 'validManifest' ) ),
 			'worker'   => self::verdict( $worker, array( self::class, 'validWorker' ) ),
 		);
+		if ( array() !== AssetLinks::statements() && AssetLinks::atRoot() ) {
+			$results['assetlinks'] = self::verdict( wp_safe_remote_get( AssetLinks::url(), $args ), array( self::class, 'validAssetLinks' ) );
+		}
+		return $results;
 	}
 
 	/**
@@ -366,6 +411,17 @@ final class Diagnostics {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Whether an answer is the Android apps' file: JSON holding exactly the
+	 * statements the listed apps make.
+	 *
+	 * @param array<string, mixed> $response The answer.
+	 */
+	public static function validAssetLinks( array $response ): bool {
+		return false !== strpos( self::header( $response, 'content-type' ), 'json' )
+			&& json_decode( (string) wp_remote_retrieve_body( $response ), true ) === AssetLinks::statements();
 	}
 
 	/**
@@ -431,7 +487,7 @@ final class Diagnostics {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only picks which message to show; each value is matched against a fixed pattern below.
 		$raw = isset( $_GET[ self::RESULT ] ) && is_array( $_GET[ self::RESULT ] ) ? wp_unslash( $_GET[ self::RESULT ] ) : array();
 		$out = array();
-		foreach ( array( 'manifest', 'worker' ) as $key ) {
+		foreach ( array( 'manifest', 'worker', 'assetlinks' ) as $key ) {
 			$value = isset( $raw[ $key ] ) && is_string( $raw[ $key ] ) ? $raw[ $key ] : '';
 			if ( 1 === preg_match( '/^(ok|invalid|\d{1,3})$/', $value ) ) {
 				$out[ $key ] = $value;
@@ -460,7 +516,7 @@ final class Diagnostics {
 				<?php endforeach; ?>
 				</tbody>
 			</table>
-			<?php if ( Settings::enabled() ) : ?>
+			<?php if ( Settings::enabled() || array() !== AssetLinks::statements() ) : ?>
 				<p>
 					<a class="site-pwa-btn" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION ), self::ACTION ) ); ?>">
 						<?php echo Icons::svg( 'sync' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed drawing from Icons::PATHS. ?>

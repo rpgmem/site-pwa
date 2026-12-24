@@ -48,6 +48,25 @@ final class UninstallTest extends TestCase {
 		self::assertStringContainsString( "delete_site_transient( '" . \SitePwa\Update\GithubUpdater::CACHE_KEY . "' )", $uninstall );
 	}
 
+	public function test_every_scheduled_event_is_cleared(): void {
+		$hooks = array();
+		$it    = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/src', \FilesystemIterator::SKIP_DOTS ) );
+		foreach ( $it as $file ) {
+			if ( 'php' === $file->getExtension() ) {
+				preg_match_all( "/\\bconst\\s+CRON\\s*=\\s*'([a-z_]+)'/", (string) file_get_contents( $file->getPathname() ), $found );
+				$hooks = array_merge( $hooks, $found[1] );
+			}
+		}
+		self::assertGreaterThanOrEqual( 3, count( $hooks ), 'The scan found fewer event hooks than the plugin declares.' );
+
+		$uninstall = (string) file_get_contents( dirname( __DIR__, 2 ) . '/uninstall.php' );
+		foreach ( $hooks as $hook ) {
+			// wp_unschedule_hook() clears every instance, whatever its
+			// arguments; wp_clear_scheduled_hook() only those with none.
+			self::assertStringContainsString( "wp_unschedule_hook( '{$hook}' )", $uninstall, "{$hook} is scheduled and never cleared on uninstall." );
+		}
+	}
+
 	public function test_no_option_is_written_outside_the_known_list(): void {
 		$found = 0;
 		$it    = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( __DIR__ . '/../../src', \FilesystemIterator::SKIP_DOTS ) );

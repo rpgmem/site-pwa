@@ -5,7 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.8.3] (2026-12-21)
+## [1.9.0] (2026-12-24)
+
+### Added
+
+- **An Android APK for devices without Google Play** (#362). The Android app tab lists each APK's package and fingerprint, publishes them at `/.well-known/assetlinks.json`, and hands out a Bubblewrap `twa-manifest.json` built from the app's manifest; Diagnostics fetches the file.
+
+### Changed
+
+- **Contributors find the conventions, and more checks hold them** (#363). `CONTRIBUTING.md` and a Code of Conduct, a dependency review on every pull request, a weekly random-order test alarm, and two guards: no Portuguese comment or source string, and every test or CI credential starts with `fake-`.
+
+- **Agent sessions follow the PR workflow from skills** (#366). The `ship`, `steward` and `i18n-string` skills and the `pre-push-check` agent, adapted from Free Form Certificate; `CLAUDE.md` names each, and a guard holds them to their declared names and models.
+
+### Fixed
+
+- **Uninstall clears the push sends still waiting** (#364). `site_pwa_push_send` events, held for quiet hours or split batches, outlived the plugin; a new `Fresh install` job activates, seeds and uninstalls on a real database, and fails on anything of the plugin's left behind.
+
+## [1.8.3] (2026-12-21) — `c7326db`
 
 ### Fixed
 

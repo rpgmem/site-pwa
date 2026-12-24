@@ -24,6 +24,7 @@ if ( is_file( $site_pwa_loader ) && str_contains( (string) file_get_contents( $s
 	wp_delete_file( $site_pwa_loader );
 }
 delete_option( 'site_pwa_invites' );
+delete_option( 'site_pwa_android_apps' );
 delete_option( 'site_pwa_vapid' );
 // The sent and opened counts (#142).
 delete_option( 'site_pwa_push_stats' );
@@ -37,6 +38,10 @@ foreach ( wp_roles()->role_objects as $site_pwa_role ) {
 // Who opened the installed app (#112): two user meta keys on every account.
 delete_metadata( 'user', 0, 'site_pwa_seen_at', '', true );
 delete_metadata( 'user', 0, 'site_pwa_seen_platform', '', true );
+// Push sends waiting for their slot (a quiet night ends, a batch is split):
+// each event carries its batch, so the hook is cleared with every argument
+// (#364).
+wp_unschedule_hook( 'site_pwa_push_send' );
 // Push subscriptions and each account's choice of kinds (#117).
 delete_metadata( 'user', 0, 'site_pwa_push', '', true );
 delete_metadata( 'user', 0, 'site_pwa_push_types', '', true );

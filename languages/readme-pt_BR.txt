@@ -65,5 +65,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.8.3 =
-O link para pular ao conteúdo volta a ser o primeiro link do aplicativo, e uma sessão aberta antes da consulta principal do WordPress (como faz o WP-CLI) continua marcada como sessão do aplicativo em vez de falhar. Detalhes no CHANGELOG.md.
+= 1.9.0 =
+A nova aba App Android publica /.well-known/assetlinks.json e uma configuração do Bubblewrap, para um APK rodar o app em tela cheia em aparelhos sem Google Play. A desinstalação limpa os envios de push pendentes. Detalhes no CHANGELOG.md.
