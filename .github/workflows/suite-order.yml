@@ -1,0 +1,120 @@
+name: Suite order
+
+# The PHP suites in a random order, as an alarm rather than a gate (#363),
+# as Free Form Certificate's and WaitCast's suite-order.yml.
+#
+# tests.yml runs the suites in their declared order and reversed (the
+# `PHPUnit (PHP 8.4, reverse order)` job). Both orders are fixed, so a test
+# that depends on state another test leaves behind passes forever once those
+# two orders happen to satisfy it. A random order explores a new permutation
+# on every run.
+#
+# It never runs on a pull request, so a dependency it finds cannot redden
+# someone else's change. A failure opens one issue per failing test, or
+# comments on the open one, carrying the seed; each is fixed later in its own
+# pull request, one at a time. Reproduce locally with:
+#   vendor/bin/phpunit --testsuite=unit --order-by=random --random-order-seed=<seed>
+#   vendor/bin/phpunit -c phpunit.functional.xml.dist --order-by=random --random-order-seed=<seed>
+
+on:
+  push:
+    branches: [develop]
+  schedule:
+    # Weekly, Saturday 04:00 Brasília (07:00 UTC): an hour nobody is likely
+    # to be changing code, so the alarm keeps exploring without landing on
+    # someone's work. The push trigger names the commit that exposed it.
+    - cron: '0 7 * * 6'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Seed to replay (empty draws one from the run id)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  # Only the last step writes: it opens or comments on the failure's issue.
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  random:
+    name: PHPUnit (PHP 8.4, random order)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: fake-db-password
+          MYSQL_DATABASE: wp_site_pwa_tests
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          extensions: mysqli, openssl, mbstring, xml, dom, simplexml
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Choose the seed
+        id: seed
+        env:
+          INPUT_SEED: ${{ github.event.inputs.seed }}
+        run: |
+          seed="${INPUT_SEED:-$(( GITHUB_RUN_ID % 2147483647 ))}"
+          case "$seed" in
+            ''|*[!0-9]*) echo "::error::The seed must be a non-negative integer, got '$seed'."; exit 1 ;;
+          esac
+          echo "seed=$seed" >> "$GITHUB_OUTPUT"
+          echo "::notice::Random order seed: $seed (replay with --order-by=random --random-order-seed=$seed)"
+
+      - name: Run the unit suite in random order
+        shell: bash
+        # The log goes outside the checkout, so no file lands in the repository root.
+        run: vendor/bin/phpunit --testsuite=unit --order-by=random --random-order-seed=${{ steps.seed.outputs.seed }} 2>&1 | tee -a "$RUNNER_TEMP/phpunit-random.log"
+
+      - name: Wait for MySQL
+        run: |
+          for i in $(seq 1 30); do
+            if mysqladmin ping -h127.0.0.1 -P3306 -uroot -pfake-db-password --silent 2>/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MySQL did not become reachable in time." >&2
+          exit 1
+
+      - name: Bootstrap WP test environment
+        run: bash bin/install-wp-tests.sh wp_site_pwa_tests root fake-db-password 127.0.0.1:3306 true latest
+
+      - name: Run the functional suite in random order
+        shell: bash
+        run: vendor/bin/phpunit -c phpunit.functional.xml.dist --order-by=random --random-order-seed=${{ steps.seed.outputs.seed }} 2>&1 | tee -a "$RUNNER_TEMP/phpunit-random.log"
+
+      - name: Open or update the failure's issue
+        if: failure() && steps.seed.outputs.seed != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEED: ${{ steps.seed.outputs.seed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPLAY: |
+            vendor/bin/phpunit --testsuite=unit --order-by=random --random-order-seed=<seed>
+            vendor/bin/phpunit -c phpunit.functional.xml.dist --order-by=random --random-order-seed=<seed>
+          LOG: ${{ runner.temp }}/phpunit-random.log
+        run: bash .github/scripts/suite-order-issue.sh
