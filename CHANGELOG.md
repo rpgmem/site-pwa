@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- **Push to a visitor without an account** (#375). `SitePwa.push.subscribe()` (script `site-pwa-push-to`) returns a subscription the consumer keeps, and `site_pwa_push_to` sends one message to it at the end of the request; a gone one fires `site_pwa_push_gone`. Site PWA stores nothing for it.
+- **Push to a visitor without an account** (#375). `SitePwa.push.subscribe()` (loaded by `site_pwa_push_subscriber`) returns a subscription the consumer keeps, and `site_pwa_push_to` sends one message to it at the end of the request; a gone one fires `site_pwa_push_gone`. Site PWA stores nothing for it.
 
 ## [1.9.0] (2026-12-24) — `c6ee3c9`
 

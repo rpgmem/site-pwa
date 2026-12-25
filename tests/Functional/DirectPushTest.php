@@ -217,8 +217,8 @@ final class DirectPushTest extends WP_UnitTestCase {
 			self::assertFalse( Direct::available() );
 			do_action( Direct::ACTION, self::subscription( 'ana' ), array( 'title' => 'Called' ) );
 			self::assertSame( 0, Direct::pending() );
-			Direct::script();
-			self::assertFalse( wp_script_is( Direct::HANDLE, 'registered' ), 'A consumer sees the channel is closed.' );
+			do_action( Direct::SUBSCRIBER );
+			self::assertFalse( wp_script_is( Direct::HANDLE ), 'A page sees the channel is closed.' );
 		}
 	}
 
@@ -231,14 +231,15 @@ final class DirectPushTest extends WP_UnitTestCase {
 		self::assertCount( Direct::PER_REQUEST, $this->posted );
 	}
 
-	public function test_the_script_is_registered_with_the_key_and_the_worker_while_the_channel_is_open(): void {
+	public function test_the_page_s_action_enqueues_the_script_with_the_key_and_the_worker_while_the_channel_is_open(): void {
 		self::assertTrue( Direct::available() );
-		Direct::script();
-		self::assertTrue( wp_script_is( Direct::HANDLE, 'registered' ) );
+		self::assertFalse( wp_script_is( Direct::HANDLE, 'registered' ), 'Nothing is loaded until a page asks.' );
+		do_action( Direct::SUBSCRIBER );
+		self::assertTrue( wp_script_is( Direct::HANDLE ) );
 		$before = implode( '', (array) wp_scripts()->get_data( Direct::HANDLE, 'before' ) );
 		self::assertStringContainsString( 'window.SitePwaPushTo = ', $before );
 		self::assertStringContainsString( Keys::publicKey(), $before );
 		self::assertStringContainsString( 'site-pwa', strtolower( (string) wp_scripts()->registered[ Direct::HANDLE ]->src ) );
-		self::assertSame( 5, has_action( 'wp_enqueue_scripts', array( Direct::class, 'script' ) ) );
+		self::assertFalse( has_action( 'wp_enqueue_scripts', array( Direct::class, 'script' ) ), 'No other page loads it.' );
 	}
 }

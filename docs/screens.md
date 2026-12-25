@@ -738,13 +738,14 @@ add_filter( 'site_pwa_push_types', static function ( array $types ): array {
 
 `site_pwa_push` reaches accounts. For a visitor with none, such as a person following a ticket, the consumer keeps the subscription itself and sends to it (#375). Site PWA stores nothing for this channel.
 
-On the page, enqueue the script and subscribe on a tap; browsers ask for permission only then:
+Where the page enqueues its scripts (its own document too, as with `site_pwa_device`), ask for the subscribing script, and offer push only if it came:
 
 ```php
-if ( wp_script_is( 'site-pwa-push-to', 'registered' ) ) { // Registered only while the channel is open.
-	wp_enqueue_script( 'site-pwa-push-to' );
-}
+do_action( 'site_pwa_push_subscriber' );                 // Does nothing without Site PWA or with the channel closed.
+$offer = wp_script_is( 'site-pwa-push-to' );             // Enqueued only while the channel is open.
 ```
+
+Then subscribe on a tap; browsers ask for permission only then:
 
 ```js
 const subscription = await window.SitePwa.push.subscribe(); // {endpoint, p256dh, auth}, or null.
@@ -769,7 +770,7 @@ add_action( 'site_pwa_push_gone', static function ( string $endpoint ): void {
 } );
 ```
 
-- **Open when push is on and the app is open to everyone.** A site still testing the app with some accounts sends nothing to the public, and the script is not registered, which is how a page knows not to offer it.
+- **Open when push is on and the app is open to everyone.** A site still testing the app with some accounts sends nothing to the public, and the script is not enqueued, which is how a page knows not to offer it.
 - **Sent at the end of the request, never queued** (`Direct::flush()`), so no copy of the subscription waits in WP-Cron. One request sends at most `Direct::PER_REQUEST` (20); more are dropped.
 - **The same message, without what belongs to an account.** Title, body, `url`, `tag`, `image`, `actions`, `urgent` (the `high` urgency) and `ttl` work as above; `badge` is left out, and quiet hours, kinds, the inbox and the figures do not apply: the person asked for this minutes ago.
 - **The subscription is untrusted.** It is taken only on HTTPS, on a known push host (`Sender::allowed()`), with keys of the right length. Who may register one, and how often, is the consumer's to decide.

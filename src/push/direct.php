@@ -17,7 +17,11 @@ use SitePwa\Plugin;
  * The direct channel (#375): one message to one subscription the consumer
  * holds, for a visitor with no account, such as a person following a ticket.
  *
- * The page subscribes with the script `HANDLE`, which the consumer enqueues:
+ * The page asks for the subscribing script with `do_action( 'site_pwa_push_subscriber' )`,
+ * where it enqueues its own scripts (its own document included, as with
+ * `site_pwa_device`); the script is enqueued only while the channel is open,
+ * so `wp_script_is( 'site-pwa-push-to' )` tells the page whether to offer
+ * push. On a tap:
  *     const subscription = await window.SitePwa.push.subscribe();
  * on a tap, resolving to `{endpoint, p256dh, auth}`, or to null where push is
  * unsupported, refused or off. The consumer stores it where its own data
@@ -60,6 +64,11 @@ final class Direct {
 	public const HANDLE = 'site-pwa-push-to';
 
 	/**
+	 * The action a page calls to load it.
+	 */
+	public const SUBSCRIBER = 'site_pwa_push_subscriber';
+
+	/**
 	 * The most messages one request sends through this channel; more are
 	 * dropped, so no request waits on many push services.
 	 */
@@ -73,13 +82,11 @@ final class Direct {
 	private static array $pending = array();
 
 	/**
-	 * Wire the action and the script.
+	 * Wire the two actions.
 	 */
 	public static function register(): void {
 		add_action( self::ACTION, array( self::class, 'send' ), 10, 2 );
-		// Early, so a consumer enqueuing at the default priority finds the
-		// handle registered.
-		add_action( 'wp_enqueue_scripts', array( self::class, 'script' ), 5 );
+		add_action( self::SUBSCRIBER, array( self::class, 'script' ) );
 	}
 
 	/**
@@ -90,9 +97,8 @@ final class Direct {
 	}
 
 	/**
-	 * Register the subscribing script while the channel is open, so a
-	 * consumer tells whether it may offer push by whether the handle is
-	 * registered.
+	 * Enqueue the subscribing script while the channel is open, so a page
+	 * tells whether it may offer push by whether the handle is enqueued.
 	 */
 	public static function script(): void {
 		if ( ! self::available() ) {
@@ -103,7 +109,7 @@ final class Direct {
 		if ( '' === $src ) {
 			return;
 		}
-		wp_register_script( self::HANDLE, $src, array(), Plugin::assetVersion( $file ), array( 'in_footer' => true ) );
+		wp_enqueue_script( self::HANDLE, $src, array(), Plugin::assetVersion( $file ), array( 'in_footer' => true ) );
 		$config = array(
 			'key'   => Keys::publicKey(),
 			'sw'    => Routes::url( 'sw' ),
