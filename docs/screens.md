@@ -734,6 +734,48 @@ add_filter( 'site_pwa_push_types', static function ( array $types ): array {
 - **Emails are yours to keep sending.** A person who never turns notifications on still has to hear from you.
 - **A device that is gone is forgotten.** When a push service answers that a subscription no longer exists (the app was removed, or the permission revoked), the site deletes it.
 
+### To a visitor without an account
+
+`site_pwa_push` reaches accounts. For a visitor with none, such as a person following a ticket, the consumer keeps the subscription itself and sends to it (#375). Site PWA stores nothing for this channel.
+
+On the page, enqueue the script and subscribe on a tap; browsers ask for permission only then:
+
+```php
+if ( wp_script_is( 'site-pwa-push-to', 'registered' ) ) { // Registered only while the channel is open.
+	wp_enqueue_script( 'site-pwa-push-to' );
+}
+```
+
+```js
+const subscription = await window.SitePwa.push.subscribe(); // {endpoint, p256dh, auth}, or null.
+```
+
+Post it to your own route, keep it with your record, and send:
+
+```php
+do_action(
+	'site_pwa_push_to',
+	$subscription,                                   // As subscribe() resolved it.
+	array(
+		'title'  => __( 'Your ticket is called', 'my-plugin' ),
+		'url'    => home_url( '/follow/' ),
+		'urgent' => true,
+		'ttl'    => 10 * MINUTE_IN_SECONDS,
+	)
+);
+
+add_action( 'site_pwa_push_gone', static function ( string $endpoint ): void {
+	// The push service no longer knows it: delete it from your records.
+} );
+```
+
+- **Open when push is on and the app is open to everyone.** A site still testing the app with some accounts sends nothing to the public, and the script is not registered, which is how a page knows not to offer it.
+- **Sent at the end of the request, never queued** (`Direct::flush()`), so no copy of the subscription waits in WP-Cron. One request sends at most `Direct::PER_REQUEST` (20); more are dropped.
+- **The same message, without what belongs to an account.** Title, body, `url`, `tag`, `image`, `actions`, `urgent` (the `high` urgency) and `ttl` work as above; `badge` is left out, and quiet hours, kinds, the inbox and the figures do not apply: the person asked for this minutes ago.
+- **The subscription is untrusted.** It is taken only on HTTPS, on a known push host (`Sender::allowed()`), with keys of the right length. Who may register one, and how often, is the consumer's to decide.
+- **Retention is the consumer's.** Delete the subscription with the record it belongs to; it identifies a browser.
+- **iOS delivers Web Push only to a site added to the Home Screen** (16.4 or later); elsewhere `subscribe()` resolves to null there. The worker is the app's, at the site's root, and answers only the app's addresses, so subscribing from another page changes nothing else on the site.
+
 ## Segments for App notice
 
 Tools → App notice sends a notice by hand to everyone with the app, a role or the testers. A plugin that keeps its own groups of people (Free Form Certificate's audiences, for one) can offer them there, and the notice then reaches the people in "Send to" **and** in any group chosen (#172). The app never reads your data: you answer with user ids.
