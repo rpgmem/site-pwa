@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **The vendored libraries are listed in the main plugin file** (#389). `SITE_PWA_JSQR_VERSION` declares jsQR's version, upstream and licence, as Free Form Certificate does, and `VendoredBundleInventoryTest` fails when a bundle has no such line.
+- **The QR decoder ships minified** (#388). jsQR publishes no minified build, so `libs/js/jsqr-1.4.0.min.js` is made from npm's `dist/jsQR.js` with terser: 130 KB instead of 257 KB, 46 KB instead of 57 KB compressed. A test reads a real code with the shipped file.
 
 ### Fixed
 - **The install page sends a browser with no install button where the app installs** (#380, #382). On Android only Chrome and, on a Samsung device, Samsung Internet install the site as an app; Opera, Firefox and Edge only add a shortcut, so the page names Chrome instead of their menus. Samsung keeps its menu steps.

@@ -53,7 +53,7 @@ function device( { media, detector, load, getUserMedia } = {} ) {
 		timer: time.timer,
 		clearTimer: time.clearTimer,
 		load,
-		decoder: 'https://site.test/libs/js/jsqr-1.4.0.js',
+		decoder: 'https://site.test/libs/js/jsqr-1.4.0.min.js',
 	};
 	if ( detector ) {
 		env.BarcodeDetector = function ( options ) {
@@ -163,7 +163,7 @@ describe( 'scan (#231)', () => {
 		await time.step();
 		await time.step();
 		expect( await pending ).toEqual( { ok: true, value: { text: 'https://site.test/v/abc', format: 'qr_code' } } );
-		expect( load ).toHaveBeenCalledWith( 'https://site.test/libs/js/jsqr-1.4.0.js' );
+		expect( load ).toHaveBeenCalledWith( 'https://site.test/libs/js/jsqr-1.4.0.min.js' );
 		// Scaled down to the widest picture it reads.
 		expect( jsQR.mock.calls[ 0 ].slice( 1, 3 ) ).toEqual( [ 640, 360 ] );
 
