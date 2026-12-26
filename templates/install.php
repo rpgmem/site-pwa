@@ -133,7 +133,12 @@ echo esc_html( sprintf( __( 'Install %s', 'site-pwa' ), $site_pwa['name'] ) );
 		</section>
 
 		<section class="site-pwa-card" data-state="unsupported" hidden>
-			<p><?php esc_html_e( 'This browser offers no install button. Open this address in Chrome, Edge, Opera or Samsung Internet on Android, Safari on iPhone and iPad, or Chrome, Edge or Opera on a computer. Some browsers also have Install app or Add to Home screen in their menu.', 'site-pwa' ); ?></p>
+			<p><?php esc_html_e( 'This browser offers no install button.', 'site-pwa' ); ?></p>
+			<p data-menu-hint="opera" hidden><?php esc_html_e( 'Opera installs from its menu: open it, choose Add to, then Home screen.', 'site-pwa' ); ?></p>
+			<p data-menu-hint="samsung" hidden><?php esc_html_e( 'Samsung Internet installs from its menu: open it, choose Add page to, then Home screen.', 'site-pwa' ); ?></p>
+			<p data-menu-hint="firefox" hidden><?php esc_html_e( 'Firefox installs from its menu: open it and choose Install, or Add to Home screen.', 'site-pwa' ); ?></p>
+			<p data-menu-hint="menu" hidden><?php esc_html_e( 'Look for Install app or Add to Home screen in the browser’s menu.', 'site-pwa' ); ?></p>
+			<p><?php esc_html_e( 'Or open this address in Chrome or Edge, which show an install button on Android and on a computer.', 'site-pwa' ); ?></p>
 			<?php $site_pwa_copy(); ?>
 		</section>
 		<noscript>

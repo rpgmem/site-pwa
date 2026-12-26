@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { isMobile, isInAppBrowser, isStandalone, isIosSafari, iosBrowser, isQuiet, card, banner, installPage, sameOriginUrl, WAIT_MS } = require( '../../assets/js/install.js' );
+const { isMobile, isInAppBrowser, menuHint, isStandalone, isIosSafari, iosBrowser, isQuiet, card, banner, installPage, sameOriginUrl, WAIT_MS } = require( '../../assets/js/install.js' );
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
 const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
@@ -98,6 +98,16 @@ describe( 'install.js in-app browsers (#378)', () => {
 		[ 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36', false ],
 	] )( 'reads %s as in-app: %s', ( userAgent, expected ) => {
 		expect( isInAppBrowser( { userAgent } ) ).toBe( expected );
+	} );
+} );
+
+describe( 'install.js menu hint (#380)', () => {
+	it.each( [
+		[ 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 OPR/110.0.0.0', 'menu' ],
+		[ 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 Edg/124.0', 'menu' ],
+		[ 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 OPR/82.0.0.0', 'opera' ],
+	] )( 'reads %s as %s', ( userAgent, expected ) => {
+		expect( menuHint( { userAgent } ) ).toBe( expected );
 	} );
 } );
 
@@ -266,6 +276,8 @@ describe( 'install.js install page', () => {
 					state === 'prompt' ? '<button type="button" data-install>Install</button>' : ''
 				}${
 					state === 'unsupported' || state === 'ios-old' || state === 'in-app' ? '<input data-address value="https://example.org/app/install/"><button type="button" data-copy>Copy</button>' : ''
+				}${
+					state === 'unsupported' ? [ 'opera', 'samsung', 'firefox', 'menu' ].map( ( h ) => `<p data-menu-hint="${ h }" hidden></p>` ).join( '' ) : ''
 				}</section>` ).join( '' ) }
 				<p data-copy-status></p>
 			</main>`;
@@ -432,6 +444,30 @@ describe( 'install.js install page', () => {
 		expect( shown() ).toEqual( [ 'wait' ] );
 		const event = { preventDefault: vi.fn(), prompt: vi.fn(), userChoice: Promise.resolve( { outcome: 'accepted' } ) };
 		win.fire( 'beforeinstallprompt', event );
+		expect( shown() ).toEqual( [ 'prompt' ] );
+	} );
+
+	const hints = () => [ ...page.querySelectorAll( '[data-menu-hint]' ) ].filter( ( el ) => ! el.hidden ).map( ( el ) => el.getAttribute( 'data-menu-hint' ) );
+
+	it.each( [
+		[ 'Opera on Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 OPR/82.0.0.0', [ 'opera' ] ],
+		[ 'Samsung Internet', 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36', [ 'samsung' ] ],
+		[ 'Firefox on Android', 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0', [ 'firefox' ] ],
+		[ 'Firefox on a computer', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0', [] ],
+		[ 'another browser', ANDROID, [ 'menu' ] ],
+	] )( 'leads %s\'s no-button text with its own menu (#380)', ( label, userAgent, expected ) => {
+		const win = pageWindow( { userAgent } );
+		installPage( page, win );
+		win.timers[ 0 ].fn();
+		expect( shown() ).toEqual( [ 'unsupported' ] );
+		expect( hints() ).toEqual( expected );
+	} );
+
+	it( 'still switches Opera to the button when the browser offers it late', () => {
+		const win = pageWindow( { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 OPR/82.0.0.0' } );
+		installPage( page, win );
+		win.timers[ 0 ].fn();
+		win.fire( 'beforeinstallprompt', { preventDefault: vi.fn(), prompt: vi.fn(), userChoice: Promise.resolve( {} ) } );
 		expect( shown() ).toEqual( [ 'prompt' ] );
 	} );
 

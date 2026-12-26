@@ -11,6 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Install from a computer's own button** (#312). On desktop Chrome and Edge 158 or later, the install page shows its button at once and installs through `navigator.install()`; a refusal falls back to the browser's own offer. Phones and iOS keep their current flow.
 - **The install page tells an in-app browser to open the real one** (#378). A link opened inside Instagram, Facebook or another app's browser asks to open the address in the device's browser, with the copy field, instead of steps that view cannot follow; the no-button text names the browsers that install, on phones and computers.
 
+### Fixed
+- **The install page leads with the browser's own menu** (#380). Opera on Android may offer no install button where Chrome does; the no-button text now names where Opera, Samsung Internet and Firefox on Android install from their menus, then suggests Chrome or Edge, never the browser in use.
+
 ## [1.9.0] (2026-12-24) — `c6ee3c9`
 
 ### Added
