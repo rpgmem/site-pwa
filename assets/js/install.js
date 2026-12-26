@@ -83,6 +83,31 @@
 	}
 
 	/**
+	 * Where this browser installs from when it offers no button (#380): its
+	 * own menu, named for Opera, Samsung Internet and Firefox on Android,
+	 * which apply their own criteria to the install event; `none` for
+	 * Firefox on a computer, which does not install at all; `menu` for any
+	 * other browser.
+	 *
+	 * @param {Navigator} nav The navigator.
+	 * @return {string} The hint: `opera`, `samsung`, `firefox`, `none` or `menu`.
+	 */
+	function menuHint( nav ) {
+		var ua = nav.userAgent || '';
+		if ( /SamsungBrowser\//.test( ua ) ) {
+			return 'samsung';
+		}
+		var android = /Android/.test( ua );
+		if ( /OPR\//.test( ua ) && android ) {
+			return 'opera';
+		}
+		if ( /Firefox\//.test( ua ) ) {
+			return android ? 'firefox' : 'none';
+		}
+		return 'menu';
+	}
+
+	/**
 	 * Which iPhone or iPad browser this is, or null off iOS: `safari` (Safari
 	 * on an iPhone, whose Share is at the bottom), `other` (Safari on an iPad,
 	 * whose Share is at the top beside the address, and Chrome, Edge,
@@ -321,6 +346,11 @@
 			return current;
 		}
 
+		var hint = menuHint( nav );
+		Array.prototype.forEach.call( page.querySelectorAll( '[data-menu-hint]' ), function ( el ) {
+			el.hidden = el.getAttribute( 'data-menu-hint' ) !== hint;
+		} );
+
 		var ios = iosBrowser( nav );
 		if ( ios ) {
 			show( 'ios-' + ios );
@@ -430,7 +460,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { isMobile: isMobile, isInAppBrowser: isInAppBrowser, isStandalone: isStandalone, isIosSafari: isIosSafari, iosBrowser: iosBrowser, isQuiet: isQuiet, card: card, banner: banner, installPage: installPage, sameOriginUrl: sameOriginUrl, init: init, WAIT_MS: WAIT_MS };
+		module.exports = { isMobile: isMobile, isInAppBrowser: isInAppBrowser, menuHint: menuHint, isStandalone: isStandalone, isIosSafari: isIosSafari, iosBrowser: iosBrowser, isQuiet: isQuiet, card: card, banner: banner, installPage: installPage, sameOriginUrl: sameOriginUrl, init: init, WAIT_MS: WAIT_MS };
 		return;
 	}
 
