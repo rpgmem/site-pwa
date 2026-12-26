@@ -127,8 +127,13 @@ echo esc_html( sprintf( __( 'Install %s', 'site-pwa' ), $site_pwa['name'] ) );
 			</p>
 		</section>
 
+		<section class="site-pwa-card" data-state="in-app" hidden>
+			<p><?php esc_html_e( 'This page is open inside another app, whose browser cannot install apps. Open this address in your device’s browser: look for Open in browser in this app’s menu, or copy the address.', 'site-pwa' ); ?></p>
+			<?php $site_pwa_copy(); ?>
+		</section>
+
 		<section class="site-pwa-card" data-state="unsupported" hidden>
-			<p><?php esc_html_e( 'This browser offers no install button. Open this address in Chrome (Android) or Safari (iPhone), or look for Install app or Add to Home screen in the browser’s menu.', 'site-pwa' ); ?></p>
+			<p><?php esc_html_e( 'This browser offers no install button. Open this address in Chrome, Edge, Opera or Samsung Internet on Android, Safari on iPhone and iPad, or Chrome, Edge or Opera on a computer. Some browsers also have Install app or Add to Home screen in their menu.', 'site-pwa' ); ?></p>
 			<?php $site_pwa_copy(); ?>
 		</section>
 		<noscript>
