@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-24 18:26+0000\n"
+"POT-Creation-Date: 2026-12-26 01:12+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -2065,6 +2065,10 @@ msgid "The banner leads to the install page, which shows the right steps for the
 msgstr "O banner leva à página de instalação, que mostra os passos certos para o navegador que a abre. A frase do banner e a da página de instalação podem ser alteradas; vazias, usam o texto padrão."
 
 #: templates/docs/install.php:16
+msgid "On a computer, Chrome and Edge 158 or later show the install page's button at once and install from it directly. Every other browser keeps the button it offers itself, or the steps for its system."
+msgstr "No computador, o Chrome e o Edge 158 ou posteriores mostram o botão da página de instalação na hora e instalam direto por ele. Os demais navegadores mantêm o botão que eles mesmos oferecem, ou os passos do seu sistema."
+
+#: templates/docs/install.php:17
 msgid "Install dialog, on the same tab, fills the larger dialog Chrome shows on Android before installing. Description is a sentence or two on what the app is for; empty uses the site's tagline. Screenshots are up to eight PNG, JPEG or WebP images of the app from the Media Library, shown in the order chosen: a taller image as a phone screen, a wider one as a computer's. An image Chrome would not show is left out of the manifest: one whose sides are under 320 or over 3840 px, whose long side is more than 2.3 times the short one, or that is stored on another site. Each image's alternative text, or its title, describes it to a screen reader. Without either, the dialog shows the name and the icon alone. A phone that already installed the app picks up a change when its browser next refreshes the installed app."
 msgstr "Janela de instalação, na mesma aba, preenche a janela maior que o Chrome mostra no Android antes de instalar. Descrição é uma ou duas frases sobre para que serve o app; vazio usa a descrição do site. Capturas de tela são até oito imagens PNG, JPEG ou WebP do app, da Biblioteca de mídia, mostradas na ordem escolhida: uma imagem mais alta como tela de celular, uma mais larga como tela de computador. Uma imagem que o Chrome não mostraria fica fora do manifesto: com algum lado abaixo de 320 ou acima de 3840 px, com o lado maior mais de 2,3 vezes o menor, ou guardada em outro site. O texto alternativo de cada imagem, ou o título, a descreve para um leitor de tela. Sem nenhum dos dois, a janela mostra só o nome e o ícone. Um celular que já instalou o app recebe a mudança quando o navegador atualiza o app instalado."
 
