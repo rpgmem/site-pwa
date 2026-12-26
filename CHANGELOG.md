@@ -12,6 +12,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **The install page tells an in-app browser to open the real one** (#378). A link opened inside Instagram, Facebook or another app's browser asks to open the address in the device's browser, with the copy field, instead of steps that view cannot follow; the no-button text names the browsers that install, on phones and computers.
 - **Square app icons drawn from any site or custom icon** (#386). The site draws transparent 192 and 512 px PNGs, the picture's longer side filling them, and the manifest lists those instead of the original file, so nothing is stretched or sent at full size. A custom icon may now be rectangular; it stays a PNG of at least 512 px on its longer side.
 
+### Changed
+
+- **The vendored libraries are listed in the main plugin file** (#389). `SITE_PWA_JSQR_VERSION` declares jsQR's version, upstream and licence, as Free Form Certificate does, and `VendoredBundleInventoryTest` fails when a bundle has no such line.
+
 ### Fixed
 - **The install page sends a browser with no install button where the app installs** (#380, #382). On Android only Chrome and, on a Samsung device, Samsung Internet install the site as an app; Opera, Firefox and Edge only add a shortcut, so the page names Chrome instead of their menus. Samsung keeps its menu steps.
 - **An icon that is not square keeps its proportions** (#384). The maskable icon, the iOS touch icon (also on the install page) and the startup images drawn on the icon ground reduce the picture by its longer side instead of stretching it into a square; every install draws its set again.
