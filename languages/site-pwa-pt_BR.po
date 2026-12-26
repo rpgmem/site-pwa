@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-26 01:53+0000\n"
+"POT-Creation-Date: 2026-12-26 14:41+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -993,8 +993,8 @@ msgid "Choose image"
 msgstr "Escolher imagem"
 
 #: src/admin/settings-page.php:547
-msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it."
-msgstr "O ícone do site é o definido em Configurações → Geral; sem ele, o app usa o ícone do plugin. Um ícone personalizado é um PNG quadrado de pelo menos 512 px da Biblioteca de Mídia; o app gera a partir dele os tamanhos de que precisa."
+msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a PNG from the Media Library whose longer side is at least 512 px. The site draws the square icons the app needs from either one, so a picture that is not square is reduced, never stretched."
+msgstr "O ícone do site é o definido em Configurações → Geral; sem ele, o app usa o ícone do plugin. Um ícone personalizado é um PNG da Biblioteca de Mídia cujo lado maior tem pelo menos 512 px. O site desenha a partir de qualquer um deles os ícones quadrados de que o app precisa, então uma imagem que não é quadrada é reduzida, nunca esticada."
 
 #: src/admin/settings-page.php:551
 msgid "Safe margin"
@@ -1562,25 +1562,19 @@ msgstr "Você não tem permissão para exportar o uso do app."
 msgid "Email"
 msgstr "E-mail"
 
-#: src/app/app-icon.php:135
+#: src/app/app-icon.php:137
 msgid "Choose an image from the Media Library for the custom icon."
 msgstr "Escolha uma imagem da Biblioteca de Mídia para o ícone personalizado."
 
-#: src/app/app-icon.php:138
+#: src/app/app-icon.php:140
 msgid "The custom icon must be a PNG image."
 msgstr "O ícone personalizado precisa ser uma imagem PNG."
 
-#. translators: 1: width in px, 2: height in px
-#: src/app/app-icon.php:145
-#, php-format
-msgid "The custom icon must be square; this image is %1$d × %2$d px."
-msgstr "O ícone personalizado precisa ser quadrado; esta imagem tem %1$d × %2$d px."
-
-#. translators: 1: the image's side in px, 2: the smallest side allowed in px
+#. translators: 1: the image's longer side in px, 2: the smallest longer side allowed in px
 #: src/app/app-icon.php:149
 #, php-format
-msgid "The custom icon must be at least %2$d px wide; this image is %1$d px."
-msgstr "O ícone personalizado precisa ter pelo menos %2$d px de lado; esta imagem tem %1$d px."
+msgid "The custom icon must be at least %2$d px on its longer side; this image is %1$d px."
+msgstr "O ícone personalizado precisa ter pelo menos %2$d px no lado maior; esta imagem tem %1$d px."
 
 #: src/app/app-login.php:158 src/app/app-lost-password.php:131
 msgid "This page expired. Try again."
@@ -1845,8 +1839,8 @@ msgid "Centre of the bar chooses the item raised in the middle of the app's bott
 msgstr "Centro da barra escolhe o item em destaque no meio da barra inferior do app, como a sua ação principal. Automático destaca a tela que um plugin oferece para isso, como a Presença do Free Form Certificate, ou o Início quando nenhum plugin oferece. Nenhum não destaca nada, Início destaca o Início e uma tela destaca essa tela. Uma tela escolhida que a pessoa não pode abrir, ou cujo plugin está inativo, dá lugar ao Automático para essa pessoa."
 
 #: templates/docs/design.php:17
-msgid "The icon is the site icon from Settings → General, the plugin's own, or a square PNG of at least 512 px. An installed app picks up a new name, colour or icon when the browser next refreshes it, which can take a few days."
-msgstr "O ícone é o ícone do site, de Configurações → Geral, o do próprio plugin ou um PNG quadrado de pelo menos 512 px. Um app já instalado recebe o novo nome, a nova cor ou o novo ícone quando o navegador o atualiza, o que pode levar alguns dias."
+msgid "The icon is the site icon from Settings → General, the plugin's own, or a PNG whose longer side is at least 512 px. From the site icon or a custom one the site draws square icons of 192 and 512 px, transparent around a picture that is not square, and the app lists those instead of the original file. An installed app picks up a new name, colour or icon when the browser next refreshes it, which can take a few days."
+msgstr "O ícone é o ícone do site, de Configurações → Geral, o do próprio plugin ou um PNG cujo lado maior tem pelo menos 512 px. A partir do ícone do site ou de um personalizado, o site desenha ícones quadrados de 192 e 512 px, transparentes em volta de uma imagem que não é quadrada, e o app lista esses no lugar do arquivo original. Um app já instalado recebe o novo nome, a nova cor ou o novo ícone quando o navegador o atualiza, o que pode levar alguns dias."
 
 #: templates/docs/design.php:18
 msgid "Safe margin: Android crops a maskable icon to its launcher's shape, and shrinks one that is not maskable whole into a white circle. The circle under the option shows which, and follows the options as you change them, before you save. Tick \"The icon keeps a safe margin (maskable)\" only when the drawing keeps what matters inside its central 80%, over a background that fills the square. It is off by default and applies to the site icon and a custom one; the plugin's icon is always shaped for it."
@@ -2933,3 +2927,6 @@ msgstr "Ir para o site"
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
+
+#, php-format
+#, php-format

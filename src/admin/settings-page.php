@@ -544,7 +544,7 @@ final class SettingsPage {
 										<img src="<?php echo esc_url( $site_pwa_icon_url ); ?>" alt="" width="64" height="64" data-site-pwa-icon-preview<?php echo '' === $site_pwa_icon_url ? ' hidden' : ''; ?>>
 										<button type="button" class="button" data-site-pwa-icon-choose><?php esc_html_e( 'Choose image', 'site-pwa' ); ?></button>
 									</div>
-									<p class="description"><?php esc_html_e( 'The site icon is the one set in Settings → General; without one, the app uses the plugin\'s icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it.', 'site-pwa' ); ?></p>
+									<p class="description"><?php esc_html_e( 'The site icon is the one set in Settings → General; without one, the app uses the plugin\'s icon. A custom icon is a PNG from the Media Library whose longer side is at least 512 px. The site draws the square icons the app needs from either one, so a picture that is not square is reduced, never stretched.', 'site-pwa' ); ?></p>
 								</td>
 							</tr>
 							<tr>

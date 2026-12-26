@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-26 01:53+0000\n"
+"POT-Creation-Date: 2026-12-26 14:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -994,7 +994,7 @@ msgid "Choose image"
 msgstr ""
 
 #: src/admin/settings-page.php:547
-msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it."
+msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a PNG from the Media Library whose longer side is at least 512 px. The site draws the square icons the app needs from either one, so a picture that is not square is reduced, never stretched."
 msgstr ""
 
 #: src/admin/settings-page.php:551
@@ -1563,24 +1563,18 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: src/app/app-icon.php:135
+#: src/app/app-icon.php:137
 msgid "Choose an image from the Media Library for the custom icon."
 msgstr ""
 
-#: src/app/app-icon.php:138
+#: src/app/app-icon.php:140
 msgid "The custom icon must be a PNG image."
 msgstr ""
 
-#. translators: 1: width in px, 2: height in px
-#: src/app/app-icon.php:145
-#, php-format
-msgid "The custom icon must be square; this image is %1$d × %2$d px."
-msgstr ""
-
-#. translators: 1: the image's side in px, 2: the smallest side allowed in px
+#. translators: 1: the image's longer side in px, 2: the smallest longer side allowed in px
 #: src/app/app-icon.php:149
 #, php-format
-msgid "The custom icon must be at least %2$d px wide; this image is %1$d px."
+msgid "The custom icon must be at least %2$d px on its longer side; this image is %1$d px."
 msgstr ""
 
 #: src/app/app-login.php:158 src/app/app-lost-password.php:131
@@ -1846,7 +1840,7 @@ msgid "Centre of the bar chooses the item raised in the middle of the app's bott
 msgstr ""
 
 #: templates/docs/design.php:17
-msgid "The icon is the site icon from Settings → General, the plugin's own, or a square PNG of at least 512 px. An installed app picks up a new name, colour or icon when the browser next refreshes it, which can take a few days."
+msgid "The icon is the site icon from Settings → General, the plugin's own, or a PNG whose longer side is at least 512 px. From the site icon or a custom one the site draws square icons of 192 and 512 px, transparent around a picture that is not square, and the app lists those instead of the original file. An installed app picks up a new name, colour or icon when the browser next refreshes it, which can take a few days."
 msgstr ""
 
 #: templates/docs/design.php:18

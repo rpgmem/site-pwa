@@ -58,11 +58,13 @@ final class AppIcon {
 		$settings = Settings::get();
 		$source   = $settings['icon_source'];
 
+		// The square copies the site drew replace the source's own files once
+		// they are on disk (#386).
 		if ( self::CUSTOM === $source && null === self::problem( $settings['icon_id'] ) ) {
-			return self::maskable( self::custom( $settings['icon_id'] ), $settings['icon_maskable'] );
+			return self::maskable( IconGround::squares() ?? self::custom( $settings['icon_id'] ), $settings['icon_maskable'] );
 		}
 		if ( self::SITE === $source && has_site_icon() ) {
-			return self::maskable( self::site(), $settings['icon_maskable'] );
+			return self::maskable( IconGround::squares() ?? self::site(), $settings['icon_maskable'] );
 		}
 		return self::plugin();
 	}
@@ -137,16 +139,14 @@ final class AppIcon {
 		if ( 'image/png' !== get_post_mime_type( $id ) ) {
 			return __( 'The custom icon must be a PNG image.', 'site-pwa' );
 		}
+		// A picture that is not square is accepted: the site draws the square
+		// icons from it (#386), so only its longer side has a floor.
 		$meta   = wp_get_attachment_metadata( $id );
 		$width  = is_array( $meta ) && isset( $meta['width'] ) ? (int) $meta['width'] : 0;
 		$height = is_array( $meta ) && isset( $meta['height'] ) ? (int) $meta['height'] : 0;
-		if ( $width !== $height ) {
-			/* translators: 1: width in px, 2: height in px */
-			return sprintf( __( 'The custom icon must be square; this image is %1$d × %2$d px.', 'site-pwa' ), $width, $height );
-		}
-		if ( $width < self::MIN_SIZE ) {
-			/* translators: 1: the image's side in px, 2: the smallest side allowed in px */
-			return sprintf( __( 'The custom icon must be at least %2$d px wide; this image is %1$d px.', 'site-pwa' ), $width, self::MIN_SIZE );
+		if ( max( $width, $height ) < self::MIN_SIZE ) {
+			/* translators: 1: the image's longer side in px, 2: the smallest longer side allowed in px */
+			return sprintf( __( 'The custom icon must be at least %2$d px on its longer side; this image is %1$d px.', 'site-pwa' ), max( $width, $height ), self::MIN_SIZE );
 		}
 		return null;
 	}
@@ -162,6 +162,11 @@ final class AppIcon {
 		$meta = wp_get_attachment_metadata( $id );
 		$file = get_attached_file( $id );
 		if ( ! is_array( $meta ) || ! is_string( $file ) || '' === $file ) {
+			return;
+		}
+		// Cropping a picture that is not square would cut it; the square
+		// icons the site draws stand in for these sizes (#386).
+		if ( (int) ( $meta['width'] ?? 0 ) !== (int) ( $meta['height'] ?? 0 ) ) {
 			return;
 		}
 		if ( ! function_exists( 'image_make_intermediate_size' ) ) {
@@ -205,14 +210,15 @@ final class AppIcon {
 	private static function custom( int $id ): array {
 		$meta     = wp_get_attachment_metadata( $id );
 		$original = (string) wp_get_attachment_url( $id );
-		$side     = is_array( $meta ) ? (int) ( $meta['width'] ?? 0 ) : 0;
+		$width    = is_array( $meta ) ? (int) ( $meta['width'] ?? 0 ) : 0;
+		$height   = is_array( $meta ) ? (int) ( $meta['height'] ?? 0 ) : 0;
 		$icons    = array();
 		foreach ( self::SIZES as $size ) {
 			$made    = wp_get_attachment_image_src( $id, self::sizeName( $size ) );
 			$exact   = is_array( $made ) && (int) $made[1] === $size;
 			$icons[] = array(
 				'src'     => $exact ? (string) $made[0] : $original,
-				'sizes'   => $exact ? $size . 'x' . $size : $side . 'x' . $side,
+				'sizes'   => $exact ? $size . 'x' . $size : $width . 'x' . $height,
 				'type'    => 'image/png',
 				'purpose' => 'any',
 			);

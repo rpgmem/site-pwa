@@ -6,6 +6,7 @@ namespace SitePwa\Tests\Functional;
 
 use SitePwa\Admin\SettingsPage;
 use SitePwa\App\AppIcon;
+use SitePwa\App\IconGround;
 use SitePwa\App\Manifest;
 use SitePwa\Plugin;
 use SitePwa\Settings;
@@ -26,6 +27,12 @@ final class AppIconTest extends WP_UnitTestCase {
 	private array $files = array();
 
 	protected function tearDown(): void {
+		foreach ( (array) glob( IconGround::folder()['path'] . '/*' ) as $file ) {
+			if ( is_string( $file ) ) {
+				unlink( $file );
+			}
+		}
+		wp_unschedule_hook( IconGround::CRON );
 		delete_option( Settings::OPTION );
 		delete_option( 'site_icon' );
 		foreach ( $this->files as $file ) {
@@ -133,6 +140,28 @@ final class AppIconTest extends WP_UnitTestCase {
 		self::assertFalse( Settings::sanitize( array( 'icon_maskable' => '0' ) )['icon_maskable'] );
 	}
 
+	public function test_a_custom_icon_that_is_not_square_is_accepted_and_never_cropped(): void {
+		$id = $this->image( 1024, 600 );
+		$this->settings( SettingsPage::save( array( 'name' => 'Escola Viva', 'icon_source' => AppIcon::CUSTOM, 'icon_id' => (string) $id ) ) );
+
+		self::assertSame( array(), get_settings_errors( Settings::OPTION ) );
+		self::assertSame( AppIcon::CUSTOM, Settings::get()['icon_source'] );
+		$meta = wp_get_attachment_metadata( $id );
+		self::assertIsArray( $meta );
+		self::assertArrayNotHasKey( AppIcon::sizeName( 192 ), $meta['sizes'] ?? array(), 'a crop would cut the picture (#386)' );
+		// Until the site draws the square icons, the original is listed with
+		// the size it really has.
+		$icons = Manifest::icons();
+		self::assertSame( wp_get_attachment_url( $id ), $icons[0]['src'] );
+		self::assertSame( array( '1024x600', '1024x600' ), array_column( array_slice( $icons, 0, 2 ), 'sizes' ) );
+
+		// Once drawn, the square icons replace it.
+		self::assertTrue( IconGround::refresh() );
+		$squares = IconGround::squares();
+		self::assertIsArray( $squares );
+		self::assertSame( $squares, array_slice( Manifest::icons(), 0, 2 ) );
+	}
+
 	public function test_a_custom_icon_of_exactly_512_uses_the_original_for_that_size(): void {
 		$id = $this->image( 512, 512 );
 		$this->settings( SettingsPage::save( array( 'icon_source' => AppIcon::CUSTOM, 'icon_id' => $id ) ) );
@@ -147,8 +176,8 @@ final class AppIconTest extends WP_UnitTestCase {
 	 */
 	public function refused(): array {
 		return array(
-			'not square' => array( 'png', 600, 512, 'must be square' ),
-			'too small'  => array( 'png', 256, 256, 'at least 512 px' ),
+			'too small'      => array( 'png', 256, 256, 'at least 512 px' ),
+			'too small wide' => array( 'png', 500, 300, 'at least 512 px' ),
 			'not PNG'    => array( 'jpg', 512, 512, 'must be a PNG' ),
 		);
 	}
