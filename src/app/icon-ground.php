@@ -47,9 +47,10 @@ final class IconGround {
 	public const CRON = 'site_pwa_icon_build';
 
 	/**
-	 * Raise when the drawing changes, so every install draws again.
+	 * Raise when the drawing changes, so every install draws again. 2: a
+	 * picture that is not square keeps its proportions (#384).
 	 */
-	public const REVISION = 1;
+	public const REVISION = 2;
 
 	/**
 	 * The maskable icon's side.
@@ -348,7 +349,7 @@ final class IconGround {
 	 * @phpstan-param positive-int $width
 	 * @phpstan-param positive-int $height
 	 * @param string   $ground `#rrggbb`.
-	 * @param float    $side   The icon's side in the picture.
+	 * @param float    $side   The icon's longer side in the picture.
 	 * @param string   $path   Where to save it.
 	 */
 	private static function draw( \GdImage $icon, int $width, int $height, string $ground, float $side, string $path ): bool {
@@ -359,8 +360,14 @@ final class IconGround {
 		$color = imagecolorallocate( $canvas, self::channel( $ground, 0 ), self::channel( $ground, 1 ), self::channel( $ground, 2 ) );
 		imagefilledrectangle( $canvas, 0, 0, $width, $height, (int) $color );
 		imagealphablending( $canvas, true );
-		$size = max( 1, (int) round( $side ) );
-		imagecopyresampled( $canvas, $icon, intdiv( $width - $size, 2 ), intdiv( $height - $size, 2 ), 0, 0, $size, $size, imagesx( $icon ), imagesy( $icon ) );
+		// The longer side takes `$side` and the other keeps the proportion,
+		// so a picture that is not square is reduced, never stretched (#384).
+		$source_w = imagesx( $icon );
+		$source_h = imagesy( $icon );
+		$scale    = $side / max( $source_w, $source_h );
+		$draw_w   = max( 1, (int) round( $source_w * $scale ) );
+		$draw_h   = max( 1, (int) round( $source_h * $scale ) );
+		imagecopyresampled( $canvas, $icon, intdiv( $width - $draw_w, 2 ), intdiv( $height - $draw_h, 2 ), 0, 0, $draw_w, $draw_h, $source_w, $source_h );
 		$saved = imagepng( $canvas, $path, 6 );
 		imagedestroy( $canvas );
 		return $saved;

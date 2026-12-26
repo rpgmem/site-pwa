@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - **The install page sends a browser with no install button where the app installs** (#380, #382). On Android only Chrome and, on a Samsung device, Samsung Internet install the site as an app; Opera, Firefox and Edge only add a shortcut, so the page names Chrome instead of their menus. Samsung keeps its menu steps.
+- **An icon that is not square keeps its proportions** (#384). The maskable icon, the iOS touch icon (also on the install page) and the startup images drawn on the icon ground reduce the picture by its longer side instead of stretching it into a square; every install draws its set again.
 
 ## [1.9.0] (2026-12-24) — `c6ee3c9`
 
