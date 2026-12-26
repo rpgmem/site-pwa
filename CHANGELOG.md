@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Push to a visitor without an account** (#375). `SitePwa.push.subscribe()` (loaded by `site_pwa_push_subscriber`) returns a subscription the consumer keeps, and `site_pwa_push_to` sends one message to it at the end of the request; a gone one fires `site_pwa_push_gone`. Site PWA stores nothing for it.
 - **Install from a computer's own button** (#312). On desktop Chrome and Edge 158 or later, the install page shows its button at once and installs through `navigator.install()`; a refusal falls back to the browser's own offer. Phones and iOS keep their current flow.
+- **The install page tells an in-app browser to open the real one** (#378). A link opened inside Instagram, Facebook or another app's browser asks to open the address in the device's browser, with the copy field, instead of steps that view cannot follow; the no-button text names the browsers that install, on phones and computers.
 
 ## [1.9.0] (2026-12-24) — `c6ee3c9`
 

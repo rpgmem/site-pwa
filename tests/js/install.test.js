@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire( import.meta.url );
-const { isMobile, isStandalone, isIosSafari, iosBrowser, isQuiet, card, banner, installPage, sameOriginUrl, WAIT_MS } = require( '../../assets/js/install.js' );
+const { isMobile, isInAppBrowser, isStandalone, isIosSafari, iosBrowser, isQuiet, card, banner, installPage, sameOriginUrl, WAIT_MS } = require( '../../assets/js/install.js' );
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
 const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
@@ -84,6 +84,20 @@ describe( 'install.js decisions', () => {
 		expect( isQuiet( { getItem: () => {
 			throw new Error( 'blocked' );
 		} }, 'k', now ) ).toBe( false );
+	} );
+} );
+
+describe( 'install.js in-app browsers (#378)', () => {
+	it.each( [
+		[ 'Mozilla/5.0 (Linux; Android 14; Pixel 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0 Mobile Safari/537.36', true ],
+		[ 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/450.0.0.0]', true ],
+		[ 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 Line/14.0.0', true ],
+		[ ANDROID, false ],
+		[ IPHONE, false ],
+		[ IPHONE_CHROME, false ],
+		[ 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36', false ],
+	] )( 'reads %s as in-app: %s', ( userAgent, expected ) => {
+		expect( isInAppBrowser( { userAgent } ) ).toBe( expected );
 	} );
 } );
 
@@ -242,7 +256,7 @@ describe( 'install.js init', () => {
 describe( 'install.js install page', () => {
 	let page;
 
-	const STATES = [ 'wait', 'prompt', 'ios-safari', 'ios-other', 'ios-old', 'installed', 'unsupported' ];
+	const STATES = [ 'wait', 'prompt', 'ios-safari', 'ios-other', 'ios-old', 'installed', 'in-app', 'unsupported' ];
 
 	beforeEach( () => {
 		vi.useRealTimers();
@@ -251,7 +265,7 @@ describe( 'install.js install page', () => {
 				${ STATES.map( ( state ) => `<section data-state="${ state }" hidden>${
 					state === 'prompt' ? '<button type="button" data-install>Install</button>' : ''
 				}${
-					state === 'unsupported' || state === 'ios-old' ? '<input data-address value="https://example.org/app/install/"><button type="button" data-copy>Copy</button>' : ''
+					state === 'unsupported' || state === 'ios-old' || state === 'in-app' ? '<input data-address value="https://example.org/app/install/"><button type="button" data-copy>Copy</button>' : ''
 				}</section>` ).join( '' ) }
 				<p data-copy-status></p>
 			</main>`;
@@ -389,6 +403,36 @@ describe( 'install.js install page', () => {
 		installPage( page, win );
 		expect( shown() ).toEqual( [ 'ios-safari' ] );
 		expect( install ).not.toHaveBeenCalled();
+	} );
+
+	const SAMSUNG = 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36';
+	const ANDROID_WEBVIEW = 'Mozilla/5.0 (Linux; Android 14; Pixel 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0 Mobile Safari/537.36';
+	const INSTAGRAM_IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 330.0.0.0';
+	const FACEBOOK_ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/450.0.0.0]';
+
+	it.each( [
+		[ 'an Android WebView', ANDROID_WEBVIEW ],
+		[ 'Instagram on iOS', INSTAGRAM_IOS ],
+		[ 'Facebook on Android', FACEBOOK_ANDROID ],
+	] )( 'asks %s to open the address in the device\'s browser, with no button and no iOS steps (#378)', ( label, userAgent ) => {
+		const install = vi.fn();
+		const win = pageWindow( { userAgent, install } );
+		expect( installPage( page, win ) ).toBe( 'in-app' );
+		expect( shown() ).toEqual( [ 'in-app' ] );
+		expect( page.querySelector( '[data-state="in-app"] [data-address]' ) ).not.toBeNull();
+
+		page.querySelector( '[data-install]' ).click();
+		expect( install ).not.toHaveBeenCalled();
+		expect( win.timers ).toEqual( [] );
+	} );
+
+	it( 'keeps Samsung Internet on the browser\'s own install button', () => {
+		const win = pageWindow( { userAgent: SAMSUNG } );
+		installPage( page, win );
+		expect( shown() ).toEqual( [ 'wait' ] );
+		const event = { preventDefault: vi.fn(), prompt: vi.fn(), userChoice: Promise.resolve( { outcome: 'accepted' } ) };
+		win.fire( 'beforeinstallprompt', event );
+		expect( shown() ).toEqual( [ 'prompt' ] );
 	} );
 
 	it( 'falls back to the unsupported text when nothing is offered in time', async () => {

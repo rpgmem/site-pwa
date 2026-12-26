@@ -69,6 +69,20 @@
 	}
 
 	/**
+	 * Whether this is another app's own browser: an Android WebView (the
+	 * `; wv)` token) or the in-app view of a social or messaging app, on
+	 * Android or iOS. Such a view cannot install the app, has no Add to Home
+	 * Screen, and may expose an install API that does nothing, so the install
+	 * page asks to open the address in the device's browser instead (#378).
+	 *
+	 * @param {Navigator} nav The navigator.
+	 * @return {boolean} Whether to show the in-app steps.
+	 */
+	function isInAppBrowser( nav ) {
+		return /; wv\)|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|musical_ly|BytedanceWebview|LinkedInApp/.test( nav.userAgent || '' );
+	}
+
+	/**
 	 * Which iPhone or iPad browser this is, or null off iOS: `safari` (Safari
 	 * on an iPhone, whose Share is at the bottom), `other` (Safari on an iPad,
 	 * whose Share is at the top beside the address, and Chrome, Edge,
@@ -302,6 +316,11 @@
 			} );
 		} );
 
+		if ( isInAppBrowser( nav ) ) {
+			show( 'in-app' );
+			return current;
+		}
+
 		var ios = iosBrowser( nav );
 		if ( ios ) {
 			show( 'ios-' + ios );
@@ -411,7 +430,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { isMobile: isMobile, isStandalone: isStandalone, isIosSafari: isIosSafari, iosBrowser: iosBrowser, isQuiet: isQuiet, card: card, banner: banner, installPage: installPage, sameOriginUrl: sameOriginUrl, init: init, WAIT_MS: WAIT_MS };
+		module.exports = { isMobile: isMobile, isInAppBrowser: isInAppBrowser, isStandalone: isStandalone, isIosSafari: isIosSafari, iosBrowser: iosBrowser, isQuiet: isQuiet, card: card, banner: banner, installPage: installPage, sameOriginUrl: sameOriginUrl, init: init, WAIT_MS: WAIT_MS };
 		return;
 	}
 
