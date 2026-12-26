@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-26 01:39+0000\n"
+"POT-Creation-Date: 2026-12-26 01:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2070,7 +2070,7 @@ msgid "On a computer, Chrome and Edge 158 or later show the install page's butto
 msgstr ""
 
 #: templates/docs/install.php:17
-msgid "A link opened inside another app, such as Instagram or Facebook, opens in that app's own browser, which cannot install apps. The install page then asks to open the address in the device's browser, and offers to copy it. A browser with no install button is told where its own menu installs (Opera, Samsung Internet and Firefox on Android are named), then that Chrome or Edge show a button."
+msgid "A link opened inside another app, such as Instagram or Facebook, opens in that app's own browser, which cannot install apps. The install page then asks to open the address in the device's browser, and offers to copy it. On Android, only Chrome and, on a Samsung device, Samsung Internet install the site as an app; Opera, Firefox and Edge there only add a shortcut that opens the site inside them, so the page tells their users to open the address in Chrome."
 msgstr ""
 
 #: templates/docs/install.php:18
@@ -2382,26 +2382,22 @@ msgid "This browser offers no install button."
 msgstr ""
 
 #: templates/install.php:137
-msgid "Opera installs from its menu: open it, choose Add to, then Home screen."
+msgid "On Android, this browser only adds a shortcut that opens the site inside it; it does not install the app. Open this address in Chrome to install it."
 msgstr ""
 
 #: templates/install.php:138
-msgid "Samsung Internet installs from its menu: open it, choose Add page to, then Home screen."
+msgid "On a Samsung phone or tablet, Samsung Internet installs from its menu: open it, choose Add page to, then Home screen."
 msgstr ""
 
-#: templates/install.php:139
-msgid "Firefox installs from its menu: open it and choose Install, or Add to Home screen."
-msgstr ""
-
-#: templates/install.php:140 templates/install.php:146
+#: templates/install.php:139 templates/install.php:145
 msgid "Look for Install app or Add to Home screen in the browser’s menu."
 msgstr ""
 
-#: templates/install.php:141
-msgid "Or open this address in Chrome or Edge, which show an install button on Android and on a computer."
+#: templates/install.php:140
+msgid "Or open this address in Chrome on Android, or in Chrome or Edge on a computer, which install the app."
 msgstr ""
 
-#: templates/install.php:151
+#: templates/install.php:150
 msgid "Continue in the browser"
 msgstr ""
 

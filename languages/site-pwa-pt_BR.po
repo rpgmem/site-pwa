@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-26 01:39+0000\n"
+"POT-Creation-Date: 2026-12-26 01:53+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -2069,8 +2069,8 @@ msgid "On a computer, Chrome and Edge 158 or later show the install page's butto
 msgstr "No computador, o Chrome e o Edge 158 ou posteriores mostram o botão da página de instalação na hora e instalam direto por ele. Os demais navegadores mantêm o botão que eles mesmos oferecem, ou os passos do seu sistema."
 
 #: templates/docs/install.php:17
-msgid "A link opened inside another app, such as Instagram or Facebook, opens in that app's own browser, which cannot install apps. The install page then asks to open the address in the device's browser, and offers to copy it. A browser with no install button is told where its own menu installs (Opera, Samsung Internet and Firefox on Android are named), then that Chrome or Edge show a button."
-msgstr "Um link aberto dentro de outro aplicativo, como o Instagram ou o Facebook, abre no navegador próprio desse aplicativo, que não instala aplicativos. A página de instalação pede então que o endereço seja aberto no navegador do aparelho, e oferece copiá-lo. Um navegador sem botão de instalar é orientado a usar o próprio menu (Opera, Samsung Internet e Firefox no Android são citados pelo nome) e, depois, informado de que o Chrome e o Edge mostram um botão."
+msgid "A link opened inside another app, such as Instagram or Facebook, opens in that app's own browser, which cannot install apps. The install page then asks to open the address in the device's browser, and offers to copy it. On Android, only Chrome and, on a Samsung device, Samsung Internet install the site as an app; Opera, Firefox and Edge there only add a shortcut that opens the site inside them, so the page tells their users to open the address in Chrome."
+msgstr "Um link aberto dentro de outro aplicativo, como o Instagram ou o Facebook, abre no navegador próprio desse aplicativo, que não instala aplicativos. A página de instalação pede então que o endereço seja aberto no navegador do aparelho, e oferece copiá-lo. No Android, só o Chrome e, em aparelhos Samsung, o Samsung Internet instalam o site como aplicativo; o Opera, o Firefox e o Edge ali só criam um atalho que abre o site dentro deles, por isso a página orienta seus usuários a abrir o endereço no Chrome."
 
 #: templates/docs/install.php:18
 msgid "Install dialog, on the same tab, fills the larger dialog Chrome shows on Android before installing. Description is a sentence or two on what the app is for; empty uses the site's tagline. Screenshots are up to eight PNG, JPEG or WebP images of the app from the Media Library, shown in the order chosen: a taller image as a phone screen, a wider one as a computer's. An image Chrome would not show is left out of the manifest: one whose sides are under 320 or over 3840 px, whose long side is more than 2.3 times the short one, or that is stored on another site. Each image's alternative text, or its title, describes it to a screen reader. Without either, the dialog shows the name and the icon alone. A phone that already installed the app picks up a change when its browser next refreshes the installed app."
@@ -2381,26 +2381,22 @@ msgid "This browser offers no install button."
 msgstr "Este navegador não oferece um botão de instalar."
 
 #: templates/install.php:137
-msgid "Opera installs from its menu: open it, choose Add to, then Home screen."
-msgstr "O Opera instala pelo menu: abra-o, escolha Adicionar a e depois Tela inicial."
+msgid "On Android, this browser only adds a shortcut that opens the site inside it; it does not install the app. Open this address in Chrome to install it."
+msgstr "No Android, este navegador só cria um atalho que abre o site dentro dele; ele não instala o aplicativo. Abra este endereço no Chrome para instalar."
 
 #: templates/install.php:138
-msgid "Samsung Internet installs from its menu: open it, choose Add page to, then Home screen."
-msgstr "O Samsung Internet instala pelo menu: abra-o, escolha Adicionar página a e depois Tela inicial."
+msgid "On a Samsung phone or tablet, Samsung Internet installs from its menu: open it, choose Add page to, then Home screen."
+msgstr "Em um celular ou tablet Samsung, o Samsung Internet instala pelo menu: abra-o, escolha Adicionar página a e depois Tela inicial."
 
-#: templates/install.php:139
-msgid "Firefox installs from its menu: open it and choose Install, or Add to Home screen."
-msgstr "O Firefox instala pelo menu: abra-o e escolha Instalar, ou Adicionar à tela inicial."
-
-#: templates/install.php:140 templates/install.php:146
+#: templates/install.php:139 templates/install.php:145
 msgid "Look for Install app or Add to Home screen in the browser’s menu."
 msgstr "Procure Instalar app ou Adicionar à tela inicial no menu do navegador."
 
-#: templates/install.php:141
-msgid "Or open this address in Chrome or Edge, which show an install button on Android and on a computer."
-msgstr "Ou abra este endereço no Chrome ou no Edge, que mostram um botão de instalar no Android e no computador."
+#: templates/install.php:140
+msgid "Or open this address in Chrome on Android, or in Chrome or Edge on a computer, which install the app."
+msgstr "Ou abra este endereço no Chrome no Android, ou no Chrome ou no Edge no computador, que instalam o aplicativo."
 
-#: templates/install.php:151
+#: templates/install.php:150
 msgid "Continue in the browser"
 msgstr "Continuar no navegador"
 

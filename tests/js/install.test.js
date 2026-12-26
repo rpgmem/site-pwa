@@ -105,7 +105,7 @@ describe( 'install.js menu hint (#380)', () => {
 	it.each( [
 		[ 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 OPR/110.0.0.0', 'menu' ],
 		[ 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 Edg/124.0', 'menu' ],
-		[ 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 OPR/82.0.0.0', 'opera' ],
+		[ 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 OPR/82.0.0.0', 'shortcut' ],
 	] )( 'reads %s as %s', ( userAgent, expected ) => {
 		expect( menuHint( { userAgent } ) ).toBe( expected );
 	} );
@@ -277,7 +277,7 @@ describe( 'install.js install page', () => {
 				}${
 					state === 'unsupported' || state === 'ios-old' || state === 'in-app' ? '<input data-address value="https://example.org/app/install/"><button type="button" data-copy>Copy</button>' : ''
 				}${
-					state === 'unsupported' ? [ 'opera', 'samsung', 'firefox', 'menu' ].map( ( h ) => `<p data-menu-hint="${ h }" hidden></p>` ).join( '' ) : ''
+					state === 'unsupported' ? [ 'shortcut', 'samsung', 'menu' ].map( ( h ) => `<p data-menu-hint="${ h }" hidden></p>` ).join( '' ) + '<p data-install-alternative></p>' : ''
 				}</section>` ).join( '' ) }
 				<p data-copy-status></p>
 			</main>`;
@@ -449,18 +449,22 @@ describe( 'install.js install page', () => {
 
 	const hints = () => [ ...page.querySelectorAll( '[data-menu-hint]' ) ].filter( ( el ) => ! el.hidden ).map( ( el ) => el.getAttribute( 'data-menu-hint' ) );
 
+	const alternativeShown = () => ! page.querySelector( '[data-install-alternative]' ).hidden;
+
 	it.each( [
-		[ 'Opera on Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 OPR/82.0.0.0', [ 'opera' ] ],
-		[ 'Samsung Internet', 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36', [ 'samsung' ] ],
-		[ 'Firefox on Android', 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0', [ 'firefox' ] ],
-		[ 'Firefox on a computer', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0', [] ],
-		[ 'another browser', ANDROID, [ 'menu' ] ],
-	] )( 'leads %s\'s no-button text with its own menu (#380)', ( label, userAgent, expected ) => {
+		[ 'Opera on Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 OPR/82.0.0.0', [ 'shortcut' ], false ],
+		[ 'Firefox on Android', 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0', [ 'shortcut' ], false ],
+		[ 'Edge on Android', 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 EdgA/124.0', [ 'shortcut' ], false ],
+		[ 'Samsung Internet', 'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36', [ 'samsung' ], true ],
+		[ 'Firefox on a computer', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0', [], true ],
+		[ 'another browser', ANDROID, [ 'menu' ], true ],
+	] )( 'tells %s what its menu really does (#380, #382)', ( label, userAgent, expected, alternative ) => {
 		const win = pageWindow( { userAgent } );
 		installPage( page, win );
 		win.timers[ 0 ].fn();
 		expect( shown() ).toEqual( [ 'unsupported' ] );
 		expect( hints() ).toEqual( expected );
+		expect( alternativeShown() ).toBe( alternative );
 	} );
 
 	it( 'still switches Opera to the button when the browser offers it late', () => {

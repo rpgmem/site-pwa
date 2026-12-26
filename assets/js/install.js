@@ -83,14 +83,16 @@
 	}
 
 	/**
-	 * Where this browser installs from when it offers no button (#380): its
-	 * own menu, named for Opera, Samsung Internet and Firefox on Android,
-	 * which apply their own criteria to the install event; `none` for
-	 * Firefox on a computer, which does not install at all; `menu` for any
-	 * other browser.
+	 * What to tell a browser that offers no install button (#380, #382).
+	 * Only Chrome (with Google services) and Samsung Internet (on a Samsung
+	 * device) install a site as an app on Android; Opera, Firefox and Edge
+	 * there only add a shortcut that opens the site inside them, so they
+	 * get `shortcut` and no menu steps. `samsung` keeps its menu steps;
+	 * `none` is Firefox on a computer, which does not install at all; `menu`
+	 * is any other browser.
 	 *
 	 * @param {Navigator} nav The navigator.
-	 * @return {string} The hint: `opera`, `samsung`, `firefox`, `none` or `menu`.
+	 * @return {string} The hint: `shortcut`, `samsung`, `none` or `menu`.
 	 */
 	function menuHint( nav ) {
 		var ua = nav.userAgent || '';
@@ -98,11 +100,11 @@
 			return 'samsung';
 		}
 		var android = /Android/.test( ua );
-		if ( /OPR\//.test( ua ) && android ) {
-			return 'opera';
+		if ( android && /OPR\/|Firefox\/|EdgA\//.test( ua ) ) {
+			return 'shortcut';
 		}
 		if ( /Firefox\//.test( ua ) ) {
-			return android ? 'firefox' : 'none';
+			return 'none';
 		}
 		return 'menu';
 	}
@@ -350,6 +352,10 @@
 		Array.prototype.forEach.call( page.querySelectorAll( '[data-menu-hint]' ), function ( el ) {
 			el.hidden = el.getAttribute( 'data-menu-hint' ) !== hint;
 		} );
+		var alternative = page.querySelector( '[data-install-alternative]' );
+		if ( alternative ) {
+			alternative.hidden = hint === 'shortcut';
+		}
 
 		var ios = iosBrowser( nav );
 		if ( ios ) {

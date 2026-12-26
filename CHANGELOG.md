@@ -12,7 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **The install page tells an in-app browser to open the real one** (#378). A link opened inside Instagram, Facebook or another app's browser asks to open the address in the device's browser, with the copy field, instead of steps that view cannot follow; the no-button text names the browsers that install, on phones and computers.
 
 ### Fixed
-- **The install page leads with the browser's own menu** (#380). Opera on Android may offer no install button where Chrome does; the no-button text now names where Opera, Samsung Internet and Firefox on Android install from their menus, then suggests Chrome or Edge, never the browser in use.
+- **The install page sends a browser with no install button where the app installs** (#380, #382). On Android only Chrome and, on a Samsung device, Samsung Internet install the site as an app; Opera, Firefox and Edge only add a shortcut, so the page names Chrome instead of their menus. Samsung keeps its menu steps.
 
 ## [1.9.0] (2026-12-24) — `c6ee3c9`
 
