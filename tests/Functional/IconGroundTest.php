@@ -46,14 +46,21 @@ final class IconGroundTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A site icon made from a transparent PNG.
+	 * A site icon made from a transparent PNG: a disc, or with `$wide` a blue
+	 * band filling a picture twice as wide as it is tall.
+	 *
+	 * @param bool $wide Whether the picture is 512 × 256 and filled.
 	 */
-	private function siteIcon(): int {
+	private function siteIcon( bool $wide = false ): int {
 		$file = get_temp_dir() . 'site-pwa-icon-' . wp_rand() . '.png';
-		$img  = imagecreatetruecolor( 512, 512 );
+		$img  = imagecreatetruecolor( 512, $wide ? 256 : 512 );
 		imagesavealpha( $img, true );
 		imagefill( $img, 0, 0, (int) imagecolorallocatealpha( $img, 0, 0, 0, 127 ) );
-		imagefilledellipse( $img, 256, 256, 400, 400, (int) imagecolorallocate( $img, 0, 0, 255 ) );
+		if ( $wide ) {
+			imagefilledrectangle( $img, 0, 0, 511, 255, (int) imagecolorallocate( $img, 0, 0, 255 ) );
+		} else {
+			imagefilledellipse( $img, 256, 256, 400, 400, (int) imagecolorallocate( $img, 0, 0, 255 ) );
+		}
 		imagepng( $img, $file );
 		$id = self::factory()->attachment->create_upload_object( $file );
 		update_option( 'site_icon', $id );
@@ -123,6 +130,25 @@ final class IconGroundTest extends WP_UnitTestCase {
 		$touch = $this->picture( (string) IconGround::touch() );
 		self::assertSame( 180, imagesx( $touch ) );
 		self::assertSame( array( 255, 0, 0 ), $this->rgb( $touch, 1, 1 ) );
+	}
+
+	public function test_a_picture_that_is_not_square_is_reduced_by_its_longer_side(): void {
+		$this->siteIcon( true );
+		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_ground_on' => '1', 'icon_ground' => '#ff0000' ) );
+		self::assertTrue( IconGround::refresh() );
+
+		// 60% of 512 is 307 px wide, so 154 px tall: the band runs from
+		// about 179 to 333 across the middle, and the ground is above and below.
+		$img = $this->picture( (string) IconGround::maskable() );
+		self::assertSame( array( 0, 0, 255 ), $this->rgb( $img, 256, 256 ), 'the band is at the centre' );
+		self::assertSame( array( 0, 0, 255 ), $this->rgb( $img, 110, 256 ), 'the band keeps its full width' );
+		self::assertSame( array( 255, 0, 0 ), $this->rgb( $img, 256, 170 ), 'above the band is ground: it was not stretched' );
+		self::assertSame( array( 255, 0, 0 ), $this->rgb( $img, 256, 342 ), 'below the band is ground' );
+		self::assertSame( array( 0, 0, 255 ), $this->rgb( $img, 256, 188 ), 'the band is half as tall as wide' );
+
+		$touch = $this->picture( (string) IconGround::touch() );
+		self::assertSame( array( 255, 0, 0 ), $this->rgb( $touch, 90, 50 ), 'the touch icon keeps the proportion too' );
+		self::assertSame( array( 0, 0, 255 ), $this->rgb( $touch, 90, 90 ) );
 	}
 
 	public function test_the_drawing_size_sets_the_drawings_share_and_draws_a_new_set(): void {
