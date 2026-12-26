@@ -312,6 +312,85 @@ describe( 'install.js install page', () => {
 		expect( shown() ).toEqual( [ 'installed' ] );
 	} );
 
+	it( 'shows the button at once where the Web Install API exists, and installs through it (#312)', async () => {
+		const install = vi.fn( () => Promise.resolve( {} ) );
+		const win = pageWindow( { install } );
+		installPage( page, win );
+		expect( shown() ).toEqual( [ 'prompt' ] );
+
+		page.querySelector( '[data-install]' ).click();
+		expect( install ).toHaveBeenCalledTimes( 1 );
+		expect( install ).toHaveBeenCalledWith();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect( shown() ).toEqual( [ 'installed' ] );
+
+		win.timers.forEach( ( t ) => t.fn() );
+		expect( shown() ).toEqual( [ 'installed' ] );
+	} );
+
+	it( 'prefers the Web Install API over a deferred beforeinstallprompt', async () => {
+		const install = vi.fn( () => Promise.resolve( {} ) );
+		const win = pageWindow( { install } );
+		installPage( page, win );
+		const event = { preventDefault: vi.fn(), prompt: vi.fn(), userChoice: Promise.resolve( { outcome: 'accepted' } ) };
+		win.fire( 'beforeinstallprompt', event );
+
+		page.querySelector( '[data-install]' ).click();
+		expect( install ).toHaveBeenCalledTimes( 1 );
+		expect( event.prompt ).not.toHaveBeenCalled();
+	} );
+
+	it( 'keeps the button when the visitor cancels the Web Install dialog', async () => {
+		const install = vi.fn( () => Promise.reject( new DOMException( 'cancelled', 'AbortError' ) ) );
+		const win = pageWindow( { install } );
+		installPage( page, win );
+		page.querySelector( '[data-install]' ).click();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect( shown() ).toEqual( [ 'prompt' ] );
+
+		page.querySelector( '[data-install]' ).click();
+		expect( install ).toHaveBeenCalledTimes( 2 );
+	} );
+
+	it.each( [ 'DataError', 'NotAllowedError', 'InvalidStateError' ] )( 'falls back to beforeinstallprompt when the Web Install API refuses with %s', async ( name ) => {
+		const install = vi.fn( () => Promise.reject( new DOMException( 'refused', name ) ) );
+		const win = pageWindow( { install } );
+		installPage( page, win );
+		const event = { preventDefault: vi.fn(), prompt: vi.fn(), userChoice: Promise.resolve( { outcome: 'accepted' } ) };
+		win.fire( 'beforeinstallprompt', event );
+
+		page.querySelector( '[data-install]' ).click();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect( event.prompt ).toHaveBeenCalledTimes( 1 );
+		await event.userChoice;
+		await Promise.resolve();
+		expect( shown() ).toEqual( [ 'installed' ] );
+	} );
+
+	it( 'says this browser offers no button when the Web Install API refuses and nothing else was offered', async () => {
+		const install = vi.fn( () => Promise.reject( new DOMException( 'no manifest', 'DataError' ) ) );
+		const win = pageWindow( { install } );
+		installPage( page, win );
+		page.querySelector( '[data-install]' ).click();
+		await Promise.resolve();
+		await Promise.resolve();
+		expect( shown() ).toEqual( [ 'unsupported' ] );
+
+		page.querySelector( '[data-install]' ).click();
+		expect( install ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'leaves iOS on its steps even where navigator.install exists', () => {
+		const install = vi.fn();
+		const win = pageWindow( { userAgent: IPHONE, install } );
+		installPage( page, win );
+		expect( shown() ).toEqual( [ 'ios-safari' ] );
+		expect( install ).not.toHaveBeenCalled();
+	} );
+
 	it( 'falls back to the unsupported text when nothing is offered in time', async () => {
 		const win = pageWindow( { getInstalledRelatedApps: () => Promise.resolve( [] ) } );
 		installPage( page, win );

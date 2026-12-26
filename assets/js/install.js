@@ -12,6 +12,9 @@
  * The card then shows the browser's own install button where the browser has
  * offered one (`beforeinstallprompt`), or the two steps on iOS Safari, which
  * has no install event. Any other browser gets nothing, never a dead button.
+ * The install page also asks `navigator.install()` (the Web Install API,
+ * enabled on desktop Chrome and Edge from 158, #312) where the browser has
+ * it, and keeps `beforeinstallprompt` as the fallback.
  */
 ( function () {
 	'use strict';
@@ -311,7 +314,13 @@
 			settled = true;
 			show( state );
 		};
+		// The Web Install API needs no event: where it exists, the button
+		// works from the first click, so the page does not wait (#312).
+		var webInstall = typeof nav.install === 'function';
 		show( 'wait' );
+		if ( webInstall ) {
+			settle( 'prompt' );
+		}
 
 		win.addEventListener( 'beforeinstallprompt', function ( event ) {
 			event.preventDefault();
@@ -322,9 +331,9 @@
 			deferred = null;
 			settle( INSTALLED );
 		} );
-		page.querySelector( '[data-install]' ).addEventListener( 'click', function () {
+		var promptDeferred = function () {
 			if ( ! deferred ) {
-				return;
+				return false;
 			}
 			var event = deferred;
 			deferred = null;
@@ -332,6 +341,28 @@
 			event.userChoice.then( function ( choice ) {
 				if ( choice && choice.outcome === 'accepted' ) {
 					settle( INSTALLED );
+				}
+			} );
+			return true;
+		};
+		page.querySelector( '[data-install]' ).addEventListener( 'click', function () {
+			if ( ! webInstall ) {
+				promptDeferred();
+				return;
+			}
+			// No argument installs this page's app, whose manifest declares
+			// its id. A cancel keeps the button; any other refusal (no
+			// manifest for this visitor, a blocked frame) falls back to the
+			// browser's own offer, or says this browser offers no button.
+			nav.install().then( function () {
+				settle( INSTALLED );
+			}, function ( error ) {
+				if ( error && error.name === 'AbortError' ) {
+					return;
+				}
+				webInstall = false;
+				if ( ! promptDeferred() ) {
+					settle( 'unsupported' );
 				}
 			} );
 		} );

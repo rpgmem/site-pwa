@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 1.9.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-24 19:10+0000\n"
+"POT-Creation-Date: 2026-12-26 01:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2066,6 +2066,10 @@ msgid "The banner leads to the install page, which shows the right steps for the
 msgstr ""
 
 #: templates/docs/install.php:16
+msgid "On a computer, Chrome and Edge 158 or later show the install page's button at once and install from it directly. Every other browser keeps the button it offers itself, or the steps for its system."
+msgstr ""
+
+#: templates/docs/install.php:17
 msgid "Install dialog, on the same tab, fills the larger dialog Chrome shows on Android before installing. Description is a sentence or two on what the app is for; empty uses the site's tagline. Screenshots are up to eight PNG, JPEG or WebP images of the app from the Media Library, shown in the order chosen: a taller image as a phone screen, a wider one as a computer's. An image Chrome would not show is left out of the manifest: one whose sides are under 320 or over 3840 px, whose long side is more than 2.3 times the short one, or that is stored on another site. Each image's alternative text, or its title, describes it to a screen reader. Without either, the dialog shows the name and the icon alone. A phone that already installed the app picks up a change when its browser next refreshes the installed app."
 msgstr ""
 
