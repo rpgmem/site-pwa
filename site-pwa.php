@@ -27,6 +27,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'SITE_PWA_VERSION', '1.9.0' );
 
 /*
+ * External libraries, vendored at libs/js/ as `<library>-<version>.js` with
+ * their licence beside them (#389). Nothing Dependabot reads lists them, so
+ * this is where what ships is read; the path is built from the constant.
+ */
+define( 'SITE_PWA_JSQR_VERSION', '1.4.0' ); // jsQR - https://github.com/cozmo/jsQR (Apache-2.0, npm dist/jsQR.js).
+
+/*
  * Inline autoloader for the SitePwa\ namespace, so the plugin
  * ships no Composer runtime. A class maps to a kebab-case file under src/:
  *

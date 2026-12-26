@@ -43,9 +43,10 @@ final class Frame {
 	 * The vendored QR decoder `SitePwa.scan()` loads on a browser without
 	 * `BarcodeDetector` (#231): `libs/js/jsqr-<version>.js`, with its licence
 	 * beside it. The path is built from this constant, so a bump that does
-	 * not rename the file fails loudly instead of serving the old one.
+	 * not rename the file fails loudly instead of serving the old one. The
+	 * version is declared in the main plugin file, with the other libraries.
 	 */
-	public const JSQR_VERSION = '1.4.0';
+	public const JSQR_VERSION = \SITE_PWA_JSQR_VERSION;
 
 	/**
 	 * The decoder's address.

@@ -54,4 +54,19 @@ final class VendoredBundleInventoryTest extends TestCase {
 		$distignore = (string) file_get_contents( dirname( __DIR__, 2 ) . '/.distignore' );
 		self::assertDoesNotMatchRegularExpression( '#^/?libs#m', $distignore, 'the bundles ship in the zip' );
 	}
+
+	public function test_the_main_plugin_file_declares_every_bundle_s_version(): void {
+		$main = (string) file_get_contents( dirname( __DIR__, 2 ) . '/site-pwa.php' );
+		$seen = 0;
+		foreach ( array_keys( self::FILES ) as $file ) {
+			if ( 1 !== preg_match( '/^([a-z0-9-]+)-(\d+(?:\.\d+)+)\.js$/', $file, $m ) ) {
+				continue;
+			}
+			++$seen;
+			$constant = 'SITE_PWA_' . strtoupper( str_replace( '-', '_', $m[1] ) ) . '_VERSION';
+			self::assertMatchesRegularExpression( "/^define\\( '{$constant}', '" . preg_quote( $m[2], '/' ) . "' \\); \\/\\/ .+ - https:\\/\\/\S+ \\(.+\\)/m", $main, "{$file} has no version constant, with its upstream and licence, in the main plugin file (#389)" );
+		}
+		self::assertSame( count( preg_grep( '/\.js$/', array_keys( self::FILES ) ) ), $seen, 'every bundle was read' );
+		self::assertSame( \SITE_PWA_JSQR_VERSION, Frame::JSQR_VERSION, 'the class reads the main file\'s constant' );
+	}
 }
