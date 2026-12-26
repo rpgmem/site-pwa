@@ -31,7 +31,7 @@ define( 'SITE_PWA_VERSION', '1.9.0' );
  * their licence beside them (#389). Nothing Dependabot reads lists them, so
  * this is where what ships is read; the path is built from the constant.
  */
-define( 'SITE_PWA_JSQR_VERSION', '1.4.0' ); // jsQR - https://github.com/cozmo/jsQR (Apache-2.0, npm dist/jsQR.js).
+define( 'SITE_PWA_JSQR_VERSION', '1.4.0' ); // jsQR - https://github.com/cozmo/jsQR (Apache-2.0, npm dist/jsQR.js, minified here with terser).
 
 /*
  * Inline autoloader for the SitePwa\ namespace, so the plugin
