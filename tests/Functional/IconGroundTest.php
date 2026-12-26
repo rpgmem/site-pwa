@@ -151,6 +151,40 @@ final class IconGroundTest extends WP_UnitTestCase {
 		self::assertSame( array( 0, 0, 255 ), $this->rgb( $touch, 90, 90 ) );
 	}
 
+	public function test_a_site_icon_gets_square_icons_that_the_manifest_lists_once_drawn(): void {
+		$this->siteIcon( true );
+		$this->settings( array( 'icon_source' => AppIcon::SITE ) );
+		self::assertNull( IconGround::squares(), 'not drawn yet' );
+		self::assertSame( (string) get_site_icon_url( 192 ), Manifest::icons()[0]['src'], 'until then the manifest lists the site icon, never a missing file' );
+
+		self::assertTrue( IconGround::refresh() );
+		$squares = IconGround::squares();
+		self::assertIsArray( $squares );
+		self::assertSame( array( '192x192', '512x512' ), array_column( $squares, 'sizes' ) );
+		self::assertSame( array( 'image/png', 'image/png' ), array_column( $squares, 'type' ) );
+		self::assertSame( $squares, array_slice( Manifest::icons(), 0, 2 ), 'the manifest lists them instead of the original' );
+
+		foreach ( $squares as $square ) {
+			$side = (int) $square['sizes'];
+			$img  = $this->picture( $square['src'] );
+			self::assertSame( array( $side, $side ), array( imagesx( $img ), imagesy( $img ) ) );
+		}
+		// The 512 × 256 band fills the width and half the height; above and
+		// below it the square is transparent, not stretched and not filled.
+		$img = $this->picture( $squares[1]['src'] );
+		self::assertSame( array( 0, 0, 255 ), $this->rgb( $img, 256, 256 ) );
+		self::assertSame( array( 0, 0, 255 ), $this->rgb( $img, 2, 256 ), 'the longer side fills the square' );
+		self::assertSame( 127, imagecolorsforindex( $img, (int) imagecolorat( $img, 256, 60 ) )['alpha'], 'transparent above the band' );
+		self::assertSame( 127, imagecolorsforindex( $img, (int) imagecolorat( $img, 256, 452 ) )['alpha'], 'transparent below it' );
+	}
+
+	public function test_the_plugins_own_icon_gets_no_square_copies(): void {
+		$this->settings( array( 'icon_source' => AppIcon::DEFAULT ) );
+		self::assertTrue( IconGround::refresh() );
+		self::assertNull( IconGround::squares() );
+		self::assertSame( AppIcon::plugin(), Manifest::icons() );
+	}
+
 	public function test_the_drawing_size_sets_the_drawings_share_and_draws_a_new_set(): void {
 		$this->siteIcon();
 		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_ground_on' => '1', 'icon_ground' => '#ff0000' ) );
@@ -190,7 +224,7 @@ final class IconGroundTest extends WP_UnitTestCase {
 		self::assertNotSame( $old, $new );
 		self::assertFileDoesNotExist( IconGround::folder()['path'] . '/' . basename( $old ) );
 		$files = array_filter( (array) glob( IconGround::folder()['path'] . '/*' ), static fn( $file ): bool => ! str_starts_with( basename( (string) $file ), ShortcutIcons::PREFIX ) );
-		self::assertCount( count( IconGround::DEVICES ) + 3, $files, 'one set: icon, touch, startup images and the marker, beside the shortcuts\' pictures (#311)' );
+		self::assertCount( count( IconGround::DEVICES ) + 3 + count( AppIcon::SIZES ), $files, 'one set: icon, touch, the square icons (#386), startup images and the marker, beside the shortcuts\' pictures (#311)' );
 
 		$this->settings( array( 'icon_source' => AppIcon::SITE, 'icon_ground_on' => '0', 'icon_ground' => '#00ff00' ) );
 		self::assertSame( '', Settings::get()['icon_ground'] );
