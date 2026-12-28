@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire( import.meta.url );
 const { create, decoderUrl } = require( '../../assets/js/device.js' );
 
-const DECODER = 'https://site.test/wp-content/plugins/site-pwa/libs/js/jsqr-1.4.0.js';
+const DECODER = 'https://site.test/wp-content/plugins/site-pwa/libs/js/jsqr-1.4.0.min.js';
 const SCANNER = '<div data-site-pwa-scanner hidden></div>';
 
 describe( 'qrReader (#251)', () => {

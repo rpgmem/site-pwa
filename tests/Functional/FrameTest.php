@@ -602,10 +602,10 @@ final class FrameTest extends WP_UnitTestCase {
 		// document can choose what it loads.
 		self::assertStringContainsString( '<div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" data-site-pwa-scanner data-hint="', $html );
 		self::assertStringNotContainsString( 'data-decoder', $html );
-		self::assertStringContainsString( "var JSQR = 'libs/js/jsqr-" . Frame::JSQR_VERSION . ".js';", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' ), 'device.js loads the file the constant names' );
+		self::assertStringContainsString( "var JSQR = 'libs/js/jsqr-" . Frame::JSQR_VERSION . ".min.js';", (string) file_get_contents( dirname( __DIR__, 2 ) . '/assets/js/device.js' ), 'device.js loads the file the constant names' );
 		self::assertMatchesRegularExpression( '/<div class="site-pwa-scanner" role="dialog" aria-modal="true" aria-labelledby="site-pwa-scanner-title" [^>]*\bhidden>/', $html );
 		self::assertStringContainsString( '<video class="site-pwa-scanner-video" playsinline muted></video>', $html );
-		self::assertStringEndsWith( '/libs/js/jsqr-' . Frame::JSQR_VERSION . '.js', Frame::decoderUrl() );
+		self::assertStringEndsWith( '/libs/js/jsqr-' . Frame::JSQR_VERSION . '.min.js', Frame::decoderUrl() );
 	}
 
 	public function test_preferences_prints_the_vibration_switch_hidden_and_on(): void {
