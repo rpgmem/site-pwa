@@ -3,7 +3,7 @@ Contributors: rpgmem
 Tags: pwa, app, progressive web app, home screen
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 Requires PHP: 8.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,5 +73,5 @@ The full history of every release is in [CHANGELOG.md](https://github.com/rpgmem
 
 == Upgrade Notice ==
 
-= 1.9.0 =
-A new Android app tab publishes /.well-known/assetlinks.json and a Bubblewrap configuration, so an APK runs the app full screen on devices without Google Play. Uninstall clears waiting push sends. Details in CHANGELOG.md.
+= 1.10.0 =
+Push reaches visitors without an account, desktop Chrome and Edge install from the install page's own button, in-app and non-installing browsers are sent where the app installs, and icons are drawn square without stretching. Details in CHANGELOG.md.

@@ -65,5 +65,5 @@ O histórico completo de cada versão está no [CHANGELOG.md](https://github.com
 
 == Upgrade Notice ==
 
-= 1.9.0 =
-A nova aba App Android publica /.well-known/assetlinks.json e uma configuração do Bubblewrap, para um APK rodar o app em tela cheia em aparelhos sem Google Play. A desinstalação limpa os envios de push pendentes. Detalhes no CHANGELOG.md.
+= 1.10.0 =
+O push chega a visitantes sem conta, Chrome e Edge no computador instalam pelo botão da página de instalação, navegadores de apps e os que não instalam são levados aonde o app instala, e os ícones ficam quadrados sem esticar. Detalhes no CHANGELOG.md.
