@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Site PWA 1.9.0\n"
+"Project-Id-Version: Site PWA 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-26 14:47+0000\n"
+"POT-Creation-Date: 2026-12-28 00:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -336,7 +336,7 @@ msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:871
 #: src/admin/settings-page.php:874 src/admin/settings-page.php:1085
-#: src/app/frame.php:778 templates/screen-more.php:44
+#: src/app/frame.php:779 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:161
 msgid "Notifications"
 msgstr ""
@@ -1145,7 +1145,7 @@ msgstr ""
 msgid "Up to %1$d PNG, JPEG or WebP images of the app, in the order chosen; to reorder, remove and add again. A taller image is shown as a phone screen and a wider one as a computer's. Each side must be between %2$d and %3$d px, and the long side at most 2.3 times the short one; an image outside that, or stored on another site, is left out. The image's alternative text, or its title, describes it to a screen reader."
 msgstr ""
 
-#: src/admin/settings-page.php:727 src/app/frame.php:776
+#: src/admin/settings-page.php:727 src/app/frame.php:777
 #: src/app/manifest.php:255 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
@@ -1597,24 +1597,24 @@ msgstr ""
 msgid "Type what identifies your account."
 msgstr ""
 
-#: src/app/frame.php:770 templates/screen-account.php:16
+#: src/app/frame.php:771 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:772 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:773 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:774 templates/screen-more.php:36
+#: src/app/frame.php:775 templates/screen-more.php:36
 #: templates/screen-preferences.php:31 templates/screen-preferences.php:33
 msgid "Preferences"
 msgstr ""
 
-#: src/app/frame.php:781 src/app/frame.php:784
+#: src/app/frame.php:782 src/app/frame.php:785
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:786 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:787 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr ""

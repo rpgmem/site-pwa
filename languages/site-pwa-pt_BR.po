@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Site PWA 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-26 14:41+0000\n"
+"POT-Creation-Date: 2026-12-28 00:37+0000\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: Alex Meusburger\n"
 "Language-Team: Português do Brasil\n"
@@ -335,7 +335,7 @@ msgstr "Notícias e páginas"
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:871
 #: src/admin/settings-page.php:874 src/admin/settings-page.php:1085
-#: src/app/frame.php:778 templates/screen-more.php:44
+#: src/app/frame.php:779 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:161
 msgid "Notifications"
 msgstr "Notificações"
@@ -1144,7 +1144,7 @@ msgstr "Adicionar capturas"
 msgid "Up to %1$d PNG, JPEG or WebP images of the app, in the order chosen; to reorder, remove and add again. A taller image is shown as a phone screen and a wider one as a computer's. Each side must be between %2$d and %3$d px, and the long side at most 2.3 times the short one; an image outside that, or stored on another site, is left out. The image's alternative text, or its title, describes it to a screen reader."
 msgstr "Até %1$d imagens PNG, JPEG ou WebP do app, na ordem escolhida; para reordenar, remova e adicione de novo. Uma imagem mais alta aparece como tela de celular, e uma mais larga como tela de computador. Cada lado deve ter entre %2$d e %3$d px, e o lado maior no máximo 2,3 vezes o menor; uma imagem fora disso, ou guardada em outro site, fica de fora. O texto alternativo da imagem, ou o título, a descreve para um leitor de tela."
 
-#: src/admin/settings-page.php:727 src/app/frame.php:776
+#: src/admin/settings-page.php:727 src/app/frame.php:777
 #: src/app/manifest.php:255 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
@@ -1596,24 +1596,24 @@ msgstr "Usuário ou e-mail"
 msgid "Type what identifies your account."
 msgstr "Digite o que identifica a sua conta."
 
-#: src/app/frame.php:770 templates/screen-account.php:16
+#: src/app/frame.php:771 templates/screen-account.php:16
 msgid "Account"
 msgstr "Conta"
 
-#: src/app/frame.php:772 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:773 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr "Mais"
 
-#: src/app/frame.php:774 templates/screen-more.php:36
+#: src/app/frame.php:775 templates/screen-more.php:36
 #: templates/screen-preferences.php:31 templates/screen-preferences.php:33
 msgid "Preferences"
 msgstr "Preferências"
 
-#: src/app/frame.php:781 src/app/frame.php:784
+#: src/app/frame.php:782 src/app/frame.php:785
 msgid "Not available"
 msgstr "Indisponível"
 
-#: src/app/frame.php:786 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:787 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr "Início"
@@ -2927,6 +2927,3 @@ msgstr "Ir para o site"
 #. Plugin header: Description
 msgid "Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register."
 msgstr "Transforma o site em um app instalável: um ícone na tela inicial, uma estrutura de app para quem está conectado e telas que outros plugins registram."
-
-#, php-format
-#, php-format
