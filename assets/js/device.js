@@ -38,7 +38,7 @@
 	 * text in the document can name the script it loads; FrameTest holds it
 	 * to `Frame::JSQR_VERSION`.
 	 */
-	var JSQR = 'libs/js/jsqr-1.4.0.js';
+	var JSQR = 'libs/js/jsqr-1.4.0.min.js';
 
 	/** How long the frame's notice stays up, in milliseconds. */
 	var NOTICE = 2500;

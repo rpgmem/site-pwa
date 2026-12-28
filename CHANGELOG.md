@@ -5,7 +5,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.9.0] (2026-12-24)
+## [1.10.0] (2026-12-28)
+
+### Added
+
+- **Push to a visitor without an account** (#375). `SitePwa.push.subscribe()` (loaded by `site_pwa_push_subscriber`) returns a subscription the consumer keeps, and `site_pwa_push_to` sends one message to it at the end of the request; a gone one fires `site_pwa_push_gone`. Site PWA stores nothing for it.
+- **Install from a computer's own button** (#312). On desktop Chrome and Edge 158 or later, the install page shows its button at once and installs through `navigator.install()`; a refusal falls back to the browser's own offer. Phones and iOS keep their current flow.
+- **The install page tells an in-app browser to open the real one** (#378). A link opened inside Instagram, Facebook or another app's browser asks to open the address in the device's browser, with the copy field, instead of steps that view cannot follow; the no-button text names the browsers that install, on phones and computers.
+- **Square app icons drawn from any site or custom icon** (#386). The site draws transparent 192 and 512 px PNGs, the picture's longer side filling them, and the manifest lists those instead of the original file, so nothing is stretched or sent at full size. A custom icon may now be rectangular; it stays a PNG of at least 512 px on its longer side.
+
+### Changed
+
+- **The vendored libraries are listed in the main plugin file** (#389). `SITE_PWA_JSQR_VERSION` declares jsQR's version, upstream and licence, as Free Form Certificate does, and `VendoredBundleInventoryTest` fails when a bundle has no such line.
+- **The QR decoder ships minified** (#388). jsQR publishes no minified build, so `libs/js/jsqr-1.4.0.min.js` is made from npm's `dist/jsQR.js` with terser: 130 KB instead of 257 KB, 46 KB instead of 57 KB compressed. A test reads a real code with the shipped file.
+
+### Fixed
+- **The install page sends a browser with no install button where the app installs** (#380, #382). On Android only Chrome and, on a Samsung device, Samsung Internet install the site as an app; Opera, Firefox and Edge only add a shortcut, so the page names Chrome instead of their menus. Samsung keeps its menu steps.
+- **An icon that is not square keeps its proportions** (#384). The maskable icon, the iOS touch icon (also on the install page) and the startup images drawn on the icon ground reduce the picture by its longer side instead of stretching it into a square; every install draws its set again.
+
+## [1.9.0] (2026-12-24) — `c6ee3c9`
 
 ### Added
 

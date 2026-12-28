@@ -12,6 +12,9 @@
  * The card then shows the browser's own install button where the browser has
  * offered one (`beforeinstallprompt`), or the two steps on iOS Safari, which
  * has no install event. Any other browser gets nothing, never a dead button.
+ * The install page also asks `navigator.install()` (the Web Install API,
+ * enabled on desktop Chrome and Edge from 158, #312) where the browser has
+ * it, and keeps `beforeinstallprompt` as the fallback.
  */
 ( function () {
 	'use strict';
@@ -63,6 +66,47 @@
 		var ua = nav.userAgent || '';
 		var ios = /iPad|iPhone|iPod/.test( ua ) || ( nav.platform === 'MacIntel' && nav.maxTouchPoints > 1 );
 		return ios && /Safari\//.test( ua ) && ! /CriOS|FxiOS|EdgiOS|OPiOS/.test( ua );
+	}
+
+	/**
+	 * Whether this is another app's own browser: an Android WebView (the
+	 * `; wv)` token) or the in-app view of a social or messaging app, on
+	 * Android or iOS. Such a view cannot install the app, has no Add to Home
+	 * Screen, and may expose an install API that does nothing, so the install
+	 * page asks to open the address in the device's browser instead (#378).
+	 *
+	 * @param {Navigator} nav The navigator.
+	 * @return {boolean} Whether to show the in-app steps.
+	 */
+	function isInAppBrowser( nav ) {
+		return /; wv\)|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|musical_ly|BytedanceWebview|LinkedInApp/.test( nav.userAgent || '' );
+	}
+
+	/**
+	 * What to tell a browser that offers no install button (#380, #382).
+	 * Only Chrome (with Google services) and Samsung Internet (on a Samsung
+	 * device) install a site as an app on Android; Opera, Firefox and Edge
+	 * there only add a shortcut that opens the site inside them, so they
+	 * get `shortcut` and no menu steps. `samsung` keeps its menu steps;
+	 * `none` is Firefox on a computer, which does not install at all; `menu`
+	 * is any other browser.
+	 *
+	 * @param {Navigator} nav The navigator.
+	 * @return {string} The hint: `shortcut`, `samsung`, `none` or `menu`.
+	 */
+	function menuHint( nav ) {
+		var ua = nav.userAgent || '';
+		if ( /SamsungBrowser\//.test( ua ) ) {
+			return 'samsung';
+		}
+		var android = /Android/.test( ua );
+		if ( android && /OPR\/|Firefox\/|EdgA\//.test( ua ) ) {
+			return 'shortcut';
+		}
+		if ( /Firefox\//.test( ua ) ) {
+			return 'none';
+		}
+		return 'menu';
 	}
 
 	/**
@@ -299,6 +343,20 @@
 			} );
 		} );
 
+		if ( isInAppBrowser( nav ) ) {
+			show( 'in-app' );
+			return current;
+		}
+
+		var hint = menuHint( nav );
+		Array.prototype.forEach.call( page.querySelectorAll( '[data-menu-hint]' ), function ( el ) {
+			el.hidden = el.getAttribute( 'data-menu-hint' ) !== hint;
+		} );
+		var alternative = page.querySelector( '[data-install-alternative]' );
+		if ( alternative ) {
+			alternative.hidden = hint === 'shortcut';
+		}
+
 		var ios = iosBrowser( nav );
 		if ( ios ) {
 			show( 'ios-' + ios );
@@ -311,7 +369,13 @@
 			settled = true;
 			show( state );
 		};
+		// The Web Install API needs no event: where it exists, the button
+		// works from the first click, so the page does not wait (#312).
+		var webInstall = typeof nav.install === 'function';
 		show( 'wait' );
+		if ( webInstall ) {
+			settle( 'prompt' );
+		}
 
 		win.addEventListener( 'beforeinstallprompt', function ( event ) {
 			event.preventDefault();
@@ -322,9 +386,9 @@
 			deferred = null;
 			settle( INSTALLED );
 		} );
-		page.querySelector( '[data-install]' ).addEventListener( 'click', function () {
+		var promptDeferred = function () {
 			if ( ! deferred ) {
-				return;
+				return false;
 			}
 			var event = deferred;
 			deferred = null;
@@ -332,6 +396,28 @@
 			event.userChoice.then( function ( choice ) {
 				if ( choice && choice.outcome === 'accepted' ) {
 					settle( INSTALLED );
+				}
+			} );
+			return true;
+		};
+		page.querySelector( '[data-install]' ).addEventListener( 'click', function () {
+			if ( ! webInstall ) {
+				promptDeferred();
+				return;
+			}
+			// No argument installs this page's app, whose manifest declares
+			// its id. A cancel keeps the button; any other refusal (no
+			// manifest for this visitor, a blocked frame) falls back to the
+			// browser's own offer, or says this browser offers no button.
+			nav.install().then( function () {
+				settle( INSTALLED );
+			}, function ( error ) {
+				if ( error && error.name === 'AbortError' ) {
+					return;
+				}
+				webInstall = false;
+				if ( ! promptDeferred() ) {
+					settle( 'unsupported' );
 				}
 			} );
 		} );
@@ -380,7 +466,7 @@
 	}
 
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { isMobile: isMobile, isStandalone: isStandalone, isIosSafari: isIosSafari, iosBrowser: iosBrowser, isQuiet: isQuiet, card: card, banner: banner, installPage: installPage, sameOriginUrl: sameOriginUrl, init: init, WAIT_MS: WAIT_MS };
+		module.exports = { isMobile: isMobile, isInAppBrowser: isInAppBrowser, menuHint: menuHint, isStandalone: isStandalone, isIosSafari: isIosSafari, iosBrowser: iosBrowser, isQuiet: isQuiet, card: card, banner: banner, installPage: installPage, sameOriginUrl: sameOriginUrl, init: init, WAIT_MS: WAIT_MS };
 		return;
 	}
 

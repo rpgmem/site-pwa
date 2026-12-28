@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Site PWA 1.9.0\n"
+"Project-Id-Version: Site PWA 1.10.0\n"
 "Report-Msgid-Bugs-To: https://github.com/rpgmem/site-pwa/issues\n"
-"POT-Creation-Date: 2026-12-24 19:10+0000\n"
+"POT-Creation-Date: 2026-12-28 00:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -336,7 +336,7 @@ msgstr ""
 
 #: src/admin/documentation.php:71 src/admin/settings-page.php:871
 #: src/admin/settings-page.php:874 src/admin/settings-page.php:1085
-#: src/app/frame.php:778 templates/screen-more.php:44
+#: src/app/frame.php:779 templates/screen-more.php:44
 #: templates/screen-notifications.php:19 templates/screen-preferences.php:161
 msgid "Notifications"
 msgstr ""
@@ -994,7 +994,7 @@ msgid "Choose image"
 msgstr ""
 
 #: src/admin/settings-page.php:547
-msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a square PNG of at least 512 px from the Media Library; the app makes the sizes it needs from it."
+msgid "The site icon is the one set in Settings → General; without one, the app uses the plugin's icon. A custom icon is a PNG from the Media Library whose longer side is at least 512 px. The site draws the square icons the app needs from either one, so a picture that is not square is reduced, never stretched."
 msgstr ""
 
 #: src/admin/settings-page.php:551
@@ -1145,7 +1145,7 @@ msgstr ""
 msgid "Up to %1$d PNG, JPEG or WebP images of the app, in the order chosen; to reorder, remove and add again. A taller image is shown as a phone screen and a wider one as a computer's. Each side must be between %2$d and %3$d px, and the long side at most 2.3 times the short one; an image outside that, or stored on another site, is left out. The image's alternative text, or its title, describes it to a screen reader."
 msgstr ""
 
-#: src/admin/settings-page.php:727 src/app/frame.php:776
+#: src/admin/settings-page.php:727 src/app/frame.php:777
 #: src/app/manifest.php:255 src/push/new-posts.php:62
 #: templates/screen-home.php:106 templates/screen-more.php:52
 #: templates/screen-news.php:22
@@ -1563,24 +1563,18 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: src/app/app-icon.php:135
+#: src/app/app-icon.php:137
 msgid "Choose an image from the Media Library for the custom icon."
 msgstr ""
 
-#: src/app/app-icon.php:138
+#: src/app/app-icon.php:140
 msgid "The custom icon must be a PNG image."
 msgstr ""
 
-#. translators: 1: width in px, 2: height in px
-#: src/app/app-icon.php:145
-#, php-format
-msgid "The custom icon must be square; this image is %1$d × %2$d px."
-msgstr ""
-
-#. translators: 1: the image's side in px, 2: the smallest side allowed in px
+#. translators: 1: the image's longer side in px, 2: the smallest longer side allowed in px
 #: src/app/app-icon.php:149
 #, php-format
-msgid "The custom icon must be at least %2$d px wide; this image is %1$d px."
+msgid "The custom icon must be at least %2$d px on its longer side; this image is %1$d px."
 msgstr ""
 
 #: src/app/app-login.php:158 src/app/app-lost-password.php:131
@@ -1603,24 +1597,24 @@ msgstr ""
 msgid "Type what identifies your account."
 msgstr ""
 
-#: src/app/frame.php:770 templates/screen-account.php:16
+#: src/app/frame.php:771 templates/screen-account.php:16
 msgid "Account"
 msgstr ""
 
-#: src/app/frame.php:772 src/app/navigation.php:60 templates/screen-more.php:64
+#: src/app/frame.php:773 src/app/navigation.php:60 templates/screen-more.php:64
 msgid "More"
 msgstr ""
 
-#: src/app/frame.php:774 templates/screen-more.php:36
+#: src/app/frame.php:775 templates/screen-more.php:36
 #: templates/screen-preferences.php:31 templates/screen-preferences.php:33
 msgid "Preferences"
 msgstr ""
 
-#: src/app/frame.php:781 src/app/frame.php:784
+#: src/app/frame.php:782 src/app/frame.php:785
 msgid "Not available"
 msgstr ""
 
-#: src/app/frame.php:786 src/app/navigation.php:36 src/app/screens.php:279
+#: src/app/frame.php:787 src/app/navigation.php:36 src/app/screens.php:279
 #: templates/screen-home.php:20
 msgid "Home"
 msgstr ""
@@ -1846,7 +1840,7 @@ msgid "Centre of the bar chooses the item raised in the middle of the app's bott
 msgstr ""
 
 #: templates/docs/design.php:17
-msgid "The icon is the site icon from Settings → General, the plugin's own, or a square PNG of at least 512 px. An installed app picks up a new name, colour or icon when the browser next refreshes it, which can take a few days."
+msgid "The icon is the site icon from Settings → General, the plugin's own, or a PNG whose longer side is at least 512 px. From the site icon or a custom one the site draws square icons of 192 and 512 px, transparent around a picture that is not square, and the app lists those instead of the original file. An installed app picks up a new name, colour or icon when the browser next refreshes it, which can take a few days."
 msgstr ""
 
 #: templates/docs/design.php:18
@@ -2066,6 +2060,14 @@ msgid "The banner leads to the install page, which shows the right steps for the
 msgstr ""
 
 #: templates/docs/install.php:16
+msgid "On a computer, Chrome and Edge 158 or later show the install page's button at once and install from it directly. Every other browser keeps the button it offers itself, or the steps for its system."
+msgstr ""
+
+#: templates/docs/install.php:17
+msgid "A link opened inside another app, such as Instagram or Facebook, opens in that app's own browser, which cannot install apps. The install page then asks to open the address in the device's browser, and offers to copy it. On Android, only Chrome and, on a Samsung device, Samsung Internet install the site as an app; Opera, Firefox and Edge there only add a shortcut that opens the site inside them, so the page tells their users to open the address in Chrome."
+msgstr ""
+
+#: templates/docs/install.php:18
 msgid "Install dialog, on the same tab, fills the larger dialog Chrome shows on Android before installing. Description is a sentence or two on what the app is for; empty uses the site's tagline. Screenshots are up to eight PNG, JPEG or WebP images of the app from the Media Library, shown in the order chosen: a taller image as a phone screen, a wider one as a computer's. An image Chrome would not show is left out of the manifest: one whose sides are under 320 or over 3840 px, whose long side is more than 2.3 times the short one, or that is stored on another site. Each image's alternative text, or its title, describes it to a screen reader. Without either, the dialog shows the name and the icon alone. A phone that already installed the app picks up a change when its browser next refreshes the installed app."
 msgstr ""
 
@@ -2366,14 +2368,30 @@ msgid "It did not open? Look for the %s icon on your home screen."
 msgstr ""
 
 #: templates/install.php:131
-msgid "This browser offers no install button. Open this address in Chrome (Android) or Safari (iPhone), or look for Install app or Add to Home screen in the browser’s menu."
+msgid "This page is open inside another app, whose browser cannot install apps. Open this address in your device’s browser: look for Open in browser in this app’s menu, or copy the address."
 msgstr ""
 
 #: templates/install.php:136
+msgid "This browser offers no install button."
+msgstr ""
+
+#: templates/install.php:137
+msgid "On Android, this browser only adds a shortcut that opens the site inside it; it does not install the app. Open this address in Chrome to install it."
+msgstr ""
+
+#: templates/install.php:138
+msgid "On a Samsung phone or tablet, Samsung Internet installs from its menu: open it, choose Add page to, then Home screen."
+msgstr ""
+
+#: templates/install.php:139 templates/install.php:145
 msgid "Look for Install app or Add to Home screen in the browser’s menu."
 msgstr ""
 
-#: templates/install.php:141
+#: templates/install.php:140
+msgid "Or open this address in Chrome on Android, or in Chrome or Edge on a computer, which install the app."
+msgstr ""
+
+#: templates/install.php:150
 msgid "Continue in the browser"
 msgstr ""
 

@@ -47,9 +47,11 @@ final class IconGround {
 	public const CRON = 'site_pwa_icon_build';
 
 	/**
-	 * Raise when the drawing changes, so every install draws again.
+	 * Raise when the drawing changes, so every install draws again. 2: a
+	 * picture that is not square keeps its proportions (#384). 3: the set
+	 * holds the square icons the manifest lists (#386).
 	 */
-	public const REVISION = 1;
+	public const REVISION = 3;
 
 	/**
 	 * The maskable icon's side.
@@ -137,9 +139,10 @@ final class IconGround {
 	}
 
 	/**
-	 * The icon file the pictures are drawn from, and whether it gets the ground.
+	 * The icon file the pictures are drawn from, whether it gets the ground,
+	 * and whether it is the plugin's own icon, which needs no square copies.
 	 *
-	 * @return array{file: string, ground: bool}|null Null when there is no readable file.
+	 * @return array{file: string, ground: bool, own: bool}|null Null when there is no readable file.
 	 */
 	public static function source(): ?array {
 		$settings = Settings::get();
@@ -159,6 +162,7 @@ final class IconGround {
 		return array(
 			'file'   => $file,
 			'ground' => ! $own && '' !== $settings['icon_ground'],
+			'own'    => $own,
 		);
 	}
 
@@ -202,7 +206,7 @@ final class IconGround {
 	/**
 	 * The set that should be on disk, by name, and whether it is.
 	 *
-	 * @return array{hash: string, ground: bool, ready: bool}|null
+	 * @return array{hash: string, ground: bool, own: bool, ready: bool}|null
 	 */
 	private static function state(): ?array {
 		$hash   = self::hash();
@@ -213,6 +217,7 @@ final class IconGround {
 		return array(
 			'hash'   => $hash,
 			'ground' => $source['ground'],
+			'own'    => $source['own'],
 			'ready'  => file_exists( self::folder()['path'] . "/ready-{$hash}" ),
 		);
 	}
@@ -241,6 +246,41 @@ final class IconGround {
 			return null;
 		}
 		return self::folder()['url'] . "/icon-{$state['hash']}.png";
+	}
+
+	/**
+	 * The square icons the manifest lists for a site or custom icon, drawn
+	 * transparent with the picture's longer side filling them, so a picture
+	 * that is not square is neither stretched nor sent at its full size
+	 * (#386). Null until they are on disk, and for the plugin's own icon.
+	 *
+	 * @return list<array{src: string, sizes: string, type: string, purpose: string}>|null
+	 */
+	public static function squares(): ?array {
+		$state = self::state();
+		if ( null === $state || $state['own'] || ! self::ready() ) {
+			return null;
+		}
+		$icons = array();
+		foreach ( AppIcon::SIZES as $size ) {
+			$icons[] = array(
+				'src'     => self::folder()['url'] . '/' . self::squareName( $state['hash'], $size ),
+				'sizes'   => $size . 'x' . $size,
+				'type'    => 'image/png',
+				'purpose' => 'any',
+			);
+		}
+		return $icons;
+	}
+
+	/**
+	 * The name of a square icon.
+	 *
+	 * @param string $hash The set's hash.
+	 * @param int    $size Its side in px.
+	 */
+	private static function squareName( string $hash, int $size ): string {
+		return "square-{$hash}-{$size}.png";
 	}
 
 	/**
@@ -308,8 +348,8 @@ final class IconGround {
 	/**
 	 * Draw every picture of a set; the `ready-` marker goes last.
 	 *
-	 * @param string                            $hash   The set's hash.
-	 * @param array{file: string, ground: bool} $source The icon file.
+	 * @param string                                       $hash   The set's hash.
+	 * @param array{file: string, ground: bool, own: bool} $source The icon file.
 	 */
 	private static function build( string $hash, array $source ): bool {
 		$dir = self::folder()['path'];
@@ -327,6 +367,11 @@ final class IconGround {
 			$ok = self::draw( $icon, self::MASKABLE, self::MASKABLE, $settings['icon_ground'], self::MASKABLE * $settings['icon_scale'] / 100, "{$dir}/icon-{$hash}.png" )
 				&& self::draw( $icon, self::TOUCH, self::TOUCH, $settings['icon_ground'], self::TOUCH * self::TOUCH_SHARE, "{$dir}/touch-{$hash}.png" );
 		}
+		if ( ! $source['own'] ) {
+			foreach ( AppIcon::SIZES as $size ) {
+				$ok = $ok && self::draw( $icon, $size, $size, null, $size, "{$dir}/" . self::squareName( $hash, $size ) );
+			}
+		}
 		foreach ( self::DEVICES as list( $width, $height, $ratio ) ) {
 			if ( ! $ok ) {
 				break;
@@ -340,27 +385,39 @@ final class IconGround {
 	}
 
 	/**
-	 * Draw the icon centred on a ground and save it as a PNG.
+	 * Draw the icon centred on a ground, or on nothing, and save it as a PNG.
 	 *
 	 * @param \GdImage $icon   The icon.
 	 * @param int      $width  The picture's width.
 	 * @param int      $height The picture's height.
 	 * @phpstan-param positive-int $width
 	 * @phpstan-param positive-int $height
-	 * @param string   $ground `#rrggbb`.
-	 * @param float    $side   The icon's side in the picture.
+	 * @param ?string  $ground `#rrggbb`, or null for a transparent ground.
+	 * @param float    $side   The icon's longer side in the picture.
 	 * @param string   $path   Where to save it.
 	 */
-	private static function draw( \GdImage $icon, int $width, int $height, string $ground, float $side, string $path ): bool {
+	private static function draw( \GdImage $icon, int $width, int $height, ?string $ground, float $side, string $path ): bool {
 		$canvas = imagecreatetruecolor( $width, $height );
 		if ( false === $canvas ) {
 			return false;
 		}
-		$color = imagecolorallocate( $canvas, self::channel( $ground, 0 ), self::channel( $ground, 1 ), self::channel( $ground, 2 ) );
+		if ( null === $ground ) {
+			imagealphablending( $canvas, false );
+			imagesavealpha( $canvas, true );
+			$color = imagecolorallocatealpha( $canvas, 0, 0, 0, 127 );
+		} else {
+			$color = imagecolorallocate( $canvas, self::channel( $ground, 0 ), self::channel( $ground, 1 ), self::channel( $ground, 2 ) );
+		}
 		imagefilledrectangle( $canvas, 0, 0, $width, $height, (int) $color );
 		imagealphablending( $canvas, true );
-		$size = max( 1, (int) round( $side ) );
-		imagecopyresampled( $canvas, $icon, intdiv( $width - $size, 2 ), intdiv( $height - $size, 2 ), 0, 0, $size, $size, imagesx( $icon ), imagesy( $icon ) );
+		// The longer side takes `$side` and the other keeps the proportion,
+		// so a picture that is not square is reduced, never stretched (#384).
+		$source_w = imagesx( $icon );
+		$source_h = imagesy( $icon );
+		$scale    = $side / max( $source_w, $source_h );
+		$draw_w   = max( 1, (int) round( $source_w * $scale ) );
+		$draw_h   = max( 1, (int) round( $source_h * $scale ) );
+		imagecopyresampled( $canvas, $icon, intdiv( $width - $draw_w, 2 ), intdiv( $height - $draw_h, 2 ), 0, 0, $draw_w, $draw_h, $source_w, $source_h );
 		$saved = imagepng( $canvas, $path, 6 );
 		imagedestroy( $canvas );
 		return $saved;

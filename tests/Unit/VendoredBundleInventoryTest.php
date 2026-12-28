@@ -20,12 +20,24 @@ use SitePwa\App\Frame;
 final class VendoredBundleInventoryTest extends TestCase {
 
 	/**
-	 * Every file in `libs/js/`, with the SHA-256 of the upstream file it is
-	 * a byte-for-byte copy of (jsqr@1.4.0 on npm: `dist/jsQR.js`, `LICENSE`).
+	 * Every file in `libs/js/` and its SHA-256. jsQR publishes no minified
+	 * build, so `jsqr-1.4.0.min.js` is made here (#388) from jsqr@1.4.0's
+	 * `dist/jsQR.js` on npm, whose SHA-256 is {@see UPSTREAM}, with
+	 * `npx terser dist/jsQR.js --compress --mangle -o jsqr-1.4.0.min.js`
+	 * (terser 5.51.4), which gives the same bytes every time; the licence is
+	 * the package's `LICENSE`. `tests/js/jsqr-bundle.test.js` reads a code
+	 * with the shipped file.
 	 */
 	private const FILES = array(
-		'jsqr-1.4.0.js'          => 'bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859',
+		'jsqr-1.4.0.min.js'      => '41fdad3e08b3a5d181aec269ed222b09df000266bec31125e1a918824c091e1e',
 		'jsqr-1.4.0.LICENSE.txt' => 'c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08',
+	);
+
+	/**
+	 * The upstream file each made bundle was built from, by its SHA-256.
+	 */
+	public const UPSTREAM = array(
+		'jsqr-1.4.0.min.js' => 'bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859',
 	);
 
 	private static function dir(): string {
@@ -47,11 +59,26 @@ final class VendoredBundleInventoryTest extends TestCase {
 	public function test_every_bundle_carries_its_licence_and_the_decoder_path_follows_the_constant(): void {
 		foreach ( array_keys( self::FILES ) as $file ) {
 			if ( str_ends_with( $file, '.js' ) ) {
-				self::assertArrayHasKey( substr( $file, 0, -3 ) . '.LICENSE.txt', self::FILES, "{$file} ships without its licence" );
+				self::assertArrayHasKey( preg_replace( '/(\\.min)?\\.js$/', '', $file ) . '.LICENSE.txt', self::FILES, "{$file} ships without its licence" );
 			}
 		}
-		self::assertFileExists( self::dir() . '/jsqr-' . Frame::JSQR_VERSION . '.js', 'a bumped version needs the renamed file' );
+		self::assertFileExists( self::dir() . '/jsqr-' . Frame::JSQR_VERSION . '.min.js', 'a bumped version needs the renamed file' );
 		$distignore = (string) file_get_contents( dirname( __DIR__, 2 ) . '/.distignore' );
 		self::assertDoesNotMatchRegularExpression( '#^/?libs#m', $distignore, 'the bundles ship in the zip' );
+	}
+
+	public function test_the_main_plugin_file_declares_every_bundle_s_version(): void {
+		$main = (string) file_get_contents( dirname( __DIR__, 2 ) . '/site-pwa.php' );
+		$seen = 0;
+		foreach ( array_keys( self::FILES ) as $file ) {
+			if ( 1 !== preg_match( '/^([a-z0-9-]+)-(\d+(?:\.\d+)+)(?:\.min)?\.js$/', $file, $m ) ) {
+				continue;
+			}
+			++$seen;
+			$constant = 'SITE_PWA_' . strtoupper( str_replace( '-', '_', $m[1] ) ) . '_VERSION';
+			self::assertMatchesRegularExpression( "/^define\\( '{$constant}', '" . preg_quote( $m[2], '/' ) . "' \\); \\/\\/ .+ - https:\\/\\/\S+ \\(.+\\)/m", $main, "{$file} has no version constant, with its upstream and licence, in the main plugin file (#389)" );
+		}
+		self::assertSame( count( preg_grep( '/\.js$/', array_keys( self::FILES ) ) ), $seen, 'every bundle was read' );
+		self::assertSame( \SITE_PWA_JSQR_VERSION, Frame::JSQR_VERSION, 'the class reads the main file\'s constant' );
 	}
 }

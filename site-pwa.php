@@ -3,7 +3,7 @@
  * Plugin Name:       Site PWA
  * Plugin URI:        https://github.com/rpgmem/site-pwa
  * Description:       Turns the site into an installable app: a home-screen icon, an app shell for signed-in users and screens other plugins register.
- * Version:           1.9.0
+ * Version:           1.10.0
  * Requires at least: 6.8
  * Requires PHP:      8.3
  * Author:            Alex Meusburger
@@ -24,7 +24,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The plugin version, beside the header WordPress reads as text. The two are
  * bumped together; readme.txt's Stable tag is the third site.
  */
-define( 'SITE_PWA_VERSION', '1.9.0' );
+define( 'SITE_PWA_VERSION', '1.10.0' );
+
+/*
+ * External libraries, vendored at libs/js/ as `<library>-<version>.js` with
+ * their licence beside them (#389). Nothing Dependabot reads lists them, so
+ * this is where what ships is read; the path is built from the constant.
+ */
+define( 'SITE_PWA_JSQR_VERSION', '1.4.0' ); // jsQR - https://github.com/cozmo/jsQR (Apache-2.0, npm dist/jsQR.js, minified here with terser).
 
 /*
  * Inline autoloader for the SitePwa\ namespace, so the plugin
