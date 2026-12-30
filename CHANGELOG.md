@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Icons follow Free Form Certificate's registry again** (rpgmem/ffcertificate#3346). `pause` and `play` join the copy, so the Free Form Certificate integration check passes.
+
 ## [1.10.0] (2026-12-28) — `db7927d`
 
 ### Added
